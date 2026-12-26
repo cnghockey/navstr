@@ -12,16 +12,16 @@ import app.vela.ui.nav.maneuverGlyph
 
 /**
  * Canvas-drawn maneuver arrows for the nav notification's large icon (a white glyph on the
- * Vela-teal rounded square, Google-Maps style). The in-app banner glyphs are Compose
+ * NavSTR-purple rounded square, Google-Maps style). The in-app banner glyphs are Compose
  * ImageVectors, which can't be rasterized outside a composition, so the notification draws
  * its own small set here. Which picture a type gets comes from the same [maneuverGlyph] table the
  * app's banner uses. Geometry is on a 0..96 grid scaled to the requested pixel size.
  */
 object NavGlyphs {
 
-    const val TEAL = 0xFF14857A.toInt() // ui.theme.VelaTeal; also the notification accent
+    const val PURPLE = 0xFF691EC8.toInt() // ui.theme.NavStrPurple; also the notification accent
 
-    fun bitmap(type: ManeuverType, sizePx: Int, background: Int = TEAL): Bitmap {
+    fun bitmap(type: ManeuverType, sizePx: Int, background: Int = PURPLE): Bitmap {
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = background }

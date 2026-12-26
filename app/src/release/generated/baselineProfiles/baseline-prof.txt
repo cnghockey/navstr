@@ -24063,9 +24063,9 @@ HSPLapp/vela/ui/theme/AppThemeKt$WhenMappings;-><clinit>()V
 Lapp/vela/ui/theme/ColorKt;
 HSPLapp/vela/ui/theme/ColorKt;-><clinit>()V
 HSPLapp/vela/ui/theme/ColorKt;->getVelaAmber()J
-HSPLapp/vela/ui/theme/ColorKt;->getVelaTeal()J
-HSPLapp/vela/ui/theme/ColorKt;->getVelaTealDark()J
-HSPLapp/vela/ui/theme/ColorKt;->getVelaTealLight()J
+HSPLapp/vela/ui/theme/ColorKt;->getNavStrPurple()J
+HSPLapp/vela/ui/theme/ColorKt;->getNavStrPurpleDark()J
+HSPLapp/vela/ui/theme/ColorKt;->getNavStrPurpleLight()J
 Lapp/vela/ui/theme/DynamicColor;
 HSPLapp/vela/ui/theme/DynamicColor;-><clinit>()V
 HSPLapp/vela/ui/theme/DynamicColor;-><init>()V

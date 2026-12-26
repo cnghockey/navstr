@@ -3146,7 +3146,7 @@ private fun SearchResults(
                 app.vela.ui.SheetFold(composed = !collapsed, fraction = chipsFraction) {
                 // Filter chips on their own horizontally-scrollable row, so a third (or
                 // future) chip never crowds the header or clips on a narrow screen. Filled pills
-                // (a subtle tint when off, solid teal when on) so they read modern on the sheet —
+                // (a subtle tint when off, solid purple when on) so they read modern on the sheet -
                 // the default outlined M3 chip looked "old" against the filled category chips
                 // (user 2026-07-08). No border; a check icon marks an active toggle.
                 // OPAQUE container colors: these are ELEVATED chips, and a translucent container
@@ -4728,7 +4728,7 @@ private fun CategoryChips(onPick: (String) -> Unit, modifier: Modifier = Modifie
                 // Full pill, Google-style — the M3 default 8dp corners read dated on a map chip row.
                 shape = androidx.compose.foundation.shape.CircleShape,
                 // MONOCHROME glyphs (user 2026-07-06), SOFT ink (user 2026-07-11): the M3
-                // default tints the icon primary teal; full onSurface made the solid glyph
+                // default tints the icon primary purple; full onSurface made the solid glyph
                 // read DARKER than the label. onSurfaceVariant matches the glyph weight to
                 // the text, like Google's rows.
                 colors = androidx.compose.material3.AssistChipDefaults.elevatedAssistChipColors(

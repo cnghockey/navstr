@@ -10,11 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
-// Containers are set to blue tints too - otherwise Material's defaults leave
-// primaryContainer/secondaryContainer a stock purple, which made the map FABs and
-// selected chips read "weirdly purple" against the brand.
+// The containers are tints of the logo's purple too, not Material's stock ones, so the map FABs
+// and the selected chips match the buttons.
 private val LightColors = lightColorScheme(
-    // Neutral near-whites like Google Maps (no teal cast): a full-white page is
+    // Neutral near-whites like Google Maps (no purple cast): a full-white page is
     // harsh, and the container roles step down so bars/cards still read as layers.
     background = androidx.compose.ui.graphics.Color(0xFFF8F9FA),
     surface = androidx.compose.ui.graphics.Color(0xFFF8F9FA),
@@ -30,13 +29,13 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF444746),
     outline = androidx.compose.ui.graphics.Color(0xFF747775),
     outlineVariant = androidx.compose.ui.graphics.Color(0xFFC4C7C5),
-    primary = VelaTeal,
+    primary = NavStrPurple,
     onPrimary = androidx.compose.ui.graphics.Color.White,
-    primaryContainer = androidx.compose.ui.graphics.Color(0xFFB6E7DF),
-    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFF00201D),
-    secondary = VelaTealDark,
-    secondaryContainer = androidx.compose.ui.graphics.Color(0xFFCDE9E3),
-    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF06201C),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFFE9DDFF),
+    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFF23005C),
+    secondary = NavStrPurpleDark,
+    secondaryContainer = androidx.compose.ui.graphics.Color(0xFFE8DEF8),
+    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF23005C),
     tertiary = VelaAmber,
     // Attention surfaces (the faster-route offer, warn-level notices) ride tertiaryContainer.
     // Without these, Material's baseline kicked in and drew them PINK (user 2026-07-14) -
@@ -46,7 +45,7 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    // Neutral near-black surfaces under the teal accent.
+    // Neutral near-black surfaces under the purple accent.
     background = androidx.compose.ui.graphics.Color(0xFF131314),
     surface = androidx.compose.ui.graphics.Color(0xFF131314),
     surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF131314),
@@ -60,13 +59,13 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFE3E3E3),
     outline = androidx.compose.ui.graphics.Color(0xFF5F6368),
     outlineVariant = androidx.compose.ui.graphics.Color(0xFF5F6368),
-    primary = VelaTealLight,
-    onPrimary = androidx.compose.ui.graphics.Color(0xFF003730),
-    primaryContainer = androidx.compose.ui.graphics.Color(0xFF13534B),
-    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFB6E7DF),
-    secondary = VelaTeal,
-    secondaryContainer = androidx.compose.ui.graphics.Color(0xFF1F4A44),
-    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFFCDE9E3),
+    primary = NavStrPurpleLight,
+    onPrimary = androidx.compose.ui.graphics.Color(0xFF37107A),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFF5316A6),
+    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFE9DDFF),
+    secondary = NavStrPurple,
+    secondaryContainer = androidx.compose.ui.graphics.Color(0xFF4B3872),
+    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFFE8DEF8),
     tertiary = VelaAmber,
     // See LightColors: baseline tertiaryContainer is pink; keep the attention cards amber.
     tertiaryContainer = androidx.compose.ui.graphics.Color(0xFF6B4520),
@@ -133,7 +132,7 @@ fun VelaTheme(
 
 /** True only while the wallpaper's colors are really in use: the setting is on AND the phone's
  *  scheme passed the check above. Where it fell back to Vela's own scheme, a "wallpaper colored"
- *  button would come out teal. */
+ *  button would come out purple. */
 @Composable
 fun wallpaperColorsInUse(): Boolean =
-    DynamicColor.on.value && MaterialTheme.colorScheme.primary.let { it != VelaTeal && it != VelaTealLight }
+    DynamicColor.on.value && MaterialTheme.colorScheme.primary.let { it != NavStrPurple && it != NavStrPurpleLight }

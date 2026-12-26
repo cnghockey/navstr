@@ -220,12 +220,12 @@ class NavigationService : Service() {
     }
 
     /** Material You (issue #15): the notifications' accent and the arrow tile follow the system
-     *  accent when the user opted into dynamic color; Vela teal otherwise (the in-app theme). */
+     *  accent when the user opted into dynamic color; NavSTR's purple otherwise (the in-app theme). */
     private fun accent(): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && DynamicColor.isOn(this)) {
             getColor(android.R.color.system_accent1_600)
         } else {
-            NavGlyphs.TEAL
+            NavGlyphs.PURPLE
         }
 
     /** The car card: a car screen is up and no drive runs. Quiet and on its own channel, so it can
@@ -334,7 +334,7 @@ class NavigationService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val paused = navSession.state.value.paused
-        // The big left-hand arrow: the CURRENT maneuver's glyph (white on Vela teal), so the
+        // The big left-hand arrow: the CURRENT maneuver's glyph (white on purple), so the
         // notification shows WHAT to do, not just how far. Cached per type - state ticks every
         // second and re-rasterizing an identical bitmap each tick is waste.
         val maneuverType = NavNotifText.glyph(s)
@@ -352,7 +352,7 @@ class NavigationService : Service() {
             .setContentTitle(title)
             .setContentText(text)
             .setLargeIcon(largeIcon)
-            .setColor(accent) // dynamic accent when Material You is on, VelaTeal otherwise
+            .setColor(accent) // dynamic accent when Material You is on, NavStrPurple otherwise
             .setOngoing(true)
             .setOnlyAlertOnce(!alert)
             .setShowWhen(false) // the post time is noise on a continuously-updating nav card

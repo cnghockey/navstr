@@ -1,0 +1,92 @@
+"""Takes the pictures of the README on an emulator: the real app, a simulated drive, sample reports (relay.py), a sample podcast."""
+import os, re, subprocess, sys, time
+PKG, OUT = "app.vela.dev", "screens-out"
+os.makedirs(OUT, exist_ok=True)
+T0 = time.time()
+
+def adb(*a, out=False, ok=True):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=90)
+    if out: return r.stdout
+    t = (r.stdout + r.stderr).decode(errors="replace").strip()
+    if not ok or r.returncode: print("  adb", " ".join(a)[:90], "->", t[:200])
+    return t
+def sh(c, **k): return adb("shell", c, **k)
+def shot(name):
+    with open(f"{OUT}/{name}.png", "wb") as f: f.write(adb("exec-out", "screencap", "-p", out=True))
+    print(f"[{time.time()-T0:5.0f}s] {name}", flush=True)
+def dev(cmd, arg=None):
+    q = lambda s: "'" + s.replace("'", "'\\''") + "'"
+    t = sh(f"am broadcast -a app.vela.DEV -p {PKG} --es cmd {q(cmd)}" + (f" --es arg {q(arg)}" if arg else ""))
+    m = re.search(r'data="(.*)"', t, re.S)
+    print("  dev", cmd, "->", (m[1] if m else t)[:160], flush=True)
+    return m[1] if m else ""
+def nodes():
+    sh("uiautomator dump /sdcard/u.xml")
+    x = sh("cat /sdcard/u.xml")
+    return [(m[0], [int(v) for v in re.findall(r"\d+", re.search(r'bounds="([^"]*)"', m[0])[1])]) for m in re.finditer(r"<node[^>]*>", x)]
+def find(label):
+    for n, b in nodes():
+        for k in ("text", "content-desc"):
+            m = re.search(rf'\b{k}="([^"]*)"', n)
+            if m and re.fullmatch(label, m[1]): return (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+def tap(label, tries=4):
+    for _ in range(tries):
+        p = find(label)
+        if p: sh(f"input tap {p[0]} {p[1]}"); return p
+        time.sleep(2)
+    print("  not on the screen:", label, "| there is:", [re.search(r'text="([^"]*)"', n)[1] for n, _ in nodes() if 'text=""' not in n][:25])
+def prefs(name, **kv):
+    row = lambda k, v: (f'<boolean name="{k}" value="{str(v).lower()}" />' if isinstance(v, bool) else
+                        f'<int name="{k}" value="{v}" />' if isinstance(v, int) else f'<string name="{k}">{v}</string>')
+    xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n" + "\n".join(row(k, v) for k, v in kv.items()) + "\n</map>\n"
+    open("p.xml", "w").write(xml)
+    d = f"/data/data/{PKG}/shared_prefs"
+    adb("push", "p.xml", f"/data/local/tmp/{name}.xml")
+    sh(f"mkdir -p {d}; cp /data/local/tmp/{name}.xml {d}/{name}.xml; u=$(stat -c %u /data/data/{PKG}); chown -R $u:$u {d}; chmod 771 {d}; chmod 660 {d}/{name}.xml; restorecon -R {d}")
+def start(wait=12):
+    sh(f"am start -n {PKG}/app.vela.MainActivity"); time.sleep(wait)
+def stop(): sh(f"am force-stop {PKG}"); time.sleep(1)
+
+adb("root"); adb("wait-for-device"); time.sleep(3)
+adb("reverse", "tcp:7777", "tcp:7777")
+for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
+sh(f"cmd notification allow_listener {PKG}/app.vela.media.MediaListener")
+sh("settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night no")
+for c in ("enter", "clock -e hhmm 0921", "network -e wifi show -e level 4", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
+    sh(f"am broadcast -a com.android.systemui.demo -e command {c}")
+sh("setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoClock 561")
+
+STEPS = dict(welcome_done=True, location_prompt_done=True, notif_prompt_done=True, voice_prompt_done=True, donate_prompt_done=True, car_prompt_done=True, drive_extras_2_done=True)
+SET = dict(road_reports_on=True, media_controls=True, demo_drive=True, self_update_check=False)
+part = os.environ.get("PART", "all")
+
+if part in ("all", "tor"):
+    prefs("vela_onboarding", **STEPS); prefs("vela_settings", **SET)
+    start(15); shot("tor-question"); stop()
+
+SET.update(google_via_tor=False, road_zap_sats=21, road_zap_wallet_label="relay.example", road_zap_payer=True)
+prefs("vela_onboarding", **STEPS); prefs("vela_settings", **SET)
+
+if part in ("all", "settings"):
+    start(15); shot("map")
+    dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("map-davis")
+    if tap("Settings"):
+        time.sleep(3); shot("settings")
+        if tap("Road reports and zaps"): time.sleep(2); shot("settings-reports"); sh("input keyevent 4"); time.sleep(2)
+        sh("input swipe 540 1900 540 500 300"); time.sleep(2); sh("input swipe 540 1900 540 500 300"); time.sleep(2)
+        if tap("About"): time.sleep(3); shot("settings-about"); sh("input swipe 540 1900 540 600 400"); time.sleep(2); shot("settings-about-2")
+    stop()
+
+if part in ("all", "drive"):
+    sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
+    start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
+    dev("route", "38.5816,-121.4944"); time.sleep(20); shot("route")
+    dev("start"); time.sleep(8); shot("drive-000")
+    print("  labels:", [re.search(r'(?:text|content-desc)="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', n)][:60])
+    grid = False
+    for i in range(1, int(os.environ.get("SHOTS", "90"))):
+        time.sleep(2); shot(f"drive-{i:03d}")
+        if i == 6 and tap("Report", tries=2):
+            time.sleep(2); shot("report-grid"); sh("input keyevent 4"); grid = True
+    dev("state"); dev("end")
+open(f"{OUT}/logcat.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"Vela|AndroidRuntime|FATAL", l))[-400000:])

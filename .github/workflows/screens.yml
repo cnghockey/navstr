@@ -1,0 +1,130 @@
+name: Pictures for the README
+
+# Runs the real app on an emulator, on a simulated drive in California, and keeps the pictures as an artifact. The road reports are
+# samples from a relay on the same machine (scripts/screens/relay.py): the app is built to ask that relay only, so nothing is sent to
+# or read from a public one. The podcast that plays is a sample too. It publishes nothing.
+#
+# Push to the `screens` branch to run it. scripts/screens/apk-run.txt can name an earlier run, whose APK is then used again.
+
+on:
+  push:
+    branches: [screens]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: screens
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      run: ${{ steps.old.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - id: old
+        run: echo "run=$(cat scripts/screens/apk-run.txt 2>/dev/null | tr -dc 0-9)" >> "$GITHUB_OUTPUT"
+
+      - if: steps.old.outputs.run == ''
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - if: steps.old.outputs.run == ''
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+
+      - if: steps.old.outputs.run == ''
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+
+      - name: Fetch the runtimes the build needs
+        if: steps.old.outputs.run == ''
+        run: |
+          mkdir -p core/libs app/libs
+          base=https://github.com/PimpinPumpkin/Vela/releases/download
+          for f in osmand-java.jar osmand-shared-jvm.jar gnu-trove-osmand.jar kxml2-vela.jar; do curl -fsSL -o "core/libs/$f" "$base/obf-runtime/$f"; done
+          curl -fsSL -o app/libs/sherpa-onnx-1.13.3.aar "$base/tts-runtime/sherpa-onnx-1.13.3.aar"
+          v=$(sed -n 's/^vela.cronetVersion=//p' gradle.properties)
+          curl -fsSL -o "app/libs/cronet-$v.aar" "$base/cronet-runtime/cronet-$v.aar"
+
+      - name: Ask the relay on this machine, and no other
+        if: steps.old.outputs.run == ''
+        run: |
+          f=core/src/main/java/app/vela/core/nostr/NostrRelays.kt
+          sed -i -E 's#listOf\("wss://[^)]*\)#listOf("ws://127.0.0.1:7777")#; s#DEFAULT \+ "wss://[^"]*"#DEFAULT#' $f
+          ! grep -n '"wss://' $f
+          grep -n 'val DEFAULT\|val PROFILE' $f
+
+      - name: Build the app
+        if: steps.old.outputs.run == ''
+        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520280 -PappVersionName=0.5.50028 --no-daemon
+
+      - if: steps.old.outputs.run == ''
+        run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
+
+      - if: steps.old.outputs.run == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: navstr-x86_64.apk
+          retention-days: 5
+
+  shoot:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tor, settings, drive]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: The app of this run, or of the run in apk-run.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ needs.build.outputs.run || github.run_id }}" -n app -R "${{ github.repository }}"
+
+      - name: The sample podcast and the sample reports
+        run: |
+          bash scripts/screens/podcast/build.sh
+          pip install -q websockets coincurve
+          (cd /tmp && nohup python3 "$GITHUB_WORKSPACE/scripts/screens/relay.py" > "$GITHUB_WORKSPACE/relay.txt" 2>&1 &)
+          sleep 6; cat relay.txt
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Take the pictures
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          PART: ${{ matrix.part }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 scripts/screens/shoot.py navstr-x86_64.apk podcast.apk
+
+      - if: always()
+        run: mkdir -p screens-out && cp relay.txt screens-out/ || true
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-${{ matrix.part }}
+          path: screens-out/
+          retention-days: 5

@@ -117,10 +117,10 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 scripts/screens/shoot.py navstr-x86_64.apk podcast.apk
+          script: bash -c "set -o pipefail; python3 -u scripts/screens/shoot.py navstr-x86_64.apk podcast.apk 2>&1 | tee shoot.txt"
 
       - if: always()
-        run: mkdir -p screens-out && cp relay.txt screens-out/ || true
+        run: mkdir -p screens-out && cp relay.txt shoot.txt screens-out/ || true
 
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

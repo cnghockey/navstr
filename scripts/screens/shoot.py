@@ -46,13 +46,16 @@ def prefs(name, **kv):
 def start(wait=12):
     sh(f"am start -n {PKG}/app.vela.MainActivity"); time.sleep(wait)
 def stop(): sh(f"am force-stop {PKG}"); time.sleep(1)
+def setup(**kv):
+    """The first-start answers and the settings, written while no process of the app can hold the old ones."""
+    stop(); prefs("vela_onboarding", **STEPS); prefs("vela_settings", **kv)
+    sh(f"cmd notification allow_listener {PKG}/app.vela.media.MediaListener")
 
 adb("root"); adb("wait-for-device"); time.sleep(3)
 adb("reverse", "tcp:7777", "tcp:7777")
 for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
-sh(f"cmd notification allow_listener {PKG}/app.vela.media.MediaListener")
-sh("settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night no")
-for c in ("enter", "clock -e hhmm 0921", "network -e wifi show -e level 4", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
+sh("settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night no")
+for c in ("enter", "clock -e hhmm 0921", "network -e wifi show -e level 4 -e fully true", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
     sh(f"am broadcast -a com.android.systemui.demo -e command {c}")
 sh("setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoClock 561")
 
@@ -61,14 +64,12 @@ SET = dict(road_reports_on=True, media_controls=True, demo_drive=True, self_upda
 part = os.environ.get("PART", "all")
 
 if part in ("all", "tor"):
-    prefs("vela_onboarding", **STEPS); prefs("vela_settings", **SET)
-    start(15); shot("tor-question"); stop()
+    setup(**SET); start(15); shot("tor-question")
 
 SET.update(google_via_tor=False, road_zap_sats=21, road_zap_wallet_label="relay.example", road_zap_payer=True)
-prefs("vela_onboarding", **STEPS); prefs("vela_settings", **SET)
 
 if part in ("all", "settings"):
-    start(15); shot("map")
+    setup(**SET); start(15); shot("map")
     dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("map-davis")
     if tap("Settings"):
         time.sleep(3); shot("settings")
@@ -78,6 +79,7 @@ if part in ("all", "settings"):
     stop()
 
 if part in ("all", "drive"):
+    setup(**SET)
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
     dev("route", "38.5816,-121.4944"); time.sleep(20); shot("route")

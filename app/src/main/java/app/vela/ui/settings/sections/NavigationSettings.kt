@@ -52,7 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape as DpadShape
  *  history moved to Saved places and the demo modes to Diagnostics (2026-09-17). */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
+internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenReports: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("vela_settings", android.content.Context.MODE_PRIVATE) }
     SettingsScaffold(stringResource(R.string.settings_navigation), onBack) { topRow ->
@@ -686,7 +686,7 @@ internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
             )
             if (app.vela.ui.RoadReport.on.value) {
                 GroupDivider()
-                RoadZapRows(vm)
+                PageRow(stringResource(R.string.settings_reports), stringResource(R.string.settings_reports_zaps_sub), onOpenReports)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -888,7 +888,7 @@ private const val NEW_YORK_FORM = "https://docs.google.com/forms/d/e/1FAIpQLScnY
 
 /** Road-report zaps: what a tap on Still there sends, and the wallet that pays it. */
 @Composable
-private fun RoadZapRows(vm: MapViewModel) {
+internal fun RoadZapRows(vm: MapViewModel) {
     val context = LocalContext.current
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(stringResource(R.string.settings_road_zap), style = MaterialTheme.typography.bodyLarge)

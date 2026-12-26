@@ -812,7 +812,7 @@ class MapViewModel @Inject constructor(
                     app.vela.ui.map.MapPerf.reset(); _state.first { it.navigating }
                     // The drive's first note: what it ran on. No account, no place.
                     app.vela.diag.TripNote.add(
-                        "build: Vela ${app.vela.BuildConfig.VERSION_NAME} (${app.vela.BuildConfig.VERSION_CODE}), Android ${android.os.Build.VERSION.RELEASE}, " +
+                        "build: NavSTR ${app.vela.BuildConfig.VERSION_NAME} (${app.vela.BuildConfig.VERSION_CODE}), Android ${android.os.Build.VERSION.RELEASE}, " +
                             "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, voice ${_state.value.selectedEngine?.packageName ?: "system"}, " +
                             "places ${app.vela.ui.MapPoiPrefs.effectiveSource}, icon ${app.vela.ui.PuckStyle.key()}",
                     )
@@ -2143,22 +2143,22 @@ class MapViewModel @Inject constructor(
         val now = System.currentTimeMillis()
         if (now - prefs.getLong("last_update_check_ms", 0L) < 20 * 60 * 60_000L) return
         prefs.edit().putLong("last_update_check_ms", now).apply()
-        val channel = app.vela.update.SelfUpdater.channel(prefs)
         viewModelScope.launch {
-            val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, channel) ?: return@launch
+            val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, app.vela.update.SelfUpdater.CHANNEL)
+            if (selfUpdater.lastFailed) prefs.edit().remove("last_update_check_ms").apply() // ask again at the next launch
+            if (info == null) return@launch
             if (info.versionCode <= prefs.getInt("update_dismissed_code", 0)) return@launch
             _state.update { it.copy(updateInfo = info) }
         }
     }
 
     /** Settings "Check for updates" button — unthrottled, reports back via [onResult]
-     *  (true = an update was found and the card is up; false = already current / check failed). */
-    fun checkForUpdateNow(onResult: (Boolean) -> Unit) {
-        val channel = app.vela.update.SelfUpdater.channel(settingsPrefs)
+     *  (true = an update was found and the card is up; false = already current; null = no answer). */
+    fun checkForUpdateNow(onResult: (Boolean?) -> Unit) {
         viewModelScope.launch {
-            val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, channel)
+            val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, app.vela.update.SelfUpdater.CHANNEL)
             if (info != null) _state.update { it.copy(updateInfo = info) }
-            onResult(info != null)
+            onResult(if (info == null && selfUpdater.lastFailed) null else info != null)
         }
     }
 

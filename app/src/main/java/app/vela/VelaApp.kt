@@ -106,10 +106,8 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
             app.vela.core.config.VelaLinks.FLOCK_MANIFEST to BuildConfig.FLOCK_MANIFEST_URL,
             app.vela.core.config.VelaLinks.ROAD_FEATURES_MANIFEST to BuildConfig.ROAD_FEATURES_MANIFEST_URL,
             app.vela.core.config.VelaLinks.MAP_FONTS to BuildConfig.MAP_FONTS_URL,
-            app.vela.core.config.VelaLinks.API to ownReleases,
-            app.vela.core.config.VelaLinks.API_NIGHTLY to ownReleases,
-            app.vela.core.config.VelaLinks.API_CANARY to ownReleases,
         ).filterValues { it.isNotBlank() }
+        app.vela.core.config.VelaLinks.own = app.vela.ui.NavStr.links(ownReleases)
         // Device memory class first: the Coil cap and the eager-warm decisions read it.
         app.vela.ui.MemoryPressure.init(this)
         app.vela.ui.SpeechPreload.init(this) // after MemoryPressure: its default reads the RAM tier

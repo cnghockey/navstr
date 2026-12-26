@@ -95,6 +95,7 @@ internal fun SettingsHub(
             SettingsSection.DIAGNOSTICS to stringResource(R.string.settings_diagnostics),
             SettingsSection.BACKUP to stringResource(R.string.settings_backup_title),
             SettingsSection.ABOUT to stringResource(R.string.settings_about),
+            SettingsSection.ROAD_REPORTS to stringResource(R.string.settings_reports),
         )
         if (searchQuery.isNotBlank()) {
             val matches = settingsSearchIndex(app.vela.car.CarReadiness.enabled)
@@ -140,6 +141,30 @@ internal fun SettingsHub(
             if (section == returnTo && LocalSettingsPageActive.current) m = m.dpadAutoFocus(returnFocus)
             return m
         }
+        // A newer version comes first, one tap from its button at the top of About.
+        state.updateInfo?.let { u ->
+            HubRow(
+                icon = SymOutlined.NewReleases,
+                title = stringResource(R.string.update_available_title, u.versionName),
+                subtitle = state.updateDownloadPct?.let { stringResource(R.string.update_downloading, it) } ?: stringResource(R.string.settings_hub_update_sub),
+                onClick = { onOpen(SettingsSection.ABOUT, null) },
+            )
+        }
+        // What NavSTR is for leads the list: what Google gets, and the reports between drivers.
+        HubRow(
+            icon = SymOutlined.Shield,
+            title = stringResource(R.string.settings_privacy),
+            subtitle = stringResource(R.string.settings_hub_privacy_sub),
+            modifier = rowModifier(SettingsSection.PRIVACY, first = false),
+            onClick = { onOpen(SettingsSection.PRIVACY, null) },
+        )
+        HubRow(
+            icon = SymOutlined.Warning,
+            title = stringResource(R.string.settings_reports),
+            subtitle = stringResource(R.string.settings_hub_reports_sub),
+            modifier = rowModifier(SettingsSection.ROAD_REPORTS, first = false),
+            onClick = { onOpen(SettingsSection.ROAD_REPORTS, null) },
+        )
         HubRow(
             icon = SymOutlined.Palette,
             title = stringResource(R.string.settings_appearance),
@@ -207,13 +232,6 @@ internal fun SettingsHub(
             subtitle = stringResource(R.string.settings_hub_offline_sub),
             modifier = rowModifier(SettingsSection.OFFLINE, first = false),
             onClick = { onOpen(SettingsSection.OFFLINE, null) },
-        )
-        HubRow(
-            icon = SymOutlined.Shield,
-            title = stringResource(R.string.settings_privacy),
-            subtitle = stringResource(R.string.settings_hub_privacy_sub),
-            modifier = rowModifier(SettingsSection.PRIVACY, first = false),
-            onClick = { onOpen(SettingsSection.PRIVACY, null) },
         )
         HubRow(
             icon = SymOutlined.Speed,
@@ -516,11 +534,16 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_places_source to SettingsSection.PLACES,
     R.string.settings_cameras_group to SettingsSection.NAVIGATION,
     R.string.voice_capture_examples_title to SettingsSection.SEARCH,
+    // Road reports and zaps
+    R.string.settings_road_reports to SettingsSection.ROAD_REPORTS,
+    R.string.settings_road_zap to SettingsSection.ROAD_REPORTS,
+    R.string.zap_wallet to SettingsSection.ROAD_REPORTS,
+    R.string.settings_road_receive to SettingsSection.ROAD_REPORTS,
     // About
     R.string.settings_support to SettingsSection.ABOUT,
+    R.string.settings_built_on to SettingsSection.ABOUT,
     R.string.settings_version to SettingsSection.ABOUT,
     R.string.settings_update_auto to SettingsSection.ABOUT,
-    R.string.settings_update_channel to SettingsSection.ABOUT,
     R.string.settings_update_check_now to SettingsSection.ABOUT,
     R.string.keep_updating_title to SettingsSection.ABOUT,
 )

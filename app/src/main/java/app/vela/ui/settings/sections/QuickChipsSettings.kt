@@ -44,8 +44,12 @@ import app.vela.ui.settings.settingsAnchor
 
 /** The row on the Search page that opens [QuickChipsSettingsScreen]. */
 @Composable
-internal fun QuickChipsRow(onOpen: () -> Unit) {
-    val label = stringResource(R.string.settings_quick_chips)
+internal fun QuickChipsRow(onOpen: () -> Unit) =
+    PageRow(stringResource(R.string.settings_quick_chips), stringResource(R.string.settings_quick_chips_sub), onOpen)
+
+/** A row on one Settings page that opens another. */
+@Composable
+internal fun PageRow(label: String, sub: String, onOpen: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().settingsAnchor(label).dpadHighlight(DpadShape(10.dp)).dpadClickable(onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -54,7 +58,7 @@ internal fun QuickChipsRow(onOpen: () -> Unit) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(R.string.settings_quick_chips_sub),
+                sub,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),

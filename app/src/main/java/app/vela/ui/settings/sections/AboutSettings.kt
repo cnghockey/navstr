@@ -35,8 +35,6 @@ import app.vela.ui.Onboarding
 import app.vela.ui.map.MapViewModel
 import app.vela.ui.settings.GroupDivider
 import app.vela.ui.settings.Hint
-import app.vela.ui.settings.PageIntro
-import app.vela.ui.settings.SelectableRow
 import app.vela.ui.settings.SettingsGroup
 import app.vela.ui.settings.SettingsScaffold
 import app.vela.ui.settings.ToggleRow
@@ -44,7 +42,7 @@ import app.vela.ui.settings.settingsAnchor
 import app.vela.ui.dpadHighlight
 import app.vela.ui.dpadRowSibling
 
-/** About sub-screen: the project blurb, support/donate, version + the in-app updater. */
+/** About sub-screen: the version and the in-app updater first, then NavSTR's page and tips, then what it is built on. */
 @Composable
 internal fun AboutSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -52,52 +50,143 @@ internal fun AboutSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
     val prefs = remember { context.getSharedPreferences("vela_settings", android.content.Context.MODE_PRIVATE) }
     SettingsScaffold(stringResource(R.string.settings_about), onBack) { topRow ->
         Spacer(Modifier.height(4.dp))
-        PageIntro(stringResource(R.string.settings_about_hint))
-        Spacer(Modifier.height(8.dp))
-        SettingsGroup(title = stringResource(R.string.settings_support)) {
-        androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp)) {
-        Hint(stringResource(R.string.settings_support_hint))
-        Spacer(Modifier.height(4.dp))
-        FilledTonalButton(
-            // The top focusable control: Back routes its DOWN here, UP from here goes back to Back.
-            modifier = topRow.dpadHighlight(androidx.compose.foundation.shape.CircleShape),
-            onClick = {
-Onboarding.openDonate(context)
-            },
-        ) {
-            Icon(Sym.Favorite, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-            Text(stringResource(R.string.settings_support_button))
+        // First on the page: which version this is, and the way to a newer one.
+        SettingsGroup(title = stringResource(R.string.settings_version)) {
+        // Tap to copy - bug reports need the exact version, and typing it from the screen
+        // is error-prone (issue #58's one keeper suggestion).
+        val versionLine = stringResource(R.string.settings_version_line, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        val versionCopied = stringResource(R.string.settings_version_copied)
+        // The top focusable control: Back routes its DOWN here, UP from here goes back to Back.
+        CopyLine(versionLine, versionCopied, topRow)
+        var updateStatus by remember { mutableStateOf<String?>(null) }
+        val checkingText = stringResource(R.string.settings_update_checking)
+        val noneText = stringResource(R.string.settings_update_none)
+        val failedText = stringResource(R.string.settings_update_failed)
+        // Found update: a full inline offer, right here. The map card said "go back to the
+        // map to install" from Settings, which was a pointless round trip - same state, same
+        // download call as the card, so the two surfaces stay in sync (start it here, the
+        // card shows the same progress, and vice versa).
+        state.updateInfo?.let { u ->
+            Text(
+                stringResource(R.string.update_available_title, u.versionName),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            state.updateDownloadPct?.let { pct ->
+                Text(stringResource(R.string.update_downloading, pct), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp))
+                Spacer(Modifier.height(6.dp))
+                // 16 dp like every row in this group: the bar used to run past them (user 2026-09-18).
+                app.vela.ui.VelaProgressBar(pct / 100f, Modifier.padding(horizontal = 16.dp))
+                TextButton(
+                    onClick = { vm.cancelUpdateDownload() },
+                    modifier = Modifier.padding(horizontal = 8.dp).dpadHighlight(androidx.compose.foundation.shape.CircleShape),
+                ) { Text(stringResource(R.string.settings_cancel)) }
+                Spacer(Modifier.height(8.dp))
+            } ?: run {
+                val updFocus = remember { List(2) { FocusRequester() } }
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    // D-pad (issue #65): these were plain Material buttons with no visible focus ring,
+                    // so a keypad user couldn't SEE the update button highlighted. dpadHighlight gives
+                    // them the fork's focus ring, like the map UpdateCard already has. The ring shape
+                    // MUST match each button's OWN shape - CircleShape drew a circle over a pill (tester
+                    // report), so pass the matching ButtonDefaults shape per button type.
+                    DpadRingBox(androidx.compose.material3.ButtonDefaults.shape) {
+                        Button(modifier = Modifier.dpadRowSibling(updFocus, 0), onClick = { vm.downloadUpdate() }) { Text(stringResource(R.string.update_install)) }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    DpadRingBox(androidx.compose.material3.ButtonDefaults.textShape) {
+                        TextButton(modifier = Modifier.dpadRowSibling(updFocus, 1), onClick = { vm.dismissUpdate(); updateStatus = null }) { Text(stringResource(R.string.update_later)) }
+                    }
+                }
+            }
+        } ?: DpadRingBox(androidx.compose.material3.ButtonDefaults.filledTonalShape, Modifier.padding(horizontal = 16.dp)) {
+            FilledTonalButton(
+                onClick = {
+                    updateStatus = checkingText
+                    vm.checkForUpdateNow { found -> updateStatus = when (found) { true -> null; false -> noneText; null -> failedText } }
+                },
+            ) { Text(stringResource(R.string.settings_update_check_now)) }
         }
-        }
+        updateStatus?.let { Hint(it) }
+        Spacer(Modifier.height(10.dp))
+        GroupDivider()
+        // The release notes of this build, on demand (they also show once after an update).
+        Text(
+            stringResource(R.string.settings_whatsnew),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .dpadHighlight()
+                .clickable { app.vela.ui.WhatsNew.show(context, force = true) }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        Hint(stringResource(R.string.settings_whatsnew_hint))
+        ToggleRow(
+            label = stringResource(R.string.whatsnew_show_after_updates),
+            checked = app.vela.ui.WhatsNew.enabled.value,
+            onCheckedChange = { app.vela.ui.WhatsNew.setEnabled(context, it) },
+        )
+        GroupDivider()
+        // Self-updater: a launch check (throttled to ~daily) plus a manual check here.
+        // The system installer does the install either way.
+        var selfUpdate by remember { mutableStateOf(prefs.getBoolean("self_update_check", true)) }
+        ToggleRow(
+            label = stringResource(R.string.settings_update_auto),
+            checked = selfUpdate,
+            onCheckedChange = { selfUpdate = it; prefs.edit().putBoolean("self_update_check", it).apply() },
+            hint = stringResource(R.string.settings_update_auto_hint),
+        )
+        GroupDivider()
+        // Who Android says installed this build. Android Auto only lists a navigation app whose
+        // install source is Play, which King Installer and AAEnabler set on purpose, and a
+        // self-update quietly resets; this row says whether that setup is still in place, so it
+        // can be checked BEFORE an update and after one (user 2026-09-22, ahead of a GrapheneOS
+        // install).
+        val installer = remember { app.vela.update.InstallSource.installingPackage(context) }
+        // Who STARTED the install is its own record, and the one newer Android Auto reads; shown
+        // when it differs, so a setup that set only one of the two can be seen for what it is.
+        val initiator = remember { app.vela.update.InstallSource.initiatingPackage(context) }
+        val installerLine = when {
+            app.vela.update.InstallSource.setForCar(context) -> stringResource(R.string.settings_installer_play, installer ?: initiator ?: "")
+            installer.isNullOrBlank() -> stringResource(R.string.settings_installer_none)
+            else -> stringResource(R.string.settings_installer_other, installer)
+        } + if (!initiator.isNullOrBlank() && initiator != installer) " " + stringResource(R.string.settings_installer_started_by, initiator) else ""
+        Text(
+            installerLine,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        GroupDivider()
+        KeepUpdatingRow()
         }
 
         Spacer(Modifier.height(8.dp))
-        // The project itself (issue #739): people go back and forth between the app and GitHub.
-        SettingsGroup(title = stringResource(R.string.settings_project)) {
-        androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 16.dp)) {
-        Hint(stringResource(R.string.settings_project_hint))
-        Spacer(Modifier.height(4.dp))
-        // Two doors, each its own link, so either host can move without the other going dark.
-        val projFocus = remember { List(2) { FocusRequester() } }
         fun open(url: String) = runCatching {
             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
         }
-        Row {
-            DpadRingBox(androidx.compose.material3.ButtonDefaults.filledTonalShape) {
-                FilledTonalButton(
-                    modifier = Modifier.dpadRowSibling(projFocus, 0),
-                    onClick = { open(app.vela.core.config.VelaLinks.site()) },
-                ) { Text(stringResource(R.string.settings_project_site_button)) }
-            }
-            Spacer(Modifier.width(8.dp))
-            DpadRingBox(androidx.compose.material3.ButtonDefaults.filledTonalShape) {
-                FilledTonalButton(
-                    modifier = Modifier.dpadRowSibling(projFocus, 1),
-                    onClick = { open(app.vela.core.config.VelaLinks.repo()) },
-                ) { Text(stringResource(R.string.settings_project_github_button)) }
-            }
+        // The project itself (issue #739): people go back and forth between the app and GitHub.
+        SettingsGroup(title = stringResource(R.string.app_name)) {
+            Hint(stringResource(R.string.settings_navstr_hint))
+            LinkButton(stringResource(R.string.settings_project_github_button)) { open(app.vela.core.config.VelaLinks.repo()) }
+            LinkButton(stringResource(R.string.settings_navstr_report)) { open(app.vela.ui.NavStr.NEW_ISSUE) }
         }
+
+        Spacer(Modifier.height(8.dp))
+        SettingsGroup(title = stringResource(R.string.settings_support)) {
+            Hint(stringResource(R.string.settings_support_hint))
+            LinkButton(stringResource(R.string.settings_support_button), Sym.Favorite) { Onboarding.openDonate(context) }
+            CopyLine(app.vela.ui.NavStr.TIP_ADDRESS, stringResource(R.string.settings_support_copied))
         }
+
+        Spacer(Modifier.height(8.dp))
+        // The app NavSTR is made from, with its own site and its own author to thank.
+        SettingsGroup(title = stringResource(R.string.settings_built_on)) {
+            Hint(stringResource(R.string.settings_about_hint))
+            LinkButton(stringResource(R.string.settings_built_on_site)) { open(app.vela.core.config.VelaLinks.site()) }
+            LinkButton(stringResource(R.string.settings_built_on_thank), Sym.Favorite) {
+                open(app.vela.core.config.VelaLinks.default(app.vela.core.config.VelaLinks.DONATE))
+            }
         }
 
         Spacer(Modifier.height(8.dp))
@@ -151,155 +240,40 @@ Onboarding.openDonate(context)
         }
         }
 
-        Spacer(Modifier.height(8.dp))
-        SettingsGroup(title = stringResource(R.string.settings_version)) {
-        // Tap to copy - bug reports need the exact version, and typing it from the screen
-        // is error-prone (issue #58's one keeper suggestion).
-        val versionLine = stringResource(R.string.settings_version_line, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-        val versionCopied = stringResource(R.string.settings_version_copied)
-        val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-        Text(
-            versionLine,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier
-                .dpadHighlight()
-                .clickable {
-                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(versionLine))
-                    android.widget.Toast.makeText(context, versionCopied, android.widget.Toast.LENGTH_SHORT).show()
-                }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        )
-        GroupDivider()
-        // Who Android says installed this build. Android Auto only lists a navigation app whose
-        // install source is Play, which King Installer and AAEnabler set on purpose, and a
-        // self-update quietly resets; this row says whether that setup is still in place, so it
-        // can be checked BEFORE an update and after one (user 2026-09-22, ahead of a GrapheneOS
-        // install).
-        val installer = remember { app.vela.update.InstallSource.installingPackage(context) }
-        // Who STARTED the install is its own record, and the one newer Android Auto reads; shown
-        // when it differs, so a setup that set only one of the two can be seen for what it is.
-        val initiator = remember { app.vela.update.InstallSource.initiatingPackage(context) }
-        val installerLine = when {
-            app.vela.update.InstallSource.setForCar(context) -> stringResource(R.string.settings_installer_play, installer ?: initiator ?: "")
-            installer.isNullOrBlank() -> stringResource(R.string.settings_installer_none)
-            else -> stringResource(R.string.settings_installer_other, installer)
-        } + if (!initiator.isNullOrBlank() && initiator != installer) " " + stringResource(R.string.settings_installer_started_by, initiator) else ""
-        Text(
-            installerLine,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        GroupDivider()
-        // The release notes of this build, on demand (they also show once after an update).
-        Text(
-            stringResource(R.string.settings_whatsnew),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier
-                .dpadHighlight()
-                .clickable { app.vela.ui.WhatsNew.show(context, force = true) }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        )
-        Hint(stringResource(R.string.settings_whatsnew_hint))
-        ToggleRow(
-            label = stringResource(R.string.whatsnew_show_after_updates),
-            checked = app.vela.ui.WhatsNew.enabled.value,
-            onCheckedChange = { app.vela.ui.WhatsNew.setEnabled(context, it) },
-        )
-        GroupDivider()
-        // Self-updater: a launch check (throttled to ~daily) plus a manual check here.
-        // The system installer does the install either way.
-        var selfUpdate by remember { mutableStateOf(prefs.getBoolean("self_update_check", true)) }
-        ToggleRow(
-            label = stringResource(R.string.settings_update_auto),
-            checked = selfUpdate,
-            onCheckedChange = { selfUpdate = it; prefs.edit().putBoolean("self_update_check", it).apply() },
-            hint = stringResource(R.string.settings_update_auto_hint),
-        )
-        GroupDivider()
-        // Update channel: stable (weekly), nightly (daily prereleases), canary (the rolling
-        // development build, replaced on every push to the canary branch). Seeded from the old
-        // nightly boolean so existing nightly users stay on nightly.
-        var channel by remember { mutableStateOf(app.vela.update.SelfUpdater.channel(prefs)) }
-        Text(
-            stringResource(R.string.settings_update_channel),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-        )
-        listOf(
-            app.vela.update.SelfUpdater.CHANNEL_STABLE to stringResource(R.string.settings_update_channel_stable),
-            app.vela.update.SelfUpdater.CHANNEL_NIGHTLY to stringResource(R.string.settings_update_channel_nightly),
-            app.vela.update.SelfUpdater.CHANNEL_CANARY to stringResource(R.string.settings_update_channel_canary),
-        ).forEach { (id, label) ->
-            SelectableRow(
-                label = label,
-                selected = channel == id,
-                onClick = { channel = id; prefs.edit().putString("update_channel", id).apply() },
-            )
-        }
-        Hint(stringResource(R.string.settings_update_channel_hint))
-        GroupDivider()
-        // A clear gap between the hint paragraph and the button (they read as one clump otherwise).
-        Spacer(Modifier.height(14.dp))
-        var updateStatus by remember { mutableStateOf<String?>(null) }
-        val checkingText = stringResource(R.string.settings_update_checking)
-        val noneText = stringResource(R.string.settings_update_none)
-        // Found update: a full inline offer, right here. The map card said "go back to the
-        // map to install" from Settings, which was a pointless round trip - same state, same
-        // download call as the card, so the two surfaces stay in sync (start it here, the
-        // card shows the same progress, and vice versa).
-        state.updateInfo?.let { u ->
-            Text(
-                stringResource(R.string.update_available_title, u.versionName),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-            state.updateDownloadPct?.let { pct ->
-                Text(stringResource(R.string.update_downloading, pct), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp))
-                Spacer(Modifier.height(6.dp))
-                // 16 dp like every row in this group: the bar used to run past them (user 2026-09-18).
-                app.vela.ui.VelaProgressBar(pct / 100f, Modifier.padding(horizontal = 16.dp))
-                TextButton(
-                    onClick = { vm.cancelUpdateDownload() },
-                    modifier = Modifier.padding(horizontal = 8.dp).dpadHighlight(androidx.compose.foundation.shape.CircleShape),
-                ) { Text(stringResource(R.string.settings_cancel)) }
-                Spacer(Modifier.height(8.dp))
-            } ?: run {
-                val updFocus = remember { List(2) { FocusRequester() } }
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    // D-pad (issue #65): these were plain Material buttons with no visible focus ring,
-                    // so a keypad user couldn't SEE the update button highlighted. dpadHighlight gives
-                    // them the fork's focus ring, like the map UpdateCard already has. The ring shape
-                    // MUST match each button's OWN shape - CircleShape drew a circle over a pill (tester
-                    // report), so pass the matching ButtonDefaults shape per button type.
-                    DpadRingBox(androidx.compose.material3.ButtonDefaults.shape) {
-                        Button(modifier = Modifier.dpadRowSibling(updFocus, 0), onClick = { vm.downloadUpdate() }) { Text(stringResource(R.string.update_install)) }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    DpadRingBox(androidx.compose.material3.ButtonDefaults.textShape) {
-                        TextButton(modifier = Modifier.dpadRowSibling(updFocus, 1), onClick = { vm.dismissUpdate(); updateStatus = null }) { Text(stringResource(R.string.update_later)) }
-                    }
-                }
-            }
-        } ?: DpadRingBox(androidx.compose.material3.ButtonDefaults.filledTonalShape, Modifier.padding(horizontal = 16.dp)) {
-            FilledTonalButton(
-                onClick = {
-                    updateStatus = checkingText
-                    vm.checkForUpdateNow { found -> updateStatus = if (found) null else noneText }
-                },
-            ) { Text(stringResource(R.string.settings_update_check_now)) }
-        }
-        updateStatus?.let { Hint(it) }
-        Spacer(Modifier.height(10.dp))
-        GroupDivider()
-        KeepUpdatingRow()
-        }
         // Breathing room under the last control so the button doesn't sit right on the
         // gesture bar at the end of the scroll.
         Spacer(Modifier.height(56.dp))
     }
+}
+
+/** A button on a line of its own that opens something outside the app. */
+@Composable
+private fun LinkButton(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+    DpadRingBox(androidx.compose.material3.ButtonDefaults.filledTonalShape, Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
+        FilledTonalButton(onClick = onClick) {
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+            Text(label)
+        }
+    }
+}
+
+/** A line that a tap copies, and says so. */
+@Composable
+private fun CopyLine(text: String, copied: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = modifier
+            .fillMaxWidth()
+            .dpadHighlight()
+            .clickable {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
+                android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    )
 }
 
 /**

@@ -61,11 +61,14 @@ class SelfUpdater @Inject constructor(
         const val CHANNEL_NIGHTLY = "nightly"
         const val CHANNEL_CANARY = "canary"
 
-        /** The picked update channel, migrating the old boolean nightly toggle in place. */
-        fun channel(prefs: android.content.SharedPreferences): String =
-            prefs.getString("update_channel", null)
-                ?: if (prefs.getBoolean("update_nightly", false)) CHANNEL_NIGHTLY else CHANNEL_STABLE
+        /** NavSTR has one channel. A phone that ran the base app can still hold its nightly or canary choice, which nothing here
+         *  can change back, so it is not read. */
+        const val CHANNEL = CHANNEL_STABLE
     }
+
+    /** The last [check] got no answer: null then says nothing about a newer release. */
+    @Volatile var lastFailed = false
+        private set
 
     /** Newest release on [channel] if it's newer than this build, else null. Null on any error
      *  too (the check is best-effort; a launch must never block or complain about it).
@@ -91,7 +94,7 @@ class SelfUpdater @Inject constructor(
                             " requests=$requests bytes=$bytes in ${System.currentTimeMillis() - started} ms",
                     )
                 }
-        }.onFailure { android.util.Log.w("VelaUpdate", "check failed: $it") }.getOrNull()
+        }.onFailure { android.util.Log.w("VelaUpdate", "check failed: $it") }.also { lastFailed = it.isFailure }.getOrNull()
     }
 
     /**

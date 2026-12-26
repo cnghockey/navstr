@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_about_hint">NavSTR est fait à partir de Vela Maps de PimpinPumpkin, d\'où viennent aussi ses fichiers de cartes et ses voix. Les signalements routiers, les zaps et Tor ont été ajoutés. C\'est une application séparée, ni faite ni vérifiée par l\'auteur de Vela. Logiciel libre sous licence GPLv3, sans les services Google Play.</string>
+    <string name="settings_about_hint">NavSTR est fait à partir de Vela Maps de PimpinPumpkin, d\'où viennent aussi ses fichiers de cartes et ses voix. Les signalements routiers, les zaps et Tor ont été ajoutés. C\'est une application séparée, ni faite ni vérifiée par l\'auteur de Vela. Logiciel libre (GPLv3), sans les services Google Play.</string>
     <string name="settings_built_on">Basé sur Vela Maps</string>
     <string name="settings_built_on_site">Site de Vela Maps</string>
     <string name="settings_built_on_thank">Remercier son auteur</string>

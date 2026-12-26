@@ -906,7 +906,7 @@ fun VelaMapView(
     routeBubbles: List<RouteBubble> = emptyList(), // Google-style chooser experiment: time bubbles on the routes
     markers: List<MapMarker>,
     holdViewMinHits: Int = HOLD_VIEW_HITS_KIND, // results that must be in a close view for a search to keep it
-    // Intermediate trip stops in VISIT ORDER - drawn as numbered teal pins (1, 2, ...) while a
+    // Intermediate trip stops in VISIT ORDER - drawn as numbered purple pins (1, 2, ...) while a
     // trip is planned or driven; reordering the stops re-numbers the pins (list identity keys it).
     stopPins: List<LatLng> = emptyList(),
     destinationPin: LatLng? = null, // the trip's END, drawn as a flag beside the numbered stops
@@ -2750,7 +2750,7 @@ fun VelaMapView(
     // (device-reproduced: Applebee's icon on the "5710" building vanished the moment numbers appeared; small
     // neighbors survived because the prominence-scaled big icons collide the most). Below the icons, numbers
     // place last and yield — Google's exact behavior (a house number never displaces a business icon).
-    // Numbered stop pins: one teal pin per intermediate stop, numbered in visit order. The
+    // Numbered stop pins: one purple pin per intermediate stop, numbered in visit order. The
     // whole feature set re-uploads whenever the list (or its order) changes, so a reorder in
     // the stops editor re-numbers the map immediately. Icons register on demand per number.
     LaunchedEffect(stopPins, destinationPin, candidatePin, styleRef) {

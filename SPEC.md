@@ -8186,7 +8186,10 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
 - Vela's own light and dark schemes set every color role the app reads, with Google's neutral
   grays where Material's baseline is purple-tinted: light `onSurface` #1F1F1F, `surfaceVariant`
   #E8EAED, `onSurfaceVariant` #444746, `outline` #747775, `outlineVariant` #C4C7C5; dark
-  `surfaceVariant` #444746. The error roles keep Material's red.
+  `surfaceVariant` #444746. The error roles keep Material's red. The accent is the logo's purple
+  (`NavStrPurple`, #691EC8 on light, `NavStrPurpleLight`, #CFB3FF on dark), and the drive
+  notification, the numbered stop pins and the trip shortcuts repeat it (`NavGlyphs.PURPLE`,
+  `PoiIcons`). The turn card, the route line and the map's own colors are not part of it.
 - `VelaTheme` puts the AMOLED surfaces on whichever dark scheme is in use
   (`ColorScheme.onTrueBlack`): Vela's own, or the wallpaper's with "Material You colors" on,
   whose accents are kept.
@@ -11245,7 +11248,7 @@ driving mode it is hidden with it.
 - The floating buttons (`NavFab`: overview, mute, search) and `NavRecenterPill` wear the bar's
   colors, or `primaryContainer` when `wallpaperColorsInUse()` is true. That requires the Material
   You setting on and a phone scheme that passed the sanity check. Where the scheme fell back to
-  Vela's own, a wallpaper-colored button would come out teal.
+  Vela's own, a wallpaper-colored button would come out purple.
 - Pause sits in the bar's right slot when `PauseInBar` is on (pref `nav_pause_in_bar`, default
   on) and the device is not keypad-first. The right-edge stack then has the speaker button
   (`NavVoiceButton`): the glyph is the voice mode, and a tap slides the three choices out beside
@@ -11894,7 +11897,7 @@ car does not gray Vela out while in gear.
   car started speaks, with the Piper voice when it is installed and chosen.
 - While a car session is up, `NavigationService` runs as the `location` foreground service with
   the car card: "Connected to your car", channel `vela_car` ("Car connection", LOW, silent). Its
-  accent is the drive card's: the system accent with Material You on, Vela's teal otherwise.
+  accent is the drive card's: the system accent with Material You on, NavSTR's purple otherwise.
   Android counts an app whose only screen is the car's as in the background (the `CarAppService`
   reference), and with location allowed only while in use it stops the session's fixes once the
   phone locks unless such a service runs. The service asks for no location itself; it keeps the

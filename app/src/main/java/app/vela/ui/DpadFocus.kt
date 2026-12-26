@@ -347,8 +347,8 @@ fun Modifier.dpadFieldEscape(): Modifier = composed {
     }
 }
 
-/** The D-pad focus-ring color - a distinct orange that never blends with Vela's teal-filled controls
- * (a teal ring on the teal ON-switch read as "green on green"). Overridable per call via ringColor. */
+/** The D-pad focus-ring color - a distinct orange that never blends with the purple-filled controls
+ * (a ring in the switch's own color was invisible on it). Overridable per call via ringColor. */
 private val DpadFocusRing = androidx.compose.ui.graphics.Color(0xFFFF6D00)
 
 /**
@@ -374,9 +374,9 @@ fun Modifier.dpadHighlight(
         .onFocusEvent { focused = it.hasFocus }
         .then(
             if (show) {
-                // A distinct ORANGE ring, not the teal primary: teal blended into Vela's teal-filled
-                // controls - a teal ring on the ON (teal) switch was invisible, "green on green" (tester
-                // 2026-07-19). Orange contrasts on teal, gray, and both light/dark; 3dp reads clearly at
+                // A distinct ORANGE ring, not the primary: a ring in the controls' own color was
+                // invisible on a switch that is ON (tester 2026-07-19). Orange contrasts on purple, gray,
+                // and both light/dark; 3dp reads clearly at
                 // arm's length and stays unmistakable after looking away.
                 Modifier.border(3.dp, ringColor ?: DpadFocusRing, shape)
             } else {
@@ -497,7 +497,7 @@ fun DpadRingBox(
 }
 
 /**
- * A Material [androidx.compose.material3.Switch] that carries the D-pad focus ring (teal) instead
+ * A Material [androidx.compose.material3.Switch] that carries the D-pad focus ring (orange) instead
  * of only the faint default gray focus state - the Settings toggles were "always hard to tell when
  * they are highlighted" (tester feedback 2026-07-19). Drop-in replacement for `Switch`; the ring
  * hugs the switch pill via CircleShape.

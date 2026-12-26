@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
  *
  * Deliberately FIXED (not Material-You tokens) so a wallpaper tint can't wash the
  * text out; choose the variant with the in-app `isAppInDarkTheme()`. Accent color
- * stays the theme `primary` (teal); traffic uses [TrafficGreen]/[TrafficAmber]/
+ * stays the theme `primary` (purple); traffic uses [TrafficGreen]/[TrafficAmber]/
  * [TrafficRed].
  */
 object SheetPalette {

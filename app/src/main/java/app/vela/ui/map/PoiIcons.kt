@@ -206,9 +206,9 @@ object PoiIcons {
         style.addImage(key, bmp)
     }
 
-    /** Register a NUMBERED STOP pin ("vela-stopnum-<n>"): brand-teal circle, white ring and
+    /** Register a NUMBERED STOP pin ("vela-stopnum-<n>"): brand-purple circle, white ring and
      *  number, a short tail so the tip marks the spot - the trip's intermediate stops drawn in
-     *  visit order (theme-independent; the teal is VelaTeal, bitmaps can't read the theme). */
+     *  visit order (theme-independent; the purple is NavStrPurple, bitmaps can't read the theme). */
     /** The DESTINATION pin: the same teardrop as a numbered stop, wearing a flag instead of a
      *  number, so the end of a trip reads as the end and not as "one more stop" (user 2026-09-17). */
     fun ensureDestinationPin(style: Style, context: Context): String = ensureStopNumberIcon(style, DESTINATION_PIN, context)
@@ -218,7 +218,7 @@ object PoiIcons {
 
     /** Sentinel [n] for [ensureStopNumberIcon]: the place a tap has OFFERED as a stop mid-drive.
      *  Same teardrop as a real stop so it reads as the same kind of thing, in the result red with
-     *  a plus rather than the stops' teal and a number - it is not on the trip until the card's
+     *  a plus rather than the stops' purple and a number - it is not on the trip until the card's
      *  button says so. */
     const val CANDIDATE_PIN = -2
 
@@ -264,7 +264,7 @@ object PoiIcons {
             maskFilter = BlurMaskFilter(w * 0.05f, BlurMaskFilter.Blur.NORMAL)
         })
         canvas.restore()
-        // White outline so the pin separates from any basemap/imagery, then the teal body.
+        // White outline so the pin separates from any basemap/imagery, then the purple body.
         canvas.drawPath(teardrop, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             setStyle(Paint.Style.STROKE) // explicit setter - `style` resolves to the fn param
@@ -273,7 +273,7 @@ object PoiIcons {
         canvas.drawPath(
             teardrop,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor(when (n) { CANDIDATE_PIN -> RESULT_RED; START_PIN -> START_GREEN; else -> "#14857A" })
+                color = Color.parseColor(when (n) { CANDIDATE_PIN -> RESULT_RED; START_PIN -> START_GREEN; else -> "#691EC8" })
             },
         )
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -286,7 +286,7 @@ object PoiIcons {
             val fm = text.fontMetrics
             canvas.drawText("+", cx, bodyCy - (fm.ascent + fm.descent) / 2f, text)
         } else if (n == DESTINATION_PIN || n == START_PIN) {
-            // The icon font's flag glyph, same white-on-teal as the numbers.
+            // The icon font's flag glyph, same white-on-purple as the numbers.
             val glyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = context?.let { typeface(it) }
                 color = Color.WHITE
@@ -768,8 +768,8 @@ object PoiIcons {
      * The icon of a home-screen trip shortcut (issue #675): an adaptive-icon bitmap, a glyph on a
      * full-bleed ground. [themed] copies the look the launcher gives themed app icons (the
      * wallpaper's own tones, Android 12+), because a launcher does not theme a shortcut by
-     * itself and a full-color one stands out in a row of themed icons; otherwise Vela's own
-     * teal with a white glyph. The colors are read once, when the shortcut is made.
+     * itself and a full-color one stands out in a row of themed icons; otherwise the logo's
+     * purple with a white glyph. The colors are read once, when the shortcut is made.
      */
     fun shortcutIcon(context: Context, iconKey: String, themed: Boolean): Bitmap {
         val w = 324 // 108 dp at 3x: the adaptive icon canvas, of which the launcher shows the middle
@@ -787,7 +787,7 @@ object PoiIcons {
             fg = if (night) 0xFFC8CDD4.toInt() else 0xFF3C4043.toInt()
         } else {
             canvas.drawRect(0f, 0f, w.toFloat(), w.toFloat(), Paint().apply {
-                shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), w.toFloat(), 0xFF0D3D43.toInt(), 0xFF149387.toInt(), android.graphics.Shader.TileMode.CLAMP)
+                shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), w.toFloat(), 0xFF3B106E.toInt(), 0xFF691EC8.toInt(), android.graphics.Shader.TileMode.CLAMP)
             })
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

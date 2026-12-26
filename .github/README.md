@@ -2,10 +2,18 @@
 
 # NavSTR
 
-**De-googled navigation for Android. You know where you're going. Google doesn't need to know it's you.**
+**Everything you open Google Maps for, without Google knowing it's you.**
 
-Live traffic, through Tor. When you drive home, your address stays on your phone. No Google account, no Play Services, no Google code, no ads, no server of ours.
-And when a driver warns you about the police car behind the billboard, you can tip them in bitcoin. Or just wave. [The wallet is optional](#-bitcoin-is-optional).
+| You keep | Google doesn't get |
+|---|---|
+| **Search**, with opening hours, reviews and photos | A sign-up, an account or a name |
+| **Live traffic** and the faster way around it | Your IP: Tor is built in |
+| **Turn-by-turn** with a voice, lanes and speed limits | Your Home, your Work, or the last streets of the trip |
+| **Public transit**, satellite and Street View | Your saved places and your history |
+
+No tracking, no ads, no server of ours. On your phone: no Play Services, and no Google code.
+
+**The road reports are ours.** Police, crash, pothole: drivers tell each other over Nostr, with no company in the middle. A report saved your day? Thank the driver with a zap, a few sats. Or just wave: [the wallet is optional](#-bitcoin-is-optional).
 
 [**Download**](https://github.com/cnghockey/navstr/releases/latest) · [Anonymity](#-anonymity-first) · [Bitcoin is optional](#-bitcoin-is-optional) · [All the features](#all-the-features) · [Is my road covered?](#is-my-road-covered) · [**Add your region**](#help-us-we-can-only-drive-so-many-roads) · [Honest limits](#honest-limits)
 

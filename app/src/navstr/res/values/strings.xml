@@ -2,10 +2,38 @@
 <resources>
     <!-- NavSTR's own words (see navstrStrings in app/build.gradle.kts). They win over main/res. -->
     <string name="app_name" translatable="false">NavSTR</string>
-    <string name="settings_about_hint">NavSTR is based on Vela Maps by PimpinPumpkin, with road reports and zaps over Nostr added. It is a separate app, not made or checked by Vela\'s author. Free software under the GPLv3 license, no Play Services required.</string>
-    <string name="settings_support_hint">NavSTR is based on Vela Maps, which is free and ad-free. A donation here goes to Vela\'s author. Entirely optional.</string>
-    <string name="welcome_donate_title">Built on Vela Maps</string>
-    <string name="welcome_donate_body">NavSTR is based on Vela Maps, which is free and ad-free. A small one-off donation here goes to Vela\'s author and helps keep both going. Entirely optional, and this is the only time it\'ll ask. There\'s always a Support entry in Settings too.</string>
+    <string name="settings_about_hint">NavSTR is made from Vela Maps by PimpinPumpkin, and gets its map files and voices there. The road reports, the zaps and Tor were added. It is a separate app, not made or checked by Vela\'s author. Free software under the GPLv3 license, no Play Services required.</string>
+    <string name="settings_built_on">Built on Vela Maps</string>
+    <string name="settings_built_on_site">Vela Maps website</string>
+    <string name="settings_built_on_thank">Thank its author</string>
+    <string name="settings_navstr_hint">The source code, the news of each version and the problems people report are on GitHub.</string>
+    <string name="settings_navstr_report">Report a problem</string>
+    <string name="settings_support_hint">NavSTR is free, with no ads and no account. If it helps you, a few sats keep it going. Entirely optional. Tap the address to copy it.</string>
+    <string name="settings_support_button">Send a few sats</string>
+    <string name="settings_support_copied">Address copied</string>
+    <string name="settings_update_failed">GitHub didn\'t answer, so NavSTR doesn\'t know if there is a newer version. Try again in a minute.</string>
+    <string name="settings_hub_update_sub">Tap to see what\'s new and update</string>
+    <string name="settings_hub_about_sub">Version, updates, GitHub, support</string>
+    <string name="settings_hub_privacy_sub">Tor, what Google gets, your history</string>
+    <string name="settings_hub_reports_sub">Police, crashes, potholes, and a thank-you in sats</string>
+    <string name="settings_hub_navigation_sub">Guidance, cameras, road alerts, music</string>
+    <string name="settings_data_privacy_hint">NavSTR asks Google straight from this phone: no server of ours, no account. With Tor on, Google sees what you ask, but not your IP.</string>
+    <string name="settings_reports">Road reports and zaps</string>
+    <string name="settings_reports_intro">Drivers tell each other what is on the road. No company in between, and no account. A zap is a thank-you of a few sats. You can use the reports without it.</string>
+    <string name="settings_reports_zaps_sub">Zaps, the wallet, and your Lightning address</string>
+    <string name="settings_places_source_open">Open data</string>
+    <string name="settings_places_source_no_google">Google is off, so the map uses open data. Your choice comes back when Google is on.</string>
+    <string name="settings_places_source_more_title">Where the open place data comes from</string>
+    <string name="drive_extras_zap_body">A tap on Still there sends a few sats to the driver who made the report, and other drivers can zap yours. The wallet is made on this phone, with no signup. Zaps start when you add sats in Settings &gt; Road reports and zaps.</string>
+    <string name="drive_extras_zap_own">You already connected your own wallet: it keeps paying your zaps. You can change that in Settings &gt; Road reports and zaps.</string>
+    <string name="drive_extras_intro">These are new and can still have bugs. You can change them later in Settings.</string>
+    <string name="welcome_donate_title">Does NavSTR help you?</string>
+    <string name="welcome_donate_body">NavSTR is free, with no ads and no account. A few sats keep it going. Entirely optional, and this is the only time it\'ll ask. Settings &gt; About has the same button, and one to thank the author of Vela Maps, the app NavSTR is built on.</string>
+    <string name="welcome_donate_confirm">Send a few sats</string>
+    <string name="settings_places_source_open_hint">Icons come from open data. Panning never contacts Google, and it works offline.</string>
+    <string name="settings_places_source_both_hint">Open data, plus anything extra Google has once you stop panning.</string>
+    <string name="settings_places_source_more_body">The open data is Overture Maps, a dataset of businesses maintained by Meta, Microsoft and others, plus AllThePlaces, which collects chains from their own store locators, with OpenStreetMap correcting where each shop actually sits. The Vela Maps project bakes the three into map tiles and serves them from its GitHub page, so nothing about where you look goes to Meta or Google.\n\nIt streams in as you browse and downloads with a region for offline use. Where there is no open data for an area yet, the map falls back to Google.\n\nSearch, place details, hours, reviews and photos always come from Google, whichever option you pick.</string>
+    <string name="settings_map_colors_hint">Modern matches the Google app\'s current palette. Classic has white roads, yellow motorways and true greens. Contrast is a night map with warm streets on slate land, for a glance from a mount; by day it draws as Modern.</string>
     <string name="settings_tunnel_beacons">Listen for tunnel beacons (test)</string>
     <string name="settings_tunnel_beacons_hint">Some road tunnels have small Bluetooth beacons that can tell a map where you are when GPS is gone. This test finds out if yours do. It listens during a drive and keeps only how many it heard, never where. Your position on the map does not change yet.</string>
     <string name="tunnel_beacons_heard">Last drive, good news: %1$d beacons heard (tunnels: %2$d).</string> <!-- format: %1$d beacons, %2$d tunnels -->

@@ -352,8 +352,9 @@ androidComponents {
 // string that says "Vela" is written again with "NavSTR", in all languages, and the copy wins over the original.
 // app/src/navstr/res holds NavSTR's own words (the name, About, the donation page) and wins over both.
 //
-// KEEP: what really is Vela's keeps Vela's name. The donation goes to Vela's author; the place data, the voices, the map look and
-// the GitHub page are Vela's work. ⛔ Do not empty this list: the app would then ask for money in the wrong name.
+// Vela is named where it is thanked: Settings > About > Built on Vela Maps (settings_about_hint, in every language).
+// ⛔ The tip buttons ("Support Vela" upstream) are renamed because they open NavSTR's own address (NavStr.TIP_PAGE). Change both
+// together, or the app asks for money in the wrong name.
 abstract class NavstrStrings : DefaultTask() {
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val main: DirectoryProperty
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val own: DirectoryProperty
@@ -391,13 +392,8 @@ val navstrStrings = tasks.register<NavstrStrings>("navstrStrings") {
     main.set(layout.projectDirectory.dir("src/main/res"))
     own.set(layout.projectDirectory.dir("src/navstr/res"))
     keep.set(
-        listOf(
-            ".*donate.*", "settings_support_.*", "settings_project_github_button", "car_alt_gearslip",
-            ".*voice_vela.*", ".*vela_voice.*", "settings_voice_(test_hint|install_vela|remove_body|volume_hint|search_.*)", "settings_browse_voices_hint",
-            "map_voice_.*", "root_voice_.*", "mapvm_asr_ready", "map_asr_.*",
-            "settings_places_source_.*", "settings_places_lookup_hint", "settings_offline_places_with_downloads_hint", "settings_google_free_hint",
-            "settings_map_look_.*", "settings_map_colors_hint", "settings_route_picker_hint",
-        ),
+        // Gearslip is made alongside Vela, and the place files are served from Vela's GitHub page.
+        listOf("car_alt_gearslip", "settings_places_source_more_body"),
     )
 }
 androidComponents {

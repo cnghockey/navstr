@@ -11666,6 +11666,15 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   `ReorderHandle` (`QuickCategories.move`, one row per row height dragged; focused, Up and Down
   move it and OK flips the switch). Rows are keyed on the chip so a moved row keeps focus.
   "Reset to default" clears both keys and is dimmed while nothing is customized.
+- NavSTR's list starts with "Privacy" and "Road reports and zaps" (`ROAD_REPORTS`,
+  `RoadReportSettingsScreen`: the reports' switch, and with it on what a zap sends, who pays it
+  and the Lightning address). Settings > Navigation keeps the same switch and a row that opens
+  the page. While `MapUiState.updateInfo` holds an update, a row above them names it and opens
+  About.
+- Settings > About (NavSTR) starts with the version and the way to a newer one: the button, or
+  the update found with its progress. Then NavSTR's GitHub page and its form for a problem, tips
+  (`NavStr.TIP_PAGE`, and the address to copy), "Built on Vela Maps" (the credit, the website, the
+  donation page of its author), and the map data licenses.
 - The search is a static `SEARCH_INDEX` of label resource to section. A match opens the spoke
   and scrolls to the row (`Modifier.settingsAnchor(label)` plus `LocalSettingsHighlight`). A new
   row label goes in the index. A group whose rows can be empty still renders, with an empty-state
@@ -12967,10 +12976,12 @@ the world basemap, the map fonts, the speech models, the UK fuel file, the paint
 the Android Auto guide on the docs site, `androidAutoGuide`, and the guide to Google's developer
 verification, `keepUpdatingGuide`).
 The website and the Pages address are separate keys on purpose: the site can move without
-touching what installed apps fetch. Settings > About offers both the website and the
-repository, each through its own key, so either host can go away without the other door
-closing. Nothing else in the code holds
-one of these as a literal. A signed bundle's `links` object replaces any of them by name:
+touching what installed apps fetch. Nothing else in the code holds
+one of these as a literal. What names NavSTR itself is in `ui/NavStr`, handed to `VelaLinks.own`
+at start: the three APIs the updater asks, the repository, the privacy page, the two guides and
+the tip page. `own` wins over a pushed link, because the bundle is signed by the base app's
+author: a pushed `api` would send NavSTR's updater to another app's releases. The map files, the
+settings file and the website keep the base app's addresses, and a push still moves those. A signed bundle's `links` object replaces any of them by name:
 pushing `releases` alone moves every file under it, pushing one key moves that one. Pushing
 `api` moves neither `apiNightly` nor `apiCanary`. Only https links under known names are
 accepted; anything else rejects the bundle. So a key is pushed only once no build without it is
@@ -13846,6 +13857,11 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
 
 - `SelfUpdater` compares on the scale `2000 + run`. `legacyCode` divides a code of 20000 or
   more by ten.
+- NavSTR has one channel, stable (`SelfUpdater.CHANNEL`), and no channel choice: its releases are
+  in one repository. The base app's stored choice (`update_channel`) is not read. The nightly and
+  canary rules below are the base app's.
+- A check that got no answer (`SelfUpdater.lastFailed`) says so in About, where "You're on the
+  latest version" would be a guess, and the next launch asks again without waiting 20 hours.
 - `update/UpdateCheck` picks, with GitHub behind a function so tests stand in for it. Links:
   `api` for `PimpinPumpkin/Vela`, `apiNightly` and `apiCanary` for the release repositories
   (SPEC 11.4).

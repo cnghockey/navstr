@@ -105,13 +105,18 @@ object VelaLinks {
     /** A build's own links (a local test server for a data file), set by the app at start. */
     @Volatile var compiled: Map<String, String> = emptyMap()
 
+    /** The links that name NavSTR itself (its releases, page, policy, guides and tips), set by the app at start. They win over
+     *  [overrides]: that file is signed by the base app's author and moves the base app's places. A pushed `api` would otherwise
+     *  send NavSTR's update check to another app's releases. */
+    @Volatile var own: Map<String, String> = emptyMap()
+
     val keys: Set<String> get() = DEFAULTS.keys + DERIVED.keys
 
-    /** The link for [key]: pushed, else the build's own, else derived from its base, else the
+    /** The link for [key]: NavSTR's own, else pushed, else the build's own, else derived from its base, else the
      *  default. A pushed or compiled value loses its trailing slash, since every derived path
      *  starts with one. */
     fun get(key: String): String =
-        overrides[key]?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
+        own[key] ?: overrides[key]?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
             ?: compiled[key]?.trim()?.trimEnd('/')?.takeIf { it.isNotBlank() }
             ?: DERIVED[key]?.let { (base, path) -> get(base) + path }
             ?: DEFAULTS[key]

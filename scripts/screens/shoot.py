@@ -55,7 +55,7 @@ adb("root"); adb("wait-for-device"); time.sleep(3)
 adb("reverse", "tcp:7777", "tcp:7777")
 for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
 sh("settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night no")
-for c in ("enter", "clock -e hhmm 0921", "network -e wifi show -e level 4 -e fully true", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
+for c in ("enter", "clock -e hhmm 0921", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
     sh(f"am broadcast -a com.android.systemui.demo -e command {c}")
 sh("setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoClock 561")
 
@@ -67,10 +67,6 @@ if part in ("all", "tor"):
     setup(**SET); start(15); shot("tor-question")
 
 SET.update(google_via_tor=False, road_zap_sats=21, road_zap_wallet_label="relay.example", road_zap_payer=True)
-
-if part == "gl":  # one map, to compare the emulator's drawing modes
-    print(sh("dumpsys SurfaceFlinger | grep GLES"))
-    setup(**SET); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(15); shot("gl")
 
 if part in ("all", "settings"):
     setup(**SET); start(15); shot("map")
@@ -89,7 +85,7 @@ if part in ("all", "drive"):
     setup(**SET)
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
-    dev("route", "38.5816,-121.4944"); time.sleep(20); shot("route")
+    dev("route", "38.5766,-121.4932"); time.sleep(20); shot("route")
     dev("start"); time.sleep(8); shot("drive-000")
     print("  labels:", [re.search(r'(?:text|content-desc)="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', n)][:60])
     grid = False

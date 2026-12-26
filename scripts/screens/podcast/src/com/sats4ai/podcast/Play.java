@@ -20,7 +20,7 @@ public class Play extends Service {
         Bitmap cover = BitmapFactory.decodeResource(getResources(), R.drawable.cover);
         session = new MediaSession(this, "podcast");
         session.setMetadata(new MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, "Your map app talks too much")
+            .putString(MediaMetadata.METADATA_KEY_TITLE, "Your map is a snitch")
             .putString(MediaMetadata.METADATA_KEY_ARTIST, "The Sats4AI Podcast")
             .putBitmap(MediaMetadata.METADATA_KEY_ART, cover)
             .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover)

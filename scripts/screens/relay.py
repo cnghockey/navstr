@@ -2,7 +2,7 @@
 nothing it receives. The app under test is built to ask this relay and no other (screens.yml), so no public relay sees any of it."""
 import asyncio, hashlib, json, sys, time, urllib.request
 
-A, B = (38.5449, -121.7405), (38.5816, -121.4944)  # Davis to Sacramento, California
+A, B = (38.5449, -121.7405), (38.5766, -121.4932)  # Davis to the State Capitol in Sacramento, California
 B32 = "0123456789bcdefghjkmnpqrstuvwxyz"
 
 def geohash(lat, lng, n):

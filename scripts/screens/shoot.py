@@ -68,13 +68,20 @@ if part in ("all", "tor"):
 
 SET.update(google_via_tor=False, road_zap_sats=21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
+if part == "gl":  # one map, to compare the emulator's drawing modes
+    print(sh("dumpsys SurfaceFlinger | grep GLES"))
+    setup(**SET); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(15); shot("gl")
+
 if part in ("all", "settings"):
     setup(**SET); start(15); shot("map")
     dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("map-davis")
     if tap("Settings"):
         time.sleep(3); shot("settings")
         if tap("Road reports and zaps"): time.sleep(2); shot("settings-reports"); sh("input keyevent 4"); time.sleep(2)
-        sh("input swipe 540 1900 540 500 300"); time.sleep(2); sh("input swipe 540 1900 540 500 300"); time.sleep(2)
+        for _ in range(6):
+            if find("About"): break
+            sh("input swipe 540 1800 540 700 400"); time.sleep(2)
+        shot("settings-end")
         if tap("About"): time.sleep(3); shot("settings-about"); sh("input swipe 540 1900 540 600 400"); time.sleep(2); shot("settings-about-2")
     stop()
 

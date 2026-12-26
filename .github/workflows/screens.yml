@@ -95,7 +95,7 @@ jobs:
       - name: The sample podcast and the sample reports
         run: |
           bash scripts/screens/podcast/build.sh
-          pip install -q websockets coincurve
+          pip install -q websockets
           (cd /tmp && nohup python3 "$GITHUB_WORKSPACE/scripts/screens/relay.py" > "$GITHUB_WORKSPACE/relay.txt" 2>&1 &)
           sleep 6; cat relay.txt
 

@@ -1,8 +1,6 @@
 """A Nostr relay for the pictures, on this machine only. It serves sample road reports along the road the app will take, and keeps
 nothing it receives. The app under test is built to ask this relay and no other (screens.yml), so no public relay sees any of it."""
 import asyncio, hashlib, json, sys, time, urllib.request
-from coincurve import PrivateKey
-import websockets
 
 A, B = (38.5449, -121.7405), (38.5816, -121.4944)  # Davis to Sacramento, California
 B32 = "0123456789bcdefghjkmnpqrstuvwxyz"
@@ -18,11 +16,48 @@ def geohash(lat, lng, n):
         if bits == 5: out, bits, ch = out + B32[ch], 0, 0
     return out
 
+# Schnorr signatures as BIP-340 writes them, for keys that are worth nothing.
+P = 2**256 - 2**32 - 977
+N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+G = (0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798, 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8)
+
+def add(a, b):
+    if a is None or b is None: return a or b
+    if a[0] == b[0] and a[1] != b[1]: return None
+    m = (3 * a[0] * a[0] * pow(2 * a[1], -1, P) if a == b else (b[1] - a[1]) * pow(b[0] - a[0], -1, P)) % P
+    x = (m * m - a[0] - b[0]) % P
+    return x, (m * (a[0] - x) - a[1]) % P
+
+def mul(k, p=G):
+    out = None
+    while k:
+        if k & 1: out = add(out, p)
+        p, k = add(p, p), k >> 1
+    return out
+
+def tagged(tag, data):
+    t = hashlib.sha256(tag).digest()
+    return hashlib.sha256(t + t + data).digest()
+
+def sign(secret, msg, aux=bytes(32)):
+    q = mul(secret)
+    d = secret if q[1] % 2 == 0 else N - secret
+    x = q[0].to_bytes(32, "big")
+    k = int.from_bytes(tagged(b"BIP0340/nonce", bytes(a ^ b for a, b in zip(d.to_bytes(32, "big"), tagged(b"BIP0340/aux", aux))) + x + msg), "big") % N
+    r = mul(k)
+    if r[1] % 2: k = N - k
+    rx = r[0].to_bytes(32, "big")
+    e = int.from_bytes(tagged(b"BIP0340/challenge", rx + x + msg), "big") % N
+    return rx + ((k + e * d) % N).to_bytes(32, "big")
+
+# The first test vector of BIP-340.
+assert sign(3, bytes(32)).hex().upper().startswith("E907831F80848D1069A5371B402410364BDF1C5F8307B0084C55F1CE2DCA8215")
+
 def event(key, kind, tags, content, at):
-    pub = key.public_key_xonly.format().hex() if hasattr(key, "public_key_xonly") else key.public_key.format()[1:].hex()
+    pub = mul(key)[0].to_bytes(32, "big").hex()
     raw = json.dumps([0, pub, at, kind, tags, content], separators=(",", ":"), ensure_ascii=False).encode()
     eid = hashlib.sha256(raw).digest()
-    return dict(id=eid.hex(), pubkey=pub, created_at=at, kind=kind, tags=tags, content=content, sig=key.sign_schnorr(eid).hex())
+    return dict(id=eid.hex(), pubkey=pub, created_at=at, kind=kind, tags=tags, content=content, sig=sign(key, eid).hex())
 
 def road():
     u = f"https://routing.openstreetmap.de/routed-car/route/v1/driving/{A[1]},{A[0]};{B[1]},{B[0]}?overview=full&geometries=geojson"
@@ -46,7 +81,7 @@ REPORTS = [(1100, "pothole", 50), (2600, "police", 6), (4600, "accident", 12), (
 line, now = road(), int(time.time())
 EVENTS = []
 for i, (m, kind, ago) in enumerate(REPORTS):
-    key, at = PrivateKey(hashlib.sha256(b"navstr sample %d" % i).digest()), now - ago * 60
+    key, at = int.from_bytes(hashlib.sha256(b"navstr sample %d" % i).digest(), "big"), now - ago * 60
     lat, lng = (f"{v:.6f}" for v in along(line, m))
     la, lo = float(lat), float(lng)
     EVENTS.append(event(key, 1315, [["lat", lat], ["lon", lng], *[["g", geohash(la, lo, n)] for n in (4, 5, 6)], ["t", kind], ["expiration", str(at + 1209600)]], "", at))
@@ -70,5 +105,6 @@ async def talk(ws, *_):
             await ws.send(json.dumps(["OK", m[1]["id"], True, ""]))
 
 async def main():
+    import websockets
     async with websockets.serve(talk, "127.0.0.1", 7777): await asyncio.Future()
 if "--check" not in sys.argv: asyncio.run(main())

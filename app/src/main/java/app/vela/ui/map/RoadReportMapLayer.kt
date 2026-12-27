@@ -30,13 +30,14 @@ import org.maplibre.geojson.Point
  */
 internal object RoadReportMapLayer {
     private const val SRC = "vela-roadreports-src"
+    private const val LAYER = MapLayerOrder.ROAD_REPORTS
     private const val ICON_PROP = "icon"
     private const val PIN_W_DP = 38f
     private const val TIP_DP = 7f
 
     fun apply(style: Style, reports: List<RoadReport>) {
         if (reports.isEmpty()) {
-            style.removeLayer(MapLayerOrder.ROAD_REPORTS)
+            style.removeLayer(LAYER)
             style.removeSource(SRC)
             return
         }
@@ -49,7 +50,7 @@ internal object RoadReportMapLayer {
         )
         style.getSourceAs<GeoJsonSource>(SRC)?.let { it.setGeoJson(features); return }
         style.addSource(GeoJsonSource(SRC, features))
-        val layer = SymbolLayer(MapLayerOrder.ROAD_REPORTS, SRC).withProperties(
+        val layer = SymbolLayer(LAYER, SRC).withProperties(
             PropertyFactory.iconImage(Expression.get(ICON_PROP)),
             PropertyFactory.iconSize(
                 Expression.interpolate(

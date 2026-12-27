@@ -3040,10 +3040,10 @@ and may drop it after an hour.
   that distance, from the last place shown, would lead to the door.
 - While it is on, the route is `TripSharing.LINE` green in place of blue: on the phone, on the
   car's screen, in the dots of a walk and in the notification's bar. Traffic keeps its colors, a
-  pause its lavender. The drive's bar says "Sharing" after the arrival time.
+  pause its lavender. The drive's bar says "Sharing" after the arrival time, in a pause too.
 - It ends with the drive or with Stop. The last word replaces the place and the line with "arrived"
   or "ended", and waits a minute for the network. The next drive starts unshared. A phone that dies
-  leaves its last place on the page, with its age, until the relays drop it.
+  leaves its last place on the page, with its age, for an hour.
 - `NostrOutbox` keeps one socket to each relay for the drive. A relay that is silent for ten seconds
   when the next event comes gets a new socket and what it missed.
 - The page (`web/trip`, on GitHub Pages by `trip-page.yml`) is static, runs its own code only
@@ -6368,8 +6368,10 @@ Cross-street labels are points Vela places, not line-center labels on the basema
   start away from the car drives the planned line from that start; only a real drive re-plans
   from the car first (`MapViewModel.startNav`, `START_FROM_ME_M`; issue #835). It is presented as
   real navigation: the replay controls are hidden and End cancels the demo job, whose `finally`
-  resumes live GPS. A demo that reaches the end of its route stays on the arrival card, as a
-  real drive does, and Done ends it through `stopNav`.
+  resumes live GPS. The last real fix is dropped when the trace starts (`pauseLiveLocation`): a
+  paused demo, drawn by the bare map's follow, showed the place where the phone was. A demo that
+  reaches the end of its route stays on the arrival card, as a real drive does, and Done ends it
+  through `stopNav`.
 - `LocationProvider.pinned` holds the simulated position (`SimLocation.onChange` sets it in
   `VelaApp`). While it is set, or a replay runs, `updates()` asks the phone for no fixes: it
   emits the pinned point once a second (provider `SIM_PROVIDER`) and mirrors the replay's fixes

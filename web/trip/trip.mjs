@@ -7,6 +7,7 @@ import { clock, far, lang, time, words } from './words.mjs'
 const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://offchain.pub']
 const KIND = 30078
 const LATE_S = 90 // The phone speaks every 20 s.
+const KEEP_S = 3600 // Relays may drop a trip that was silent for this long, and this page does too.
 
 const $ = (id) => document.getElementById(id)
 // Only what changed is written: a screen reader reads aloud what is.
@@ -76,6 +77,7 @@ function show() {
 
 // The words
 function tell() {
+  if (car && !over() && now() - heardAt > KEEP_S) { car = line = ends = undefined; show() }
   if (!car) {
     if (!navigator.onLine) return say({ head: words.offline })
     return say(given ? { head: words.nothing, note: words.nothingWhy } : { head: words.looking })

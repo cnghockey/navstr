@@ -1444,9 +1444,8 @@ fun NavBarTop(
                         when {
                             paused -> " · " + stringResource(R.string.nav_paused)
                             offRoute -> " · " + stringResource(R.string.nav_rerouting)
-                            app.vela.ui.TripSharing.on.value -> " · " + stringResource(R.string.trip_share_bar)
                             else -> ""
-                        },
+                        } + if (app.vela.ui.TripSharing.on.value) " · " + stringResource(R.string.trip_share_bar) else "",
                     // A size up and nearly white: this line is read at a glance too.
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (paused) MaterialTheme.colorScheme.primary else if (look.onDark) androidx.compose.ui.graphics.Color(0xFFDADCE0) else barDim,

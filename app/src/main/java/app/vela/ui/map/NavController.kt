@@ -2076,6 +2076,10 @@ internal class NavController(
     // Keyed like the Quebec list so a same-course heal neither refetches nor re-arms them.
     private var routeReportKey: String? = null
     private var routeReports: List<app.vela.core.data.RoadReportAlerts.OnRoute> = emptyList()
+        set(value) {
+            field = value
+            app.vela.ui.RoadReport.onMap.value = app.vela.core.data.RoadReportAlerts.onMap(value)
+        }
     private var reportsAnnounced: Set<String> = emptySet()
     private var reportsAsked: Set<String> = emptySet()
     private var routeReportJob: kotlinx.coroutines.Job? = null
@@ -2245,6 +2249,8 @@ internal class NavController(
     fun voteRoadReport(still: Boolean) {
         val ask = app.vela.ui.RoadReport.ask.value ?: return
         app.vela.ui.RoadReport.ask.value = null
+        // Gone: its icon leaves the map now. The next refresh goes by everybody's votes.
+        if (!still) routeReports = routeReports.filterNot { it.report.id == ask.reportId }
         val low = still && app.vela.ui.RoadZap.low
         scope.launch {
             val accepted = withContext(Dispatchers.IO) {

@@ -10635,6 +10635,13 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   report of the same thing (`RoadEventAlert.icon`). Such a card has the picture and the message in
   large type in place of "Heads up" (`MapUiState.iconForStatus`). In a danger zone (France) the
   picture is the plain warning sign, never the police shield or the camera.
+- During a drive the map shows each driver's report on the route as a purple pin with that picture,
+  its tip on the spot (`RoadReportMapLayer`, NavSTR). It draws the list the drive has already asked
+  the relays for (`NavController.refreshRouteReports`), so it sends nothing. A tap on "Gone" takes
+  the pin off at once, and the next refresh goes by everybody's votes. The route overview keeps the
+  pins, so the whole trip shows at a look. A report announced as a danger zone (France) has no pin,
+  since a pin would give its exact spot (`RoadReportAlerts.onMap`), and one the law silences has none
+  either. The car screen does not draw them.
 - "Still there?" (`RoadReportAskCard`) names what was reported and, under it, how long ago: "Satoshi
   saw it 10 minutes ago". Satoshi is the name of every driver who reports, since the card never
   knows who it was. With zaps ready its first button is "Yes, zap 21 sats", in the amount of

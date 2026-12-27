@@ -1014,6 +1014,7 @@ fun VelaMapView(
     trafficControls: List<app.vela.core.data.TrafficControl> = emptyList(), // OSM lights + stop signs drawn at high zoom
     flockCameras: List<app.vela.core.data.AlprCamera> = emptyList(), // ALPR/Flock cameras drawn at high zoom
     speedCameras: List<app.vela.core.data.SpeedCamera> = emptyList(), // fixed radar cameras (issue #229)
+    roadReports: List<app.vela.core.data.RoadReport> = emptyList(), // drivers' reports on the route of the drive (NavSTR)
     transitStops: List<app.vela.core.data.transit.Transitous.MapStop> = emptyList(), // canonical GTFS stops at street zoom
     bikeStations: List<app.vela.core.data.transit.Transitous.BikeStation> = emptyList(), // bike-share stations, empty while the layer is off
     onBikeStationTap: (app.vela.core.data.transit.Transitous.BikeStation) -> Unit = {},
@@ -1636,8 +1637,8 @@ fun VelaMapView(
     // loaded tiles only); the geometry math runs off it. An empty QUERY (tiles not loaded yet)
     // leaves the previous filter alone; an empty CROSSER set legitimately hides the tier.
     val labelExcludeHolder = rememberUpdatedState(navLabelExclude)
-    val navFurniture = remember(trafficControls, flockCameras, speedCameras) {
-        trafficControls.map { it.loc } + flockCameras.map { it.loc } + speedCameras.map { it.loc }
+    val navFurniture = remember(trafficControls, flockCameras, speedCameras, roadReports) {
+        trafficControls.map { it.loc } + flockCameras.map { it.loc } + speedCameras.map { it.loc } + roadReports.map { it.at }
     }
     val navFurnitureHolder = rememberUpdatedState(navFurniture)
     val upcomingRoadsHolder = rememberUpdatedState(navUpcomingRoads)
@@ -2806,6 +2807,11 @@ fun VelaMapView(
         val style = styleRef ?: return@LaunchedEffect
         runCatching { ensureTransitLines(style, if (transitOn && !driveNavNow) transitLines else emptyList(), transitMetro, transitTrains, darkTheme) }
         runCatching { ensureTransit(style, transitOn, accentMetro, accentTrains) }
+    }
+    // Drivers' road reports on the route (NavSTR), on their own source and layer.
+    LaunchedEffect(roadReports, styleRef) {
+        val style = styleRef ?: return@LaunchedEffect
+        runCatching { RoadReportMapLayer.apply(style, roadReports) }
     }
     // Bike-share stations (SPEC 8): their own source and layer, rebuilt on a new style or theme.
     LaunchedEffect(bikeStations, styleRef, darkTheme, amoled, poiIconScale, poiLabelScale) {

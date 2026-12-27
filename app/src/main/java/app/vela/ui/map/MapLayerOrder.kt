@@ -33,6 +33,7 @@ object MapLayerOrder {
     const val CONTROLS = "vela-controls"
     const val CONTROLS_CLAIM = "vela-controls-claim"
     const val FLOCK = "vela-flock"
+    const val ROAD_REPORTS = "vela-roadreports"
     const val TRANSIT_STOPS = "vela-transit-stops"
     const val TRAFFIC = "vela-traffic"
     const val NAV_LABELS = "vela-nav-roadlabels"
@@ -170,6 +171,7 @@ object MapLayerOrder {
         Group("ambient places", 160, setOf(AMBIENT)),
         Group("open places", 165, prefixes = listOf("vela-places-")),
         Group("search results", 170, setOf(MARKERS, "vela-stopnums", "vela-gpx-start")),
+        Group("road reports", 172, setOf(ROAD_REPORTS)),
         Group("pins", 175, setOf("vela-parking", "vela-saved", "vela-sv")),
         Group("drawing labels and points", 175, setOf("vela-shapes-label", "vela-shapes-area-label", "vela-shapes-dots")),
         Group("stations", 180, setOf("vela-osm-stations", "vela-bikeshare", TRANSIT_STOPS)),
@@ -341,6 +343,9 @@ object MapLayerOrder {
 
     /** Beside the search results: route stop numbers, a GPX track's start. */
     fun besideResults(stack: LayerStack): Slot = stack.firstOf(MARKERS)?.let { Slot.Above(it) } ?: Slot.Top
+
+    /** Drivers' road reports: over the search results and the stop numbers, under the pins. */
+    fun roadReports(stack: LayerStack): Slot = stack.topIn(setOf("search results"))?.let { Slot.Above(it) } ?: Slot.Top
 
     fun bikeShare(stack: LayerStack, below: String?): Slot =
         below?.takeIf { stack.has(it) }?.let { Slot.Below(it) } ?: Slot.Top

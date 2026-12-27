@@ -208,6 +208,13 @@ class RoadReportsTest {
     }
 
     @Test
+    fun theMapDrawsEveryReportExceptOneAnnouncedAsAZone() {
+        val spot = RoadReportAlerts.OnRoute(at(0.0, 0.0, "a"), 1000.0)
+        val zone = RoadReportAlerts.OnRoute(at(0.0, 0.1, "b"), 2000.0, zoneKm = 2)
+        assertEquals(listOf("a"), RoadReportAlerts.onMap(listOf(spot, zone)).map { it.id })
+    }
+
+    @Test
     fun aReportAnnouncedAsAZoneGetsTheCameraLeadAndNoQuestion() {
         val r = RoadReport("z", "pk", RoadReportType.POLICE, LatLng(48.0, 2.0), 0L, 0L)
         val items = listOf(RoadReportAlerts.OnRoute(r, 1000.0, zoneKm = 2))

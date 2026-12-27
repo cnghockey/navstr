@@ -138,21 +138,33 @@ object PoiIcons {
     // as a small red dot (their own layer in VelaMapView) that expands into the pin on zoom-in.
     private const val RESULT_RED = "#DB4437"
     private const val START_GREEN = "#1E8E3E"
+    private const val BITCOIN_ORANGE = "#F7931A"
     const val RESULT_DOT_IMG = "vela-res-dot"
+    const val BITCOIN_DOT_IMG = "vela-res-btc-dot"
+
+    /** In a result key: the place takes bitcoin, so its marker is orange (SPEC 5.9). */
+    private const val BTC = "btc-"
+    private const val BITCOIN_GLYPH = 0xebc5
+    private const val ATM_GLYPH = 0xe573
+    private const val ATM_GROUP = "atm"
+
+    /** The Bitcoin button's marker, for the car's category row. */
+    fun bitcoinMarker(context: Context): Bitmap? = typeface(context)?.let { marker(it, BITCOIN_GLYPH, BITCOIN_ORANGE) }
 
     /** The style-image key for a search result: a rating bubble for rated FOOD places
      *  ("vela-resb-food-45"), a fuel-PRICE bubble for gas stations that carry one
      *  ("vela-resb-fuel-534"), a red category pin for everything else ("vela-res-shop").
      *  Bubble keys only need uniqueness - the drawn label is passed to [ensureResultIcon]. */
-    fun resultIconKey(name: String?, category: String?, rating: Double?, fuelPrice: String? = null, placeType: String? = null): String {
+    fun resultIconKey(name: String?, category: String?, rating: Double?, fuelPrice: String? = null, placeType: String? = null, bitcoin: app.vela.core.model.BitcoinInfo? = null): String {
         val price = fuelShort(fuelPrice)
-        val group = resultGroup(name, category, price, placeType)
+        val group = if (bitcoin?.atm == true) ATM_GROUP else resultGroup(name, category, price, placeType)
+        val btc = if (bitcoin != null) BTC else ""
         return when {
             group == "fuel" && price != null ->
-                "vela-resb-$group-" + price.filter(Char::isLetterOrDigit).lowercase()
+                "vela-resb-$btc$group-" + price.filter(Char::isLetterOrDigit).lowercase()
             group == "food" && rating != null ->
-                "vela-resb-$group-${(rating * 10).toInt().coerceIn(10, 50)}"
-            else -> "vela-res-$group"
+                "vela-resb-$btc$group-${(rating * 10).toInt().coerceIn(10, 50)}"
+            else -> "vela-res-$btc$group"
         }
     }
 
@@ -194,14 +206,20 @@ object PoiIcons {
         val tf = typeface(context) ?: return
         val bubble = key.startsWith("vela-resb-")
         val rest = key.removePrefix(if (bubble) "vela-resb-" else "vela-res-")
-        val group = if (bubble) rest.substringBeforeLast('-') else rest
-        val codepoint = (GROUPS.firstOrNull { it.first == group } ?: GROUPS.last()).second
+        val btc = rest.startsWith(BTC)
+        val group = (if (bubble) rest.substringBeforeLast('-') else rest).removePrefix(BTC)
+        val codepoint = when {
+            btc && group == ATM_GROUP -> ATM_GLYPH
+            btc && group == "default" -> BITCOIN_GLYPH
+            else -> (GROUPS.firstOrNull { it.first == group } ?: GROUPS.last()).second
+        }
+        val color = Color.parseColor(if (btc) BITCOIN_ORANGE else RESULT_RED)
         val bmp = if (bubble) {
             val label = bubbleLabel ?: (rest.substringAfterLast('-').toIntOrNull() ?: 40).let {
                 String.format(java.util.Locale.getDefault(), "%.1f", it / 10.0)
             }
-            ratingBubble(tf, codepoint, label, dark)
-        } else resultPin(tf, codepoint)
+            ratingBubble(tf, codepoint, label, dark, color)
+        } else resultPin(tf, codepoint, color)
         resultIconCache.put(cacheKey, bmp)
         style.addImage(key, bmp)
     }
@@ -303,9 +321,15 @@ object PoiIcons {
         return key
     }
 
-    /** Register the collapsed-result dot (theme-independent, one image). */
+    /** Register the collapsed-result dots (theme-independent): red, and orange for a place that
+     *  takes bitcoin. */
     fun addResultDot(style: Style) {
-        if (style.getImage(RESULT_DOT_IMG) != null) return
+        resultDot(style, RESULT_DOT_IMG, RESULT_RED)
+        resultDot(style, BITCOIN_DOT_IMG, BITCOIN_ORANGE)
+    }
+
+    private fun resultDot(style: Style, img: String, fill: String) {
+        if (style.getImage(img) != null) return
         val s = 34
         val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -315,8 +339,8 @@ object PoiIcons {
             maskFilter = BlurMaskFilter(s * 0.09f, BlurMaskFilter.Blur.NORMAL)
         })
         canvas.drawCircle(c, c, s * 0.30f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
-        canvas.drawCircle(c, c, s * 0.24f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(RESULT_RED) })
-        return style.addImage(RESULT_DOT_IMG, bmp)
+        canvas.drawCircle(c, c, s * 0.24f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(fill) })
+        return style.addImage(img, bmp)
     }
 
     /** A GRAY teardrop pin with a RED circle holding the white category glyph — the app's own
@@ -325,7 +349,7 @@ object PoiIcons {
      *  bottom-anchored layer (the tip marks the place, Google-style). The GEOMETRY is [marker]'s
      *  exact proportions scaled to 0.86 — an earlier taller-tailed variant read as a different
      *  species of pin next to the ambient icons (user 2026-07-10); keep the two in lockstep. */
-    private fun resultPin(tf: Typeface, codepoint: Int): Bitmap {
+    private fun resultPin(tf: Typeface, codepoint: Int, fill: Int): Bitmap {
         val w = 86
         val h = 79
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -357,7 +381,7 @@ object PoiIcons {
         })
         canvas.restore()
         canvas.drawPath(teardrop, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = backing() })
-        canvas.drawCircle(cx, bodyCy, w * 0.27f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(RESULT_RED) })
+        canvas.drawCircle(cx, bodyCy, w * 0.27f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill })
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = tf
             color = Color.WHITE
@@ -375,7 +399,7 @@ object PoiIcons {
      *  rating in plain ink - no star glyph, the number in a place bubble reads as a rating on its
      *  own (user 2026-07-10). Theme-surfaced (white in light, gray in dark); tail tip at
      *  bottom-center for a bottom-anchored layer. */
-    private fun ratingBubble(tf: Typeface, codepoint: Int, label: String, dark: Boolean): Bitmap {
+    private fun ratingBubble(tf: Typeface, codepoint: Int, label: String, dark: Boolean, circle: Int): Bitmap {
         val fill = Color.parseColor(if (dark) "#3C4043" else "#FFFFFF")
         val edge = Color.parseColor(if (dark) "#5F6368" else "#DADCE0")
         val ink = Color.parseColor(if (dark) "#E8EAED" else "#3C4043")
@@ -429,7 +453,7 @@ object PoiIcons {
         val cyText = (top + bottom) / 2f
         // Red circle + white glyph, matching the pins.
         val circleCx = left + pad + circleR
-        canvas.drawCircle(circleCx, cyText, circleR, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(RESULT_RED) })
+        canvas.drawCircle(circleCx, cyText, circleR, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = circle })
         val glyphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = tf
             color = Color.WHITE

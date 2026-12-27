@@ -131,6 +131,7 @@ Podcasts and long videos get 30-second jumps in place of "next". Change the spee
 
 - Hours, reviews, photos, busy times, phone and website, asked for like a stranger with no login.
 - Gas prices on the map, and "gas on my way" that stays on your way: leave out the places that add too many minutes.
+- **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so nobody learns where you look.
 - Say it or type it: "take me home", "nearest pharmacy", "what's my ETA". Your voice is turned into text on the phone.
 - Street View and satellite pictures in the app.
 - Lists with notes, saved routes, where you parked, and import of a shared Google Maps list. All of it can be backed up to a file.
@@ -222,6 +223,6 @@ It is a modified version of [Vela Maps](https://github.com/PimpinPumpkin/Vela) b
 
 The app contains [Tor](https://www.torproject.org), packed for Android by the [Guardian Project](https://github.com/guardianproject/tor-android) ([licenses](../app/src/main/assets/licenses/Tor.txt)). NavSTR is not made or endorsed by the Tor Project. The icons are [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Contains information licensed under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Places that take bitcoin: [BTC Map](https://btcmap.org). Contains information licensed under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
 
 *Serious maps, by people who don't take themselves seriously.*

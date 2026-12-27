@@ -9,11 +9,12 @@ class PlaceOriginTest {
         assertEquals(PlaceOrigin(PlaceOrigin.Kind.OVERTURE), PlaceOrigin.of("overture:08f28d4a3b1c2d3e"))
         assertEquals(PlaceOrigin(PlaceOrigin.Kind.ATP, detail = "chevron_us"), PlaceOrigin.of("overture:atp:chevron_us:1234"))
         assertEquals(
-            PlaceOrigin(PlaceOrigin.Kind.OSM, detail = "n4521", osmUrl = "https://www.openstreetmap.org/node/4521"),
+            PlaceOrigin(PlaceOrigin.Kind.OSM, detail = "n4521", url = "https://www.openstreetmap.org/node/4521"),
             PlaceOrigin.of("overture:osm:n4521"),
         )
-        assertEquals("https://www.openstreetmap.org/way/77", PlaceOrigin.of("overture:osm:w77")?.osmUrl)
+        assertEquals("https://www.openstreetmap.org/way/77", PlaceOrigin.of("overture:osm:w77")?.url)
         assertEquals(PlaceOrigin(PlaceOrigin.Kind.OSM), PlaceOrigin.of("poi:-12345"))
+        assertEquals(PlaceOrigin(PlaceOrigin.Kind.BTCMAP, url = "https://btcmap.org/merchant/23145"), PlaceOrigin.of("btcmap:23145"))
     }
 
     @Test fun `a google listing has no source line`() {

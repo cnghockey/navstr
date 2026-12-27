@@ -41,6 +41,8 @@ object QuickCategories {
     const val GROCERIES_KEY = "Groceries"
 
     fun catalog(): List<Chip> = listOfNotNull(
+        // Answered from the list on the phone, not by Google (SPEC 5.9).
+        Chip(R.string.cat_bitcoin, app.vela.core.data.BitcoinPlaces.QUERY, Sym.CurrencyBitcoin),
         Chip(R.string.cat_restaurants, "Restaurants", Sym.Restaurant),
         Chip(R.string.cat_coffee, "Coffee", Sym.LocalCafe),
         Chip(R.string.cat_gas, CategoryQuery.fuel(), Sym.LocalGasStation, key = FUEL_KEY),

@@ -110,4 +110,16 @@
     <string name="road_badge_node">Full Node</string> <!-- a computer that checks all of Bitcoin by itself -->
     <string name="road_badge_node_how">Other drivers confirm 100 of your reports</string>
     <string name="road_badge_node_mine">100 of my road reports confirmed by other drivers</string>
+    <string name="cat_bitcoin" translatable="false">Bitcoin</string>
+    <string name="bitcoin_pays">Takes bitcoin</string>
+    <string name="bitcoin_pays_lightning">Takes bitcoin over Lightning</string>
+    <string name="bitcoin_pays_onchain">Takes bitcoin on-chain, not over Lightning</string>
+    <string name="bitcoin_pays_app">Takes bitcoin, but you may need an extra app</string> <!-- the payment may go through one company's app -->
+    <string name="bitcoin_checked">Checked %1$s</string> <!-- format: a month and year, like March 2026 -->
+    <string name="bitcoin_checked_old">Last checked %1$s, so ask first</string> <!-- format: a month and year, more than a year ago -->
+    <string name="bitcoin_checked_never">Nobody has checked it yet, so ask first</string>
+    <string name="bitcoin_list_getting">Getting the list of places that take bitcoin. It is about 3 MB, just this once.</string>
+    <string name="bitcoin_list_failed">The list of places that take bitcoin didn\'t come. Check your connection and search again.</string>
+    <string name="bitcoin_none">No place near here takes bitcoin yet. If you know one, add it on btcmap.org.</string>
+    <string name="bitcoin_no_atm">No bitcoin ATM near here.</string>
 </resources>

@@ -671,6 +671,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
         const val SRC_DEST = P + "dest-src"
         const val SRC_CORRIDOR = P + "corridor-src"
         const val SRC_SHIELDS = P + "shields-src"
+        const val SRC_REPORTS = P + "roadreports-src"
         // Layer ids in full, so MapLayerOrderTest's scan of the code reads them.
         const val L_OTHERS = "vela-car-others"
         const val L_PREVIEW = "vela-car-preview"
@@ -688,6 +689,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
         const val L_CORRIDOR_DOTS = "vela-car-corridor-dots"
         const val L_LIGHTS = "vela-car-lights"
         const val L_STOPS = "vela-car-stops"
+        const val L_REPORTS = "vela-car-roadreports"
         const val L_DEST_RING = "vela-car-dest-ring"
         const val L_DEST_DOT = "vela-car-dest-dot"
         const val L_SHIELDS = "vela-car-shields"
@@ -735,6 +737,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
     var view: () -> DoubleArray? = { null }
     private var arrowList: List<TurnArrowGeometry.Arrow>? = null
     private var corridorKey: List<Any?>? = null
+    private var reports: List<app.vela.core.data.RoadReport>? = null
     // With no route, the plate cameras in view as put up last ([plates]).
     private var platesShown: List<LatLng>? = null
 
@@ -743,7 +746,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
     var ground: () -> CarViewBox? = { null }
 
     fun install() {
-        listOf(SRC_OTHERS, SRC_PREVIEW, SRC_FULL, SRC_AHEAD, SRC_AHEAD_B, SRC_ARROW_LINES, SRC_ARROW_HEADS, SRC_DEST, SRC_CORRIDOR, SRC_SHIELDS)
+        listOf(SRC_OTHERS, SRC_PREVIEW, SRC_FULL, SRC_AHEAD, SRC_AHEAD_B, SRC_ARROW_LINES, SRC_ARROW_HEADS, SRC_DEST, SRC_CORRIDOR, SRC_SHIELDS, SRC_REPORTS)
             .forEach { style.addSource(GeoJsonSource(it)) }
         for (src in PIECE_SRCS) style.addSource(GeoJsonSource(src, GeoJsonOptions().withLineMetrics(true)))
         style.addImage(IMG_HEAD, headBitmap(edge = false))
@@ -783,6 +786,14 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
             ).withFilter(Expression.eq(Expression.get("k"), CarMapRenderer.KIND_DOT)).also { it.minZoom = CarMapRenderer.CORRIDOR_MIN_ZOOM.toFloat() },
             L_STOPS to glyph(L_STOPS, CarMapRenderer.KIND_STOP, IMG_STOP, r.stopBitmap().height, 1f),
             L_LIGHTS to glyph(L_LIGHTS, CarMapRenderer.KIND_LIGHT, IMG_LIGHT, r.lightBitmap().height, CarMapRenderer.LIGHT_TALL),
+            // The drivers' road reports (NavSTR): the phone's pins, the tip on the spot, at every zoom.
+            L_REPORTS to SymbolLayer(L_REPORTS, SRC_REPORTS).withProperties(
+                PropertyFactory.iconImage(Expression.get("icon")),
+                PropertyFactory.iconSize(Expression.get("s")),
+                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+            ),
             // The destination: a red dot with a white ring and a white center, the ring centered on its edge.
             L_DEST_RING to CircleLayer(L_DEST_RING, SRC_DEST).withProperties(
                 PropertyFactory.circleRadius(destR - destRing / 2f),
@@ -869,7 +880,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
             show(CORRIDOR, want != 2)
             show(PREVIEW, want == 2)
             show(DEST, want != 0)
-            show(listOf(L_SHIELDS), want == 1)
+            show(listOf(L_SHIELDS, L_REPORTS), want == 1)
             show(ARROWS, false)
             show(listOf(L_DRIVEN), false) // the drive shows it by the trail setting
             // Both copies hidden and emptied: the next drive's first piece shows at once.
@@ -877,7 +888,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
             for (c in 0..1) emptyCopy(c)
             slots.reset()
             // The destination source is shared: everything goes up again for the new mode.
-            route = null; preview = null; others = null; arrowList = null; corridorKey = null; paused = null; trail = null
+            route = null; preview = null; others = null; arrowList = null; corridorKey = null; reports = null; paused = null; trail = null
             platesShown = null
             pieceStart = Double.NaN
             changed = true
@@ -1012,7 +1023,22 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
             }))
             changed = true
         }
+        val said = r.reports()
+        if (said !== reports) {
+            reports = said
+            set(SRC_REPORTS, FeatureCollection.fromFeatures(said.map(::reportFeature)))
+            changed = true
+        }
         return changed
+    }
+
+    private fun reportFeature(rep: app.vela.core.data.RoadReport): Feature {
+        val img = P + "roadreport-" + rep.type.name.lowercase() + "-img"
+        val pin = style.getImage(img) ?: atOneX(app.vela.ui.map.RoadReportMapLayer.pin(rep.type)).also { style.addImage(img, it) }
+        return pointFeature(rep.at).apply {
+            addStringProperty("icon", img)
+            addNumberProperty("s", CarMapRenderer.REPORT_PIN_PX * k / pin.height)
+        }
     }
 
     /** Copy [s] takes the newest piece and the line ahead from its end, tagged with its

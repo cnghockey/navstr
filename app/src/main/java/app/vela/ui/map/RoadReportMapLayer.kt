@@ -5,8 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import androidx.compose.ui.graphics.vector.ImageVector
 import app.vela.core.data.RoadReport
+import app.vela.core.data.RoadReportType
 import app.vela.service.NavGlyphs
 import app.vela.ui.icons.drawOn
 import org.maplibre.android.maps.Style
@@ -41,7 +41,7 @@ internal object RoadReportMapLayer {
         val features = FeatureCollection.fromFeatures(
             reports.map { r ->
                 val img = "vela-roadreport-${r.type.name.lowercase()}"
-                if (style.getImage(img) == null) style.addImage(img, pin(app.vela.ui.RoadReport.icon(r.type)))
+                if (style.getImage(img) == null) style.addImage(img, pin(r.type))
                 Feature.fromGeometry(Point.fromLngLat(r.at.lng, r.at.lat)).apply { addStringProperty(ICON_PROP, img) }
             },
         )
@@ -63,8 +63,10 @@ internal object RoadReportMapLayer {
         style.place(layer, MapLayerOrder.roadReports(StyleStack(style)))
     }
 
-    /** The pin: a purple disc with a white rim and a tip at the bottom, [icon] in white on it. */
-    private fun pin(icon: ImageVector): Bitmap {
+    /** The pin: a purple disc with a white rim and a tip at the bottom, the picture of [type] in
+     *  white on it. The car's map draws the same one. */
+    fun pin(type: RoadReportType): Bitmap {
+        val icon = app.vela.ui.RoadReport.icon(type)
         val dm = Resources.getSystem().displayMetrics
         val d = dm.density
         val w = PIN_W_DP * d

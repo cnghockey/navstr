@@ -10684,7 +10684,8 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   the pin off at once, and the next refresh goes by everybody's votes. The route overview keeps the
   pins, so the whole trip shows at a look. A report announced as a danger zone (France) has no pin,
   since a pin would give its exact spot (`RoadReportAlerts.onMap`), and one the law silences has none
-  either. The car screen does not draw them.
+  either. The car screen draws the same pins from the same list, on its live map
+  (`vela-car-roadreports`) and on its snapshots (`CarMapRenderer.drawReports`).
 - "Still there?" (`RoadReportAskCard`) names what was reported and, under it, how long ago: "Satoshi
   saw it 10 minutes ago". Satoshi is the name of every driver who reports, since the card never
   knows who it was. With zaps ready its first button is "Yes, zap 21 sats", in the amount of

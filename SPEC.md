@@ -6368,8 +6368,10 @@ Cross-street labels are points Vela places, not line-center labels on the basema
   start away from the car drives the planned line from that start; only a real drive re-plans
   from the car first (`MapViewModel.startNav`, `START_FROM_ME_M`; issue #835). It is presented as
   real navigation: the replay controls are hidden and End cancels the demo job, whose `finally`
-  resumes live GPS. A demo that reaches the end of its route stays on the arrival card, as a
-  real drive does, and Done ends it through `stopNav`.
+  resumes live GPS. The last real fix is dropped when the trace starts (`pauseLiveLocation`): a
+  paused demo, drawn by the bare map's follow, showed the place where the phone was. A demo that
+  reaches the end of its route stays on the arrival card, as a real drive does, and Done ends it
+  through `stopNav`.
 - `LocationProvider.pinned` holds the simulated position (`SimLocation.onChange` sets it in
   `VelaApp`). While it is set, or a replay runs, `updates()` asks the phone for no fixes: it
   emits the pinned point once a second (provider `SIM_PROVIDER`) and mirrors the replay's fixes

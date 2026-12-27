@@ -2019,7 +2019,7 @@
     <string name="settings_turn_instruction_text_hint">Lorsqu’elle est désactivée, l\'indication de changement de direction située en haut de l’écran ne conserve que sa flèche, la distance, les panneaux de signalisation et les voies ; les instructions vocales, quant à elles, restent inchangées.</string>
     <string name="settings_zoom_to_turn_yaw">Tournez vers le virage suivant</string>
     <string name="settings_zoom_to_turn_yaw_hint">La carte s’oriente également vers un embranchement situé loin sur le côté, de sorte que la flèche ne pointe plus tout droit vers le haut.</string>
-    <string name="drive_options_title">Optons de conduite</string>
+    <string name="drive_options_title">Options de conduite</string>
     <string name="drive_options_remember">À retenir pour la prochaine fois</string>
     <string name="drive_options_avoiding">Eviter: %1$s</string>
     <string name="settings_region_updates_metered_wifi">Inclure le Wi-Fi mesuré</string>

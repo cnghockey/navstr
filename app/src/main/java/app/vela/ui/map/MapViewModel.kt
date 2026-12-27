@@ -649,6 +649,9 @@ class MapViewModel @Inject constructor(
         override fun pauseLiveLocation() {
             locationJob?.cancel(); locationJob = null
             staleTimerJob?.cancel(); staleTimerJob = null
+            // The trace owns the position now. A paused drive follows this fix while the car moves,
+            // so the last real one put the map where the phone is, not where the simulated car is.
+            _state.update { it.copy(myFixRaw = null) }
         }
         override fun restartStaleTimer() = this@MapViewModel.restartStaleTimer()
         override fun flashStatus(msg: String, millis: Long, icon: androidx.compose.ui.graphics.vector.ImageVector?) =

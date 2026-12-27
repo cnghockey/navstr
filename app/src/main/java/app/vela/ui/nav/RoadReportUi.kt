@@ -137,7 +137,7 @@ internal fun RoadReportAskCard() {
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                // The wider one: "Still there, 21 sats" stays on one line.
+                // The wider one: "Yes, zap 210 sats" stays on one line.
                 Button(
                     onClick = { RoadReport.onVote?.invoke(true) },
                     modifier = Modifier.weight(1.5f).height(56.dp).dpadHighlight(RoundedCornerShape(16.dp)),

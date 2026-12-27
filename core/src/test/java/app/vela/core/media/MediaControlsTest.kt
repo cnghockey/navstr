@@ -82,6 +82,17 @@ class MediaControlsTest {
     }
 
     @Test
+    fun aPodcastGetsTheThirtySecondButtonsAndASongKeepsPreviousAndNext() {
+        assertTrue(MediaControls.jumps(always = false, seek = true, durationMs = 42 * 60_000L))
+        assertFalse(MediaControls.jumps(always = false, seek = true, durationMs = 4 * 60_000L))
+        // A live stream gives no duration, and takes no jump even with the setting on.
+        assertFalse(MediaControls.jumps(always = false, seek = true, durationMs = -1L))
+        assertFalse(MediaControls.jumps(always = true, seek = false, durationMs = 42 * 60_000L))
+        // The setting: on every track.
+        assertTrue(MediaControls.jumps(always = true, seek = true, durationMs = 4 * 60_000L))
+    }
+
+    @Test
     fun theSpeedButtonStepsUpAndWrapsToNormal() {
         assertEquals(1.25f, MediaControls.nextSpeed(1f), 0f)
         assertEquals(1.5f, MediaControls.nextSpeed(1.25f), 0f)

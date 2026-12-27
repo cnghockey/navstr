@@ -1488,14 +1488,14 @@
     <string name="road_report_gone">Plus là</string>
     <string name="road_report_vote_sent">Merci, vote envoyé</string>
     <string name="road_report_vote_failed">Vote non envoyé : aucun relais ne répond</string>
-    <string name="road_report_still_there_zap">Toujours là, %1$d sats</string>
+    <string name="road_report_still_there_zap">Oui, zapper %1$d sats</string>
     <string name="road_zap_sent">Zap envoyé : %1$d sats</string>
     <string name="road_zap_no_address">Pas de zap : ce conducteur n’a pas d’adresse Lightning</string>
     <string name="road_zap_failed">Zap échoué, rien n’a été payé</string>
     <string name="road_zap_no_answer">Zap : le portefeuille n’a pas répondu, il a peut-être payé</string>
     <string name="road_zap_limit">Pas de zap : déjà %1$d zaps aujourd’hui</string>
     <string name="settings_road_zap">Zapper un signalement confirmé</string>
-    <string name="settings_road_zap_hint">Toujours là envoie aussi ce nombre de sats au conducteur qui a fait le signalement. Un zap par signalement, au plus %1$d par jour. La plupart des conducteurs n’ont pas encore d’adresse Lightning : rien n’est alors envoyé.</string>
+    <string name="settings_road_zap_hint">Quand vous confirmez un signalement, ce nombre de sats va au conducteur qui l’a fait. Un zap par signalement, au plus %1$d par jour. La plupart des conducteurs n’ont pas encore d’adresse Lightning : rien n’est alors envoyé.</string>
     <string name="settings_road_zap_off">Désactivé</string>
     <string name="settings_road_zap_sats">%1$d sats</string>
     <string name="settings_road_zap_no_wallet">Aucun portefeuille connecté</string>
@@ -2038,7 +2038,7 @@
     <string name="settings_media_controls_no_access">Vela n\'a pas l\'accès aux notifications, alors les commandes ne peuvent pas s\'afficher. Activez Vela sur cette page. Si Android indique que le paramètre est restreint, ouvrez d\'abord les infos de l\'app Vela, touchez le menu et autorisez les paramètres restreints.</string>
     <string name="settings_media_controls_open_access">Ouvrir l\'accès aux notifications</string>
     <string name="settings_media_jumps">Sauts de 30 secondes</string>
-    <string name="settings_media_jumps_hint">Les boutons à côté de lecture reculent et avancent de 30 secondes au lieu de la piste précédente et suivante, quand l\'application le permet.</string>
+    <string name="settings_media_jumps_hint">Les boutons à côté de lecture reculent et avancent de 30 secondes au lieu de la piste précédente et suivante, quand l\'application le permet. Tout ce qui dure 15 minutes ou plus, comme un podcast, les a sans ce réglage.</string>
     <string name="media_open">Ouvrir le lecteur</string>
     <string name="media_play">Lecture</string>
     <string name="media_pause">Pause</string>
@@ -2053,7 +2053,7 @@
     <string name="drive_extras_reports_body">Soyez averti de la police, des accidents et des travaux que d\'autres conducteurs ont signalés sur votre trajet, et signalez ce que vous voyez avec le bouton Signaler.</string>
     <string name="drive_extras_reports_switch">Utiliser les signalements</string>
     <string name="drive_extras_reports_public">Un signalement que vous envoyez est public et contient votre position exacte. Enregistrez votre domicile et votre travail dans Vela : aucun n’est envoyé près d’eux. Pour trouver les signalements, Vela demande à des relais publics les carrés de 20 km le long du trajet : les relais voient ces carrés et votre adresse IP.</string>
-    <string name="drive_extras_zap_body">Un appui sur Toujours là envoie quelques sats au conducteur qui a fait le signalement, et d’autres conducteurs peuvent zapper les vôtres. Le portefeuille est créé sur ce téléphone, sans inscription. Les zaps commencent quand vous ajoutez des sats dans Paramètres &gt; Navigation.</string>
+    <string name="drive_extras_zap_body">Quand vous confirmez un signalement, quelques sats vont au conducteur qui l’a fait, et d’autres conducteurs peuvent zapper les vôtres. Le portefeuille est créé sur ce téléphone, sans inscription. Les zaps commencent quand vous ajoutez des sats dans Paramètres &gt; Navigation.</string>
     <string name="drive_extras_zap_switch">Créer un portefeuille de zaps</string>
     <string name="drive_extras_zap_custody">Une « mint », un service tenu par d’autres personnes, garde les sats, pas votre téléphone : si elle ferme ou triche, ils sont perdus. N’y gardez que de la petite monnaie. L’adresse Lightning du portefeuille est publique, et n’importe qui peut la relier aux signalements et votes envoyés par ce téléphone.</string>
     <string name="drive_extras_zap_own">Vous avez déjà connecté votre propre portefeuille : il continue de payer vos zaps. Vous pouvez changer cela dans Paramètres &gt; Navigation.</string>

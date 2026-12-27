@@ -18,12 +18,12 @@ No tracking, no ads, no server of ours. On your phone: no Play Services, and no 
 [**Download**](https://github.com/cnghockey/navstr/releases/latest) · [Anonymity](#-anonymity-first) · [Bitcoin is optional](#-bitcoin-is-optional) · [All the features](#all-the-features) · [Is my road covered?](#is-my-road-covered) · [**Add your region**](#help-us-we-can-only-drive-so-many-roads) · [Honest limits](#honest-limits)
 
 <p align="center">
-<img src="../docs/screenshots/05-navigation.png" width="185" alt="Turn-by-turn navigation with the speed limit">
-<img src="../docs/screenshots/04-directions.png" width="185" alt="Two routes, with the license plate cameras counted on each">
-<img src="../docs/screenshots/01-map.png" width="185" alt="The map, drawn from open data">
-<img src="../docs/screenshots/03-place.png" width="185" alt="A place page">
+<img src="../docs/navstr/screens/police-ahead.png" width="185" alt="A drive: the turn card with its lanes, a card that says police was reported ahead 10 minutes ago, and a podcast playing">
+<img src="../docs/navstr/screens/still-there.png" width="185" alt="At night, after you pass the police: Still there? One button says yes and sends the driver 21 sats, the other says Gone">
+<img src="../docs/navstr/screens/report.png" width="185" alt="The Report button: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road">
+<img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
 </p>
-<p align="center"><sub>Screens of the base app, in Davis, California. The newest cards (road reports, Tor, media controls) are not in these pictures yet.</sub></p>
+<p align="center"><sub>The real app on a simulated drive in California, with sample reports. The podcast doesn't exist. Yet. The music controls work with any app that plays, such as NewPipe.</sub></p>
 
 ## 🥷 Anonymity first
 
@@ -117,7 +117,7 @@ Today: the New York Thruway, New York City's bridges and tunnels, Highway 407 in
 ### 🎵 Your music stays on the screen
 
 Play, pause and skip from the map. It works with **any app that shows its controls in your notifications**: music, podcasts, audiobooks, NewPipe, and yes, the modded ones too. We don't ask questions.
-Turn on 30-second jumps for podcasts. Change the speed when your player allows it.
+Podcasts and long videos get 30-second jumps in place of "next". Change the speed when your player allows it.
 
 ### 🔎 Search and places
 

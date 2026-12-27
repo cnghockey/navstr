@@ -131,10 +131,12 @@ Podcasts and long videos get 30-second jumps in place of "next". Change the spee
 
 - Hours, reviews, photos, busy times, phone and website, asked for like a stranger with no login.
 - Gas prices on the map, and "gas on my way" that stays on your way: leave out the places that add too many minutes.
-- **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so nobody learns where you look.
+- **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so the search tells nobody where you look. Open one of the places, and NavSTR looks up its Google page, as for any place.
 - Say it or type it: "take me home", "nearest pharmacy", "what's my ETA". Your voice is turned into text on the phone.
 - Street View and satellite pictures in the app.
 - Lists with notes, saved routes, where you parked, and import of a shared Google Maps list. All of it can be backed up to a file.
+
+<p align="center"><img src="../docs/navstr/screens/bitcoin-places.png" width="230" alt="A search for Bitcoin in Sacramento: orange pins on the map, and a list. Goodside Coffee takes bitcoin over Lightning, checked May 2026"></p>
 
 ### 📴 No signal, no problem
 

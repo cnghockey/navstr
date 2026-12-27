@@ -64,7 +64,7 @@ jobs:
 
       - name: Build the app
         if: steps.old.outputs.run == ''
-        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520280 -PappVersionName=0.5.50028 --no-daemon
+        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520290 -PappVersionName=0.5.50029 --no-daemon
 
       - if: steps.old.outputs.run == ''
         run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [drive, night]
+        part: [drive, night, amount]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -108,6 +108,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         env:
           PART: ${{ matrix.part }}
+          SHOTS: ${{ matrix.part == 'amount' && '60' || '90' }}
         with:
           api-level: 34
           arch: x86_64

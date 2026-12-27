@@ -74,7 +74,7 @@ SET = dict(road_reports_on=True, media_controls=True, demo_drive=True, self_upda
 if part in ("all", "tor"):
     setup(**SET); start(15); shot("tor-question")
 
-SET.update(google_via_tor=False, road_zap_sats=21, road_zap_wallet_label="relay.example", road_zap_payer=True)
+SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
 if part in ("all", "settings"):
     setup(**SET); start(15); shot("map")
@@ -89,7 +89,7 @@ if part in ("all", "settings"):
         if tap("About"): time.sleep(3); shot("settings-about"); sh("input swipe 540 1900 540 600 400"); time.sleep(2); shot("settings-about-2")
     stop()
 
-if part in ("all", "drive", "night"):
+if part in ("all", "drive", "night", "amount"):
     setup(**SET)
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)

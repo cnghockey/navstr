@@ -29,8 +29,8 @@ internal object RoadReportMapLayer {
     private const val SRC = "vela-roadreports-src"
     private const val LAYER = MapLayerOrder.ROAD_REPORTS
     private const val ICON_PROP = "icon"
-    private const val PIN_W_DP = 38f
-    private const val TIP_DP = 7f
+    private const val PIN_W_DP = 48f
+    private const val TIP_DP = 9f
 
     fun apply(style: Style, reports: List<RoadReport>) {
         if (reports.isEmpty()) {

@@ -536,6 +536,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.voice_capture_examples_title to SettingsSection.SEARCH,
     // Road reports and zaps
     R.string.settings_road_reports to SettingsSection.ROAD_REPORTS,
+    R.string.road_badges to SettingsSection.ROAD_REPORTS,
     R.string.settings_road_zap to SettingsSection.ROAD_REPORTS,
     R.string.zap_wallet to SettingsSection.ROAD_REPORTS,
     R.string.settings_road_receive to SettingsSection.ROAD_REPORTS,

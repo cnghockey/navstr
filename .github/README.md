@@ -89,6 +89,7 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 - **"Police reported. Still there?"** You pass the spot, NavSTR asks, you tap yes or no. The map stays honest.
 - **Who reported it? Satoshi.** Always. "Satoshi saw it 10 minutes ago." We are all Satoshi, and no name goes with a report.
 - **Zap** the driver who warned you with that same tap, [if you want to](#-bitcoin-is-optional).
+- **Earn badges.** Genesis Block, Pizza Day, 21, Full Node. Your phone counts them and tells nobody. There is no ranking, on purpose: a public list of the best reporters is also a list of where they drive.
 - **Nobody owns it.** Reports travel over [Nostr](https://nostr.com), an open network. Other apps such as Roadstr and Roadbeacon share the same reports.
 
 ### 🚧 Road works, from the people who dig the holes

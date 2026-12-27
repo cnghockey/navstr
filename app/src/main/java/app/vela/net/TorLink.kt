@@ -309,7 +309,9 @@ object TorLink {
  * the network's return (measured on a laptop), so this is for what no test showed: first its
  * connections are opened again, after that it is started again, each time after a longer wait.
  * While it loads its directory the same percent can stand for long on a slow network, and starting
- * again would throw the load away.
+ * again would throw the load away. At 100 there is nothing to throw away: after two of five changes
+ * of network a phone stood there for 12 s, and a new start took 2.3 s. So that comes first and soon,
+ * inside the time that a request waits for Tor.
  */
 internal class TorPatience {
     enum class Help { NONE, REOPEN, RESTART }
@@ -323,15 +325,18 @@ internal class TorPatience {
 
     @Synchronized fun look(now: Long, percent: Int): Help {
         if (percent > this.percent) { this.percent = percent; since = now; return Help.NONE }
-        val wait = (FIRST_MS shl helped.coerceAtMost(3)) * (if (percent in DIRECTORY) 4 else 1)
+        val loaded = percent >= 100
+        val wait = ((if (loaded) LOADED_MS else FIRST_MS) shl helped.coerceAtMost(3)) * (if (percent in DIRECTORY) 4 else 1)
         if (now - since < wait) return Help.NONE
         this.percent = -1
         since = now
-        return if (helped++ == 0) Help.REOPEN else Help.RESTART
+        return if (helped++ == 0 && !loaded) Help.REOPEN else Help.RESTART
     }
 
     private companion object {
         const val FIRST_MS = 12_000L
+        /** A change that worked was done in 2.8 s at most. */
+        const val LOADED_MS = 4_000L
         val DIRECTORY = 20..74
     }
 }

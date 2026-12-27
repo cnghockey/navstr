@@ -226,7 +226,10 @@ directly. A request goes through the tunnel or fails with `TorNotConnectedExcept
   that one first refuses or swallows everything for 0.5 to 10 s.
 - `TorPatience` helps a Tor whose percent stands still while the phone has a network: after 12 s
   its connections are opened again, then Tor is started again after 24, 48 and 96 s more. The waits
-  are four times as long while it loads its directory. `TorLink` leaves one line per change in
+  are four times as long while it loads its directory. With everything loaded (100) and no circuit it
+  is started again after 4 s, then 8, 16 and 32 s more: of five changes of network on a real phone,
+  three were done in 2.8 s and two stood at 100 for 12 s, until "Reconnect" started Tor again, 2.3 s
+  on one of them. A request waits 8 s for Tor, so it still gets its answer. `TorLink` leaves one line per change in
   `NetTimes`, so a log that a user sends says what Tor did.
 - Tor says it is connected for as long as a network fades (a car that leaves home Wi-Fi: 40 s in a
   laptop test, connections open and silent), so a request to Google that gets no answer in 10 s is
@@ -13965,6 +13968,9 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
   Its x86 match also takes `x86_64` names, so a 32-bit x86 phone may be offered the x86_64 file.
 - The single APK leaves out Cronet's x86 libraries (108.4 MB). A per-chip build keeps them:
   arm64 68.8 MB, armv7 27.4, x86 33.2, x86_64 34.6, all-in-one 118.3 (v0.5.3222).
+- A NavSTR release has two: `navstr-arm64.apk` and `navstr-all.apk` (`-PabiSplits=arm64-v8a`). The
+  native libraries are compressed in them (`useLegacyPackaging`) and unpacked at the install: stored
+  as they are, they were 122 of the 144 MB that a phone fetched for each update.
 
 #### In-app updater
 
@@ -14012,7 +14018,9 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
   timeout. `ApkCheck` requires the zip magic bytes, the release's size and its SHA-256 when
   GitHub publishes one.
 - The system installer gets the file through the FileProvider and enforces same package and
-  same signature.
+  same signature. During a drive it is not called: its prompt would cover the next turn, and an
+  install ends the drive. The file is kept, and "Update" on the card after the drive installs it.
+- Off Wi-Fi the card says how much mobile data the download is.
 - The launch check (pref `self_update_check`) runs at most every 20 hours. "Not now" pins the
   dismissed code in `update_dismissed_code`.
 - `InstallSource`: Android Auto lists a sideloaded navigation app only when its install source

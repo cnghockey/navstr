@@ -2260,7 +2260,10 @@ class MapViewModel @Inject constructor(
                 _state.update { it.copy(updateDownloadPct = pct) }
             }
             _state.update { it.copy(updateDownloadPct = null) }
-            if (apk != null) {
+            if (apk != null && _state.value.navigating) {
+                // Android's prompt would cover the next turn, and an install ends the drive. The
+                // file is kept, and the card is on the map again after the drive.
+            } else if (apk != null) {
                 // Installing here takes over the install source, and on a phone set up for the car
                 // that is what the head unit keys on - so ask instead of quietly breaking it.
                 if (app.vela.update.InstallSource.setForCar(appContext)) {

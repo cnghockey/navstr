@@ -2616,8 +2616,12 @@ fun MapScreen(
                 if (bareMap) {
                     // A newer release on GitHub (self-updater; the check is a Settings toggle).
                     state.updateInfo?.let { u ->
+                        val mobileMb = remember(u) {
+                            (u.sizeBytes / 1_000_000).toInt().takeIf { it > 0 && context.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered == true }
+                        }
                         UpdateCard(
                             versionName = u.versionName,
+                            mobileMb = mobileMb,
                             notes = u.notes,
                             downloadPct = state.updateDownloadPct,
                             onUpdate = { vm.downloadUpdate() },
@@ -5886,6 +5890,7 @@ private fun Modifier.clearOfSideNavBar(): Modifier =
 @Composable
 private fun UpdateCard(
     versionName: String,
+    mobileMb: Int?, // the size of the download when it is not on Wi-Fi
     notes: String = "",
     downloadPct: Int?,
     onUpdate: () -> Unit,
@@ -5902,6 +5907,7 @@ private fun UpdateCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp)) {
             Text(stringResource(R.string.update_available_title, versionName), fontWeight = FontWeight.SemiBold)
+            if (mobileMb != null && downloadPct == null) Text(stringResource(R.string.update_mobile_size, mobileMb), style = MaterialTheme.typography.bodySmall)
             // What changed, from the release's own notes, folded by default (issue #330): the
             // nightly notes are the commit list since the last release, which is exactly the
             // "what am I installing" answer, minus markdown glyphs.

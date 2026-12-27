@@ -32,6 +32,16 @@ class TorPatienceTest {
         assertTrue("$gaps", listOf(24, 48, 96).zip(gaps).all { (wait, gap) -> gap in wait..wait + 1 })
     }
 
+    /** All loaded and no way through: started again, soon enough for a request that waits 8 s. */
+    @Test fun aLoadedOneIsStartedAgainSoon() {
+        p.begin(0)
+        val done = watch(0, 100) { 100 }
+        assertTrue(done.all { it.second == Help.RESTART })
+        assertEquals(4, done.first().first)
+        val gaps = done.map { it.first }.zipWithNext { a, b -> b - a }
+        assertTrue("$gaps", listOf(8, 16, 32).zip(gaps).all { (wait, gap) -> gap in wait..wait + 1 })
+    }
+
     /** A slow load of the directory shows the same percent for long. */
     @Test fun aSlowLoadIsNotThrownAway() {
         p.begin(0)

@@ -70,8 +70,20 @@ object Zap {
         return if (pay.zaps) AddressCheck.ZAPS else AddressCheck.PAYMENTS
     }
 
-    /** What an LNURL-pay endpoint offers. [zaps] when it takes NIP-57 zap requests. */
-    class PayInfo(val callback: HttpUrl, val minMsat: Long, val maxMsat: Long, val metadata: String, val zaps: Boolean)
+    /** What an LNURL-pay endpoint offers. [receiptKey] signs its zap receipts; null when it takes
+     *  no NIP-57 zap requests. */
+    class PayInfo(val callback: HttpUrl, val minMsat: Long, val maxMsat: Long, val metadata: String, val receiptKey: String?) {
+        val zaps: Boolean get() = receiptKey != null
+    }
+
+    /** Blocking: the key that signs the zap receipts of the Lightning address [address], or null. */
+    fun receiptKey(http: OkHttpClient, address: String): String? =
+        payUrl(address)?.let { getJson(web(http), it) }?.let(::readPayInfo)?.receiptKey
+
+    /** Who asked for the zap [receipt] is for: the key of the zap request it quotes, or null. */
+    fun sender(receipt: NostrEvent): String? = receipt.tag("description")
+        ?.let { runCatching { json.parseToJsonElement(it) as? JsonObject }.getOrNull() }
+        ?.let { (it["pubkey"] as? JsonPrimitive)?.contentOrNull }
 
     /** [o] read as an LNURL-pay answer (LUD-06), or null when it is not one or its callback is
      *  not https. */
@@ -83,9 +95,8 @@ object Zap {
         val max = (o["maxSendable"] as? JsonPrimitive)?.longOrNull ?: return null
         if (min <= 0 || max < min) return null
         val metadata = str("metadata") ?: return null
-        val zaps = (o["allowsNostr"] as? JsonPrimitive)?.booleanOrNull == true &&
-            str("nostrPubkey")?.let { Hex.decode(it)?.size == 32 } == true
-        return PayInfo(callback, min, max, metadata, zaps)
+        val key = str("nostrPubkey")?.lowercase()?.takeIf { Hex.decode(it)?.size == 32 }
+        return PayInfo(callback, min, max, metadata, key.takeIf { (o["allowsNostr"] as? JsonPrimitive)?.booleanOrNull == true })
     }
 
     /** The signed zap request for [amountMsat] to [recipient] for the event [eventId] of

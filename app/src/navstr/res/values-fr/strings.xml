@@ -90,6 +90,18 @@
     <string name="road_week_reports">Tous les conducteurs ensemble ont signalé %1$s choses sur la route.</string>
     <string name="road_week_sats">Ils ont dit merci avec %1$s sats.</string>
     <string name="road_week_early">Peu de conducteurs signalent pour l\'instant : vous êtes parmi les premiers. Chaque signalement compte.</string>
+    <string name="road_thanks_one">Votre signalement a aidé. %1$s : Satoshi l\'a vu aussi.</string>
+    <plurals name="road_thanks_some">
+        <item quantity="one">Votre signalement a aidé. %1$s : %2$d conducteur l\'a vu aussi.</item>
+        <item quantity="many">Votre signalement a aidé. %1$s : %2$d conducteurs l\'ont vu aussi.</item>
+        <item quantity="other">Votre signalement a aidé. %1$s : %2$d conducteurs l\'ont vu aussi.</item>
+    </plurals>
+    <plurals name="road_thanks_many">
+        <item quantity="one">Vos signalements ont aidé %1$d conducteur.</item>
+        <item quantity="many">Vos signalements ont aidé %1$d conducteurs.</item>
+        <item quantity="other">Vos signalements ont aidé %1$d conducteurs.</item>
+    </plurals>
+    <string name="road_thanks_sats">D\'autres conducteurs vous ont remercié avec %1$d sats.</string>
     <string name="road_badges">Vos badges</string>
     <string name="road_badges_hint">Comptés sur ce téléphone et envoyés à personne. Touchez un badge obtenu pour le partager en image, sans nom, ni date, ni lieu. Un nouveau téléphone repart de zéro.</string>
     <string name="road_badge_new">Nouveau badge : %1$s</string>

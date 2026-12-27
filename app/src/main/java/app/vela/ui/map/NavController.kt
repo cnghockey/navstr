@@ -2203,13 +2203,39 @@ internal class NavController(
                 val line = "asked relays to delete ${pass.deleted} own report(s)" + if (pass.complete) "" else ", a relay missed it"
                 android.util.Log.i("VelaRoadReports", line)
                 diag.record("roadreports", line, "nostr")
-                // Told when the car is not guiding: the settings page has it either way.
-                countForBadges { it.confirm(pass.confirmed) }?.let {
-                    withContext(Dispatchers.Main) { if (!_state.value.navigating) host.flashStatus(it, 6000L) }
-                }
+                tellThanks(pass.helped)
                 if (pass.complete) return@launch
                 delay((app.vela.core.data.RoadReportCleanup.RETRY_S + 1) * 1000)
             }
+        }
+    }
+
+    /** Ask what other drivers made of this driver's own reports, and say it: "Your report helped".
+     *  Called when the app opens, and with [atOnce] at the end of a drive, when [received] is
+     *  what the zap wallet just collected. Never during a drive: it can wait. */
+    fun thankDriver(received: Long = 0, atOnce: Boolean = false) {
+        if (_state.value.navigating) return
+        scope.launch(Dispatchers.IO) {
+            val t = app.vela.ui.RoadReportThanks.check(appContext, http, atOnce)
+            tellThanks(t?.helped.orEmpty(), t?.sats ?: 0, received)
+        }
+    }
+
+    // What a drive under way must not be interrupted for, told when it is over.
+    private var thanksHeld: String? = null
+
+    private suspend fun tellThanks(helped: List<app.vela.core.data.RoadThanks.Helped>, sats: Long = 0, received: Long = 0) {
+        app.vela.ui.RoadBadge.load(appContext)
+        val known = app.vela.ui.RoadBadge.tally.value.ids.toSet()
+        val new = helped.filter { it.report.id !in known }
+        val badge = countForBadges { it.confirm(helped.map { h -> h.report.id }) }
+        val line = app.vela.ui.RoadReportThanks.words(appContext, new, sats, received)
+        withContext(Dispatchers.Main) {
+            val said = listOfNotNull(thanksHeld, line, badge).joinToString("\n").ifEmpty { null }
+            thanksHeld = said?.takeIf { _state.value.navigating }
+            if (said == null || thanksHeld != null) return@withContext
+            android.util.Log.i("VelaRoadReports", "told: ${new.size} report(s) helped, $sats sats")
+            host.flashStatus(said, 8000L, new.firstOrNull()?.let { app.vela.ui.RoadReport.icon(it.report.type) })
         }
     }
 

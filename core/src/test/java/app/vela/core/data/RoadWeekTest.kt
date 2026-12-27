@@ -38,20 +38,22 @@ class RoadWeekTest {
         assertEquals(231L, RoadWeek.sats(receipts, setOf("a", "b")))
     }
 
-    /** An invoice for [amount] (BOLT 11's notation) with a payment hash of [fill], a secret, an
-     *  empty signature and a right checksum: what [Bolt11] reads. */
-    private fun invoice(amount: String, fill: Int): String {
-        val hrp = "lnbc$amount"
-        val field = List(51) { fill } + 16
-        val data = List(7) { 0 } + listOf(1, 1, 20) + field + listOf(16, 1, 20) + field + List(104) { 0 }
-        fun polymod(v: List<Int>): Int {
-            val gen = intArrayOf(0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3)
-            var c = 1
-            for (x in v) { val top = c ushr 25; c = ((c and 0x1ffffff) shl 5) xor x; for (i in 0..4) if ((top shr i) and 1 == 1) c = c xor gen[i] }
-            return c
+    companion object {
+        /** An invoice for [amount] (BOLT 11's notation) with a payment hash of [fill], a secret, an
+         *  empty signature and a right checksum: what [Bolt11] reads. */
+        fun invoice(amount: String, fill: Int): String {
+            val hrp = "lnbc$amount"
+            val field = List(51) { fill } + 16
+            val data = List(7) { 0 } + listOf(1, 1, 20) + field + listOf(16, 1, 20) + field + List(104) { 0 }
+            fun polymod(v: List<Int>): Int {
+                val gen = intArrayOf(0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3)
+                var c = 1
+                for (x in v) { val top = c ushr 25; c = ((c and 0x1ffffff) shl 5) xor x; for (i in 0..4) if ((top shr i) and 1 == 1) c = c xor gen[i] }
+                return c
+            }
+            val sum = polymod(hrp.map { it.code shr 5 } + 0 + hrp.map { it.code and 31 } + data + List(6) { 0 }) xor 1
+            val words = data + (0..5).map { (sum shr (5 * (5 - it))) and 31 }
+            return hrp + "1" + words.map { "qpzry9x8gf2tvdw0s3jn54khce6mua7l"[it] }.joinToString("")
         }
-        val sum = polymod(hrp.map { it.code shr 5 } + 0 + hrp.map { it.code and 31 } + data + List(6) { 0 }) xor 1
-        val words = data + (0..5).map { (sum shr (5 * (5 - it))) and 31 }
-        return hrp + "1" + words.map { "qpzry9x8gf2tvdw0s3jn54khce6mua7l"[it] }.joinToString("")
     }
 }

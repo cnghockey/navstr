@@ -11735,10 +11735,17 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   everywhere that driver went. There are four: Genesis Block (the first report a relay took), Pizza
   Day (the first zap paid), 21 and Full Node (21 and 100 of the driver's reports confirmed by
   another key, so false reports earn nothing). The count is a file in the no-backup folder. A
-  confirmation is read from the votes `RoadReportCleanup.pass` asks for when it cleans up the
-  driver's own reports, so it counts once a report is due, not at once. A new badge is one more line
+  confirmation is read from the votes `RoadThanks.check` asks for in the day after a report, and
+  from those `RoadReportCleanup.pass` sees when it cleans up the driver's own reports. A new badge is one more line
   on the card of the tap that earned it, and is never spoken. A tap on an earned badge shares a
   picture of it (`RoadBadgePicture`) with no name, date or place on it.
+- "Your report helped" (NavSTR, `RoadThanks`): for a day after the last report, the app asks the
+  relays for the votes on the driver's own reports, when it opens (every ten minutes at most) and at
+  the end of each drive. A report that another driver's latest vote says was still there is named
+  on a card once, with how many saw it. Sats are added when they went to a Lightning address outside
+  the app: they are read from zap receipts, and only from those signed by the address's own provider,
+  since anybody can write one. The zap wallet counts what it received itself. Nothing is said during
+  a drive (`NavController.tellThanks` keeps it for the end).
 - "Satoshi, last 7 days" (NavSTR, `RoadWeek`) counts what every driver together reported, and the
   sats zapped for it. The page asks the relays when it opens, at most every six hours, for all
   reports of the week with no place in the question. Reports their drivers already had deleted are

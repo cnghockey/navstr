@@ -180,11 +180,61 @@ object RoadReportClean {
         }
     }
 
+    /** When the newest report was sent (seconds), 0 for never. */
+    fun lastSent(context: Context): Long = prefs(context).getLong(KEY_LAST, 0)
+
     private fun prefs(c: Context) = c.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)
     // The word "at" keeps these times out of the settings line of a log.
     private const val KEY_NEXT = "road_reports_clean_at"
     private const val KEY_BEFORE = "road_reports_clean_before_at"
     private const val KEY_LAST = "road_reports_last_at"
+}
+
+/**
+ * "Your report helped": what other drivers made of this phone's own reports
+ * ([app.vela.core.data.RoadThanks]). The relays are asked for a day after the last report and no
+ * longer, since each question shows them this phone's IP beside the key of its reports.
+ */
+object RoadReportThanks {
+    private const val WATCH_S = 86_400L
+    private const val GAP_S = 600L
+
+    /** Blocking: ask, unless the last report is over a day old or the last question under
+     *  [GAP_S] ago ([atOnce] asks anyway). Null when nothing was asked or no relay answered. */
+    fun check(context: Context, http: okhttp3.OkHttpClient, atOnce: Boolean): app.vela.core.data.RoadThanks.Thanks? {
+        val p = context.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis() / 1000
+        val asked = p.getLong(KEY_ASKED, 0)
+        if (!RoadReport.on.value || now - RoadReportClean.lastSent(context) > WATCH_S || (!atOnce && now - asked < GAP_S)) return null
+        val secret = RoadReportKey.existingSecret(context) ?: return null
+        // What comes to the zap wallet's own address, the wallet counts itself.
+        val address = RoadZap.receive.value?.takeIf { it != app.vela.wallet.ZapWallet.address.value }
+        val thanks = app.vela.core.data.RoadThanks.check(
+            http, app.vela.core.nostr.NostrRelays.DEFAULT, secret, address, maxOf(asked, now - WATCH_S), now,
+        ) ?: return null
+        p.edit().putLong(KEY_ASKED, now).apply()
+        return thanks
+    }
+
+    /** The card for the reports in [new], which helped for the first time, the [sats] other
+     *  drivers zapped, and what the zap wallet [received], from whomever. Null for nothing to say. */
+    fun words(context: Context, new: List<app.vela.core.data.RoadThanks.Helped>, sats: Long, received: Long): String? {
+        val r = context.resources
+        val drivers = new.flatMap { it.by }.toSet().size
+        val helped = when {
+            new.isEmpty() -> null
+            new.size > 1 -> r.getQuantityString(R.plurals.road_thanks_many, drivers, drivers)
+            drivers == 1 -> r.getString(R.string.road_thanks_one, r.getString(RoadReport.label(new[0].report.type)))
+            else -> r.getQuantityString(R.plurals.road_thanks_some, drivers, r.getString(RoadReport.label(new[0].report.type)), drivers)
+        }
+        return listOfNotNull(
+            helped,
+            if (sats > 0) r.getString(R.string.road_thanks_sats, sats) else null,
+            if (received > 0) r.getString(R.string.zap_wallet_received, received) else null,
+        ).takeIf { it.isNotEmpty() }?.joinToString(" ")
+    }
+
+    private const val KEY_ASKED = "road_reports_thanks_at"
 }
 
 /**

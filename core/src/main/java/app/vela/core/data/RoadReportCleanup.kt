@@ -39,9 +39,19 @@ object RoadReportCleanup {
         ids.map { listOf("e", it) } + listOf(listOf("k", RoadReports.KIND_REPORT.toString()))
 
     /** What a [pass] did: how many reports it asked to delete, when to pass again, whether every
-     *  relay answered and took the request, and which of the reports it saw another driver had
-     *  confirmed ([RoadBadges]). */
-    data class Pass(val deleted: Int, val nextS: Long, val complete: Boolean, val confirmed: List<String> = emptyList())
+     *  relay answered and took the request, and which of the reports it saw helped another
+     *  driver ([RoadThanks]). */
+    data class Pass(val deleted: Int, val nextS: Long, val complete: Boolean, val helped: List<RoadThanks.Helped> = emptyList())
+
+    /** The driver's own reports, what the relays said, and the public key that signed them. */
+    data class Own(val pubkey: String, val held: NostrRelays.Held, val reports: List<RoadReport>)
+
+    /** Blocking: the reports [secret] signed that [relays] still hold. */
+    fun own(http: OkHttpClient, relays: List<String>, secret: ByteArray): Own? {
+        val me = Schnorr.publicKey(secret)?.let(Hex::encode) ?: return null
+        val held = NostrRelays.fetchBy(http, relays, RoadReports.KIND_REPORT, me)
+        return Own(me, held, held.events.filter { it.pubkey == me && NostrEvent.verify(it) }.mapNotNull(RoadReports::parseReport))
+    }
 
     /**
      * Blocking: find the reports [secret] signed on [relays] and ask for the ones [plan] names to
@@ -52,10 +62,8 @@ object RoadReportCleanup {
      * hold one.
      */
     fun pass(http: OkHttpClient, relays: List<String>, secret: ByteArray, now: Long, before: Long, last: Long): Pass? {
-        val me = Schnorr.publicKey(secret)?.let(Hex::encode) ?: return null
-        val held = NostrRelays.fetchBy(http, relays, RoadReports.KIND_REPORT, me)
+        val (_, held, own) = own(http, relays, secret) ?: return null
         if (held.answered == 0) return null
-        val own = held.events.filter { it.pubkey == me && NostrEvent.verify(it) }.mapNotNull(RoadReports::parseReport)
         val votes = if (own.isEmpty()) emptyList() else
             NostrRelays.fetchTagged(http, relays, RoadReports.KIND_VOTE, "e", own.map { it.id }).filter(NostrEvent::verify).mapNotNull(RoadReports::parseVote)
         // For the plan, votes only matter on a report whose own lifetime is over.
@@ -68,7 +76,7 @@ object RoadReportCleanup {
             if (took == 0) return null
         }
         val complete = held.answered == relays.size && took == relays.size
-        return Pass(plan.delete.size, next(plan, now, last, complete), complete, RoadBadges.confirmed(own, votes, now))
+        return Pass(plan.delete.size, next(plan, now, last, complete), complete, RoadThanks.helped(own, votes, now))
     }
 
     /** When to pass again after a pass at [now] that made [plan]. */

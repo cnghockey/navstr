@@ -92,6 +92,16 @@
     <string name="road_week_reports">All drivers together reported %1$s things on the road.</string> <!-- format: a count, 21 or more -->
     <string name="road_week_sats">They said thank you with %1$s sats.</string> <!-- format: an amount of sats -->
     <string name="road_week_early">Few drivers report yet, so you are early. Every report you send counts.</string>
+    <string name="road_thanks_one">Your report helped. %1$s: Satoshi saw it too.</string> <!-- format: a report category. Satoshi stands for any driver who reports -->
+    <plurals name="road_thanks_some"> <!-- format: %1$s a report category, %2$d how many other drivers, 2 or more -->
+        <item quantity="one">Your report helped. %1$s: %2$d driver saw it too.</item>
+        <item quantity="other">Your report helped. %1$s: %2$d drivers saw it too.</item>
+    </plurals>
+    <plurals name="road_thanks_many"> <!-- several reports; format: how many other drivers -->
+        <item quantity="one">Your reports helped %1$d driver.</item>
+        <item quantity="other">Your reports helped %1$d drivers.</item>
+    </plurals>
+    <string name="road_thanks_sats">Other drivers thanked you with %1$d sats.</string> <!-- format: an amount of sats -->
     <string name="road_badges">Your badges</string>
     <string name="road_badges_hint">Counted on this phone and sent to nobody. Tap a badge you have to share it as a picture, with no name, date or place on it. A new phone starts from zero.</string>
     <string name="road_badge_new">New badge: %1$s</string> <!-- format: the badge's name -->
@@ -122,4 +132,14 @@
     <string name="bitcoin_list_failed">The list of places that take bitcoin didn\'t come. Check your connection and search again.</string>
     <string name="bitcoin_none">No place near here takes bitcoin yet. If you know one, add it on btcmap.org.</string>
     <string name="bitcoin_no_atm">No bitcoin ATM near here.</string>
+    <string name="trip_share_title">Share my trip</string>
+    <string name="trip_share_hint">Send a link. It shows where you are until you arrive, with no app to install.</string>
+    <string name="trip_share_on_title">Sharing your trip</string>
+    <string name="trip_share_on_hint">Whoever has the link sees where you are until you arrive. Your route is green while you share.</string>
+    <string name="trip_share_again">Send the link again</string>
+    <string name="trip_share_stop">Stop</string>
+    <string name="trip_share_bar">Sharing</string> <!-- in the drive's bar, after the distance and the arrival time -->
+    <string name="trip_share_unheard">No connection: the person with your link sees nothing yet. NavSTR keeps trying.</string>
+    <string name="trip_share_message_to">On my way to %1$s, there at about %2$s. Follow my trip: %3$s</string> <!-- a message to a friend; format: a place, a clock time, a link -->
+    <string name="trip_share_message">On my way, there at about %1$s. Follow my trip: %2$s</string> <!-- a message to a friend; format: a clock time, a link -->
 </resources>

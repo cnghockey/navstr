@@ -37,8 +37,4 @@ object RoadBadges {
             }
         }
     }
-
-    /** The ids of [own] reports that another driver said were still there. */
-    fun confirmed(own: List<RoadReport>, votes: List<RoadVote>, now: Long): List<String> =
-        own.filter { r -> RoadReports.admissible(r, votes, now).any { it.stillThere && it.pubkey != r.pubkey } }.map { it.id }
 }

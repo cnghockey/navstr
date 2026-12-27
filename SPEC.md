@@ -3022,6 +3022,35 @@ time for the legs up to it (`NavEngine.legSecondsTo`), or, on a route with no le
 trip's time less the time beyond the stop's mark (`secondsBeyond`). A stop added during the
 drive is checked on the replanned route, waited for up to 20 s.
 
+#### Share my trip
+
+A row under the stops row (NavSTR, `TripShareRow`): a tap asks who gets a link, and whoever has it
+follows the drive on a web page with the place, the line ahead and the arrival time. There is no
+server. `TripSharing` (process-wide, so it lasts with the app closed) sends two addressable Nostr
+events (`TripShare`, kind 30078) to the relays the road reports use: the place every 20 seconds, and
+the line when the route changes and every half hour. A relay keeps the last of each and no trail,
+and may drop it after an hour.
+
+- The key: 16 random bytes for each trip, in the link behind the `#`, which no browser sends.
+  AES-256-GCM seals the text, with a key hashed from those bytes; the events' `d` tag is another
+  hash of them. A signing key made for the trip and then forgotten ties it to no other trip and not
+  to the driver's road reports.
+- Near Home or Work (`HomeShield.silent`) the page is told that the place is held back. The line
+  goes without its ends there, and a trip that ends there has no name, no end and no distance left:
+  that distance, from the last place shown, would lead to the door.
+- While it is on, the route is `TripSharing.LINE` green in place of blue: on the phone, on the
+  car's screen, in the dots of a walk and in the notification's bar. Traffic keeps its colors, a
+  pause its lavender. The drive's bar says "Sharing" after the arrival time.
+- It ends with the drive or with Stop. The last word replaces the place and the line with "arrived"
+  or "ended", and waits a minute for the network. The next drive starts unshared. A phone that dies
+  leaves its last place on the page, with its age, until the relays drop it.
+- `NostrOutbox` keeps one socket to each relay for the drive. A relay that is silent for ten seconds
+  when the next event comes gets a new socket and what it missed.
+- The page (`web/trip`, on GitHub Pages by `trip-page.yml`) is static, runs its own code only
+  (MapLibre GL JS is in the folder) and may speak to the relays and OpenFreeMap only, by its content
+  policy. `TripShareTest` and `web/test` seal and open the same text, and hold the page's relays to
+  the app's.
+
 #### Drive options
 
 Under the stops row the step sheet carries `DriveOptions` (`ui/nav/DriveOptions.kt`, issue #1121;
@@ -5825,7 +5854,8 @@ lowest label (`MapLayerOrder.route`, 6.3 Draw order).
   left in the bar, never the line, so a trip with no slow stretch reported is never amber end to
   end.
 - A piece takes its base color from the route, not from whether the piece has a span
-  (`routeGradient(routeHasSpans =)`), so a paused drive's one color reaches every piece.
+  (`routeGradient(routeInt =)`), so a paused drive's one color, or a shared trip's green, reaches
+  every piece.
 - A paused drive draws the ahead line in `ROUTE_PAUSED_COLOR` (`#9C8AD6`), no spans, one color
   end to end. A slate gray vanishes into the dark map's road fill.
 - The route preview draws each traffic stretch as its own line (`ROUTE_TRAFFIC_LAYER`, one
@@ -10684,7 +10714,8 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   the pin off at once, and the next refresh goes by everybody's votes. The route overview keeps the
   pins, so the whole trip shows at a look. A report announced as a danger zone (France) has no pin,
   since a pin would give its exact spot (`RoadReportAlerts.onMap`), and one the law silences has none
-  either. The car screen does not draw them.
+  either. The car screen draws the same pins from the same list, on its live map
+  (`vela-car-roadreports`) and on its snapshots (`CarMapRenderer.drawReports`).
 - "Still there?" (`RoadReportAskCard`) names what was reported and, under it, how long ago: "Satoshi
   saw it 10 minutes ago". Satoshi is the name of every driver who reports, since the card never
   knows who it was. With zaps ready its first button is "Yes, zap 21 sats", in the amount of
@@ -11734,10 +11765,17 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   everywhere that driver went. There are four: Genesis Block (the first report a relay took), Pizza
   Day (the first zap paid), 21 and Full Node (21 and 100 of the driver's reports confirmed by
   another key, so false reports earn nothing). The count is a file in the no-backup folder. A
-  confirmation is read from the votes `RoadReportCleanup.pass` asks for when it cleans up the
-  driver's own reports, so it counts once a report is due, not at once. A new badge is one more line
+  confirmation is read from the votes `RoadThanks.check` asks for in the day after a report, and
+  from those `RoadReportCleanup.pass` sees when it cleans up the driver's own reports. A new badge is one more line
   on the card of the tap that earned it, and is never spoken. A tap on an earned badge shares a
   picture of it (`RoadBadgePicture`) with no name, date or place on it.
+- "Your report helped" (NavSTR, `RoadThanks`): for a day after the last report, the app asks the
+  relays for the votes on the driver's own reports, when it opens (every ten minutes at most) and at
+  the end of each drive. A report that another driver's latest vote says was still there is named
+  on a card once, with how many saw it. Sats are added when they went to a Lightning address outside
+  the app: they are read from zap receipts, and only from those signed by the address's own provider,
+  since anybody can write one. The zap wallet counts what it received itself. Nothing is said during
+  a drive (`NavController.tellThanks` keeps it for the end).
 - "Satoshi, last 7 days" (NavSTR, `RoadWeek`) counts what every driver together reported, and the
   sats zapped for it. The page asks the relays when it opens, at most every six hours, for all
   reports of the week with no place in the question. Reports their drivers already had deleted are

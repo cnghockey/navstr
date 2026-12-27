@@ -1763,7 +1763,12 @@ fun MapScreen(
                 maxListHeight = if (state.navigating) stepsListMax else null,
                 stopsRow = if (state.navigating) {
                     val labels = vm.navRemainingStopLabels()
-                    ({ app.vela.ui.nav.NavStopsRow(labels, onEdit = vm::openStopsEditor, onRemoveNext = vm::removeNextStop) })
+                    ({
+                        androidx.compose.foundation.layout.Column {
+                            app.vela.ui.nav.NavStopsRow(labels, onEdit = vm::openStopsEditor, onRemoveNext = vm::removeNextStop)
+                            app.vela.ui.nav.TripShareRow(onShare = vm::shareTrip)
+                        }
+                    })
                 } else null,
                 // During nav the sheet wears the bar's own top, so bar -> sheet -> bar is one
                 // surface changing height; the chevron points down and closes.
@@ -1908,7 +1913,10 @@ fun MapScreen(
                                 val stops = vm.navRemainingStops().map { it.location to it.label }
                                 if (r == null || stops.isEmpty()) emptyList() else app.vela.core.nav.RouteStops.legStarts(r, stops)
                             },
-                            stopsRow = { app.vela.ui.nav.NavStopsRow(stopLabels, onEdit = vm::openStopsEditor, onRemoveNext = vm::removeNextStop) },
+                            stopsRow = {
+                                app.vela.ui.nav.NavStopsRow(stopLabels, onEdit = vm::openStopsEditor, onRemoveNext = vm::removeNextStop)
+                                app.vela.ui.nav.TripShareRow(onShare = null)
+                            },
                         )
                     },
                     traffic = state.etaTraffic,
@@ -3848,7 +3856,12 @@ private fun MapSurface(
         routePolyline = state.activeRoute?.let { it.drawPolyline ?: it.polyline }.let { p -> remember(p) { if (p == null) emptyList() else app.vela.core.nav.RouteSmoothing.roundBends(app.vela.core.nav.RouteSmoothing.removeZigzags(app.vela.core.nav.RouteSmoothing.straightenCircles(p))) } },
         // A PAUSED drive draws its line in slate (user 2026-09-21): the map should say the
         // guidance is on hold without reading the bar. Traffic spans keep their colors.
-        routeColor = if (state.navPaused) ROUTE_PAUSED_COLOR else routeTrafficColor(state.activeRoute),
+        routeColor = when {
+            state.navPaused -> ROUTE_PAUSED_COLOR
+            // Green for as long as somebody follows the drive.
+            state.navigating && app.vela.ui.TripSharing.on.value -> app.vela.ui.TripSharing.LINE
+            else -> routeTrafficColor(state.activeRoute)
+        },
         routeDashed = state.travelMode == app.vela.core.model.TravelMode.WALK ||
             state.travelMode == app.vela.core.model.TravelMode.BICYCLE,
         // Paused: one color end to end, no traffic colors over the lavender.

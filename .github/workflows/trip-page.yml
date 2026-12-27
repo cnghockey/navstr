@@ -1,0 +1,32 @@
+name: Trip page
+
+# Puts web/trip on GitHub Pages: the page that shows a shared trip (SPEC 4.4, "Share my trip"). It
+# is the page of every app out there, so it is published only when it changes on this branch, and
+# only after it read a trip as the phone seals it.
+on:
+  push:
+    branches: [navstr]
+    paths: ['web/**', '.github/workflows/trip-page.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: trip-page
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.out.outputs.page_url }}trip/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test web/test/*.test.mjs
+      - run: mkdir _site && cp -r web/trip _site/trip
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - id: out
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

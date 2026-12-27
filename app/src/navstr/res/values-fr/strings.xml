@@ -90,6 +90,18 @@
     <string name="road_week_reports">Tous les conducteurs ensemble ont signalé %1$s choses sur la route.</string>
     <string name="road_week_sats">Ils ont dit merci avec %1$s sats.</string>
     <string name="road_week_early">Peu de conducteurs signalent pour l\'instant : vous êtes parmi les premiers. Chaque signalement compte.</string>
+    <string name="road_thanks_one">Votre signalement a aidé. %1$s : Satoshi l\'a vu aussi.</string>
+    <plurals name="road_thanks_some">
+        <item quantity="one">Votre signalement a aidé. %1$s : %2$d conducteur l\'a vu aussi.</item>
+        <item quantity="many">Votre signalement a aidé. %1$s : %2$d conducteurs l\'ont vu aussi.</item>
+        <item quantity="other">Votre signalement a aidé. %1$s : %2$d conducteurs l\'ont vu aussi.</item>
+    </plurals>
+    <plurals name="road_thanks_many">
+        <item quantity="one">Vos signalements ont aidé %1$d conducteur.</item>
+        <item quantity="many">Vos signalements ont aidé %1$d conducteurs.</item>
+        <item quantity="other">Vos signalements ont aidé %1$d conducteurs.</item>
+    </plurals>
+    <string name="road_thanks_sats">D\'autres conducteurs vous ont remercié avec %1$d sats.</string>
     <string name="road_badges">Vos badges</string>
     <string name="road_badges_hint">Comptés sur ce téléphone et envoyés à personne. Touchez un badge obtenu pour le partager en image, sans nom, ni date, ni lieu. Un nouveau téléphone repart de zéro.</string>
     <string name="road_badge_new">Nouveau badge : %1$s</string>
@@ -118,4 +130,14 @@
     <string name="bitcoin_list_failed">La liste des lieux qui acceptent le bitcoin n\'est pas arrivée. Vérifiez votre connexion et relancez la recherche.</string>
     <string name="bitcoin_none">Aucun lieu près d\'ici n\'accepte encore le bitcoin. Vous en connaissez un ? Ajoutez-le sur btcmap.org.</string>
     <string name="bitcoin_no_atm">Aucun distributeur de bitcoin près d\'ici.</string>
+    <string name="trip_share_title">Partager mon trajet</string>
+    <string name="trip_share_hint">Envoyez un lien. Il montre où vous êtes jusqu\'à votre arrivée, sans application à installer.</string>
+    <string name="trip_share_on_title">Trajet partagé</string>
+    <string name="trip_share_on_hint">Toute personne qui a le lien voit où vous êtes jusqu\'à votre arrivée. Votre itinéraire est vert pendant le partage.</string>
+    <string name="trip_share_again">Renvoyer le lien</string>
+    <string name="trip_share_stop">Arrêter</string>
+    <string name="trip_share_bar">Partagé</string>
+    <string name="trip_share_unheard">Pas de connexion : la personne qui a votre lien ne voit encore rien. NavSTR continue d\'essayer.</string>
+    <string name="trip_share_message_to">En route vers %1$s, arrivée vers %2$s. Pour suivre mon trajet : %3$s</string>
+    <string name="trip_share_message">En route, arrivée vers %1$s. Pour suivre mon trajet : %2$s</string>
 </resources>

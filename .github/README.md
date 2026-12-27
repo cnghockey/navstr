@@ -84,11 +84,12 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 <p align="center"><img src="../docs/navstr/reports.svg" width="760" alt="The twelve kinds of road report, each with its icon: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road"></p>
 
 - **Report** what you see in two taps. Big buttons, one icon each. Animals with strong opinions included.
-- **See** what other drivers reported on your route: a purple pin on the map, with its icon.
+- **See** what other drivers reported on your route: a purple pin on the map, with its icon, on the car's screen too.
 - **Hear** it about 30 seconds before you reach it.
 - **"Police reported. Still there?"** You pass the spot, NavSTR asks, you tap yes or no. The map stays honest.
 - **Who reported it? Satoshi.** Always. "Satoshi saw it 10 minutes ago." We are all Satoshi, and no name goes with a report.
 - **Zap** the driver who warned you with that same tap, [if you want to](#-bitcoin-is-optional).
+- **Know that it helped.** "Your report helped. Police: Satoshi saw it too." NavSTR tells you when you open it or end a drive, never while you drive.
 - **Earn badges.** Genesis Block, Pizza Day, 21, Full Node. Your phone counts them and tells nobody. There is no ranking, on purpose: a public list of the best reporters is also a list of where they drive.
 - **Nobody owns it.** Reports travel over [Nostr](https://nostr.com), an open network. Other apps such as Roadstr and Roadbeacon share the same reports.
 
@@ -114,6 +115,15 @@ Works planned for tonight are not announced at noon, and a closed ramp is not ca
 - By car, on foot, by bike, or along a GPX track.
 - Android Auto screens. A car accepts an app from outside the Play Store only in some setups: [how to try](../docs/ANDROID-AUTO.md).
 
+### 👋 Share my trip
+
+Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my trip" and pick who gets the link. They open it in any browser and see where you are and when you arrive. No app, no account.
+
+- **Your route turns green** while you share, on your phone and on the car's screen. You always know.
+- **It ends when you arrive,** or when you tap Stop. Your place then leaves the page.
+- **Only the link opens it.** The Nostr relays carry a locked text, and the key is in the link. So the link is like a door key: whoever has it can follow this trip. The next trip has another one.
+- **Near your Home and Work** the page shows the arrival time, and not the place.
+
 ### 💵 The toll before you go
 
 - The price is next to the route, for your E-ZPass or transponder, or without one.
@@ -131,10 +141,12 @@ Podcasts and long videos get 30-second jumps in place of "next". Change the spee
 
 - Hours, reviews, photos, busy times, phone and website, asked for like a stranger with no login.
 - Gas prices on the map, and "gas on my way" that stays on your way: leave out the places that add too many minutes.
-- **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so nobody learns where you look.
+- **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so the search tells nobody where you look. Open one of the places, and NavSTR looks up its Google page, as for any place.
 - Say it or type it: "take me home", "nearest pharmacy", "what's my ETA". Your voice is turned into text on the phone.
 - Street View and satellite pictures in the app.
 - Lists with notes, saved routes, where you parked, and import of a shared Google Maps list. All of it can be backed up to a file.
+
+<p align="center"><img src="../docs/navstr/screens/bitcoin-places.png" width="230" alt="A search for Bitcoin in Sacramento: orange pins on the map, and a list. Goodside Coffee takes bitcoin over Lightning, checked May 2026"></p>
 
 ### 📴 No signal, no problem
 

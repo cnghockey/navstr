@@ -241,6 +241,6 @@ object NostrRelays {
         return Exchange(answer.get(), sent.get(), accepted.get(), refused.get())
     }
 
-    private fun open(http: OkHttpClient, url: String, listener: WebSocketListener): WebSocket =
+    internal fun open(http: OkHttpClient, url: String, listener: WebSocketListener): WebSocket =
         client(http).newWebSocket(Request.Builder().url(url).header("User-Agent", app.vela.core.VelaConfig.VELA_UA).build(), listener)
 }

@@ -143,6 +143,38 @@ if part in ("all", "settings"):
         if tap("About"): time.sleep(3); shot("settings-about"); sh("input swipe 540 1900 540 600 400"); time.sleep(2); shot("settings-about-2")
     stop()
 
+def drive(wait=8):
+    start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
+    dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); dev("start"); time.sleep(wait); clear()
+def pull_up(): sh("input swipe 540 2230 540 900 350"); time.sleep(3)
+
+if part in ("all", "trip"):
+    setup(**SET); drive(); shot("trip-before"); pull_up(); shot("trip-row")
+    if tap("Share my trip"):
+        time.sleep(4); shot("trip-who")
+        link = re.search(r"https://[^\s\"]+#[A-Za-z0-9_-]{22}", sh("uiautomator dump /sdcard/u.xml; cat /sdcard/u.xml"))
+        print("  link:", link and link[0]); open(f"{OUT}/link.txt", "w").write(link[0] if link else "")
+        sh("input keyevent 4"); time.sleep(3); shot("trip-list-shared"); sh("input keyevent 4"); time.sleep(2)
+        for i in range(14): shot(f"trip-{i:02d}"); time.sleep(3)
+        if tap("Route overview", tries=2): time.sleep(12); shot("trip-overview"); tap("Re-center", tries=2); time.sleep(4)
+        if tap("Pause the drive", tries=1): time.sleep(5); shot("trip-paused"); tap("Resume the drive", tries=2); time.sleep(3)
+        pull_up()
+        if tap("Stop"): time.sleep(4); shot("trip-stopped")
+        pull_up(); tap("Share my trip"); time.sleep(4); sh("input keyevent 4"); time.sleep(22)
+    dev("end"); time.sleep(6); shot("trip-over"); stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales fr-CA"); drive(); pull_up(); shot("trip-row-fr")
+    if tap("Partager mon trajet"): time.sleep(4); shot("trip-who-fr"); sh("input keyevent 4"); time.sleep(3); shot("trip-list-fr"); sh("input keyevent 4"); time.sleep(2); shot("trip-fr")
+    dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+
+if part in ("all", "helped"):
+    setup(**SET); drive()
+    for kind in ("Police", "Pothole") if tap("Report", tries=3) else ():
+        time.sleep(2); tap(kind, tries=2); time.sleep(3); shot("helped-sent-" + kind.lower()); time.sleep(9)
+        if kind == "Police": tap("Report", tries=3)
+    dev("end")
+    for i in range(12): time.sleep(2); shot(f"helped-{i:02d}")
+    stop()
+
 if part in ("all", "drive", "night", "amount"):
     setup(**SET)
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)

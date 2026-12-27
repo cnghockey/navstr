@@ -1,5 +1,5 @@
 """A Nostr relay for the pictures, on this machine only. It serves sample road reports along the road the app will take, and keeps
-nothing it receives. The app under test is built to ask this relay and no other (screens.yml), so no public relay sees any of it."""
+what it receives for as long as it runs. The app under test is built to ask this relay and no other (screens.yml), so no public relay sees any of it."""
 import asyncio, hashlib, json, os, sys, time, urllib.request
 
 A, B = (38.5449, -121.7405), (38.5766, -121.4932)  # Davis to the State Capitol in Sacramento, California
@@ -92,6 +92,18 @@ for i in range(34):
     BUSY.append(event(key, 1315, [["lat", "36.100000"], ["lon", f"-120.{i:02d}0000"], *[["g", geohash(36.1, float(f"-120.{i:02d}"), n)] for n in (4, 5, 6)], ["t", "pothole"], ["expiration", str(at + 1209600)]], "", at))
 print(len(line), "points of road,", len(EVENTS), "sample reports", flush=True)
 
+# What the app sent: the newest of each `d` tag, as relays keep them, and every report. Each report gets a "still there" from another
+# driver a moment later. The shared trip is written down as well, so that its page can be shown what the real app said.
+SENT = {}
+def keep(e):
+    d = next((t[1] for t in e["tags"] if t[0] == "d"), None)
+    SENT[(e["pubkey"], d) if d else e["id"]] = e
+    if e["kind"] == 30078: open("/tmp/trip.jsonl", "a").write(json.dumps(e) + "\n")
+    if e["kind"] == 1315:
+        key = int.from_bytes(hashlib.sha256(b"navstr witness").digest(), "big")
+        v = event(key, 1316, [["e", e["id"]], ["status", "still_there"]], "", int(time.time()) + 1)
+        SENT[v["id"]] = v
+
 def wanted(e, f):
     if "kinds" in f and e["kind"] not in f["kinds"]: return False
     if "authors" in f and e["pubkey"] not in f["authors"]: return False
@@ -102,11 +114,12 @@ async def talk(ws, *_):
     async for text in ws:
         m = json.loads(text)
         if m[0] == "REQ":
-            hits = [e for e in EVENTS + (BUSY if os.path.exists("/tmp/busy") else []) if any(wanted(e, f) for f in m[2:])]
+            hits = [e for e in EVENTS + list(SENT.values()) + (BUSY if os.path.exists("/tmp/busy") else []) if any(wanted(e, f) for f in m[2:])]
             print("asked", [f.get("kinds") for f in m[2:]], "->", len(hits), flush=True)
             for e in hits: await ws.send(json.dumps(["EVENT", m[1], e]))
             await ws.send(json.dumps(["EOSE", m[1]]))
         elif m[0] == "EVENT":
+            keep(m[1]); print("sent", m[1]["kind"], len(m[1]["content"]), flush=True)
             await ws.send(json.dumps(["OK", m[1]["id"], True, ""]))
 
 async def main():

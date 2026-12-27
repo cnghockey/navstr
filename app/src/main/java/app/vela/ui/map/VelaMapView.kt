@@ -120,6 +120,7 @@ private fun altRouteEdgeGap(f: Double = routeLineScale()): Expression = realWidt
 // so the solid driving line (traffic gradient) and the dashed foot/bike line can't share one.
 private const val ROUTE_DASH_LAYER = "vela-route-dash"
 private const val ROUTE_DOT_IMG = "vela-route-dot"
+private const val ROUTE_DOT_SHARED_IMG = "vela-route-dot-shared"
 private const val ROUTE_DOT_SRC = "vela-route-dot-src"
 // The dots already walked or ridden past, gray, drawn over their blue ones (grayPassedDots).
 private const val ROUTE_DASH_PAST_LAYER = "vela-route-dash-past"
@@ -4503,11 +4504,11 @@ fun VelaMapView(
                             else
                                 ((cutHi[ac] - a0) / (a1 - a0) - 1.5 / 256.0).toFloat().coerceIn(0f, 0.999f)
                             style.routeSet(aheadLayerOf(s),
-                                PropertyFactory.lineGradient(routeGradient(pa, gInt, remap(a0, a1), driven, spans.isNotEmpty())),
+                                PropertyFactory.lineGradient(routeGradient(pa, gInt, remap(a0, a1), driven)),
                                 outline = routeOutlineGradient(pa, darkHolder.value),
                             )
                             if (a1 < total - 1.0) style.routeSet(tailLayerOf(s),
-                                PropertyFactory.lineGradient(routeGradient(0f, gInt, remap(a1, total), routeHasSpans = spans.isNotEmpty())),
+                                PropertyFactory.lineGradient(routeGradient(0f, gInt, remap(a1, total))),
                                 outline = routeOutlineGradient(0f, darkHolder.value),
                             )
                         }
@@ -4547,7 +4548,7 @@ fun VelaMapView(
                         val c1 = cutHi[s]
                         val pc = if (c1 - c0 <= 1.0) 0f else ((prog - c0) / (c1 - c0)).toFloat().coerceIn(0.0001f, 0.9999f)
                         style.routeSet(cutLayerOf(s),
-                            PropertyFactory.lineGradient(routeGradient(pc, gInt, remap(c0, c1), driven, spans.isNotEmpty(), soft = NAV_CUT_SOFT)),
+                            PropertyFactory.lineGradient(routeGradient(pc, gInt, remap(c0, c1), driven, soft = NAV_CUT_SOFT)),
                             outline = routeOutlineGradient(pc, darkHolder.value, soft = NAV_CUT_SOFT),
                         )
                     }
@@ -6780,6 +6781,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         // cram together zoomed out (user report 2026-07-08). The dot is an SDF template so
         // iconColor can restyle it like lineColor did.
         if (style.getImage(ROUTE_DOT_IMG) == null) style.addImage(ROUTE_DOT_IMG, routeDotBitmap())
+        if (style.getImage(ROUTE_DOT_SHARED_IMG) == null) style.addImage(ROUTE_DOT_SHARED_IMG, routeDotBitmap(android.graphics.Color.parseColor(app.vela.ui.TripSharing.LINE)))
         // POINT features on their own source, regenerated per zoom (regenRouteDots) — MapLibre's
         // line-placed symbol spacing is computed in tile space and stretches up to ~2x between
         // integer zooms (user: "the gaps between integers are rough"), so we do the spacing math
@@ -11305,19 +11307,13 @@ internal fun drivenFraction(navMode: Boolean, freeDrawn: Boolean, live: Float?, 
 
 /** Route line as **solid** color bands over lineProgress (0..1 by length): gray for the
  *  driven part (< [p]); ahead, per-segment live traffic from [spans] (startFrac, endFrac,
- *  level) over a free-flow base — or the overall [routeInt] tint when there are no spans
- *  (walk/bike, or no live data). A `step` expression, so the driven/ahead boundary and
+ *  level) over [routeInt], the color of road that flows. A `step` expression, so the driven/ahead boundary and
  *  the span edges are HARD — no gradient fade between colors (test-drive feedback). */
 private fun routeGradient(
     p: Float,
     routeInt: Int,
     spans: List<Triple<Float, Float, Int>>,
     driven: Int = ROUTE_DRIVEN, // TRANSPARENT when the "road behind you" trail is off
-    // Whether the ROUTE carries traffic spans, which a piece of it may not: a piece with no span
-    // of its own is free-flowing road, not a route without traffic data. Judged by the piece
-    // alone, the 400 m under the car drew in the trip's overall traffic color (amber on a trip
-    // running a little slow) wherever no span touched it, beside a blue line ahead.
-    routeHasSpans: Boolean = spans.isNotEmpty(),
     // Half the width, as a fraction of the piece, of a ramp at the cut instead of a hard edge
     // (0: hard). MapLibre bakes a line gradient into 256 texels, so a hard cut can only sit on a
     // texel's edge and moved in texel-long jumps (1.6 m on the 400 m cut piece), which read as a
@@ -11325,13 +11321,12 @@ private fun routeGradient(
     // texel it covers a little every frame, so the edge glides and still looks hard.
     soft: Float = 0f,
 ): Expression {
-    val freeflow = if (!routeHasSpans) routeInt else ROUTE_FREEFLOW
     // Color AT fraction f (half-open: a stop at b colors [b, next)). Driven part is gray
     // STRICTLY BEFORE p (p == 0 preview paints no gray nub), so the cut lands exactly at p.
     fun colorAt(f: Float): Int {
         if (p > 0f && f < p) return driven
         for ((s, e, lvl) in spans) if (f >= s && f < e) return trafficLevelColor(lvl)
-        return freeflow
+        return routeInt
     }
     if (soft > 0f && p > 0f && p < 1f) {
         val lo = (p - soft).coerceAtLeast(0f)
@@ -11585,6 +11580,7 @@ private fun applyData(
     val routeMode = if (routeDashed) 0 else if (!navMode) 1 else 2
     val modeChanged = routeMode != lastRouteMode
     if (routeDashed) {
+        style.getLayer(ROUTE_DASH_LAYER)?.setProperties(PropertyFactory.iconImage(if (routeColor == app.vela.ui.TripSharing.LINE) ROUTE_DOT_SHARED_IMG else ROUTE_DOT_IMG))
         if (modeChanged) {
             // Walking / biking: show the dotted line (solid color, no traffic gradient — there
             // isn't any for foot/bike), hide the solid one. Walk/bike shows ONLY the dots: the
@@ -12256,7 +12252,7 @@ private fun drawShipPuck(canvas: Canvas) {
 /** A Google-style red map pin with a white center dot, anchored at its bottom tip. */
 /** The walk/bike route dot: route-blue fill with a WHITE outline (Google's look — the ring
  *  keeps the chain readable over dark roads and the blue casing alike). Colors are baked in
- *  (not SDF-tinted): an SDF is single-color, and the walk/bike line is always route-blue. */
+ *  (not SDF-tinted): an SDF is single-color. A shared trip's dots are an image of their own. */
 private fun hideRouteDots(style: Style) {
     for (id in arrayOf(ROUTE_DASH_LAYER, ROUTE_DASH_PAST_LAYER)) style.getLayer(id)?.setProperties(PropertyFactory.visibility(Property.NONE))
 }

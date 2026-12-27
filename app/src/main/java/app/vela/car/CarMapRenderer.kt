@@ -296,6 +296,8 @@ class CarMapRenderer(
         const val DEST_DOT = 7.5f
         const val CREDIT_PX = 18f
         const val DOT_R = 9f
+        /** A driver's road report at overlay scale 1: its pin's height, tip included. */
+        const val REPORT_PIN_PX = 68f
         /** The road pill at overlay scale 1: its height, its bottom margin level with the speed
          *  badge, the bottom margin a drive's arrow row leaves it under the arrow, the least bottom
          *  margin it drops to under an arrow drawn a little below that row, and its clearance from
@@ -314,6 +316,9 @@ class CarMapRenderer(
         const val DRIVEN_PX = 18f
         const val OTHER_ROUTE_PX = 14f
         const val ROUTE_BLUE = "#1f6feb"
+
+        /** The line where the road flows: green while the trip is shared, as on the phone. */
+        internal fun flowColor(shared: Boolean): Int = Color.parseColor(if (shared) app.vela.ui.TripSharing.LINE else ROUTE_BLUE)
         const val DRIVEN_GRAY = "#7b8494"
         const val OTHER_GRAY = "#8a93a3"
         const val PAUSED_LAVENDER = "#9c8ad6"
@@ -1962,6 +1967,7 @@ class CarMapRenderer(
                 runCatching { drawTurnArrows(canvas, proj, state) }
                 state.route?.let { rt -> runCatching { drawRouteShields(canvas, proj, rt) } }
                 runCatching { drawCorridor(canvas, proj) }
+                runCatching { drawReports(canvas, proj) }
             } else if (preview != null && preview.polyline.size >= 2) {
                 // Preview screen: the whole route in blue, framed.
                 for (other in previewOthers) {
@@ -2018,6 +2024,7 @@ class CarMapRenderer(
         val others: List<Route>,
         val puck: LatLng?,
         val trail: Boolean,
+        val shared: Boolean,
     )
 
     /** One display frame of the live map, [dt] seconds after the last: the motion step, then the
@@ -2042,7 +2049,7 @@ class CarMapRenderer(
         val preview = previewRoute?.takeIf { !st.navigating && it.polyline.size >= 2 }
         return LiveScene(
             cam, moved, route, line, cut, st.paused, preview, if (preview != null) previewOthers else emptyList(), drawn,
-            app.vela.ui.RouteTrail.on.value,
+            app.vela.ui.RouteTrail.on.value, app.vela.ui.TripSharing.on.value,
         )
     }
 
@@ -2123,6 +2130,9 @@ class CarMapRenderer(
         return flockAlong
     }
 
+    /** The drivers' road reports on the drive's route that the phone's map shows as pins (NavSTR). */
+    internal fun reports(): List<app.vela.core.data.RoadReport> = app.vela.ui.RoadReport.onMap.value
+
     /** The phone's light and stop sign glyphs, for the live map's style images. */
     internal fun lightBitmap(): android.graphics.Bitmap = lightGlyph
     internal fun stopBitmap(): android.graphics.Bitmap = stopGlyph
@@ -2156,6 +2166,7 @@ class CarMapRenderer(
         val poly = line.poly
         val cum = line.cum
         val edge = cut.end - 1
+        trafficPaints[0]!!.color = flowColor(app.vela.ui.TripSharing.on.value)
         if (CarLiveMath.drivenDrawn(trail, cut.meters)) {
             canvas.drawPath(pathOf(proj, poly, 0..cut.end, last = cut.point), drivenPaint)
         }
@@ -2680,6 +2691,22 @@ class CarMapRenderer(
             KIND_LIGHT -> glyph(m.at, lightGlyph, signPx * LIGHT_TALL)
             KIND_STOP -> glyph(m.at, stopGlyph, signPx)
             else -> corridorDot(canvas, proj, m.at, m.dot)
+        }
+    }
+
+    private val reportPins = HashMap<app.vela.core.data.RoadReportType, android.graphics.Bitmap>()
+
+    /** The phone's pins for the drivers' reports, the tip on the spot, at every zoom as there. */
+    private fun drawReports(canvas: Canvas, proj: CarProjector) {
+        val box = viewBox
+        for (rep in reports()) {
+            if (box != null && !box.contains(rep.at)) continue
+            val pt = project(proj, rep.at) ?: continue
+            val bmp = reportPins.getOrPut(rep.type) { app.vela.ui.map.RoadReportMapLayer.pin(rep.type) }
+            val h = REPORT_PIN_PX * scale()
+            val w = h * bmp.width / bmp.height
+            glyphRect.set(pt.x - w / 2f, pt.y - h, pt.x + w / 2f, pt.y)
+            canvas.drawBitmap(bmp, null, glyphRect, glyphBlit)
         }
     }
 

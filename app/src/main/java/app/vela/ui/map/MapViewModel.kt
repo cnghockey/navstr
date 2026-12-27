@@ -738,13 +738,12 @@ class MapViewModel @Inject constructor(
             }.distinctUntilChanged { a, b -> a?.polyline === b?.polyline }.collectLatest { r -> if (r != null) askClosedRoad(r) }
         }
         watchTor()
-        // The zap wallet collects what other drivers sent: a little after the start, then at the
-        // end of each drive.
+        // What other drivers made of this driver's reports, and the sats they sent: a little after
+        // the start, then at the end of each drive.
         viewModelScope.launch {
             kotlinx.coroutines.delay(15_000)
             _state.map { it.navigating }.distinctUntilChanged().collect { driving ->
-                val got = if (driving) 0 else app.vela.wallet.ZapWallet.sync()
-                if (got > 0) flashStatus(appContext.getString(R.string.zap_wallet_received, got))
+                if (!driving) nav.thankDriver(app.vela.wallet.ZapWallet.sync(), atOnce = true)
             }
         }
         loadAmbientCacheFromDisk() // ambient LRU survives restarts (paint-then-refine)
@@ -9361,8 +9360,10 @@ class MapViewModel @Inject constructor(
     /** The drive's Report button: a road report of [type] at the car's position, on Nostr. */
     fun reportRoad(type: app.vela.core.data.RoadReportType) = nav.reportRoad(type)
 
+    fun shareTrip() = nav.shareTrip()
+
     /** The app came to the screen: ask for the driver's own old road reports to be deleted. */
-    fun cleanRoadReports() = nav.cleanRoadReports()
+    fun cleanRoadReports() { nav.cleanRoadReports(); nav.thankDriver() }
 
     /** Settings: keep [uri] as the road-zap wallet and ask the wallet's relays whether it can
      *  pay. [done] gets the line to show. Moves no money. */

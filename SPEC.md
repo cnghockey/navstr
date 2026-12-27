@@ -226,7 +226,10 @@ directly. A request goes through the tunnel or fails with `TorNotConnectedExcept
   that one first refuses or swallows everything for 0.5 to 10 s.
 - `TorPatience` helps a Tor whose percent stands still while the phone has a network: after 12 s
   its connections are opened again, then Tor is started again after 24, 48 and 96 s more. The waits
-  are four times as long while it loads its directory. `TorLink` leaves one line per change in
+  are four times as long while it loads its directory. With everything loaded (100) and no circuit it
+  is started again after 4 s, then 8, 16 and 32 s more: of five changes of network on a real phone,
+  three were done in 2.8 s and two stood at 100 for 12 s, until "Reconnect" started Tor again, 2.3 s
+  on one of them. A request waits 8 s for Tor, so it still gets its answer. `TorLink` leaves one line per change in
   `NetTimes`, so a log that a user sends says what Tor did.
 - Tor says it is connected for as long as a network fades (a car that leaves home Wi-Fi: 40 s in a
   laptop test, connections open and silent), so a request to Google that gets no answer in 10 s is

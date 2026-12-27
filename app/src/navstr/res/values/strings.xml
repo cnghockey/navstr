@@ -24,7 +24,7 @@
     <string name="settings_places_source_open">Open data</string>
     <string name="settings_places_source_no_google">Google is off, so the map uses open data. Your choice comes back when Google is on.</string>
     <string name="settings_places_source_more_title">Where the open place data comes from</string>
-    <string name="drive_extras_zap_body">A tap on Still there sends a few sats to the driver who made the report, and other drivers can zap yours. The wallet is made on this phone, with no signup. Zaps start when you add sats in Settings &gt; Road reports and zaps.</string>
+    <string name="drive_extras_zap_body">When you confirm a report, a few sats go to the driver who made it, and other drivers can zap yours. The wallet is made on this phone, with no signup. Zaps start when you add sats in Settings &gt; Road reports and zaps.</string>
     <string name="drive_extras_zap_own">You already connected your own wallet: it keeps paying your zaps. You can change that in Settings &gt; Road reports and zaps.</string>
     <string name="drive_extras_intro">These are new and can still have bugs. You can change them later in Settings.</string>
     <string name="welcome_donate_title">Does NavSTR help you?</string>

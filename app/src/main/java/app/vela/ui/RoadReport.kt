@@ -185,7 +185,7 @@ object RoadReportClean {
 }
 
 /**
- * Zaps for road reports: a tap on Still there sends [sats] to the driver who made the report,
+ * Zaps for road reports: a Yes on "Still there?" sends [sats] to the driver who made the report,
  * paid by the zap wallet in the app ([app.vela.wallet.ZapWallet]), or by the driver's own wallet
  * through the connection pasted in the settings (Nostr Wallet Connect) when [ownWallet]. Nothing
  * is sent while that wallet is missing or [sats] is 0. The connection string can spend from the

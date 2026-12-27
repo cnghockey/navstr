@@ -24,6 +24,14 @@ object MediaControls {
     /** How far the 30-second buttons jump, back and forward, in milliseconds. */
     const val JUMP_MS = 30_000L
 
+    /** From this length on, a track is a podcast, a book or a long video and not a song. */
+    const val LONG_MS = 15 * 60_000L
+
+    /** Whether the side buttons jump 30 seconds in place of the previous and next track: on a track
+     *  of [LONG_MS] or more, or on every track with the setting on ([always]), and only where the
+     *  player takes a jump ([Buttons.seek]). A live stream gives no duration. */
+    fun jumps(always: Boolean, seek: Boolean, durationMs: Long): Boolean = seek && (always || durationMs >= LONG_MS)
+
     /**
      * The session the strip follows, by index, in the order Android lists them (the one it ranks
      * first, first): the first one playing, else the first one that names a track and has not

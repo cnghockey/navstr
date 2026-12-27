@@ -49,7 +49,7 @@ import app.vela.ui.theme.isAppInAmoled
 /**
  * What another app is playing, above the drive's bar (SPEC 10.2, Drive chrome): the cover, the
  * title and the artist, which open the player, then speed, previous, play or pause and next, each
- * only when the player takes it, or 30 seconds back and forward in place of previous and next. Shows while Settings > Navigation > "Media controls during a
+ * only when the player takes it, or 30 seconds back and forward in place of previous and next (a podcast). Shows while Settings > Navigation > "Media controls during a
  * drive" is on and a player has a session ([NowPlaying]); it wears the bar's colors.
  */
 @Composable
@@ -102,9 +102,9 @@ internal fun MediaStrip() {
                     modifier = Modifier.dpadHighlight(CircleShape).semantics { contentDescription = desc },
                 ) { Text(label, color = look.ink, style = MaterialTheme.typography.labelLarge) }
             }
-            // "30-second jumps" takes the side buttons' place where the player takes a jump; a
-            // live stream takes none, and then previous and next stay.
-            val jumps = NowPlaying.jumps.value && t.buttons.seek
+            // A podcast or another long track gets the 30-second jumps in the side buttons' place, and
+            // "30-second jumps" gives them to every track. A live stream takes none.
+            val jumps = MediaControls.jumps(NowPlaying.jumps.value, t.buttons.seek, t.durationMs)
             if (jumps) MediaButton(Sym.Replay30, stringResource(R.string.media_back_30)) { NowPlaying.jump(-MediaControls.JUMP_MS) }
             else if (t.buttons.previous) MediaButton(Sym.SkipPrevious, stringResource(R.string.media_previous), NowPlaying::skipPrevious)
             MediaButton(

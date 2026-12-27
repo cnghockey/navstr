@@ -34,8 +34,8 @@ import kotlinx.coroutines.flow.StateFlow
 object NowPlaying {
     val on = mutableStateOf(false)
 
-    /** "30-second jumps": the side buttons go 30 seconds back and forward in place of the
-     *  previous and next track, where the player takes a jump. Off by default. */
+    /** "30-second jumps": the side buttons go 30 seconds back and forward on every track, where a
+     *  long one has them anyway (`MediaControls.jumps`). Off by default. */
     val jumps = mutableStateOf(false)
 
     /** What the strip shows: null hides it. Set on the main thread. */
@@ -46,6 +46,7 @@ object NowPlaying {
         val playing: Boolean,
         val buttons: MediaControls.Buttons,
         val speed: Float,
+        val durationMs: Long = 0L,
     )
 
     private val _track = MutableStateFlow<Track?>(null)
@@ -249,6 +250,7 @@ object NowPlaying {
             playing = MediaControls.isPlaying(st?.state ?: PlaybackState.STATE_NONE),
             buttons = MediaControls.buttons(st?.actions ?: 0L),
             speed = st?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
+            durationMs = md?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L,
         )
     }
 

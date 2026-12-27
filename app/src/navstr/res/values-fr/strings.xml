@@ -22,7 +22,7 @@
     <string name="settings_places_source_open">Données ouvertes</string>
     <string name="settings_places_source_no_google">Google est désactivé, alors la carte utilise les données ouvertes. Votre choix revient quand Google est activé.</string>
     <string name="settings_places_source_more_title">D\'où viennent les données ouvertes des lieux</string>
-    <string name="drive_extras_zap_body">Un appui sur Toujours là envoie quelques sats au conducteur qui a fait le signalement, et d\'autres conducteurs peuvent zapper les vôtres. Le portefeuille est créé sur ce téléphone, sans inscription. Les zaps commencent quand vous ajoutez des sats dans Paramètres &gt; Signalements et zaps.</string>
+    <string name="drive_extras_zap_body">Quand vous confirmez un signalement, quelques sats vont au conducteur qui l\'a fait, et d\'autres conducteurs peuvent zapper les vôtres. Le portefeuille est créé sur ce téléphone, sans inscription. Les zaps commencent quand vous ajoutez des sats dans Paramètres &gt; Signalements et zaps.</string>
     <string name="drive_extras_zap_own">Vous avez déjà connecté votre propre portefeuille : il continue de payer vos zaps. Vous pouvez changer cela dans Paramètres &gt; Signalements et zaps.</string>
     <string name="drive_extras_intro">Ces fonctions sont nouvelles et peuvent encore avoir des défauts. Vous pouvez les changer plus tard dans les Paramètres.</string>
     <string name="welcome_donate_title">NavSTR vous est utile ?</string>

@@ -117,7 +117,7 @@ Today: the New York Thruway, New York City's bridges and tunnels, Highway 407 in
 ### 🎵 Your music stays on the screen
 
 Play, pause and skip from the map. It works with **any app that shows its controls in your notifications**: music, podcasts, audiobooks, NewPipe, and yes, the modded ones too. We don't ask questions.
-Turn on 30-second jumps for podcasts. Change the speed when your player allows it.
+Podcasts and long videos get 30-second jumps in place of "next". Change the speed when your player allows it.
 
 ### 🔎 Search and places
 

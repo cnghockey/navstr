@@ -102,5 +102,8 @@ if part in ("all", "drive", "night", "amount"):
         if i % 10 == 0: clear()
         if i == 6 and tap("Report", tries=2):
             time.sleep(2); shot("report-grid"); sh("input keyevent 4"); grid = True
+        if i == 8 and tap("Route overview", tries=2):
+            time.sleep(6); shot("overview")
+            print("  overview: back", tap("Re-center", tries=2)); time.sleep(3)
     dev("state"); dev("end")
 open(f"{OUT}/logcat.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"Vela|AndroidRuntime|FATAL", l))[-400000:])

@@ -5052,8 +5052,9 @@ private fun HoursSection(
     departments: List<app.vela.core.model.Department> = emptyList(),
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val days = remember(hours) {
-        hours.map {
+    val today = java.time.LocalDate.now().dayOfWeek
+    val days = remember(hours, today) {
+        app.vela.core.util.OsmHours.fromToday(hours, today).map {
             val i = it.indexOf(": ")
             if (i < 0) listOf(it, "") else listOf(it.substring(0, i), it.substring(i + 2))
         }

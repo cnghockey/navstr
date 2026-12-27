@@ -118,7 +118,7 @@ object BitcoinPlaces {
         val reach = reaches.firstOrNull { r -> wanted.count { it.second <= r } >= ENOUGH } ?: reaches.last()
         val lead = wanted.filter { it.second <= reach }.take(MAX_PLACES)
         val rest = if (ask == Ask.ATMS) emptyList() else atms.filter { it.second <= reach }.take(MAX_ATMS)
-        return (lead + rest).map { list.place(it.first) }
+        return (lead + rest).map { (i, d) -> list.place(i).copy(distanceMeters = d) }
     }
 
     /** The places close enough to [route] for `RouteCorridor.alongRoute` to measure. ATMs only when

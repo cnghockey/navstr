@@ -1,5 +1,6 @@
 package app.vela.ui.place
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -11,10 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.vela.R
@@ -32,16 +30,13 @@ internal fun BitcoinLine(info: BitcoinInfo, ink: Color, dim: Color, modifier: Mo
     val pays = BitcoinWords.pays(info)?.let { stringResource(it) }
     val age = BitcoinWords.checked(info, LocalDate.now())
     val checked = age.month?.let { stringResource(age.text, BitcoinWords.month(it, app.vela.ui.AppLocale.effective())) } ?: stringResource(age.text)
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(Sym.CurrencyBitcoin, contentDescription = null, tint = BitcoinOrange, modifier = Modifier.size(icon))
-        Text(
-            buildAnnotatedString {
-                if (pays != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = ink)) { append(pays) }
-                withStyle(SpanStyle(color = dim)) { append(if (pays != null) "  ·  $checked" else checked) }
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = gap),
-        )
+    Row(modifier, verticalAlignment = Alignment.Top) {
+        Icon(Sym.CurrencyBitcoin, contentDescription = null, tint = BitcoinOrange, modifier = Modifier.padding(top = 1.dp).size(icon))
+        // Two lines: on one, the date wraps in the middle on most phones.
+        Column(Modifier.padding(start = gap)) {
+            if (pays != null) Text(pays, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = ink)
+            Text(checked, style = MaterialTheme.typography.bodyMedium, color = dim)
+        }
     }
 }
 

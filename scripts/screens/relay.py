@@ -1,6 +1,6 @@
 """A Nostr relay for the pictures, on this machine only. It serves sample road reports along the road the app will take, and keeps
 nothing it receives. The app under test is built to ask this relay and no other (screens.yml), so no public relay sees any of it."""
-import asyncio, hashlib, json, sys, time, urllib.request
+import asyncio, hashlib, json, os, sys, time, urllib.request
 
 A, B = (38.5449, -121.7405), (38.5766, -121.4932)  # Davis to the State Capitol in Sacramento, California
 B32 = "0123456789bcdefghjkmnpqrstuvwxyz"
@@ -85,6 +85,11 @@ for i, (m, kind, ago) in enumerate(REPORTS):
     lat, lng = (f"{v:.6f}" for v in along(line, m))
     la, lo = float(lat), float(lng)
     EVENTS.append(event(key, 1315, [["lat", lat], ["lon", lng], *[["g", geohash(la, lo, n)] for n in (4, 5, 6)], ["t", kind], ["expiration", str(at + 1209600)]], "", at))
+# A busy week for "Satoshi, last 7 days": sent only while the file "busy" exists, far from the drive, each from a key of its own.
+BUSY = []
+for i in range(34):
+    key, at = int.from_bytes(hashlib.sha256(b"navstr busy %d" % i).digest(), "big"), now - (i + 1) * 9000
+    BUSY.append(event(key, 1315, [["lat", "36.100000"], ["lon", f"-120.{i:02d}0000"], *[["g", geohash(36.1, float(f"-120.{i:02d}"), n)] for n in (4, 5, 6)], ["t", "pothole"], ["expiration", str(at + 1209600)]], "", at))
 print(len(line), "points of road,", len(EVENTS), "sample reports", flush=True)
 
 def wanted(e, f):
@@ -97,7 +102,7 @@ async def talk(ws, *_):
     async for text in ws:
         m = json.loads(text)
         if m[0] == "REQ":
-            hits = [e for e in EVENTS if any(wanted(e, f) for f in m[2:])]
+            hits = [e for e in EVENTS + (BUSY if os.path.exists("/tmp/busy") else []) if any(wanted(e, f) for f in m[2:])]
             print("asked", [f.get("kinds") for f in m[2:]], "->", len(hits), flush=True)
             for e in hits: await ws.send(json.dumps(["EVENT", m[1], e]))
             await ws.send(json.dumps(["EOSE", m[1]]))

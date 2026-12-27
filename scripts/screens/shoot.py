@@ -76,6 +76,29 @@ if part in ("all", "tor"):
 
 SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
+if part in ("all", "badges"):
+    # Two badges earned, the third halfway: the count the app keeps, written as the app writes it.
+    setup(**SET); open("b.txt", "w").write("12;3;8;" + ",".join("%064x" % i for i in range(8)))
+    d = f"/data/data/{PKG}/no_backup"; adb("push", "b.txt", "/data/local/tmp/b.txt")
+    sh(f"mkdir -p {d}; cp /data/local/tmp/b.txt {d}/road_badges; u=$(stat -c %u /data/data/{PKG}); chown -R $u:$u {d}; restorecon -R {d}")
+    start(15)
+    if tap("Settings"):
+        time.sleep(3)
+        if tap("Road reports and zaps"):
+            time.sleep(12); shot("badges")
+            sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("badges-2")
+            for name in ("Genesis Block", "Pizza Day"):
+                if tap(name, tries=2):
+                    time.sleep(5); shot("share-" + name.split()[0].lower())
+                    adb("pull", f"/data/data/{PKG}/cache/export/navstr-badge.png", f"{OUT}/badge-{name.split()[0].lower()}.png", ok=False)
+                    sh("input keyevent 4"); time.sleep(2)
+    # The week with enough reports to show: the relay serves more once this file exists.
+    open("/tmp/busy", "w").write("1"); stop(); start(15)
+    if tap("Settings"):
+        time.sleep(3)
+        if tap("Road reports and zaps"): time.sleep(12); shot("week")
+    stop()
+
 if part in ("all", "settings"):
     setup(**SET); start(15); shot("map")
     dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("map-davis")

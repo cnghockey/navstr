@@ -93,6 +93,17 @@ class OsmHoursTest {
         assertEquals(stored, OsmHours.lines(stored.joinToString("\n")))
     }
 
+    @Test fun `the day the sheet shows as today is today`() {
+        val l = OsmHours.lines("Mo-Fr 07:00-14:00; Sa-Su 08:00-15:00")
+        assertEquals("Sunday: 8 AM–3 PM", OsmHours.fromToday(l, java.time.DayOfWeek.SUNDAY).first())
+        assertEquals("Saturday: 8 AM–3 PM", OsmHours.fromToday(l, java.time.DayOfWeek.SUNDAY).last())
+        assertEquals(l, OsmHours.fromToday(l, java.time.DayOfWeek.MONDAY))
+        // Google's own lines start today already, and a note has no days.
+        val google = OsmHours.fromToday(l, java.time.DayOfWeek.WEDNESDAY)
+        assertEquals(google, OsmHours.fromToday(google, java.time.DayOfWeek.WEDNESDAY))
+        assertEquals(listOf("By appointment"), OsmHours.fromToday(listOf("By appointment"), java.time.DayOfWeek.SUNDAY))
+    }
+
     @Test fun `converted lines compute open and closed`() {
         val l = OsmHours.lines("Mo-Fr 06:30-22:00; Sa 08:00-22:00; Su 08:00-21:00")
         // 2026-09-21 is a Monday.

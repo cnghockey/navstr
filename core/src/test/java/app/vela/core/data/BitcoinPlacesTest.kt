@@ -62,6 +62,7 @@ class BitcoinPlacesTest {
         val l = list(row(1, "Far", 900.0), row(2, "ATM", 10.0, amenity = "atm"), row(3, "Near", 200.0), row(4, "Other town", 60_000.0))
         assertEquals(listOf("Near", "Far", "Other town", "ATM"), names(BitcoinPlaces.near(l, davis, BitcoinPlaces.Ask.PLACES)))
         assertEquals(listOf("ATM"), names(BitcoinPlaces.near(l, davis, BitcoinPlaces.Ask.ATMS)))
+        assertEquals(200.0, BitcoinPlaces.near(l, davis, BitcoinPlaces.Ask.PLACES).first().distanceMeters!!, 1.0)
     }
 
     @Test fun `enough places in town keep the next town out`() {

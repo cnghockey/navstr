@@ -18,8 +18,8 @@ No tracking, no ads, no server of ours. On your phone: no Play Services, and no 
 [**Download**](https://github.com/cnghockey/navstr/releases/latest) · [Anonymity](#-anonymity-first) · [Bitcoin is optional](#-bitcoin-is-optional) · [All the features](#all-the-features) · [Is my road covered?](#is-my-road-covered) · [**Add your region**](#help-us-we-can-only-drive-so-many-roads) · [Honest limits](#honest-limits)
 
 <p align="center">
-<img src="../docs/navstr/screens/police-ahead.png" width="185" alt="A drive: the turn card with its lanes, a card that says police was reported ahead 10 minutes ago, and a podcast playing">
-<img src="../docs/navstr/screens/still-there.png" width="185" alt="At night, after you pass the police: Still there? One button says yes and sends the driver 21 sats, the other says Gone">
+<img src="../docs/navstr/screens/police-ahead.png" width="185" alt="A drive: the turn card with its lanes, a card that says police was reported ahead 10 minutes ago, and a podcast with its 30-second buttons">
+<img src="../docs/navstr/screens/still-there.png" width="185" alt="At night, after you pass the police: Police reported. Still there? Satoshi saw it 11 minutes ago. One button says Yes, zap 21 sats, the other says Gone">
 <img src="../docs/navstr/screens/report.png" width="185" alt="The Report button: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road">
 <img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
 </p>
@@ -84,7 +84,8 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 <p align="center"><img src="../docs/navstr/reports.svg" width="760" alt="The twelve kinds of road report, each with its icon: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road"></p>
 
 - **Report** what you see in two taps. Big buttons, one icon each. Animals with strong opinions included.
-- **Hear** what other drivers reported, about 30 seconds before you reach it, with its icon on the screen.
+- **See** what other drivers reported on your route: a purple pin on the map, with its icon.
+- **Hear** it about 30 seconds before you reach it.
 - **"Police reported. Still there?"** You pass the spot, NavSTR asks, you tap yes or no. The map stays honest.
 - **Who reported it? Satoshi.** Always. "Satoshi saw it 10 minutes ago." We are all Satoshi, and no name goes with a report.
 - **Zap** the driver who warned you with that same tap, [if you want to](#-bitcoin-is-optional).

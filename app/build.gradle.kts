@@ -176,11 +176,13 @@ android {
     // armv7 1, arm64 2, x86 3, x86_64 4; the all-in-one APK keeps 0), so the F-Droid repo sees
     // distinct codes and moving from the all-in-one APK to a chip APK of the same build is an
     // upgrade. Without the flag the build is the single all-in-one APK, as before.
+    // `-PabiSplits=arm64-v8a` makes that chip's APK and the all-in-one only, as a NavSTR release has.
+    val chips = (findProperty("abiSplits") as String?)?.ifBlank { "armeabi-v7a,arm64-v8a,x86,x86_64" }?.split(",").orEmpty()
     splits {
         abi {
-            isEnable = project.hasProperty("abiSplits")
+            isEnable = chips.isNotEmpty()
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            include(*chips.toTypedArray())
             isUniversalApk = true
         }
     }
@@ -232,6 +234,9 @@ android {
         // for all 4 ABIs; Vela targets arm64 phones, so drop the other ABIs' copies — they'd add
         // ~65 MB for no device we support. MapLibre and other libs stay multi-ABI (untouched).
         jniLibs {
+            // Compressed in the APK and unpacked when it is installed: an update is what people wait
+            // for, on mobile data too, and this makes it less than half (144 MB before).
+            useLegacyPackaging = true
             excludes += listOf(
                 "**/armeabi-v7a/libonnxruntime.so", "**/armeabi-v7a/libsherpa-onnx*.so",
                 "**/x86/libonnxruntime.so", "**/x86/libsherpa-onnx*.so",
@@ -241,7 +246,7 @@ android {
             // Chromebooks still install and run it, and their Google requests stay on OkHttp
             // (CronetHolder fails to load the library and GoogleTransport falls back). Saves
             // ~14 MB. A per-chip build keeps it: there the x86 APKs carry their own Cronet.
-            if (!project.hasProperty("abiSplits")) {
+            if (chips.none { it.startsWith("x86") }) {
                 excludes += listOf("**/x86/libcronet*.so", "**/x86_64/libcronet*.so")
                 excludes += "**/x86_64/libtor.so" // the same for Tor; its setting is not shown there
             }

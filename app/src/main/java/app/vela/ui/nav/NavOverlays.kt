@@ -1444,6 +1444,7 @@ fun NavBarTop(
                         when {
                             paused -> " · " + stringResource(R.string.nav_paused)
                             offRoute -> " · " + stringResource(R.string.nav_rerouting)
+                            app.vela.ui.TripSharing.on.value -> " · " + stringResource(R.string.trip_share_bar)
                             else -> ""
                         },
                     // A size up and nearly white: this line is read at a glance too.

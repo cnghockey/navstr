@@ -132,4 +132,14 @@
     <string name="bitcoin_list_failed">The list of places that take bitcoin didn\'t come. Check your connection and search again.</string>
     <string name="bitcoin_none">No place near here takes bitcoin yet. If you know one, add it on btcmap.org.</string>
     <string name="bitcoin_no_atm">No bitcoin ATM near here.</string>
+    <string name="trip_share_title">Share my trip</string>
+    <string name="trip_share_hint">Send a link. It shows where you are until you arrive, with no app to install.</string>
+    <string name="trip_share_on_title">Sharing your trip</string>
+    <string name="trip_share_on_hint">Whoever has the link sees where you are until you arrive. Your route is green while you share.</string>
+    <string name="trip_share_again">Send the link again</string>
+    <string name="trip_share_stop">Stop</string>
+    <string name="trip_share_bar">Sharing</string> <!-- in the drive's bar, after the distance and the arrival time -->
+    <string name="trip_share_unheard">No connection: the person with your link sees nothing yet. NavSTR keeps trying.</string>
+    <string name="trip_share_message_to">On my way to %1$s, there at about %2$s. Follow my trip: %3$s</string> <!-- a message to a friend; format: a place, a clock time, a link -->
+    <string name="trip_share_message">On my way, there at about %1$s. Follow my trip: %2$s</string> <!-- a message to a friend; format: a clock time, a link -->
 </resources>

@@ -3022,6 +3022,35 @@ time for the legs up to it (`NavEngine.legSecondsTo`), or, on a route with no le
 trip's time less the time beyond the stop's mark (`secondsBeyond`). A stop added during the
 drive is checked on the replanned route, waited for up to 20 s.
 
+#### Share my trip
+
+A row under the stops row (NavSTR, `TripShareRow`): a tap asks who gets a link, and whoever has it
+follows the drive on a web page with the place, the line ahead and the arrival time. There is no
+server. `TripSharing` (process-wide, so it lasts with the app closed) sends two addressable Nostr
+events (`TripShare`, kind 30078) to the relays the road reports use: the place every 20 seconds, and
+the line when the route changes and every half hour. A relay keeps the last of each and no trail,
+and may drop it after an hour.
+
+- The key: 16 random bytes for each trip, in the link behind the `#`, which no browser sends.
+  AES-256-GCM seals the text, with a key hashed from those bytes; the events' `d` tag is another
+  hash of them. A signing key made for the trip and then forgotten ties it to no other trip and not
+  to the driver's road reports.
+- Near Home or Work (`HomeShield.silent`) the page is told that the place is held back. The line
+  goes without its ends there, and a trip that ends there has no name, no end and no distance left:
+  that distance, from the last place shown, would lead to the door.
+- While it is on, the route is `TripSharing.LINE` green in place of blue: on the phone, on the
+  car's screen, in the dots of a walk and in the notification's bar. Traffic keeps its colors, a
+  pause its lavender. The drive's bar says "Sharing" after the arrival time.
+- It ends with the drive or with Stop. The last word replaces the place and the line with "arrived"
+  or "ended", and waits a minute for the network. The next drive starts unshared. A phone that dies
+  leaves its last place on the page, with its age, until the relays drop it.
+- `NostrOutbox` keeps one socket to each relay for the drive. A relay that is silent for ten seconds
+  when the next event comes gets a new socket and what it missed.
+- The page (`web/trip`, on GitHub Pages by `trip-page.yml`) is static, runs its own code only
+  (MapLibre GL JS is in the folder) and may speak to the relays and OpenFreeMap only, by its content
+  policy. `TripShareTest` and `web/test` seal and open the same text, and hold the page's relays to
+  the app's.
+
 #### Drive options
 
 Under the stops row the step sheet carries `DriveOptions` (`ui/nav/DriveOptions.kt`, issue #1121;
@@ -5825,7 +5854,8 @@ lowest label (`MapLayerOrder.route`, 6.3 Draw order).
   left in the bar, never the line, so a trip with no slow stretch reported is never amber end to
   end.
 - A piece takes its base color from the route, not from whether the piece has a span
-  (`routeGradient(routeHasSpans =)`), so a paused drive's one color reaches every piece.
+  (`routeGradient(routeInt =)`), so a paused drive's one color, or a shared trip's green, reaches
+  every piece.
 - A paused drive draws the ahead line in `ROUTE_PAUSED_COLOR` (`#9C8AD6`), no spans, one color
   end to end. A slate gray vanishes into the dark map's road fill.
 - The route preview draws each traffic stretch as its own line (`ROUTE_TRAFFIC_LAYER`, one

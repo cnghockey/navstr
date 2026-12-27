@@ -316,6 +316,9 @@ class CarMapRenderer(
         const val DRIVEN_PX = 18f
         const val OTHER_ROUTE_PX = 14f
         const val ROUTE_BLUE = "#1f6feb"
+
+        /** The line where the road flows: green while the trip is shared, as on the phone. */
+        internal fun flowColor(shared: Boolean): Int = Color.parseColor(if (shared) app.vela.ui.TripSharing.LINE else ROUTE_BLUE)
         const val DRIVEN_GRAY = "#7b8494"
         const val OTHER_GRAY = "#8a93a3"
         const val PAUSED_LAVENDER = "#9c8ad6"
@@ -2021,6 +2024,7 @@ class CarMapRenderer(
         val others: List<Route>,
         val puck: LatLng?,
         val trail: Boolean,
+        val shared: Boolean,
     )
 
     /** One display frame of the live map, [dt] seconds after the last: the motion step, then the
@@ -2045,7 +2049,7 @@ class CarMapRenderer(
         val preview = previewRoute?.takeIf { !st.navigating && it.polyline.size >= 2 }
         return LiveScene(
             cam, moved, route, line, cut, st.paused, preview, if (preview != null) previewOthers else emptyList(), drawn,
-            app.vela.ui.RouteTrail.on.value,
+            app.vela.ui.RouteTrail.on.value, app.vela.ui.TripSharing.on.value,
         )
     }
 
@@ -2162,6 +2166,7 @@ class CarMapRenderer(
         val poly = line.poly
         val cum = line.cum
         val edge = cut.end - 1
+        trafficPaints[0]!!.color = flowColor(app.vela.ui.TripSharing.on.value)
         if (CarLiveMath.drivenDrawn(trail, cut.meters)) {
             canvas.drawPath(pathOf(proj, poly, 0..cut.end, last = cut.point), drivenPaint)
         }

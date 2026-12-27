@@ -130,4 +130,14 @@
     <string name="bitcoin_list_failed">La liste des lieux qui acceptent le bitcoin n\'est pas arrivée. Vérifiez votre connexion et relancez la recherche.</string>
     <string name="bitcoin_none">Aucun lieu près d\'ici n\'accepte encore le bitcoin. Vous en connaissez un ? Ajoutez-le sur btcmap.org.</string>
     <string name="bitcoin_no_atm">Aucun distributeur de bitcoin près d\'ici.</string>
+    <string name="trip_share_title">Partager mon trajet</string>
+    <string name="trip_share_hint">Envoyez un lien. Il montre où vous êtes jusqu\'à votre arrivée, sans application à installer.</string>
+    <string name="trip_share_on_title">Trajet partagé</string>
+    <string name="trip_share_on_hint">Toute personne qui a le lien voit où vous êtes jusqu\'à votre arrivée. Votre itinéraire est vert pendant le partage.</string>
+    <string name="trip_share_again">Renvoyer le lien</string>
+    <string name="trip_share_stop">Arrêter</string>
+    <string name="trip_share_bar">Partagé</string>
+    <string name="trip_share_unheard">Pas de connexion : la personne qui a votre lien ne voit encore rien. NavSTR continue d\'essayer.</string>
+    <string name="trip_share_message_to">En route vers %1$s, arrivée vers %2$s. Pour suivre mon trajet : %3$s</string>
+    <string name="trip_share_message">En route, arrivée vers %1$s. Pour suivre mon trajet : %2$s</string>
 </resources>

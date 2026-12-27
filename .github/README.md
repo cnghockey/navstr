@@ -115,6 +115,15 @@ Works planned for tonight are not announced at noon, and a closed ramp is not ca
 - By car, on foot, by bike, or along a GPX track.
 - Android Auto screens. A car accepts an app from outside the Play Store only in some setups: [how to try](../docs/ANDROID-AUTO.md).
 
+### 👋 Share my trip
+
+Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my trip" and pick who gets the link. They open it in any browser and see where you are and when you arrive. No app, no account.
+
+- **Your route turns green** while you share, on your phone and on the car's screen. You always know.
+- **It ends when you arrive,** or when you tap Stop. Your place then leaves the page.
+- **Only the link opens it.** The Nostr relays carry a locked text, and the key is in the link. So the link is like a door key: whoever has it can follow this trip. The next trip has another one.
+- **Near your Home and Work** the page shows the arrival time, and not the place.
+
 ### 💵 The toll before you go
 
 - The price is next to the route, for your E-ZPass or transponder, or without one.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Nothing but this folder's own code runs here, and it speaks to the Nostr relays and the map server only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; connect-src https://tiles.openfreemap.org wss://relay.damus.io wss://nos.lol wss://relay.primal.net wss://offchain.pub; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Follow my trip">
+<meta property="og:description" content="Where I am, and when I arrive. No app needed.">
+<title>Follow my trip</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="trip.css">
+</head>
+<body>
+<div id="map" aria-hidden="true"></div>
+<button id="fit" type="button" hidden></button>
+<main>
+  <p id="to"></p>
+  <p id="head" role="status"></p>
+  <p id="rest"></p>
+  <p id="note"></p>
+  <p id="foot"><a href="https://github.com/cnghockey/navstr" rel="noopener">NavSTR</a> <span id="who"></span></p>
+</main>
+<noscript><p>This page needs JavaScript: it unlocks the trip here, on your device.</p></noscript>
+<script type="module" src="trip.mjs"></script>
+</body>
+</html>

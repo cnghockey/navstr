@@ -141,6 +141,10 @@ class NavSession @Inject constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var destination: LatLng? = null
+    /** Where the drive goes. */
+    val goingTo: LatLng? get() = destination
+    /** Where the drive is: the last fix, or the estimate that stands in for it in a tunnel. */
+    val here: LatLng? get() = lastLoc
     /** Where the destination's looked-up address stands, for the arrival's side (`Place.addressAt`). */
     private var addressAt: LatLng? = null
     private var lastRecheckMs = 0L

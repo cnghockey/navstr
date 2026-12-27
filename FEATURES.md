@@ -684,7 +684,6 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 These need a Google sign-in or a Vela server, and Vela has neither.
 
 - Contributing reviews, photos or map edits.
-- Live location sharing and shared arrival times.
 - A timeline of where you have been.
 - Live busyness. Popular times shows the typical week.
 - Syncing saved places between devices through an account.

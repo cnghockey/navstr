@@ -9360,6 +9360,8 @@ class MapViewModel @Inject constructor(
     /** The drive's Report button: a road report of [type] at the car's position, on Nostr. */
     fun reportRoad(type: app.vela.core.data.RoadReportType) = nav.reportRoad(type)
 
+    fun shareTrip() = nav.shareTrip()
+
     /** The app came to the screen: ask for the driver's own old road reports to be deleted. */
     fun cleanRoadReports() { nav.cleanRoadReports(); nav.thankDriver() }
 

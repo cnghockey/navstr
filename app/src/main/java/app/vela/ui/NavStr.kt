@@ -11,6 +11,9 @@ internal object NavStr {
     const val TIP_ADDRESS = "sats4ai@blink.sv"
     const val TIP_PAGE = "https://pay.blink.sv/sats4ai"
 
+    /** Shows a shared trip ([TripSharing]). Its source is web/trip in this repository. */
+    const val TRIP_PAGE = "https://cnghockey.github.io/navstr/trip/"
+
     private const val DOCS = "$REPO/blob/navstr/docs/navstr"
 
     /** For [VelaLinks.own]. [releases]: the API address of the repository this build updates from. */

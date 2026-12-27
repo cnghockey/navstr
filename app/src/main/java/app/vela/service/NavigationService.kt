@@ -414,13 +414,13 @@ class NavigationService : Service() {
                 if (span.lengthMeters <= 0) continue
                 if (span.startMeters > at) {
                     segments += NotificationCompat.ProgressStyle.Segment((span.startMeters - at).toInt())
-                        .setColor(TRAFFIC_CLEAR)
+                        .setColor(trafficColor(0))
                 }
                 segments += NotificationCompat.ProgressStyle.Segment(span.lengthMeters.toInt())
                     .setColor(trafficColor(span.level))
                 at = span.startMeters + span.lengthMeters
             }
-            if (at < total) segments += NotificationCompat.ProgressStyle.Segment((total - at).toInt()).setColor(TRAFFIC_CLEAR)
+            if (at < total) segments += NotificationCompat.ProgressStyle.Segment((total - at).toInt()).setColor(trafficColor(0))
             if (segments.isNotEmpty()) style.setProgressSegments(segments)
             // Stops still ahead: one point each, so a multi-stop trip reads as a trip rather than
             // one long bar. The final destination is the end of the bar and needs no point.
@@ -440,6 +440,7 @@ class NavigationService : Service() {
     private fun trafficColor(level: Int): Int = when {
         level >= 3 -> 0xFFD93025.toInt()  // stopped, the route line's red
         level == 2 -> 0xFFE8A33D.toInt()  // slow, its amber
+        app.vela.ui.TripSharing.on.value -> android.graphics.Color.parseColor(app.vela.ui.TripSharing.LINE)
         else -> TRAFFIC_CLEAR
     }
 

@@ -724,6 +724,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
     private var pieceStart = Double.NaN
     private var pieceEnd = 0.0
     private var paused: Boolean? = null
+    private var shared = false
     private var trail: Boolean? = null
     // The two copies of the piece and the line ahead, and per copy the traffic runs on its piece
     // (for its gradient), its piece's box and whether its line ahead is empty.
@@ -969,8 +970,9 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
             }
             changed = true
         }
-        if (sc.paused != paused) {
+        if (sc.paused != paused || sc.shared != shared) {
             paused = sc.paused
+            shared = sc.shared
             for (id in AHEAD_LAYERS) layer(id)?.setProperties(PropertyFactory.lineColor(if (sc.paused) Expression.color(Color.parseColor(CarMapRenderer.PAUSED_LAVENDER)) else trafficColor()))
             slots.copies.forEach { it.texel = Int.MIN_VALUE }
             changed = true
@@ -1138,9 +1140,9 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
         PropertyFactory.iconIgnorePlacement(true),
     ).withFilter(Expression.eq(Expression.get("k"), kind)).also { it.minZoom = CarMapRenderer.CORRIDOR_MIN_ZOOM.toFloat() }
 
-    /** The line ahead by traffic grade: the route's blue, then moderate, heavy, severe. */
+    /** The line ahead by traffic grade: the route's blue, or a shared trip's green, then moderate, heavy, severe. */
     private fun trafficColor(): Expression = Expression.step(
-        Expression.get("lvl"), Expression.color(Color.parseColor(CarMapRenderer.ROUTE_BLUE)),
+        Expression.get("lvl"), Expression.color(CarMapRenderer.flowColor(shared)),
         Expression.stop(1, Expression.color(Color.parseColor(CarMapRenderer.TRAFFIC_COLORS[0]))),
         Expression.stop(2, Expression.color(Color.parseColor(CarMapRenderer.TRAFFIC_COLORS[1]))),
         Expression.stop(3, Expression.color(Color.parseColor(CarMapRenderer.TRAFFIC_COLORS[2]))),
@@ -1167,7 +1169,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
         CarLiveMath.DRIVEN_CLEAR -> Color.TRANSPARENT
         CarLiveMath.PAUSED -> Color.parseColor(CarMapRenderer.PAUSED_LAVENDER)
         in 1..3 -> Color.parseColor(CarMapRenderer.TRAFFIC_COLORS[c - 1])
-        else -> Color.parseColor(CarMapRenderer.ROUTE_BLUE)
+        else -> CarMapRenderer.flowColor(shared)
     })
 
     private fun show(ids: List<String>, on: Boolean) {

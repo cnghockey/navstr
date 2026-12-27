@@ -2239,6 +2239,17 @@ internal class NavController(
         }
     }
 
+    /** Share the drive under way ([app.vela.ui.TripSharing]) and ask who gets the link. */
+    fun shareTrip() {
+        val text = app.vela.ui.TripSharing.start(appContext, http, navSession, _state.value.replaying) {
+            scope.launch { host.flashStatus(appContext.getString(R.string.trip_share_unheard), 6000L) }
+        } ?: return
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+        runCatching {
+            appContext.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
     /** Send a report of [type] at the car's position. A second tap within [REPORT_GAP_MS] sends
      *  nothing, so a double tap is one report, and near Home or Work nothing is ever sent. */
     fun reportRoad(type: app.vela.core.data.RoadReportType) {

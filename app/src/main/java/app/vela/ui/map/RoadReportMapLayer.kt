@@ -5,13 +5,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.VectorGroup
-import androidx.compose.ui.graphics.vector.VectorPath
-import androidx.compose.ui.graphics.vector.toPath
 import app.vela.core.data.RoadReport
 import app.vela.service.NavGlyphs
+import app.vela.ui.icons.drawOn
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
@@ -30,13 +27,14 @@ import org.maplibre.geojson.Point
  */
 internal object RoadReportMapLayer {
     private const val SRC = "vela-roadreports-src"
+    private const val LAYER = MapLayerOrder.ROAD_REPORTS
     private const val ICON_PROP = "icon"
     private const val PIN_W_DP = 38f
     private const val TIP_DP = 7f
 
     fun apply(style: Style, reports: List<RoadReport>) {
         if (reports.isEmpty()) {
-            style.removeLayer(MapLayerOrder.ROAD_REPORTS)
+            style.removeLayer(LAYER)
             style.removeSource(SRC)
             return
         }
@@ -49,7 +47,7 @@ internal object RoadReportMapLayer {
         )
         style.getSourceAs<GeoJsonSource>(SRC)?.let { it.setGeoJson(features); return }
         style.addSource(GeoJsonSource(SRC, features))
-        val layer = SymbolLayer(MapLayerOrder.ROAD_REPORTS, SRC).withProperties(
+        val layer = SymbolLayer(LAYER, SRC).withProperties(
             PropertyFactory.iconImage(Expression.get(ICON_PROP)),
             PropertyFactory.iconSize(
                 Expression.interpolate(
@@ -90,32 +88,7 @@ internal object RoadReportMapLayer {
         c.drawPath(shape(0f), white)
         c.drawPath(shape(rim), purple)
         val side = w * 0.58f
-        c.translate((w - side) / 2, (w - side) / 2)
-        c.scale(side / icon.viewportWidth, side / icon.viewportHeight)
-        draw(c, icon.root)
+        icon.drawOn(c, (w - side) / 2, (w - side) / 2, side, white.color)
         return bmp
-    }
-
-    /** Draws a vector's paths in white: Compose has no way to paint an [ImageVector] on a plain
-     *  canvas. The app's own icons move a group and never turn or scale one. */
-    private fun draw(c: Canvas, group: VectorGroup) {
-        c.save()
-        c.translate(group.translationX, group.translationY)
-        for (node in group) when (node) {
-            is VectorGroup -> draw(c, node)
-            is VectorPath -> {
-                val path = node.pathData.toPath().asAndroidPath()
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
-                if (node.fill != null) c.drawPath(path, paint)
-                if (node.stroke != null) {
-                    paint.style = Paint.Style.STROKE
-                    paint.strokeWidth = node.strokeLineWidth
-                    paint.strokeCap = Paint.Cap.ROUND
-                    paint.strokeJoin = Paint.Join.ROUND
-                    c.drawPath(path, paint)
-                }
-            }
-        }
-        c.restore()
     }
 }

@@ -2203,6 +2203,10 @@ internal class NavController(
                 val line = "asked relays to delete ${pass.deleted} own report(s)" + if (pass.complete) "" else ", a relay missed it"
                 android.util.Log.i("VelaRoadReports", line)
                 diag.record("roadreports", line, "nostr")
+                // Told when the car is not guiding: the settings page has it either way.
+                countForBadges { it.confirm(pass.confirmed) }?.let {
+                    withContext(Dispatchers.Main) { if (!_state.value.navigating) host.flashStatus(it, 6000L) }
+                }
                 if (pass.complete) return@launch
                 delay((app.vela.core.data.RoadReportCleanup.RETRY_S + 1) * 1000)
             }
@@ -2238,12 +2242,18 @@ internal class NavController(
                 app.vela.core.nostr.NostrRelays.publish(http, app.vela.core.nostr.NostrRelays.DEFAULT, e)
             }
             android.util.Log.i("VelaRoadReports", "report $type accepted by $accepted relay(s)")
+            val badge = if (accepted > 0) countForBadges { it.copy(reports = it.reports + 1) } else null
             host.flashStatus(
-                appContext.getString(if (accepted > 0) R.string.road_report_sent else R.string.road_report_failed, label),
+                listOfNotNull(appContext.getString(if (accepted > 0) R.string.road_report_sent else R.string.road_report_failed, label), badge).joinToString("\n"),
                 icon = app.vela.ui.RoadReport.icon(type),
             )
         }
     }
+
+    /** Count [change] for the driver's badges, on this phone only. The line that names a badge it
+     *  earned, or null. */
+    private suspend fun countForBadges(change: (app.vela.core.data.RoadBadges.Tally) -> app.vela.core.data.RoadBadges.Tally): String? =
+        app.vela.ui.RoadBadge.news(appContext, withContext(Dispatchers.IO) { app.vela.ui.RoadBadge.count(appContext, change) })
 
     /** Answer the "Still there?" card: [still] true sends a confirmation, false a denial. */
     fun voteRoadReport(still: Boolean) {
@@ -2299,7 +2309,8 @@ internal class NavController(
                 }
                 android.util.Log.i("VelaRoadReports", "zap $sats sats: $result")
                 when (result) {
-                    is app.vela.core.nostr.Zap.Result.Paid -> appContext.getString(R.string.road_zap_sent, sats)
+                    is app.vela.core.nostr.Zap.Result.Paid ->
+                        listOfNotNull(appContext.getString(R.string.road_zap_sent, sats), countForBadges { it.copy(zaps = it.zaps + 1) }).joinToString("\n")
                     app.vela.core.nostr.Zap.Result.NoAddress -> appContext.getString(R.string.road_zap_no_address)
                     is app.vela.core.nostr.Zap.Result.Failed -> appContext.getString(R.string.road_zap_failed)
                     app.vela.core.nostr.Zap.Result.NoAnswer -> appContext.getString(R.string.road_zap_no_answer)

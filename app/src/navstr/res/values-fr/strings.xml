@@ -86,4 +86,25 @@
     <string name="home_roads_body">Google reçoit seulement une rue à environ 500 m (%1$s). Mais un serveur de cartes libres reçoit encore l\'endroit exact, pour trouver les dernières rues. Avec les routes de cette région (%2$s) sur votre téléphone, il les trouve lui-même. Aucun serveur ne reçoit alors l\'endroit quand vous roulez, marchez ou pédalez.</string>
     <string name="home_roads_yes">Télécharger (%1$s)</string>
     <string name="home_roads_ready">Routes téléchargées. Votre téléphone trouve maintenant les dernières rues lui-même.</string>
+    <string name="road_week">Satoshi, 7 derniers jours</string>
+    <string name="road_week_reports">Tous les conducteurs ensemble ont signalé %1$s choses sur la route.</string>
+    <string name="road_week_sats">Ils ont dit merci avec %1$s sats.</string>
+    <string name="road_week_early">Peu de conducteurs signalent pour l\'instant : vous êtes parmi les premiers. Chaque signalement compte.</string>
+    <string name="road_badges">Vos badges</string>
+    <string name="road_badges_hint">Comptés sur ce téléphone et envoyés à personne. Touchez un badge obtenu pour le partager en image, sans nom, ni date, ni lieu. Un nouveau téléphone repart de zéro.</string>
+    <string name="road_badge_new">Nouveau badge : %1$s</string>
+    <string name="road_badge_share">Partager ce badge</string>
+    <string name="road_badge_share_text">%1$s : %2$s. NavSTR, la carte où les conducteurs se préviennent entre eux. %3$s</string>
+    <string name="road_badge_progress">%1$d sur %2$d</string>
+    <string name="road_badge_genesis">Bloc Genesis</string>
+    <string name="road_badge_genesis_how">Envoyez votre premier signalement</string>
+    <string name="road_badge_genesis_mine">mon premier signalement</string>
+    <string name="road_badge_pizza">Pizza Day</string>
+    <string name="road_badge_pizza_how">Zappez un conducteur pour la première fois</string>
+    <string name="road_badge_pizza_mine">mon premier zap à un conducteur</string>
+    <string name="road_badge_21_how">D\'autres conducteurs confirment 21 de vos signalements</string>
+    <string name="road_badge_21_mine">21 de mes signalements confirmés par d\'autres conducteurs</string>
+    <string name="road_badge_node">Nœud complet</string>
+    <string name="road_badge_node_how">D\'autres conducteurs confirment 100 de vos signalements</string>
+    <string name="road_badge_node_mine">100 de mes signalements confirmés par d\'autres conducteurs</string>
 </resources>

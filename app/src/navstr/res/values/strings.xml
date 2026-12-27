@@ -88,4 +88,26 @@
     <string name="home_roads_body">Google only gets a street about 500 m from %1$s. But an open map server still gets the exact place, to find the last streets. With the roads of %2$s on your phone, the phone finds them itself. Then no server gets the place when you drive, walk or bike.</string> <!-- format: Home or Work, the region's name -->
     <string name="home_roads_yes">Download (%1$s)</string> <!-- format: a size, like 80 MB -->
     <string name="home_roads_ready">Roads downloaded. Your phone now finds the last streets by itself.</string>
+    <string name="road_week">Satoshi, last 7 days</string>
+    <string name="road_week_reports">All drivers together reported %1$s things on the road.</string> <!-- format: a count, 21 or more -->
+    <string name="road_week_sats">They said thank you with %1$s sats.</string> <!-- format: an amount of sats -->
+    <string name="road_week_early">Few drivers report yet, so you are early. Every report you send counts.</string>
+    <string name="road_badges">Your badges</string>
+    <string name="road_badges_hint">Counted on this phone and sent to nobody. Tap a badge you have to share it as a picture, with no name, date or place on it. A new phone starts from zero.</string>
+    <string name="road_badge_new">New badge: %1$s</string> <!-- format: the badge's name -->
+    <string name="road_badge_share">Share this badge</string>
+    <string name="road_badge_share_text">%1$s: %2$s. NavSTR, the map where drivers warn each other. %3$s</string> <!-- format: %1$s the badge's name, %2$s what it took (road_badge_genesis_mine and the others), %3$s a link -->
+    <string name="road_badge_progress">%1$d of %2$d</string> <!-- format: how many so far, how many it takes -->
+    <string name="road_badge_genesis">Genesis Block</string> <!-- the first block of Bitcoin -->
+    <string name="road_badge_genesis_how">Send your first road report</string>
+    <string name="road_badge_genesis_mine">my first road report</string>
+    <string name="road_badge_pizza">Pizza Day</string> <!-- the day somebody first paid for something with bitcoin: two pizzas -->
+    <string name="road_badge_pizza_how">Zap a driver for the first time</string>
+    <string name="road_badge_pizza_mine">my first zap to a driver</string>
+    <string name="road_badge_21" translatable="false">21</string>
+    <string name="road_badge_21_how">Other drivers confirm 21 of your reports</string>
+    <string name="road_badge_21_mine">21 of my road reports confirmed by other drivers</string>
+    <string name="road_badge_node">Full Node</string> <!-- a computer that checks all of Bitcoin by itself -->
+    <string name="road_badge_node_how">Other drivers confirm 100 of your reports</string>
+    <string name="road_badge_node_mine">100 of my road reports confirmed by other drivers</string>
 </resources>

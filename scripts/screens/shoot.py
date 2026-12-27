@@ -113,13 +113,13 @@ if part in ("all", "bitcoin"):
         if tap("Search this area", tries=2): time.sleep(4); shot("btc-no-signal")
         sh("svc wifi enable; svc data enable"); time.sleep(12)
         if tap("Goodside Coffee") or tap("Legend Has It"): time.sleep(15); shot("btc-place"); print("  place:", texts())
+    # A plain search for one of them on Google: its own listing says it too.
     stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12)
-    if tap("Coffee"): time.sleep(20); shot("btc-coffee"); sh("input swipe 540 1000 540 2200 300"); time.sleep(3); shot("btc-coffee-pins")
-    stop(); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); shot("btc-route")
-    print("  route:", texts())
-    if tap("Search along route|Add stop|Along the route", tries=2):
-        time.sleep(3); shot("btc-along-menu"); print("  along:", texts())
-        if tap("Bitcoin", tries=2): time.sleep(20); shot("btc-along"); print("  found:", texts())
+    if tap("Search"):
+        time.sleep(2); sh("input text 'goodside%scoffee'"); time.sleep(1); sh("input keyevent 66"); time.sleep(20); clear(); shot("btc-google"); print("  google:", texts())
+    stop(); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5766,-121.4932"); time.sleep(20); clear()
+    sh("input swipe 540 1700 540 700 400"); time.sleep(3); shot("btc-route"); print("  route:", texts())
+    if tap("Bitcoin", tries=2): time.sleep(20); clear(); shot("btc-along"); print("  along:", texts())
     stop()
 
 if part in ("all", "settings"):

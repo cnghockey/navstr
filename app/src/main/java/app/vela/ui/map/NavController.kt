@@ -2186,7 +2186,7 @@ internal class NavController(
         reportsAsked = reportsAsked + r.id
         // A vote is public too, and says the car was here.
         if (app.vela.core.data.HomeShield.silent(r.at)) return
-        app.vela.ui.RoadReport.ask.value = app.vela.ui.RoadReport.Ask(r.id, r.type, System.currentTimeMillis() + ASK_SHOW_MS)
+        app.vela.ui.RoadReport.ask.value = app.vela.ui.RoadReport.Ask(r.id, r.type, r.createdAt, System.currentTimeMillis() + ASK_SHOW_MS)
     }
 
     /** Ask the relays to delete the driver's own reports that no longer show, when any may be

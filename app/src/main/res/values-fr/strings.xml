@@ -1483,7 +1483,7 @@
     <string name="road_report_near_home">Trop près de votre domicile ou de votre travail : rien envoyé, car un signalement public pourrait révéler l’adresse</string>
     <string name="road_report_sent">Signalé : %1$s</string>
     <string name="road_report_failed">%1$s non envoyé : aucun relais ne répond</string>
-    <string name="road_report_still_there_q">%1$s ici. Toujours là ?</string>
+    <string name="road_report_still_there_q">Signalé : %1$s. Toujours là ?</string>
     <string name="road_report_still_there">Toujours là</string>
     <string name="road_report_gone">Plus là</string>
     <string name="road_report_vote_sent">Merci, vote envoyé</string>

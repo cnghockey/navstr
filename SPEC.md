@@ -10635,6 +10635,10 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   report of the same thing (`RoadEventAlert.icon`). Such a card has the picture and the message in
   large type in place of "Heads up" (`MapUiState.iconForStatus`). In a danger zone (France) the
   picture is the plain warning sign, never the police shield or the camera.
+- "Still there?" (`RoadReportAskCard`) names what was reported and, under it, how long ago: "Satoshi
+  saw it 10 minutes ago". Satoshi is the name of every driver who reports, since the card never
+  knows who it was. With zaps ready its first button is "Yes, zap 21 sats", in the amount of
+  `RoadZap.sats`, the one `NavController.zapRoadReport` pays; else it is "Still there".
 - A system TTS keeps the voice chosen in its own settings (`TextToSpeech.defaultVoice`) when that
   voice speaks the directions' language, offline and installed (`VoiceGuide.ownVoice`). Otherwise
   it sets the language and takes the best-rated installed offline voice for it

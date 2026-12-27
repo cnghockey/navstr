@@ -3,6 +3,8 @@ import os, re, subprocess, sys, time
 PKG, OUT = "app.vela.dev", "screens-out"
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
+part = os.environ.get("PART", "all")
+NIGHT = part == "night"
 
 def adb(*a, out=False, ok=True):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=90)
@@ -35,6 +37,13 @@ def tap(label, tries=4):
         if p: sh(f"input tap {p[0]} {p[1]}"); return p
         time.sleep(2)
     print("  not on the screen:", label, "| there is:", [re.search(r'text="([^"]*)"', n)[1] for n, _ in nodes() if 'text=""' not in n][:25])
+def clear():
+    """The test phone's own launcher can stop answering, and its pop-up would cover the pictures."""
+    for _ in range(5):
+        if not find(".*isn.t responding"): return
+        p = find("Close app") or find("Wait")
+        if p: sh(f"input tap {p[0]} {p[1]}")
+        time.sleep(2)
 def prefs(name, **kv):
     row = lambda k, v: (f'<boolean name="{k}" value="{str(v).lower()}" />' if isinstance(v, bool) else
                         f'<int name="{k}" value="{v}" />' if isinstance(v, int) else f'<string name="{k}">{v}</string>')
@@ -54,14 +63,13 @@ def setup(**kv):
 adb("root"); adb("wait-for-device"); time.sleep(3)
 adb("reverse", "tcp:7777", "tcp:7777")
 for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
-sh("settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night no")
-for c in ("enter", "clock -e hhmm 0921", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
+sh(f"settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night {"yes" if NIGHT else "no"}")
+for c in ("enter", f"clock -e hhmm {'2121' if NIGHT else '0921'}", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
     sh(f"am broadcast -a com.android.systemui.demo -e command {c}")
-sh("setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoClock 561")
+sh(f"setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoClock {1281 if NIGHT else 561}")
 
 STEPS = dict(welcome_done=True, location_prompt_done=True, notif_prompt_done=True, voice_prompt_done=True, donate_prompt_done=True, car_prompt_done=True, drive_extras_2_done=True)
 SET = dict(road_reports_on=True, media_controls=True, demo_drive=True, self_update_check=False)
-part = os.environ.get("PART", "all")
 
 if part in ("all", "tor"):
     setup(**SET); start(15); shot("tor-question")
@@ -81,16 +89,17 @@ if part in ("all", "settings"):
         if tap("About"): time.sleep(3); shot("settings-about"); sh("input swipe 540 1900 540 600 400"); time.sleep(2); shot("settings-about-2")
     stop()
 
-if part in ("all", "drive"):
+if part in ("all", "drive", "night"):
     setup(**SET)
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
-    dev("route", "38.5766,-121.4932"); time.sleep(20); shot("route")
-    dev("start"); time.sleep(8); shot("drive-000")
+    dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); shot("route")
+    dev("start"); time.sleep(8); clear(); shot("drive-000")
     print("  labels:", [re.search(r'(?:text|content-desc)="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', n)][:60])
     grid = False
     for i in range(1, int(os.environ.get("SHOTS", "90"))):
         time.sleep(2); shot(f"drive-{i:03d}")
+        if i % 10 == 0: clear()
         if i == 6 and tap("Report", tries=2):
             time.sleep(2); shot("report-grid"); sh("input keyevent 4"); grid = True
     dev("state"); dev("end")

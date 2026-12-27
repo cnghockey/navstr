@@ -77,7 +77,7 @@ def along(line, meters):
     return line[-1]
 
 # How far along the road, what, and how many minutes ago.
-REPORTS = [(1100, "pothole", 50), (2600, "police", 6), (4600, "accident", 12), (6600, "police", 9), (8600, "hazard", 4), (10600, "construction", 70)]
+REPORTS = [(1100, "police", 4), (2600, "pothole", 50), (4600, "accident", 12), (6600, "police", 9), (8600, "hazard", 4), (10600, "construction", 70)]
 line, now = road(), int(time.time())
 EVENTS = []
 for i, (m, kind, ago) in enumerate(REPORTS):

@@ -38,9 +38,10 @@ object RoadReportCleanup {
     fun deleteTags(ids: List<String>): List<List<String>> =
         ids.map { listOf("e", it) } + listOf(listOf("k", RoadReports.KIND_REPORT.toString()))
 
-    /** What a [pass] did: how many reports it asked to delete, when to pass again, and whether
-     *  every relay answered and took the request. */
-    data class Pass(val deleted: Int, val nextS: Long, val complete: Boolean)
+    /** What a [pass] did: how many reports it asked to delete, when to pass again, whether every
+     *  relay answered and took the request, and which of the reports it saw another driver had
+     *  confirmed ([RoadBadges]). */
+    data class Pass(val deleted: Int, val nextS: Long, val complete: Boolean, val confirmed: List<String> = emptyList())
 
     /**
      * Blocking: find the reports [secret] signed on [relays] and ask for the ones [plan] names to
@@ -55,11 +56,11 @@ object RoadReportCleanup {
         val held = NostrRelays.fetchBy(http, relays, RoadReports.KIND_REPORT, me)
         if (held.answered == 0) return null
         val own = held.events.filter { it.pubkey == me && NostrEvent.verify(it) }.mapNotNull(RoadReports::parseReport)
-        // Votes only matter for a report whose own lifetime is over.
-        val over = own.filter { it.createdAt > before && it.createdAt + it.type.lifetimeS <= now }.map { it.id }
-        val votes = if (over.isEmpty()) emptyList() else
-            NostrRelays.fetchTagged(http, relays, RoadReports.KIND_VOTE, "e", over).filter(NostrEvent::verify).mapNotNull(RoadReports::parseVote)
-        val plan = plan(own, votes, now, before)
+        val votes = if (own.isEmpty()) emptyList() else
+            NostrRelays.fetchTagged(http, relays, RoadReports.KIND_VOTE, "e", own.map { it.id }).filter(NostrEvent::verify).mapNotNull(RoadReports::parseVote)
+        // For the plan, votes only matter on a report whose own lifetime is over.
+        val over = own.filter { it.createdAt > before && it.createdAt + it.type.lifetimeS <= now }.map { it.id }.toSet()
+        val plan = plan(own, votes.filter { it.reportId in over }, now, before)
         var took = relays.size
         if (plan.delete.isNotEmpty()) {
             val request = NostrEvent.signed(secret, now, KIND_DELETE, deleteTags(plan.delete), "") ?: return null
@@ -67,7 +68,7 @@ object RoadReportCleanup {
             if (took == 0) return null
         }
         val complete = held.answered == relays.size && took == relays.size
-        return Pass(plan.delete.size, next(plan, now, last, complete), complete)
+        return Pass(plan.delete.size, next(plan, now, last, complete), complete, RoadBadges.confirmed(own, votes, now))
     }
 
     /** When to pass again after a pass at [now] that made [plan]. */

@@ -11682,10 +11682,25 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   move it and OK flips the switch). Rows are keyed on the chip so a moved row keeps focus.
   "Reset to default" clears both keys and is dimmed while nothing is customized.
 - NavSTR's list starts with "Privacy" and "Road reports and zaps" (`ROAD_REPORTS`,
-  `RoadReportSettingsScreen`: the reports' switch, and with it on what a zap sends, who pays it
-  and the Lightning address). Settings > Navigation keeps the same switch and a row that opens
+  `RoadReportSettingsScreen`: the reports' switch, and with it on the week of all drivers, the
+  driver's badges, what a zap sends, who pays it and the Lightning address). Settings > Navigation keeps the same switch and a row that opens
   the page. While `MapUiState.updateInfo` holds an update, a row above them names it and opens
   About.
+- Badges (NavSTR, `RoadBadges`, `RoadBadge`) reward road reports with no public ranking: every
+  report already carries its driver's key and an exact place, so a name on a list would lead to
+  everywhere that driver went. There are four: Genesis Block (the first report a relay took), Pizza
+  Day (the first zap paid), 21 and Full Node (21 and 100 of the driver's reports confirmed by
+  another key, so false reports earn nothing). The count is a file in the no-backup folder. A
+  confirmation is read from the votes `RoadReportCleanup.pass` asks for when it cleans up the
+  driver's own reports, so it counts once a report is due, not at once. A new badge is one more line
+  on the card of the tap that earned it, and is never spoken. A tap on an earned badge shares a
+  picture of it (`RoadBadgePicture`) with no name, date or place on it.
+- "Satoshi, last 7 days" (NavSTR, `RoadWeek`) counts what every driver together reported, and the
+  sats zapped for it. The page asks the relays when it opens, at most every six hours, for all
+  reports of the week with no place in the question. Reports their drivers already had deleted are
+  counted from the deletion requests. One key counts for 50 reports at most, and a zap of more than
+  1,000 sats is left out. Under 21 reports the page says that few drivers report yet, and gives no
+  number. A relay sends about 500 events at most for one question, so a bigger week reads too low.
 - Settings > About (NavSTR) starts with the version and the way to a newer one: the button, or
   the update found with its progress. Then NavSTR's GitHub page and its form for a problem, tips
   (`NavStr.TIP_PAGE`, and the address to copy), "Built on Vela Maps" (the credit, the website, the

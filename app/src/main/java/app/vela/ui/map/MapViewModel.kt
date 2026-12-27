@@ -9344,6 +9344,17 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    private var roadWeek: Pair<Long, app.vela.core.data.RoadWeek.Total>? = null
+
+    /** What all drivers reported in the last seven days, asked for when the settings page shows it
+     *  and at most every six hours; null when no relay answered. */
+    suspend fun roadWeek(): app.vela.core.data.RoadWeek.Total? {
+        val now = System.currentTimeMillis() / 1000
+        roadWeek?.takeIf { now - it.first < 6 * 3600 }?.let { return it.second }
+        return withContext(Dispatchers.IO) { app.vela.core.data.RoadWeek.fetch(http, app.vela.core.nostr.NostrRelays.DEFAULT, now) }
+            ?.also { roadWeek = now to it }
+    }
+
     /** Settings: publish [address] (null removes it) on the profile of the road-report key, so
      *  other drivers can zap this driver's reports. An address that does not answer as a
      *  Lightning address is not published. [done] gets the line to show. */

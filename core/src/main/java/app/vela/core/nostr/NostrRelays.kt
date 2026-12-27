@@ -61,6 +61,12 @@ object NostrRelays {
             }
         }
 
+    /** A filter for every [kind] event newer than [since]. */
+    fun sinceFilter(kind: Int, since: Long): JsonObject = buildJsonObject {
+        put("kinds", JsonArray(listOf(JsonPrimitive(kind))))
+        put("since", since)
+    }
+
     /** A filter for [kind] events by [authors], optionally with one [tag] whose value is one of
      *  [values]. */
     fun authorsFilter(kind: Int, authors: List<String>, tag: String? = null, values: List<String> = emptyList()): JsonObject =

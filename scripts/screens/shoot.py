@@ -87,6 +87,7 @@ if part in ("all", "badges"):
         if tap("Road reports and zaps"):
             time.sleep(12); shot("badges")
             sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("badges-2")
+            sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("badges-3")
             for name in ("Genesis Block", "Pizza Day"):
                 if tap(name, tries=2):
                     time.sleep(5); shot("share-" + name.split()[0].lower())

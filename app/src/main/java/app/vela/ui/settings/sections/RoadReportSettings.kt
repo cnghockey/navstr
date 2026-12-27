@@ -126,7 +126,9 @@ private fun BadgeRow(badge: RoadBadges.Badge, have: Int) {
         }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(stringResource(RoadBadge.name(badge)), style = MaterialTheme.typography.bodyLarge, color = if (earned) MaterialTheme.colorScheme.onSurface else muted)
-            Text(stringResource(RoadBadge.how(badge)), style = MaterialTheme.typography.bodyMedium, color = muted)
+            // Earned: what the driver did, the words of the shared picture. Before that: what it takes.
+            val line = if (earned) stringResource(RoadBadge.mine(badge)).replaceFirstChar { it.uppercase() } else stringResource(RoadBadge.how(badge))
+            Text(line, style = MaterialTheme.typography.bodyMedium, color = muted)
         }
         if (earned) Icon(Sym.Share, contentDescription = stringResource(R.string.road_badge_share), tint = muted)
         else if (badge.goal > 1) Text(stringResource(R.string.road_badge_progress, have, badge.goal), style = MaterialTheme.typography.bodyMedium, color = muted)

@@ -124,6 +124,11 @@ Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my tr
 - **Only the link opens it.** The Nostr relays carry a locked text, and the key is in the link. So the link is like a door key: whoever has it can follow this trip. The next trip has another one.
 - **Near your Home and Work** the page shows the arrival time, and not the place.
 
+<p align="center">
+<img src="../docs/navstr/screens/share-green.png" width="200" alt="A drive while the trip is shared: the route is green, and the bar at the bottom says Sharing">
+<img src="../docs/navstr/screens/share-page.png" width="200" alt="What your friend sees in a browser: the green route from Davis to Sacramento, the car, arrives 12:11 PM, 20 minutes left. It is a simulated drive, and the page says so">
+</p>
+
 ### 💵 The toll before you go
 
 - The price is next to the route, for your E-ZPass or transponder, or without one.

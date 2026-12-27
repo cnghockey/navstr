@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -131,10 +132,17 @@ internal fun RoadReportAskCard() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(RoadReport.icon(ask.type), contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(
-                    stringResource(R.string.road_report_still_there_q, stringResource(RoadReport.label(ask.type))),
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                )
+                Column {
+                    Text(
+                        stringResource(R.string.road_report_still_there_q, stringResource(RoadReport.label(ask.type))),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    )
+                    // Every driver who reports goes by one name: nobody knows who it was.
+                    Text(
+                        stringResource(R.string.road_report_seen, RoadReport.age(LocalContext.current, System.currentTimeMillis() / 1000 - ask.createdAt)),
+                        style = MaterialTheme.typography.bodyMedium, color = look.dim,
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // The wider one: "Yes, zap 210 sats" stays on one line.

@@ -85,7 +85,8 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 
 - **Report** what you see in two taps. Big buttons, one icon each. Animals with strong opinions included.
 - **Hear** what other drivers reported, about 30 seconds before you reach it, with its icon on the screen.
-- **"Still there?"** You pass the spot, NavSTR asks, you tap yes or no. The map stays honest.
+- **"Police reported. Still there?"** You pass the spot, NavSTR asks, you tap yes or no. The map stays honest.
+- **Who reported it? Satoshi.** Always. "Satoshi saw it 10 minutes ago." We are all Satoshi, and no name goes with a report.
 - **Zap** the driver who warned you with that same tap, [if you want to](#-bitcoin-is-optional).
 - **Nobody owns it.** Reports travel over [Nostr](https://nostr.com), an open network. Other apps such as Roadstr and Roadbeacon share the same reports.
 

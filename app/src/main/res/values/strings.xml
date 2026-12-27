@@ -1473,7 +1473,7 @@
     <string name="road_report_near_home">Too close to your Home or Work: nothing sent, so a public report can\'t give away the address</string>
     <string name="road_report_sent">Reported: %1$s</string>
     <string name="road_report_failed">%1$s not sent: no relay answered</string>
-    <string name="road_report_still_there_q">%1$s here. Still there?</string>
+    <string name="road_report_still_there_q">%1$s reported. Still there?</string>
     <string name="road_report_still_there">Still there</string>
     <string name="road_report_gone">Gone</string>
     <string name="road_report_vote_sent">Thanks, vote sent</string>

@@ -84,7 +84,8 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 <p align="center"><img src="../docs/navstr/reports.svg" width="760" alt="The twelve kinds of road report, each with its icon: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road"></p>
 
 - **Report** what you see in two taps. Big buttons, one icon each. Animals with strong opinions included.
-- **Hear** what other drivers reported, about 30 seconds before you reach it, with its icon on the screen.
+- **See** what other drivers reported on your route: a purple pin on the map, with its icon.
+- **Hear** it about 30 seconds before you reach it.
 - **"Police reported. Still there?"** You pass the spot, NavSTR asks, you tap yes or no. The map stays honest.
 - **Who reported it? Satoshi.** Always. "Satoshi saw it 10 minutes ago." We are all Satoshi, and no name goes with a report.
 - **Zap** the driver who warned you with that same tap, [if you want to](#-bitcoin-is-optional).

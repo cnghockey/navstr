@@ -26,6 +26,9 @@ object RoadReport {
 
     val ask = mutableStateOf<Ask?>(null)
 
+    /** The reports on the route of the drive, which the map draws ([app.vela.ui.map.RoadReportMapLayer]). */
+    val onMap = mutableStateOf<List<app.vela.core.data.RoadReport>>(emptyList())
+
     @Volatile var onVote: ((Boolean) -> Unit)? = null
 
     fun init(context: Context) {

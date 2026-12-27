@@ -273,6 +273,10 @@ object RoadReportAlerts {
         }.sortedBy { it.atM }
     }
 
+    /** The reports of [items] the map may draw. A zone's report is left out: its icon would show
+     *  the exact spot that the law keeps from the driver. */
+    fun onMap(items: List<OnRoute>): List<RoadReport> = items.filter { it.zoneKm == 0 }.map { it.report }
+
     /** How far ahead a report is announced for a car doing [speedMps]. */
     fun leadM(speedMps: Double): Double = (speedMps * LEAD_SECONDS).coerceIn(MIN_LEAD_M, MAX_LEAD_M)
 

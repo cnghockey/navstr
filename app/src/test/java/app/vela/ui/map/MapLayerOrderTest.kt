@@ -204,7 +204,7 @@ class MapLayerOrderTest {
         }
 
         /** Every optional layer: transit lines and labels, bike share, drawings, a GPX track,
-         *  route stop numbers, painted roads, a transit preview, deep imagery. */
+         *  route stop numbers, road reports, painted roads, a transit preview, deep imagery. */
         fun everything(): Model {
             place(L("vela-transit-lines", "line"), MapLayerOrder.transitLines(stack))
             place(L("vela-transit-labels", "symbol"), MapLayerOrder.transitLabels(stack))
@@ -221,6 +221,7 @@ class MapLayerOrderTest {
             place(L("vela-gpx-track-casing", "line"), track); place(L("vela-gpx-track", "line"), track)
             place(L("vela-gpx-start", "symbol"), MapLayerOrder.besideResults(stack))
             place(L("vela-stopnums", "symbol"), MapLayerOrder.besideResults(stack))
+            place(L(MapLayerOrder.ROAD_REPORTS, "symbol"), MapLayerOrder.roadReports(stack))
             var paint = MapLayerOrder.paintedRoads(stack)
             for (p in listOf("median", "surface", "crosswalk", "stop", "bike", "lane", "center", "arrow")) {
                 place(L("vela-paint-$p", if (p == "arrow") "symbol" else "line"), paint)

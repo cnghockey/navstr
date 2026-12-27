@@ -103,7 +103,7 @@ if part in ("all", "badges"):
 if part in ("all", "bitcoin"):
     # The list comes from BTC Map once, as on a new phone. Then the phone answers by itself.
     texts = lambda: [re.search(r'text="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'text="[^"]+"', n)][:60]
-    setup(**SET); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); shot("btc-map")
+    setup(**SET); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); clear(); shot("btc-map")
     if tap("Bitcoin"):
         time.sleep(1); shot("btc-get"); time.sleep(25); clear(); shot("btc-list"); print("  list:", texts())
         sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("btc-list-2")
@@ -114,7 +114,7 @@ if part in ("all", "bitcoin"):
         sh("svc wifi enable; svc data enable"); time.sleep(12)
         if tap("Goodside Coffee") or tap("Legend Has It"): time.sleep(15); shot("btc-place"); print("  place:", texts())
     # A plain search for one of them on Google: its own listing says it too.
-    stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12)
+    stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); clear()
     if tap("Search"):
         time.sleep(2); sh("input text 'goodside%scoffee'"); time.sleep(1); sh("input keyevent 66"); time.sleep(20); clear(); shot("btc-google"); print("  google:", texts())
     stop(); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5766,-121.4932"); time.sleep(20); clear()

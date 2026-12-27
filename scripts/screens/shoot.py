@@ -100,6 +100,28 @@ if part in ("all", "badges"):
         if tap("Road reports and zaps"): time.sleep(12); shot("week")
     stop()
 
+if part in ("all", "bitcoin"):
+    # The list comes from BTC Map once, as on a new phone. Then the phone answers by itself.
+    texts = lambda: [re.search(r'text="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'text="[^"]+"', n)][:60]
+    setup(**SET); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); shot("btc-map")
+    if tap("Bitcoin"):
+        time.sleep(1); shot("btc-get"); time.sleep(25); clear(); shot("btc-list"); print("  list:", texts())
+        sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("btc-list-2")
+        sh("input swipe 540 1000 540 2200 300"); time.sleep(3); shot("btc-pins")
+        sh("input swipe 540 1000 540 2200 300"); time.sleep(3); shot("btc-pins-2")
+        sh("svc wifi disable; svc data disable"); time.sleep(5)
+        if tap("Search this area", tries=2): time.sleep(4); shot("btc-no-signal")
+        sh("svc wifi enable; svc data enable"); time.sleep(12)
+        if tap("Goodside Coffee") or tap("Legend Has It"): time.sleep(15); shot("btc-place"); print("  place:", texts())
+    stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12)
+    if tap("Coffee"): time.sleep(20); shot("btc-coffee"); sh("input swipe 540 1000 540 2200 300"); time.sleep(3); shot("btc-coffee-pins")
+    stop(); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); shot("btc-route")
+    print("  route:", texts())
+    if tap("Search along route|Add stop|Along the route", tries=2):
+        time.sleep(3); shot("btc-along-menu"); print("  along:", texts())
+        if tap("Bitcoin", tries=2): time.sleep(20); shot("btc-along"); print("  found:", texts())
+    stop()
+
 if part in ("all", "settings"):
     setup(**SET); start(15); shot("map")
     dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("map-davis")

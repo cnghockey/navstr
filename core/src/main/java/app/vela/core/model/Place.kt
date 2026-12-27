@@ -27,6 +27,10 @@ data class Place(
     /** When the station last reported [fuelPrice], unix seconds. Set for UK prices only
      *  (Fuel Finder, SPEC 5.8); Google's US prices carry no time. */
     val fuelPriceAt: Long? = null,
+    /** What BTC Map says about paying with bitcoin here (SPEC 5.9), null when it does not list the
+     *  place. Never saved: the list on the phone fills it in again. */
+    @kotlinx.serialization.Transient
+    val bitcoin: BitcoinInfo? = null,
     /** Google's language-independent place type from the search reply ("SearchResult.TYPE_GAS_STATION"),
      *  null for places from other sources. */
     val placeType: String? = null,
@@ -107,6 +111,16 @@ data class Place(
      *  place has no distance, no pin and no Directions here either. Never saved. */
     @kotlinx.serialization.Transient
     val locationHidden: Boolean = false,
+)
+
+/** A place's bitcoin entry. [checked] is the day somebody last confirmed it ("2026-03-14"), null
+ *  when nobody has. [lightning] is null when the entry does not say. [needsApp]: the place takes
+ *  bitcoin only through one company's app. [atm]: a bitcoin ATM, not a place to spend at. */
+data class BitcoinInfo(
+    val checked: String? = null,
+    val lightning: Boolean? = null,
+    val needsApp: Boolean = false,
+    val atm: Boolean = false,
 )
 
 /** A Photon hit's main OpenStreetMap tag, [key]=[value] (`place=city`, `boundary=administrative`,

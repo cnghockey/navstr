@@ -890,13 +890,14 @@ fun PlaceSheet(
                     PlaceOrigin.Kind.OVERTURE -> stringResource(R.string.place_source_overture)
                     PlaceOrigin.Kind.ATP -> stringResource(R.string.place_source_atp, origin.detail ?: "?")
                     PlaceOrigin.Kind.OSM -> stringResource(R.string.place_source_osm)
+                    PlaceOrigin.Kind.BTCMAP -> "BTC Map"
                 }
                 val line = when {
                     resolving -> stringResource(R.string.place_origin_checking, src)
                     unlinked -> stringResource(R.string.place_origin_unlinked, src)
                     else -> stringResource(R.string.place_origin_plain, src)
                 }
-                val url = origin.osmUrl?.takeIf { !app.vela.ui.HideExternalLinks.on.value }
+                val url = origin.url?.takeIf { !app.vela.ui.HideExternalLinks.on.value }
                 Text(
                     line,
                     style = MaterialTheme.typography.labelSmall,
@@ -1247,6 +1248,7 @@ fun PlaceSheet(
                     )
                 }
             }
+            place.bitcoin?.let { BitcoinLine(it, ink, dim, Modifier.fillMaxWidth().padding(top = 14.dp), icon = 18.dp, gap = 8.dp) }
             place.fullAddress()?.let { addr ->
                 Row(
                     Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(8.dp))

@@ -543,12 +543,14 @@ data class MapMarker(
     val areaZoom: Double? = null,
     /** Google's language-independent type (`Place.placeType`), which picks the icon first. */
     val placeType: String? = null,
+    /** The place takes bitcoin (SPEC 5.9): its marker is orange. */
+    val bitcoin: app.vela.core.model.BitcoinInfo? = null,
 )
 
-/** What the results fit keys on: the markers without their fuel prices, which can land after
- *  the results do (UK prices, SPEC 5.8) and must not frame the cluster again. */
+/** What the results fit keys on: the markers without their fuel prices and bitcoin entries, which
+ *  can land after the results do (SPEC 5.8, 5.9) and must not frame the cluster again. */
 private fun markerFitKey(markers: List<MapMarker>): Int =
-    markers.fold(markers.size) { h, m -> 31 * h + m.copy(fuelPrice = null).hashCode() }
+    markers.fold(markers.size) { h, m -> 31 * h + m.copy(fuelPrice = null, bitcoin = null).hashCode() }
 
 // Last marker/ambient lists actually pushed to the GeoJSON sources, so applyData can skip a redundant
 // setGeoJson (a full symbol re-tessellation) when they're unchanged. Nulled on style reload (the fresh
@@ -6909,7 +6911,7 @@ private fun ensureLayers(style: Style, painted: Boolean) {
         PoiIcons.addResultDot(style)
         style.addLayer(
             SymbolLayer(MARKERS_DOTS_LAYER, MARKERS_SRC).withProperties(
-                PropertyFactory.iconImage(PoiIcons.RESULT_DOT_IMG),
+                PropertyFactory.iconImage(Expression.get("dot")),
                 PropertyFactory.iconAllowOverlap(true),
                 PropertyFactory.iconIgnorePlacement(true),
             ),
@@ -11689,11 +11691,12 @@ private fun applyData(
                 // sort key places first = wins the slot). Rated food places get the rating
                 // bubble, everything else the red category pin; bitmaps are generated on demand
                 // per style (they're theme-dependent), see PoiIcons.ensureResultIcon.
-                val iconKey = PoiIcons.resultIconKey(m.name, m.category, m.rating, m.fuelPrice, m.placeType)
+                val iconKey = PoiIcons.resultIconKey(m.name, m.category, m.rating, m.fuelPrice, m.placeType, m.bitcoin)
                 PoiIcons.ensureResultIcon(context, style, iconKey, dark, PoiIcons.resultBubbleLabel(m.name, m.category, m.rating, m.fuelPrice, m.placeType))
                 Feature.fromGeometry(Point.fromLngLat(m.location.lng, m.location.lat)).apply {
                     addStringProperty("name", m.name)
                     addStringProperty("icon", iconKey)
+                    addStringProperty("dot", if (m.bitcoin != null) PoiIcons.BITCOIN_DOT_IMG else PoiIcons.RESULT_DOT_IMG)
                     addNumberProperty("rank", i)
                     addNumberProperty(MARKER_INDEX_PROP, i)
                 }

@@ -18,7 +18,7 @@ No tracking, no ads, no server of ours. On your phone: no Play Services, and no 
 [**Download**](https://github.com/cnghockey/navstr/releases/latest) · [Anonymity](#-anonymity-first) · [Bitcoin is optional](#-bitcoin-is-optional) · [All the features](#all-the-features) · [Is my road covered?](#is-my-road-covered) · [**Add your region**](#help-us-we-can-only-drive-so-many-roads) · [Honest limits](#honest-limits)
 
 <p align="center">
-<img src="../docs/navstr/screens/police-ahead.png" width="185" alt="A drive: the turn card with its lanes, a card that says police was reported ahead 10 minutes ago, and a podcast with its 30-second buttons">
+<img src="../docs/navstr/screens/police-pin.png" width="185" alt="A drive: the turn card with its lanes, a purple pin on the road where a driver reported police, and a podcast with its 30-second buttons">
 <img src="../docs/navstr/screens/still-there.png" width="185" alt="At night, after you pass the police: Police reported. Still there? Satoshi saw it 11 minutes ago. One button says Yes, zap 21 sats, the other says Gone">
 <img src="../docs/navstr/screens/report.png" width="185" alt="The Report button: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road">
 <img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
@@ -92,6 +92,11 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 - **Earn badges.** Genesis Block, Pizza Day, 21, Full Node. Your phone counts them and tells nobody. There is no ranking, on purpose: a public list of the best reporters is also a list of where they drive.
 - **Nobody owns it.** Reports travel over [Nostr](https://nostr.com), an open network. Other apps such as Roadstr and Roadbeacon share the same reports.
 
+<p align="center">
+<img src="../docs/navstr/screens/badge-genesis.png" width="150" alt="A badge: Genesis Block, my first road report">
+<img src="../docs/navstr/screens/badge-pizza.png" width="150" alt="A badge: Pizza Day, my first zap to a driver">
+</p>
+
 ### 🚧 Road works, from the people who dig the holes
 
 When you start a drive, NavSTR reads the official files of the road agencies along your route: works, closures and incidents. It asks again while you drive.
@@ -126,6 +131,7 @@ Podcasts and long videos get 30-second jumps in place of "next". Change the spee
 
 - Hours, reviews, photos, busy times, phone and website, asked for like a stranger with no login.
 - Gas prices on the map, and "gas on my way" that stays on your way: leave out the places that add too many minutes.
+- **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so nobody learns where you look.
 - Say it or type it: "take me home", "nearest pharmacy", "what's my ETA". Your voice is turned into text on the phone.
 - Street View and satellite pictures in the app.
 - Lists with notes, saved routes, where you parked, and import of a shared Google Maps list. All of it can be backed up to a file.
@@ -217,6 +223,6 @@ It is a modified version of [Vela Maps](https://github.com/PimpinPumpkin/Vela) b
 
 The app contains [Tor](https://www.torproject.org), packed for Android by the [Guardian Project](https://github.com/guardianproject/tor-android) ([licenses](../app/src/main/assets/licenses/Tor.txt)). NavSTR is not made or endorsed by the Tor Project. The icons are [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Contains information licensed under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Places that take bitcoin: [BTC Map](https://btcmap.org). Contains information licensed under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
 
 *Serious maps, by people who don't take themselves seriously.*

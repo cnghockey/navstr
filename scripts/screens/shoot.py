@@ -121,11 +121,13 @@ if part in ("all", "bitcoin-place"):
     texts = lambda: [re.search(r'text="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'text="[^"]+"', n)][:60]
     setup(**SET); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); clear()
     if tap("Bitcoin"):
-        time.sleep(25); clear()
+        t = time.time()
+        while time.time() - t < 120 and not find("Goodside Coffee"): time.sleep(2)
+        print(f"  the list came after {time.time() - t:.0f} s"); clear()
         if tap("Goodside Coffee"): time.sleep(20); clear(); shot("btc-place"); print("  place:", texts())
     # A plain search for the same shop: Google's own listing says it too, since the list is on the phone.
     stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); clear()
-    sh("input tap 400 298"); time.sleep(3); sh("input text 'goodside%scoffee'"); time.sleep(2); sh("input keyevent 66"); time.sleep(20); clear(); shot("btc-google"); print("  google:", texts())
+    sh("input tap 400 298"); time.sleep(3); sh("input text 'goodside%scoffee'"); time.sleep(12); shot("btc-typed"); sh("input keyevent 66"); time.sleep(25); clear(); shot("btc-google"); print("  google:", texts())
     stop()
 
 if part in ("all", "settings"):

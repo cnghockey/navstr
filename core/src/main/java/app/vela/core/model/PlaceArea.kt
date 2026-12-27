@@ -35,8 +35,8 @@ fun Place.isAreaOrAddress(): Boolean {
     return category.isNullOrBlank() || category.equals("Postal code", ignoreCase = true)
 }
 
-/** The ids Vela makes itself: pins, addresses, imports, list and saved entries, contacts. */
-private val OWN_ID_PREFIXES = listOf("pin:", "addr:", "geo:", "imp:", "import:", "list:", "saved:", "contact:")
+/** The ids Vela makes itself: pins, addresses, imports, list and saved entries, contacts, bitcoin places. */
+private val OWN_ID_PREFIXES = listOf("pin:", "addr:", "geo:", "imp:", "import:", "list:", "saved:", "contact:", "btcmap:")
 
 const val COUNTRY_ZOOM = 6.5
 const val CITY_ZOOM = 11.5

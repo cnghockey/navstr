@@ -69,6 +69,7 @@ GrapheneOS and other ROMs with no GMS. License GPLv3. Distribution is F-Droid an
 | Traffic controls (lights, stops, crossings, humps) | Per-region road-features bake, Overpass only where no region exists | No | Yes |
 | Posted speed limits | Downloaded `.obf` routing region offline, or streamed `maxspeed-overlays` PMTiles online (`StreamedSpeedLimit`) | No | With a downloaded `.obf` region |
 | Surveillance and speed cameras | Bundled and hosted DeFlock dataset; OSM speed cameras | No | Yes |
+| Places that take bitcoin (NavSTR) | BTC Map's list, held on the phone (5.9) | No | The same list |
 | Fuel prices on gas stations | US: Google's search reply. UK: the government's Fuel Finder, trimmed and hosted on the `fuel-gb` release (5.8) | US: in the search. UK: no | UK: the last file downloaded |
 | Bridge openings (Netherlands) | NDW open data, `planningsfeed_brugopeningen` | No | No |
 | Transit boards and stop icons | Transitous (open GTFS + GTFS-Realtime); a Google-listed stop Transitous does not cover falls back to the stop's Google page | Only as the fallback | Last board seen, cached areas |
@@ -8073,6 +8074,47 @@ prices under the Open Government Licence v3.0.
 - The results camera fit keys on the markers without their prices (`markerFitKey`), so a late
   price does not frame the results again.
 - A place is filled once. A newer file reaches the next search or tap.
+
+### 5.9 Places that take bitcoin (NavSTR)
+
+BTC Map (btcmap.org) keeps a list of the places that take bitcoin, on OpenStreetMap's data. NavSTR
+holds the whole list on the phone, about 30,000 places, so a search for them tells nobody where the
+user is, and it works offline and with Google off.
+
+- **The list** (`BitcoinPlaceStore`). Nothing is fetched until somebody searches for bitcoin
+  places. Then `api.btcmap.org/v4/places` is asked once for every place with the fields the app
+  shows: 12 MB of JSON, 2.5 MB on the wire. BTC Map asks its clients to keep a copy and fetch only
+  the changes, so after 7 days or more the next bitcoin search asks for
+  `updated_since=<the newest change held>&include_deleted=true` (one week: 1,000 rows, 27 KB). That
+  search is answered from the list at hand and the new one serves the next.
+- The file is `bitcoin/places.tsv.gz`: the newest change on the first line, then a place on each line.
+  In memory the points are flat arrays and a line is read only for a place that is shown. A failed
+  or cut answer changes nothing. With a list at hand it is tried again after 15 minutes, with none
+  the next search tries at once. Memory pressure drops the list, and the next use reads the file.
+- **What asks for it** (`BitcoinPlaces.asks`): the Bitcoin button, first among the quick searches,
+  and the typed words "bitcoin", "btc" or "₿" alone, or with "ATM". "Bitcoin Coffee" is a name and
+  searches as before. `MapViewModel.runSearch` answers before it looks at the connection, so no
+  request goes out for it.
+- **Around a point** (`BitcoinPlaces.near`): nearest first, out to 10, 30 or 100 km, the first
+  distance with 8 places in it, and at least as far as the map shows. At most 60 places, then at
+  most 20 ATMs after them: in Montreal the ATMs are more than half of the list, and they are not
+  places to spend at.
+- **Along a route** (`BitcoinPlaces.close`): the places near the line, without the ATMs unless they
+  were asked for, then the corridor and the added minutes as for any search along a route.
+- **On other results** (`BitcoinPlaces.annotate`, `BitcoinSpots`): once the list is on the phone, a
+  result or an open place within 75 m of an entry with the same name (`PlaceNames.sameBusiness`)
+  says that it takes bitcoin. An ATM never marks the shop it stands in. The list is not fetched
+  for this.
+- **What it says** (`BitcoinLine`): over Lightning, on-chain only, or with an extra app
+  (`required_app_url`), then when somebody last checked. Less than half of the entries were checked
+  in the last 12 months, so an older one says "ask first". The answer never hides an old entry.
+- The markers of these places are bitcoin orange, their collapsed dots too, in every search.
+  The results camera fit ignores it, as it ignores a late fuel price (5.8).
+- A place from the list has the id `btcmap:<number>` and its source line opens its page on
+  btcmap.org, where anybody can correct it. Its page looks up the Google listing like any open-data
+  place's does.
+- In the car, the Bitcoin row in Nearby places and the same words in the search are answered from the
+  same list. The row's second line says how the place takes bitcoin.
 
 ---
 

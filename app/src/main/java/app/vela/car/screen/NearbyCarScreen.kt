@@ -24,6 +24,7 @@ import app.vela.core.model.distanceTo
 import app.vela.ui.QuickCategories
 import kotlinx.coroutines.launch
 import app.vela.car.appString
+import app.vela.car.bitcoinText
 
 /**
  * Places around the car by category, before a drive: the phone's quick categories, then the
@@ -111,8 +112,9 @@ class NearbyCarScreen(
         } else if (address != null) {
             row.addText(address)
         }
-        // A gas station's price on its own line (SPEC 5.8).
-        p.fuelPrice?.let { row.addText(it) }
+        // A gas station's price on its own line (SPEC 5.8), or how it takes bitcoin (SPEC 5.9): a
+        // row holds two lines.
+        (p.fuelPrice ?: p.bitcoin?.let { carContext.bitcoinText(it) })?.let { row.addText(it) }
         return row
             .setBrowsable(true)
             .setOnClickListener { screenManager.push(RoutePreviewCarScreen(carContext, deps, p.name, p.location, p)) }
@@ -126,6 +128,13 @@ class NearbyCarScreen(
     private fun search(c: QuickCategories.Chip) {
         lifecycleScope.launch {
             val here = deps.locationProvider.lastKnown()
+            app.vela.core.data.BitcoinPlaces.asks(c.query)?.let { ask ->
+                val found = app.vela.ui.map.BitcoinSpots.forCar(carContext, deps.http, here, ask)
+                results = found
+                deps.mapRenderer(carContext).showResults(shownOf(found).map { it.location })
+                invalidate()
+                return@launch
+            }
             // A cancelled search is rethrown, never turned into "nothing found".
             val found = try {
                 deps.mapDataSource.search(c.query, here).places
@@ -165,7 +174,8 @@ class NearbyCarScreen(
 
         /** A category row with the map's own marker for it. */
         fun categoryRow(ctx: CarContext, c: QuickCategories.Chip, onClick: () -> Unit): Row {
-            val marker = app.vela.ui.map.PoiIcons.groupMarker(ctx, app.vela.ui.map.PoiIcons.groupFor(null, c.query))
+            val marker = if (app.vela.core.data.BitcoinPlaces.asks(c.query) != null) app.vela.ui.map.PoiIcons.bitcoinMarker(ctx)
+            else app.vela.ui.map.PoiIcons.groupMarker(ctx, app.vela.ui.map.PoiIcons.groupFor(null, c.query))
             return Row.Builder()
                 .setTitle(ctx.appString(c.label))
                 .apply {

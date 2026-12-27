@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import app.vela.data.ContactAddresses
 import app.vela.car.appString
+import app.vela.car.bitcoinText
 
 /** Destination search on the car. While typing, the provider's AUTOCOMPLETE ([app.vela.core.data.MapDataSource.suggest],
  *  one small request) answers, biased to the last known location; the full
@@ -117,7 +118,7 @@ class SearchCarScreen(
                             .apply { p.address?.let { addText(it) } }
                             // A gas station's price on its own line (Google's in the US, the UK
                             // government's Fuel Finder in the UK, SPEC 5.8).
-                            .apply { p.fuelPrice?.let { addText(it) } }
+                            .apply { (p.fuelPrice ?: p.bitcoin?.let { carContext.bitcoinText(it) })?.let { addText(it) } }
                             // NOT browsable — SearchTemplate rows are plain clickable results (browsable
                             // implies a drill-in sublist and isn't valid here). onClick pushes preview.
                             .setOnClickListener {
@@ -181,8 +182,11 @@ class SearchCarScreen(
             } else emptyList()
             var foundQueries: List<String> = emptyList()
             var open = false
+            val bitcoin = if (submit) app.vela.core.data.BitcoinPlaces.asks(text) else null
             var found: List<Place> = try {
-                if (submit) {
+                if (bitcoin != null) {
+                    app.vela.ui.map.BitcoinSpots.forCar(carContext, deps.http, near, bitcoin)
+                } else if (submit) {
                     deps.mapDataSource.search(text, near).places
                 } else {
                     val auto = deps.mapDataSource.suggest(text, near, SUGGEST_SPAN_M)
@@ -203,7 +207,7 @@ class SearchCarScreen(
             // Google answered with nothing: the downloaded packs, the way the phone's offline
             // search reads them (a typed address leads, then places). The data source never reads
             // the packs itself.
-            if (!open && found.isEmpty() && foundQueries.isEmpty()) {
+            if (!open && bitcoin == null && found.isEmpty() && foundQueries.isEmpty()) {
                 found = withContext(Dispatchers.IO) { offlineSearch(text, near) }
             }
             ensureActive()

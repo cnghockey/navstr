@@ -675,6 +675,8 @@ class MapViewModel @Inject constructor(
     private val nav = NavController(appContext, viewModelScope, _state, navSession, locationProvider, dataSource, tripStore, voice, diag, http, navHost)
     // UK gas stations get their price from the Fuel Finder file (SPEC 5.8). Above init like nav.
     private val ukFuel = UkFuelPrices(appContext, viewModelScope, _state, http)
+    // Places that take bitcoin, from the list on the phone (SPEC 5.9). Above init like ukFuel.
+    private val bitcoin = BitcoinSpots(appContext, viewModelScope, _state, http)
     // Bike-share stations while their layer is on (SPEC 8). Above init like ukFuel.
     private val bikeShare = BikeShareStations(appContext, viewModelScope, _state, http)
     // Bike-share trips beside the bike routes while the Bike tab's chip is on (SPEC 8).
@@ -1110,6 +1112,7 @@ class MapViewModel @Inject constructor(
         app.vela.data.StreamedSpeedLimit.useClient(http)
         nav.bind()
         ukFuel.bind()
+        bitcoin.bind()
         pruneOldTrips() // saved drives past their days, when that setting is on
         bikeShare.bind()
         // Turning the transit lines on (or off) acts at once, not at the next pan.
@@ -2724,6 +2727,7 @@ class MapViewModel @Inject constructor(
         val base = openNowBase ?: s.query.trim()
         if (base.isEmpty() || googleOff() || app.vela.core.data.google.SearchRefusal.held() || s.openListId != null || s.pendingImport != null || s.navigating || s.results.isEmpty()) return
         if (MapLinkParser.parseBareCoordinate(base) != null || MapLinkParser.isMapsUrl(base) || MapLinkParser.isShareLink(base)) return
+        if (app.vela.core.data.BitcoinPlaces.asks(base) != null) return // the chip filters the phone's own list
         // The same spot the search it narrows was made around (#916). The map center moved when
         // the results were framed, and searching there again lost the nearest places. "Search this
         // area" makes a new search, so a moved view is taken through that.
@@ -3321,6 +3325,45 @@ class MapViewModel @Inject constructor(
     // Maps in two hidden views on the chance a place got tapped, two whole web apps per search.
     // A tap's photos and reviews are single RPCs now; the pages load only when actually needed.)
 
+    /** Places that take bitcoin around [near] (SPEC 5.9), out of the list on the phone: the same with
+     *  no signal and with Google off, and nobody is told where. */
+    private fun searchBitcoin(ask: app.vela.core.data.BitcoinPlaces.Ask, q: String, near: LatLng?, expand: Boolean) {
+        openNowBase = null
+        moreSearch = null
+        narrowToView = null
+        recentStore.add(q)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    recents = recentStore.recent(), openListId = null, searching = true, suggestions = emptyList(), querySuggestions = emptyList(), localSuggestions = emptyList(),
+                    showSearchThisArea = false, resultsCollapsed = if (expand) false else it.resultsCollapsed, alongRouteDest = null, openNowAuto = null,
+                    resultsMoreQuery = null, resultsLoadingMore = false, resultsBranches = false, resultsBranchesLoaded = false,
+                )
+            }
+            val list = bitcoin.list { showStatus(appContext.getString(R.string.bitcoin_list_getting)) }
+            val at = near ?: plausibleBias(_state.value.myLocation)
+            val seenM = viewport?.let { LatLng(it[0], it[1]).distanceTo(LatLng(it[2], it[1])) / 2 } ?: 0.0
+            val places = if (list == null || at == null) emptyList() else BitcoinSpots.near(list, at, ask, seenM)
+            _state.update {
+                it.copy(
+                    results = shownFromYou(it, places), selected = if (it.pickingOrigin || it.pickingDest || it.pickingStop) it.selected else null, searching = false,
+                    status = when {
+                        list == null -> appContext.getString(R.string.bitcoin_list_failed)
+                        places.isNotEmpty() -> null
+                        ask == app.vela.core.data.BitcoinPlaces.Ask.ATMS -> appContext.getString(R.string.bitcoin_no_atm)
+                        else -> appContext.getString(R.string.bitcoin_none)
+                    },
+                    statusVoiceAction = false, statusOpensTtsSettings = false, statusVoiceDownloadId = null,
+                )
+            }
+            if (openDirectionsOnResult) {
+                openDirectionsOnResult = false
+                places.firstOrNull()?.let { top -> selectPlace(top); routeToSelected() }
+            }
+        }
+    }
+
     /** [kindOpenNow]: a search of the user's own, which the "Open now on by default" setting may
      *  start with Open now on ([startsOpenNow]). Links, shares and other callers pass false.
      *  [keepOpenNow]: the list had Open now on ("Search this area"), so the search keeps it,
@@ -3357,6 +3400,7 @@ class MapViewModel @Inject constructor(
             onMapLongPress(at)
             return
         }
+        app.vela.core.data.BitcoinPlaces.asks(q)?.let { searchBitcoin(it, q, near, expand); return }
         // Re-poll connectivity per search: the registered callback alone proved able to
         // wedge `offline` on (missed onAvailable after doze) until an app relaunch. HEAL ONLY:
         // clear a stale offline when the poll says online, but never LATCH offline here - a
@@ -3922,11 +3966,21 @@ class MapViewModel @Inject constructor(
                 )
             }
             try {
-                val res = searchAlongWindows(query, route)
+                // Places that take bitcoin come from the list on the phone (SPEC 5.9).
+                val ask = app.vela.core.data.BitcoinPlaces.asks(query)
+                val res = if (ask == null) searchAlongWindows(query, route) else {
+                    val list = bitcoin.list { showStatus(appContext.getString(R.string.bitcoin_list_getting)) }
+                    if (list == null) {
+                        _state.update { it.copy(searching = false) }
+                        showStatus(appContext.getString(R.string.bitcoin_list_failed))
+                        return@launch
+                    }
+                    app.vela.core.model.SearchResult(query, BitcoinSpots.along(list, route, ask))
+                }
                 // A brand or a chain typed by name ("Shell") keeps only places with that name.
                 // A kind of place ("pizza", "gas station") keeps every result, and a chip's query
                 // always is one: "EV charging station" read as a name kept only an EVgo.
-                val named = if (app.vela.ui.QuickCategories.isChipQuery(query)) res.places else app.vela.core.search.QueryNameFilter.apply(query, res.places)
+                val named = if (ask != null || app.vela.ui.QuickCategories.isChipQuery(query)) res.places else app.vela.core.search.QueryNameFilter.apply(query, res.places)
                 val along = RouteCorridor.alongRoute(named, route)
                 // "Searched and nothing happened" has three different causes (the search came back
                 // empty, the corridor filter dropped everything, or the results arrived and the

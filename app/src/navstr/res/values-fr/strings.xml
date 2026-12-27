@@ -107,4 +107,15 @@
     <string name="road_badge_node">Nœud complet</string>
     <string name="road_badge_node_how">D\'autres conducteurs confirment 100 de vos signalements</string>
     <string name="road_badge_node_mine">100 de mes signalements confirmés par d\'autres conducteurs</string>
+    <string name="bitcoin_pays">Accepte le bitcoin</string>
+    <string name="bitcoin_pays_lightning">Accepte le bitcoin par Lightning</string>
+    <string name="bitcoin_pays_onchain">Accepte le bitcoin on-chain, pas par Lightning</string>
+    <string name="bitcoin_pays_app">Accepte le bitcoin, avec peut-être une appli en plus</string> <!-- the payment may go through one company's app -->
+    <string name="bitcoin_checked">Vérifié en %1$s</string> <!-- format: a month and year, like March 2026 -->
+    <string name="bitcoin_checked_old">Vérifié en %1$s, demandez avant</string> <!-- format: a month and year, more than a year ago -->
+    <string name="bitcoin_checked_never">Personne n\'a encore vérifié, demandez avant</string>
+    <string name="bitcoin_list_getting">Téléchargement de la liste des lieux qui acceptent le bitcoin. Environ 3 Mo, une seule fois.</string>
+    <string name="bitcoin_list_failed">La liste des lieux qui acceptent le bitcoin n\'est pas arrivée. Vérifiez votre connexion et relancez la recherche.</string>
+    <string name="bitcoin_none">Aucun lieu près d\'ici n\'accepte encore le bitcoin. Vous en connaissez un ? Ajoutez-le sur btcmap.org.</string>
+    <string name="bitcoin_no_atm">Aucun distributeur de bitcoin près d\'ici.</string>
 </resources>

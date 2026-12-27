@@ -3040,10 +3040,10 @@ and may drop it after an hour.
   that distance, from the last place shown, would lead to the door.
 - While it is on, the route is `TripSharing.LINE` green in place of blue: on the phone, on the
   car's screen, in the dots of a walk and in the notification's bar. Traffic keeps its colors, a
-  pause its lavender. The drive's bar says "Sharing" after the arrival time.
+  pause its lavender. The drive's bar says "Sharing" after the arrival time, in a pause too.
 - It ends with the drive or with Stop. The last word replaces the place and the line with "arrived"
   or "ended", and waits a minute for the network. The next drive starts unshared. A phone that dies
-  leaves its last place on the page, with its age, until the relays drop it.
+  leaves its last place on the page, with its age, for an hour.
 - `NostrOutbox` keeps one socket to each relay for the drive. A relay that is silent for ten seconds
   when the next event comes gets a new socket and what it missed.
 - The page (`web/trip`, on GitHub Pages by `trip-page.yml`) is static, runs its own code only

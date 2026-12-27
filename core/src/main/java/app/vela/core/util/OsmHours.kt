@@ -42,6 +42,11 @@ object OsmHours {
         return listOf(note.replaceFirstChar { it.uppercaseChar() })
     }
 
+    /** [lines] with [today]'s first, the order the place sheet reads: it shows the first line as
+     *  today's. Google's lines come that way; the ones made here start on Monday. */
+    fun fromToday(lines: List<String>, today: java.time.DayOfWeek): List<String> =
+        if (lines.size == 7 && lines[0].startsWith("Monday:")) lines.drop(today.value - 1) + lines.take(today.value - 1) else lines
+
     fun toDayLines(spec: String): List<String>? {
         var s = spec.trim().replace('\n', ';')
         if (s.isEmpty()) return null

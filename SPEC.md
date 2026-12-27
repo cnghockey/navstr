@@ -324,7 +324,8 @@ The main classes by package. Parentheses name a class inside the preceding file.
   replay/         TripLog, TripScrub, TripShareBatch
   i18n/           NavStrings
   util/           SunTimes, NameScript, PlaceNames, OpeningHours, Jitter, OsmHours (lines()
-                  is the one entry point for OSM opening_hours)
+                  is the one entry point for OSM opening_hours; they start on
+                  Monday, and the place sheet turns them to today with fromToday())
   diag/           DiagLog, DiagEvent
 
 :app  (app.vela)

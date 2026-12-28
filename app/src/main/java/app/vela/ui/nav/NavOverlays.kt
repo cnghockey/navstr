@@ -1412,16 +1412,21 @@ fun NavBarTop(
             val shownSeconds = leg?.stop?.seconds ?: remainingSeconds
             val shownMeters = leg?.stop?.distanceM ?: remainingDistanceMeters
             val stopName = leg?.stop?.label?.takeIf { it.isNotBlank() } ?: stringResource(R.string.nav_bar_your_stop)
+            val shared = app.vela.ui.TripSharing.on.value
             // A screen reader hears both, in words: the stop's figures, then the whole trip's.
             val figuresCd = leg?.let {
                 stringResource(
                     R.string.nav_bar_stop_cd,
                     formatDuration(it.stop.seconds), formatDistance(it.stop.distanceM), stopName, formatArrivalClock(it.stop.seconds),
                     formatDuration(it.tripSeconds), formatDistance(it.tripMeters), formatArrivalClock(it.tripSeconds),
-                )
+                ) + if (shared) " " + tripBadgeWords() else ""
             }
             Column(
+                // While the trip is shared the figures are one wide target for the badge in them: the
+                // list that opens says what it counts, and has Stop.
                 Modifier.weight(1f).then(
+                    if (shared) Modifier.dpadHighlight(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).clickable(onClick = onSteps) else Modifier,
+                ).then(
                     if (figuresCd != null) Modifier.clearAndSetSemantics { contentDescription = figuresCd } else Modifier,
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -1436,20 +1441,24 @@ fun NavBarTop(
                 // is costing you. A half-minute tick keeps it honest.
                 var pausedTick by remember { mutableStateOf(0) }
                 LaunchedEffect(paused) { while (paused) { kotlinx.coroutines.delay(30_000); pausedTick++ } }
-                FitText(
-                    // Each figure isolated: in a right-to-left language "15.3 mi · 20:45" came out
-                    // "mi · 20:45 15.3", the unit cut from its number (Hebrew).
-                    bidiIsolate(formatDistance(shownMeters)) +
-                        " · " + bidiIsolate(formatArrivalClock(shownSeconds).also { pausedTick }) +
-                        when {
-                            paused -> " · " + stringResource(R.string.nav_paused)
-                            offRoute -> " · " + stringResource(R.string.nav_rerouting)
-                            else -> ""
-                        } + if (app.vela.ui.TripSharing.on.value) " · " + stringResource(R.string.trip_share_bar) else "",
-                    // A size up and nearly white: this line is read at a glance too.
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (paused) MaterialTheme.colorScheme.primary else if (look.onDark) androidx.compose.ui.graphics.Color(0xFFDADCE0) else barDim,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FitText(
+                        // Each figure isolated: in a right-to-left language "15.3 mi · 20:45" came out
+                        // "mi · 20:45 15.3", the unit cut from its number (Hebrew).
+                        bidiIsolate(formatDistance(shownMeters)) +
+                            " · " + bidiIsolate(formatArrivalClock(shownSeconds).also { pausedTick }) +
+                            when {
+                                paused -> " · " + stringResource(R.string.nav_paused)
+                                offRoute -> " · " + stringResource(R.string.nav_rerouting)
+                                else -> ""
+                            },
+                        // A size up and nearly white: this line is read at a glance too.
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (paused) MaterialTheme.colorScheme.primary else if (look.onDark) androidx.compose.ui.graphics.Color(0xFFDADCE0) else barDim,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (shared) TripBadge()
+                }
                 // Which stop the figures above are for; a long name is cut, never the figures.
                 if (leg != null) {
                     Text(

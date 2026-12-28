@@ -90,6 +90,27 @@ class NostrOutboxTest {
     }
 
     @Test
+    fun whatItAsksForIsAskedOnEveryNewSocket() {
+        val heard = ArrayList<String>()
+        val note = event("seen", 1)
+        val box = NostrOutbox(listOf("wss://a.example"), { ms }, NostrOutbox.asking(30078, "seen"), { heard += it.id }) { _, l -> Socket(l).also { sockets += it } }
+        val ask = """["REQ","asked",{"kinds":[30078],"#d":["seen"]}]"""
+        box.send(event("place", 1))
+        sockets[0].opens()
+        assertEquals(ask, sockets[0].got[0])
+        assertEquals("the question and the event", 2, sockets[0].got.size)
+        sockets[0].listener.onMessage(sockets[0], """["EVENT","asked",${note.toJson()}]""")
+        sockets[0].listener.onMessage(sockets[0], """["EVENT","other",${note.toJson()}]""")
+        sockets[0].listener.onMessage(sockets[0], """["EOSE","asked"]""")
+        assertEquals(listOf(note.id), heard)
+        assertTrue("an answer is no OK", box.waiting())
+        ms += 20_000 // the phone changed networks
+        box.send(event("place", 2))
+        sockets[1].opens()
+        assertEquals(ask, sockets[1].got[0])
+    }
+
+    @Test
     fun aRefusalIsNotCountedAndNotAskedAgain() {
         val e = event("place", 1)
         outbox.send(e); sockets[0].opens(); sockets[0].answers(e, ok = false)

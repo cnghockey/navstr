@@ -68,6 +68,35 @@ class TripShareTest {
         assertNotEquals(e.pubkey, other.position("{}", 1_800_000_000)!!.pubkey)
     }
 
+    /** web/test/seal.test.mjs makes this very note. */
+    @Test
+    fun thePhoneReadsThePagesNoteThatItWasOpened() {
+        val trip = TripShare.Trip(ByteArray(16) { (it * 15 + 3).toByte() }, ByteArray(32) { 7 })
+        val who = "62c0a046dacce86ddd0343c6d3c7c79c2208ba0d9c9cf24a6d046d21d21f90f7"
+        val note = NostrEvent.fromJson(json(
+            """{"id":"df3ff1a21446b692a046383aa1a5d200963ab11f96fb38d8a0ee26cb0b02a4e1","pubkey":"$who",
+            "created_at":1800000000,"kind":30078,"tags":[["d","${trip.id}-seen"],["expiration","1800003600"]],
+            "content":"BgYGBgYGBgYGBgYGy5iH5PyNrJB2wQMidEd1ibmYZCBEXquKYP+FagBvamwXp4bKQdg2Ee39GFSJwpDayNqWeLrfw9JUM2NcCSuFqt2kFLkFfYw+UE80Mh9pH+s736cbOyctp09O",
+            "sig":"f3174df4a20c1091f5effc1b8658b6f95cb5ffce4bf6e3c329a814fb83a4c5e3b0f37f43b5b457077628fcd79449b59e83d7524a36d6b6bded5c70af06456769"}""",
+        ))!!
+        assertTrue("a relay takes it", NostrEvent.verify(note))
+        assertEquals(who, trip.opener(note))
+        // Copied and signed by somebody else it is the same browser, so the count stays.
+        val copy = NostrEvent.signed(ByteArray(32) { 9 }, 1_800_000_050, 30078, note.tags, note.content)!!
+        assertEquals(who, trip.opener(copy))
+        // What another trip's link sealed, and what the phone itself says, is no note.
+        assertNull(TripShare.newTrip().opener(note))
+        assertNull(trip.opener(NostrEvent.signed(ByteArray(32) { 9 }, 1_800_000_050, 30078, note.tags, TripShare.seal(ByteArray(16), """{"who":"$who"}"""))!!))
+        assertNull(trip.opener(NostrEvent.signed(ByteArray(32) { 9 }, 1_800_000_050, 30078, note.tags, TripShare.seal(trip.key, told(davis).toString()))!!))
+        assertNull(trip.opener(trip.position(told(davis).toString(), 1_800_000_000)!!))
+    }
+
+    @Test
+    fun thePageIsAskedForItsNoteWhileTheTripLasts() {
+        assertEquals("true", told(davis)["seen"]!!.jsonPrimitive.content)
+        assertNull(told(davis, state = TripShare.State.ENDED)["seen"])
+    }
+
     @Test
     fun aLaterEventIsAlwaysTheNewerOne() {
         val trip = TripShare.newTrip()

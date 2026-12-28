@@ -87,6 +87,35 @@ object PhotonGeocoder {
         }
     }
 
+    /** A street by its name, and the town it is in. */
+    data class Street(val name: String, val town: String?)
+
+    /** Streets within [km] of [near] that carry [words] in their name, nearest first. Those that
+     *  can have houses: no footpath, no service road. Empty on any failure, and after [STREETS_MS]. */
+    fun streets(http: OkHttpClient, words: List<String>, near: LatLng, km: Double): List<Street> {
+        val c = HomeShield.roughly(near)
+        val dLat = km / 111.2
+        val dLng = dLat / Math.cos(Math.toRadians(c.lat)).coerceAtLeast(0.2)
+        val url = "$BASE?q=${URLEncoder.encode(words.joinToString(" "), "UTF-8")}&limit=$STREET_ROWS&layer=street" +
+            "&bbox=${c.lng - dLng},${c.lat - dLat},${c.lng + dLng},${c.lat + dLat}"
+        val body = runCatching {
+            http.newBuilder().callTimeout(STREETS_MS, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+                .newCall(Request.Builder().url(url).header("User-Agent", app.vela.core.VelaConfig.VELA_UA).build())
+                .execute().use { if (it.isSuccessful) it.body?.string() else null }
+        }.getOrNull() ?: return emptyList()
+        val found = runCatching { json.decodeFromString<PhotonResp>(body) }.getOrNull()?.features.orEmpty()
+        return found.mapNotNull { f ->
+            val p = f.properties?.takeIf { it.osm_key == "highway" && it.osm_value !in NO_HOUSES } ?: return@mapNotNull null
+            val at = f.geometry?.coordinates?.takeIf { it.size >= 2 } ?: return@mapNotNull null
+            Street(p.name ?: return@mapNotNull null, p.city ?: p.district) to LatLng(at[1], at[0]).distanceTo(near)
+        }.sortedBy { it.second }.map { it.first }.distinct()
+    }
+
+    /** One street is many rows, a piece each. */
+    private const val STREET_ROWS = 40
+    private const val STREETS_MS = 2_000L
+    private val NO_HOUSES = setOf("footway", "path", "cycleway", "steps", "track", "service", "bus_stop", "platform", "construction", "proposed")
+
     /** Photon's `extent`, `[west, north, east, south]`, as bounds; null when absent or malformed. */
     private fun extentOf(e: List<Double>?): app.vela.core.model.LatLngBounds? {
         if (e == null || e.size != 4 || e.any { !it.isFinite() } || e[3] > e[1]) return null

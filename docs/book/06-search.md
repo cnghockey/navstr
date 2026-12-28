@@ -141,8 +141,15 @@ carry, with the rows that only add describing words ("Starbucks Coffee Company" 
 "Starbucks"). Its rows trade places among the slots they already hold, and Google's order stays
 within the near and within the far. Rows of other names do not move, so "san francisco" typed
 from Davis keeps the city ahead of a nearer business with those words in its name. When the query
-names its place ("starbucks near davis", an address, or "starbucks davis" whose rows are in
-Davis) Google's order stands. The switch is `suggestNearFirst`.
+names its place ("starbucks near davis", or "starbucks davis" whose rows are in Davis) Google's
+order stands. The switch is `suggestNearFirst`.
+
+A house address typed without its town has the same problem, and through Tor it has it all the time:
+"718 linden" over Davis listed five houses, the nearest 115 km away. So when no row is that house
+within 10 km, `AddressNearFirst` asks the open map (Photon) which streets of that name are there, and
+asks Google again for "718 Linden Lane, Davis". That question has one answer, whoever asks it. The
+house near the map then leads, and the far ones follow by distance. A town in the typed text goes
+before nearness.
 
 A suggestion with a location is a place row. One without is a query row ("Starbucks", "cvs
 pharmacy hours"), and tapping it runs that text as a search. So is a row Google marks as a

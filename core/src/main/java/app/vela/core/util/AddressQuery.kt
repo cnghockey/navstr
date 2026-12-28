@@ -152,6 +152,39 @@ object AddressQuery {
         return score
     }
 
+    // Small words inside a street's name, which name no street by themselves ("Rue de la Montagne").
+    private val LINKS = setOf("de", "la", "le", "les", "du", "des", "d", "l", "da", "do", "del", "di", "van", "der", "the", "of")
+    // Kinds of street that [streetNameWords] leaves in, as French addresses write them.
+    private val FRENCH_TYPES = setOf("boul", "boulevard", "bd", "chemin", "ch", "montée", "montee", "allée", "allee", "quai", "impasse")
+    private val MARKS = Regex("\\p{M}+")
+
+    private fun fold(text: String) = java.text.Normalizer.normalize(normalize(text).lowercase(), java.text.Normalizer.Form.NFD).replace(MARKS, "")
+    private fun foldedWords(text: String) = fold(text).split(SPLIT).filter { it.isNotEmpty() }
+
+    /** The words that tell the typed street from others, without accents: "gauchetiere" from
+     *  "170 rue de la Gauchetière". Null when [query] is no address, or has no such word. */
+    fun streetName(query: String): List<String>? =
+        streetNameWords(query)?.filter { it.lowercase() !in FRENCH_TYPES }?.flatMap(::foldedWords)?.filter { it !in LINKS }?.takeIf { it.isNotEmpty() }
+
+    /** Whether a result is the typed address as far as it is typed: the house number, and a word that
+     *  begins as the street's name does ("170 cart" and "170 Avenue Cartier"). */
+    fun begins(query: String, name: String?, address: String?): Boolean {
+        val number = splitAddress(query)?.first ?: return false
+        val street = streetName(query)?.first() ?: return false
+        val words = foldedWords("${name.orEmpty()} ${address.orEmpty()}")
+        return number in words && words.any { it.startsWith(street) }
+    }
+
+    /** How many of the typed words a result carries, the town's too and the last one half typed. Not
+     *  counted: the kind of street and the direction, which people leave out or get wrong. */
+    fun carried(query: String, name: String?, address: String?): Int {
+        val typed = foldedWords(query)
+        val words = foldedWords("${name.orEmpty()} ${address.orEmpty()}")
+        return typed.withIndex().count { (i, w) ->
+            !isStreetWord(w) && w !in FRENCH_TYPES && w !in LINKS && (w in words || (i == typed.lastIndex && words.any { it.startsWith(w) }))
+        }
+    }
+
     /** True when a result named [name] at [address] is the address typed in [query]. False when
      *  the query is not an address. */
     fun matches(query: String, name: String?, address: String?): Boolean {

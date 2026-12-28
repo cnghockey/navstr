@@ -24,6 +24,7 @@ let heardAt = 0 // by this device's clock, which may differ from the phone's
 let given = 0 // relays that sent all they hold
 const made = {} // the time of the newest event of each name
 const sockets = new Set()
+let telling = false, opened // the note to the phone that this page was opened: whether it is being made, and the note
 
 // The map
 let map, carMark, endMark, ready = false, free = false
@@ -110,6 +111,19 @@ async function take(event, live) {
   }
   if (car?.s === 'arrived' || car?.s === 'ended') { line = ends = undefined; sockets.forEach((ws) => ws.close()) }
   show(); tell()
+  if (car?.seen && !over()) tellOpened()
+}
+
+/** Tells the phone, once, that somebody looks. A page that an app loads for a preview is not looked at, and says nothing. */
+async function tellOpened() {
+  if (telling || document.visibilityState !== 'visible') return
+  telling = true
+  try {
+    const { browserKey, note } = await import('./seen.mjs')
+    opened = JSON.stringify(['EVENT', await note(trip, browserKey(trip), Math.floor(now()))])
+  } catch { return }
+  for (const ws of sockets) if (ws.readyState === WebSocket.OPEN) ws.send(opened)
+  $('who').textContent = `${words.who} ${words.seen}`
 }
 
 const over = () => car?.s === 'arrived' || car?.s === 'ended'
@@ -119,7 +133,11 @@ function listen(url, wait = 2) {
   const ws = new WebSocket(url)
   let live = false // past what the relay had kept
   sockets.add(ws)
-  ws.onopen = () => { wait = 2; ws.send(JSON.stringify(['REQ', 'trip', { kinds: [KIND], '#d': [trip.id, trip.lineId] }])) }
+  ws.onopen = () => {
+    wait = 2
+    ws.send(JSON.stringify(['REQ', 'trip', { kinds: [KIND], '#d': [trip.id, trip.lineId] }]))
+    if (opened) ws.send(opened)
+  }
   ws.onmessage = (m) => {
     let said
     try { said = JSON.parse(m.data) } catch { return }
@@ -138,5 +156,6 @@ async function start() {
   RELAYS.forEach((url) => listen(url))
 }
 
+addEventListener('visibilitychange', () => { if (car?.seen && !over()) tellOpened() })
 addEventListener('hashchange', () => location.reload())
 start()

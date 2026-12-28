@@ -13,12 +13,16 @@ import okhttp3.WebSocketListener
  * events with the same `d` tag only the newest waits: the older one says nothing any more. A relay
  * that has been silent for [SILENT_MS] when the next event comes gets a new socket and what it
  * missed, which is how a phone that went from Wi-Fi to the mobile network is heard again.
+ * [asks], a REQ, is put to each relay on each new socket, and [heard] gets every event that answers
+ * it, from each relay that has it and with its signature unchecked.
  */
 class NostrOutbox internal constructor(
-    relays: List<String>, private val clockMs: () -> Long, private val open: (String, WebSocketListener) -> WebSocket,
+    relays: List<String>, private val clockMs: () -> Long, private val asks: String? = null, private val heard: (NostrEvent) -> Unit = {},
+    private val open: (String, WebSocketListener) -> WebSocket,
 ) {
-    constructor(http: OkHttpClient, relays: List<String>) :
-        this(relays, { System.nanoTime() / 1_000_000 }, { url, listener -> NostrRelays.open(http, url, listener) })
+    /** Hears the events of [kind] with this [d] tag as well. */
+    constructor(http: OkHttpClient, relays: List<String>, kind: Int, d: String, heard: (NostrEvent) -> Unit) :
+        this(relays, { System.nanoTime() / 1_000_000 }, asking(kind, d), heard, { url, listener -> NostrRelays.open(http, url, listener) })
 
     private class Relay(val url: String) {
         var ws: WebSocket? = null
@@ -69,12 +73,15 @@ class NostrOutbox internal constructor(
                 synchronized(this@NostrOutbox) {
                     if (r.ws !== webSocket) return
                     r.open = true
+                    asks?.let(webSocket::send)
                     r.waiting.values.forEach { webSocket.send(it.second) }
                 }
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                val m = NostrRelays.parse(text) as? NostrRelays.Message.Ok ?: return
+                val m = NostrRelays.parse(text)
+                if (m is NostrRelays.Message.Event && m.subId == ASKED) return heard(m.event)
+                if (m !is NostrRelays.Message.Ok) return
                 synchronized(this@NostrOutbox) {
                     // A relay that says no is not asked again: the next event may be one it takes.
                     if (r.waiting.values.removeIf { it.first == m.eventId } && m.accepted) taken++
@@ -87,7 +94,9 @@ class NostrOutbox internal constructor(
         })
     }
 
-    private companion object {
-        const val SILENT_MS = 10_000L
+    internal companion object {
+        private const val SILENT_MS = 10_000L
+        private const val ASKED = "asked"
+        fun asking(kind: Int, d: String): String = NostrRelays.req(ASKED, NostrRelays.filters(kind, "d", listOf(d)))
     }
 }

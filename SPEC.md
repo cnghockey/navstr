@@ -3043,14 +3043,27 @@ and may drop it after an hour.
   that distance, from the last place shown, would lead to the door.
 - While it is on, the route is `TripSharing.LINE` green in place of blue: on the phone, on the
   car's screen, in the dots of a walk and in the notification's bar. Traffic keeps its colors, a
-  pause its lavender. The drive's bar says "Sharing" after the arrival time, in a pause too.
+  pause its lavender. The drive's bar has a badge after the arrival time (`TripBadge`), in a pause
+  too: an eye and how many browsers opened the link, on the same green. The figures around it take
+  the tap, which opens the list, where the row says the count in words and has Stop.
+- The page tells the phone that it was opened, when the place it got says `seen` (0.5.50034 and
+  later) and somebody has the page in view. That note is one more kind 30078 event (`d` is the trip's
+  with `-seen`), signed with a key the browser made for this trip, and expires after an hour. Sealed
+  in it is that key's name and nothing else, so the phone (`TripShare.Trip.opener`) counts browsers,
+  up to 99, and a note that is copied or sent again counts once. The page says that the driver sees
+  it. Each new browser is a short message on the phone and on the car's screen, with no sound:
+  "Someone opened your trip", then "Your trip was opened in 2 browsers so far". A person with two
+  devices, or a browser that keeps nothing, counts more than once.
 - It ends with the drive or with Stop. The last word replaces the place and the line with "arrived"
   or "ended", and waits a minute for the network. The next drive starts unshared. A phone that dies
   leaves its last place on the page, with its age, for an hour.
-- `NostrOutbox` keeps one socket to each relay for the drive. A relay that is silent for ten seconds
-  when the next event comes gets a new socket and what it missed.
+- The diagnostics get two `share` lines: that a trip is shared, and at its end the minutes, how many
+  updates the relays took and in how many browsers it was opened. Nothing in them leads to the page.
+- `NostrOutbox` keeps one socket to each relay for the drive, and hears the page's notes on it. A
+  relay that is silent for ten seconds when the next event comes gets a new socket, what it missed
+  and the question for the notes again.
 - The page (`web/trip`, on GitHub Pages by `trip-page.yml`) is static, runs its own code only
-  (MapLibre GL JS is in the folder) and may speak to the relays and OpenFreeMap only, by its content
+  (MapLibre GL JS is in the folder, and noble-secp256k1, which signs the note and loads only for it) and may speak to the relays and OpenFreeMap only, by its content
   policy. `TripShareTest` and `web/test` seal and open the same text, and hold the page's relays to
   the app's.
 
@@ -7284,6 +7297,19 @@ when the feature ids match. Two requests at most.
   `AddressQuery.score` then nearest, three at most (`AddressSuggest`). The autocomplete ranks a
   street address by its words: a Davis house typed with its town listed houses in another
   state's town of a similar name, and with "CA" added one in Canada, while Enter found the house.
+- A house address typed without its town means the one near the map (`AddressNearFirst`, in
+  `GoogleMapsDataSource.suggest`, so typing, Enter's address geocode and the car all have it).
+  Google goes by the address the request comes from more than by the map, and through Tor that is a
+  stranger's: of 15 such addresses over Davis, Sacramento and Woodland, 7 came back with no house
+  within 10 km and 2 with a far one first (2026-12-28). When no row carries the number and the
+  street within `NEAR_KM` (10 km), Photon is asked for the streets of that name in a box of that
+  size (`PhotonGeocoder.streets`, `layer=street`, 2 s at most, no footpaths or service roads), and
+  the autocomplete for the number on the two nearest, name and town in full, a street with the
+  very word typed before one that only begins so ("530 elm": Elm Lane, then Elmwood Drive). Then the rows that
+  carry more of the typed words lead (a typed town is one of them; the kind of street and the
+  direction do not count), then those within 10 km, the best match of the whole street first and
+  otherwise in Google's order, then the others by distance. A window over 200 km keeps Google's
+  order. The switch is `suggestNearFirst`.
 - A query that is only digits (a house number being typed) keeps Google's rows within
   `SUGGEST_NEAR_M` (80 km) of the view when there are any (issue #746): the keyless
   autocomplete mixes the same number on streets abroad into its rows (two of four from a view

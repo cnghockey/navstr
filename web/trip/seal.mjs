@@ -4,14 +4,20 @@ const utf8 = new TextEncoder()
 const bytes = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
 const digest = async (use, key) => new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...utf8.encode(use), ...key])))
 
-/** What the link holds behind its #: the key, and from it the names of the trip's two events. Null for a link that was cut. */
+/** What the link holds behind its #: the key, and from it the names of the trip's events. Null for a link that was cut. */
 export async function tripOf(hash) {
   const text = hash.replace(/^#/, '')
   if (!/^[A-Za-z0-9_-]{22}$/.test(text)) return null
   const key = bytes(text.replaceAll('-', '+').replaceAll('_', '/') + '==')
   const id = [...await digest('navstr trip id', key)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32)
-  const lock = await crypto.subtle.importKey('raw', await digest('navstr trip key', key), 'AES-GCM', false, ['decrypt'])
-  return { id, lineId: id + '-line', lock }
+  const lock = await crypto.subtle.importKey('raw', await digest('navstr trip key', key), 'AES-GCM', false, ['encrypt', 'decrypt'])
+  return { id, lineId: id + '-line', seenId: id + '-seen', lock }
+}
+
+/** What this page says to the phone, locked as the phone locks. */
+export async function seal(trip, said, iv = crypto.getRandomValues(new Uint8Array(12))) {
+  const text = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, trip.lock, utf8.encode(JSON.stringify(said))))
+  return btoa(String.fromCharCode(...iv, ...text))
 }
 
 /** What an event says, or null when it was not locked with this trip's key. */

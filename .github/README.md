@@ -23,7 +23,7 @@ No tracking, no ads, no server of ours. On your phone: no Play Services, and no 
 <img src="../docs/navstr/screens/report.png" width="185" alt="The Report button: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road">
 <img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
 </p>
-<p align="center"><sub>The real app on a simulated drive in California, with sample reports. The podcast doesn't exist. Yet. The music controls work with any app that plays, such as NewPipe.</sub></p>
+<p align="center"><sub>The real app on a simulated drive in California, with sample reports. The podcast doesn't exist. Yet. The music controls work with any app that plays, such as Fountain or NewPipe.</sub></p>
 
 ## 🥷 Anonymity first
 
@@ -120,9 +120,15 @@ Works planned for tonight are not announced at noon, and a closed ramp is not ca
 Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my trip" and pick who gets the link. They open it in any browser and see where you are and when you arrive. No app, no account.
 
 - **Your route turns green** while you share, on your phone and on the car's screen. You always know.
+- **You see when it is opened.** "Someone opened your trip", and a green eye next to your arrival time counts the browsers. You sent it to one person and it says 3? Tap it, then Stop. The page tells your friend that you see it.
 - **It ends when you arrive,** or when you tap Stop. Your place then leaves the page.
 - **Only the link opens it.** The Nostr relays carry a locked text, and the key is in the link. So the link is like a door key: whoever has it can follow this trip. The next trip has another one.
 - **Near your Home and Work** the page shows the arrival time, and not the place.
+
+<p align="center">
+<img src="../docs/navstr/screens/share-opened.png" width="200" alt="A drive while the trip is shared: the route is green, a message says Someone opened your trip, and a green eye in the bar at the bottom counts 1">
+<img src="../docs/navstr/screens/share-page.png" width="200" alt="What your friend sees in a browser: the green route from Davis to Sacramento, the car, arrives 12:11 PM, 20 minutes left. It is a simulated drive, and the page says so">
+</p>
 
 ### 💵 The toll before you go
 
@@ -134,8 +140,12 @@ Today: the New York Thruway, New York City's bridges and tunnels, Highway 407 in
 
 ### 🎵 Your music stays on the screen
 
-Play, pause and skip from the map. It works with **any app that shows its controls in your notifications**: music, podcasts, audiobooks, NewPipe, and yes, the modded ones too. We don't ask questions.
-Podcasts and long videos get 30-second jumps in place of "next". Change the speed when your player allows it.
+Play, pause and skip from the map. It works with **any app that shows its controls in your notifications**: music, podcasts, audiobooks, and yes, the modded ones too. We don't ask questions.
+
+- **[Fountain](https://fountain.fm)**, the podcast app where you can send sats to the show: 30 seconds back and forward, and the speed. Tested on the road.
+- **NewPipe**: 30 seconds back and forward. The speed button stays in NewPipe: set it there once, and it remembers.
+
+Podcasts and long videos get the 30-second jumps in place of "next". A switch gives them to music too.
 
 ### 🔎 Search and places
 

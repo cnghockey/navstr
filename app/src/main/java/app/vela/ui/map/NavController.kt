@@ -2241,9 +2241,17 @@ internal class NavController(
 
     /** Share the drive under way ([app.vela.ui.TripSharing]) and ask who gets the link. */
     fun shareTrip() {
-        val text = app.vela.ui.TripSharing.start(appContext, http, navSession, _state.value.replaying, { diag.record("share", it) }) {
-            scope.launch { host.flashStatus(appContext.getString(R.string.trip_share_unheard), 6000L) }
-        } ?: return
+        val text = app.vela.ui.TripSharing.start(
+            appContext, http, navSession, _state.value.replaying, note = { diag.record("share", it) },
+            unheard = { scope.launch { host.flashStatus(appContext.getString(R.string.trip_share_unheard), 6000L) } },
+            seen = { n ->
+                val said = if (n == 1) appContext.getString(R.string.trip_share_opened) else appContext.getString(R.string.trip_share_opened_more, n)
+                scope.launch {
+                    host.flashStatus(said, 6000L, app.vela.ui.icons.Sym.Visibility)
+                    app.vela.car.CarBridge.toast(said)
+                }
+            },
+        ) ?: return
         val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
         runCatching {
             appContext.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))

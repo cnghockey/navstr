@@ -7,7 +7,7 @@ const EN = {
   heard: (a) => `Updated ${a} ago.`, late: (a) => `Last heard ${a} ago. The phone may have no network.`,
   looking: 'Looking for the trip…', nothing: 'Nothing here yet', nothingWhy: 'The trip is over, or the phone has no network. This page keeps looking.',
   cut: 'This link is not complete', cutWhy: 'Ask for it again, and open all of it.',
-  offline: 'No connection', fit: 'Show the car', who: 'Only somebody with this link can read this trip.', title: 'Follow my trip',
+  offline: 'No connection', fit: 'Show the car', who: 'Only somebody with this link can read this trip.', seen: 'The driver sees that it was opened, not by whom.', title: 'Follow my trip',
 }
 const FR = {
   to: (p) => `En route vers ${p}`, on: 'En route', arrives: (t) => `Arrivée ${t}`, left: (a, b) => b ? `Encore ${a}, ${b}` : `Encore ${a}`,
@@ -18,7 +18,7 @@ const FR = {
   heard: (a) => `Mis à jour il y a ${a}.`, late: (a) => `Dernière nouvelle il y a ${a}. Le téléphone n\'a peut-être pas de réseau.`,
   looking: 'Recherche du trajet…', nothing: 'Rien à afficher pour l\'instant', nothingWhy: 'Le trajet est terminé, ou le téléphone n\'a pas de réseau. Cette page continue de chercher.',
   cut: 'Ce lien est incomplet', cutWhy: 'Demandez-le de nouveau, et ouvrez-le en entier.',
-  offline: 'Pas de connexion', fit: 'Voir la voiture', who: 'Seules les personnes qui ont ce lien peuvent lire ce trajet.', title: 'Suivre mon trajet',
+  offline: 'Pas de connexion', fit: 'Voir la voiture', who: 'Seules les personnes qui ont ce lien peuvent lire ce trajet.', seen: 'Le conducteur voit qu\'il a été ouvert, mais pas par qui.', title: 'Suivre mon trajet',
 }
 
 export const lang = navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'

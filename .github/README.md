@@ -120,12 +120,13 @@ Works planned for tonight are not announced at noon, and a closed ramp is not ca
 Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my trip" and pick who gets the link. They open it in any browser and see where you are and when you arrive. No app, no account.
 
 - **Your route turns green** while you share, on your phone and on the car's screen. You always know.
+- **You see when it is opened.** "Someone opened your trip", and a green eye next to your arrival time counts the browsers. You sent it to one person and it says 3? Tap it, then Stop. The page tells your friend that you see it.
 - **It ends when you arrive,** or when you tap Stop. Your place then leaves the page.
 - **Only the link opens it.** The Nostr relays carry a locked text, and the key is in the link. So the link is like a door key: whoever has it can follow this trip. The next trip has another one.
 - **Near your Home and Work** the page shows the arrival time, and not the place.
 
 <p align="center">
-<img src="../docs/navstr/screens/share-green.png" width="200" alt="A drive while the trip is shared: the route is green, and the bar at the bottom says Sharing">
+<img src="../docs/navstr/screens/share-opened.png" width="200" alt="A drive while the trip is shared: the route is green, a message says Someone opened your trip, and a green eye in the bar at the bottom counts 1">
 <img src="../docs/navstr/screens/share-page.png" width="200" alt="What your friend sees in a browser: the green route from Davis to Sacramento, the car, arrives 12:11 PM, 20 minutes left. It is a simulated drive, and the page says so">
 </p>
 

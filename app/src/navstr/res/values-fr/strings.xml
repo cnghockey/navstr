@@ -138,7 +138,11 @@
     <string name="trip_share_again">Renvoyer le lien</string>
     <string name="trip_share_stop">Arrêter</string>
     <string name="drive_extras_media_body">Lecture, pause et piste suivante depuis l\'écran de conduite, 30 secondes en arrière et en avant dans un balado, et sa vitesse quand l\'app le permet. Fonctionne avec toute app qui a des commandes dans les notifications du téléphone, comme Fountain ou NewPipe.</string>
-    <string name="trip_share_bar">Partagé</string>
+    <string name="trip_share_opened">Quelqu\'un a ouvert votre trajet</string>
+    <string name="trip_share_opened_more">Votre trajet a été ouvert dans %1$d navigateurs jusqu\'ici</string>
+    <string name="trip_share_opened_none">Personne n\'a encore ouvert le lien.</string>
+    <string name="trip_share_opened_once">Le lien a été ouvert dans un navigateur.</string>
+    <string name="trip_share_opened_by">Le lien a été ouvert dans %1$d navigateurs. Un téléphone et un ordinateur comptent pour deux. Plus que prévu ? Touchez Arrêter.</string>
     <string name="trip_share_unheard">Pas de connexion : la personne qui a votre lien ne voit encore rien. NavSTR continue d\'essayer.</string>
     <string name="trip_share_message_to">En route vers %1$s, arrivée vers %2$s. Pour suivre mon trajet : %3$s</string>
     <string name="trip_share_message">En route, arrivée vers %1$s. Pour suivre mon trajet : %2$s</string>

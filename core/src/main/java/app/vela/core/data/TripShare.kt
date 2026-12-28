@@ -6,9 +6,13 @@ import app.vela.core.model.LatLng
 import app.vela.core.nostr.Hex
 import app.vela.core.nostr.NostrEvent
 import app.vela.core.nostr.Schnorr
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -25,6 +29,11 @@ import kotlin.math.roundToLong
  * and no trail. They are sealed with a key that is made for the trip and is in the link only,
  * behind the `#`, a part of a link that no browser sends to a server. A relay sees that some new
  * key says something, and neither what nor where.
+ *
+ * The page answers with one event of its own, a note that it was opened. Sealed in it is a random
+ * name that the browser made for this trip. So the phone counts browsers and learns nothing else of
+ * who looks. Nobody without the link can add to the count: a note that is copied and signed with
+ * another key still holds the same name.
  */
 object TripShare {
     /** NIP-78: an app's own data, one event for each `d` tag. */
@@ -44,12 +53,21 @@ object TripShare {
     class Trip(val key: ByteArray, private val secret: ByteArray) {
         val id = Hex.encode(digest("navstr trip id", key)).take(32)
         val lineId = "$id-line"
+        /** The `d` tag of a page's note that it was opened. */
+        val seenId = "$id-seen"
         private var last = 0L
 
         fun link(page: String): String = page + "#" + Base64.getUrlEncoder().withoutPadding().encodeToString(key)
 
         fun position(body: String, now: Long): NostrEvent? = event(id, body, now)
         fun line(body: String, now: Long): NostrEvent? = event(lineId, body, now)
+
+        /** The name in a page's note that it was opened, or null when [e] is no such note. */
+        fun opener(e: NostrEvent): String? {
+            if (e.kind != KIND || e.tag("d") != seenId) return null
+            val text = open(key, e.content) ?: return null
+            return runCatching { Json.parseToJsonElement(text).jsonObject["who"]?.jsonPrimitive?.contentOrNull }.getOrNull()?.takeIf { it.length == 64 }
+        }
 
         /** Of two events a relay keeps the one made later, so no two are made in the same second. */
         @Synchronized
@@ -87,6 +105,7 @@ object TripShare {
                 put("eta", arriveAt / 60 * 60)
                 if (destination != null && !HomeShield.isPlace(destination)) put("m", leftM.roundToLong())
                 if (held) put("held", true) else if (at != null) put("at", pair(at))
+                put("seen", true) // This phone listens for the page's note. One from before 0.5.50034 does not, and gets none.
             }
             if (to != null) put("to", to)
             if (simulated) put("sim", true)

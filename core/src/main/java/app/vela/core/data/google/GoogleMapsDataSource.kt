@@ -538,8 +538,11 @@ class GoogleMapsDataSource @Inject constructor(
         val (center, askedM) = app.vela.core.data.HomeShield.window(http, routeEngine, at, spanM)
         val span = RequestShape.span(askedM ?: spanM)
         val cal = calibration.current()
-        val pb = SuggestPb.build(cal.suggestPb, query, center, span, BrowserViewport.width, BrowserViewport.height)
-        val url = "${cal.suggestEndpoint}&pb=${pb.enc()}&q=${query.enc()}&tch=1&ech=${RequestShape.nextEch()}".localized(lang)
+        fun url(text: String): String {
+            val pb = SuggestPb.build(cal.suggestPb, text, center, span, BrowserViewport.width, BrowserViewport.height)
+            return "${cal.suggestEndpoint}&pb=${pb.enc()}&q=${text.enc()}&tch=1&ech=${RequestShape.nextEch()}".localized(lang)
+        }
+        val url = url(query)
         val raw = try { searchGet(url, heal = "suggestions") } catch (e: Exception) {
             android.util.Log.w("VelaSuggest", "${query.length} chars: ${e.javaClass.simpleName} ${e.message}")
             throw e
@@ -553,8 +556,19 @@ class GoogleMapsDataSource @Inject constructor(
         diag.record("suggest", "\"$query\" near ${at.lat},${at.lng} span $span → ${parsed.places.size} places, ${parsed.queries.size} queries", url)
         // A chain's branches near the view lead its far ones, which Google fills from around the
         // requesting address (SuggestNearFirst).
-        val places = if (SuggestNearFirst.on(cal)) SuggestNearFirst.order(query, parsed.places, at, SuggestNearFirst.radiusM(spanM, cal), cal) else parsed.places
-        SuggestResult(places, parsed.queries)
+        if (!SuggestNearFirst.on(cal)) return@io SuggestResult(parsed.places, parsed.queries)
+        if (!AddressNearFirst.takes(query, spanM)) return@io SuggestResult(SuggestNearFirst.order(query, parsed.places, at, SuggestNearFirst.radiusM(spanM, cal), cal), parsed.queries)
+        // A house number and a street, and no such house near the view in the answer: the open map
+        // says which streets near it have that name, and Google is asked for the house on those.
+        val here = if (!AddressNearFirst.missing(query, parsed.places, at)) emptyList() else kotlinx.coroutines.coroutineScope {
+            val streets = app.vela.core.data.PhotonGeocoder.streets(http, AddressNearFirst.words(query), center, AddressNearFirst.NEAR_KM)
+            AddressNearFirst.questions(query, streets).map { full ->
+                async { runCatching { SuggestParser.parse(searchGet(url(full), heal = "suggestions"), cal.suggestPaths).places }.getOrDefault(emptyList()).filter { AddressNearFirst.isHere(full, it, at) } }
+            }.map { it.await() }.flatten().also {
+                diag.record("suggest", "an address with none near the view: ${streets.size} street(s) of that name there, ${it.size} house(s)")
+            }
+        }
+        SuggestResult(AddressNearFirst.order(query, here + parsed.places, at), parsed.queries)
     }
 
     /** Pages [fromPage] onward of the same query, for the results list's "More results" row

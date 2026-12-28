@@ -7284,6 +7284,19 @@ when the feature ids match. Two requests at most.
   `AddressQuery.score` then nearest, three at most (`AddressSuggest`). The autocomplete ranks a
   street address by its words: a Davis house typed with its town listed houses in another
   state's town of a similar name, and with "CA" added one in Canada, while Enter found the house.
+- A house address typed without its town means the one near the map (`AddressNearFirst`, in
+  `GoogleMapsDataSource.suggest`, so typing, Enter's address geocode and the car all have it).
+  Google goes by the address the request comes from more than by the map, and through Tor that is a
+  stranger's: of 15 such addresses over Davis, Sacramento and Woodland, 7 came back with no house
+  within 10 km and 2 with a far one first (2026-12-28). When no row carries the number and the
+  street within `NEAR_KM` (10 km), Photon is asked for the streets of that name in a box of that
+  size (`PhotonGeocoder.streets`, `layer=street`, 2 s at most, no footpaths or service roads), and
+  the autocomplete for the number on the two nearest, name and town in full, a street with the
+  very word typed before one that only begins so ("530 elm": Elm Lane, then Elmwood Drive). Then the rows that
+  carry more of the typed words lead (a typed town is one of them; the kind of street and the
+  direction do not count), then those within 10 km, the best match of the whole street first and
+  otherwise in Google's order, then the others by distance. A window over 200 km keeps Google's
+  order. The switch is `suggestNearFirst`.
 - A query that is only digits (a house number being typed) keeps Google's rows within
   `SUGGEST_NEAR_M` (80 km) of the view when there are any (issue #746): the keyless
   autocomplete mixes the same number on streets abroad into its rows (two of four from a view

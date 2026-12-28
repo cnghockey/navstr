@@ -3047,6 +3047,8 @@ and may drop it after an hour.
 - It ends with the drive or with Stop. The last word replaces the place and the line with "arrived"
   or "ended", and waits a minute for the network. The next drive starts unshared. A phone that dies
   leaves its last place on the page, with its age, for an hour.
+- The diagnostics get two `share` lines: that a trip is shared, and at its end the minutes and how
+  many updates the relays took. Nothing in them leads to the page.
 - `NostrOutbox` keeps one socket to each relay for the drive. A relay that is silent for ten seconds
   when the next event comes gets a new socket and what it missed.
 - The page (`web/trip`, on GitHub Pages by `trip-page.yml`) is static, runs its own code only

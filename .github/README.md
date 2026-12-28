@@ -23,7 +23,7 @@ No tracking, no ads, no server of ours. On your phone: no Play Services, and no 
 <img src="../docs/navstr/screens/report.png" width="185" alt="The Report button: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road">
 <img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
 </p>
-<p align="center"><sub>The real app on a simulated drive in California, with sample reports. The podcast doesn't exist. Yet. The music controls work with any app that plays, such as NewPipe.</sub></p>
+<p align="center"><sub>The real app on a simulated drive in California, with sample reports. The podcast doesn't exist. Yet. The music controls work with any app that plays, such as Fountain or NewPipe.</sub></p>
 
 ## 🥷 Anonymity first
 
@@ -139,8 +139,12 @@ Today: the New York Thruway, New York City's bridges and tunnels, Highway 407 in
 
 ### 🎵 Your music stays on the screen
 
-Play, pause and skip from the map. It works with **any app that shows its controls in your notifications**: music, podcasts, audiobooks, NewPipe, and yes, the modded ones too. We don't ask questions.
-Podcasts and long videos get 30-second jumps in place of "next". Change the speed when your player allows it.
+Play, pause and skip from the map. It works with **any app that shows its controls in your notifications**: music, podcasts, audiobooks, and yes, the modded ones too. We don't ask questions.
+
+- **[Fountain](https://fountain.fm)**, the podcast app where you can send sats to the show: 30 seconds back and forward, and the speed. Tested on the road.
+- **NewPipe**: 30 seconds back and forward. The speed button stays in NewPipe: set it there once, and it remembers.
+
+Podcasts and long videos get the 30-second jumps in place of "next". A switch gives them to music too.
 
 ### 🔎 Search and places
 

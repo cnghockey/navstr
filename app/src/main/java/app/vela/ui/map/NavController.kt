@@ -1973,7 +1973,7 @@ internal class NavController(
                 routeEvents = onRoute
                 routeClosures = closures; closureNotices = quebec.orEmpty() + others.events
                 val asked = sources.size + if (inQuebec) 1 else 0
-                diag.record("roadevents", "${onRoute.size} road event(s) on route", "$asked source(s), ${missed.size} missed")
+                diag.record("roadevents", "${onRoute.size} road event(s) on route", "$asked source(s), missed: ${missed.joinToString().ifEmpty { "none" }}")
                 android.util.Log.i("VelaRoadEvents", "${onRoute.size} on route from $asked source(s), missed: $missed")
                 val soon = missed.isNotEmpty() && retries-- > 0
                 kotlinx.coroutines.delay(if (soon) EVENTS_RETRY_MS else EVENTS_REFRESH_MS)
@@ -2241,7 +2241,7 @@ internal class NavController(
 
     /** Share the drive under way ([app.vela.ui.TripSharing]) and ask who gets the link. */
     fun shareTrip() {
-        val text = app.vela.ui.TripSharing.start(appContext, http, navSession, _state.value.replaying) {
+        val text = app.vela.ui.TripSharing.start(appContext, http, navSession, _state.value.replaying, { diag.record("share", it) }) {
             scope.launch { host.flashStatus(appContext.getString(R.string.trip_share_unheard), 6000L) }
         } ?: return
         val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)

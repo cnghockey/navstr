@@ -139,6 +139,7 @@
     <string name="trip_share_on_hint">Whoever has the link sees where you are until you arrive. Your route is green while you share.</string>
     <string name="trip_share_again">Send the link again</string>
     <string name="trip_share_stop">Stop</string>
+    <string name="drive_extras_media_body">Play, pause and skip from the drive screen, 30 seconds back and forward in a podcast, and its speed when the app allows it. It works with any app that has controls in the phone\'s notifications, such as Fountain or NewPipe.</string>
     <string name="trip_share_bar">Sharing</string> <!-- in the drive's bar, after the distance and the arrival time -->
     <string name="trip_share_unheard">No connection: the person with your link sees nothing yet. NavSTR keeps trying.</string>
     <string name="trip_share_message_to">On my way to %1$s, there at about %2$s. Follow my trip: %3$s</string> <!-- a message to a friend; format: a place, a clock time, a link -->

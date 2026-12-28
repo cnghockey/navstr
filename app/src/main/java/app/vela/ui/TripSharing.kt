@@ -41,16 +41,17 @@ object TripSharing {
 
     /** Share the drive of [nav], or go on sharing it, and give the message that carries the link.
      *  Null when there is no drive. [unheard]: no relay has taken anything yet, which is said once.
-     *  [simulated]: nobody is driving, and the page says so. */
+     *  [simulated]: nobody is driving, and the page says so. [note]: for the diagnostics, how many
+     *  updates went out, and nothing that leads to the page. */
     @Synchronized
-    fun start(context: Context, http: OkHttpClient, nav: NavSession, simulated: Boolean, unheard: () -> Unit): String? {
+    fun start(context: Context, http: OkHttpClient, nav: NavSession, simulated: Boolean, note: (String) -> Unit, unheard: () -> Unit): String? {
         val ns = nav.state.value
         if (!ns.navigating) return null
         val t = trip ?: TripShare.newTrip().also { new ->
             trip = new
             on.value = true
             job = scope.launch {
-                try { follow(new, http, nav, simulated, unheard) } finally { synchronized(this@TripSharing) { if (trip === new) { trip = null; on.value = false } } }
+                try { follow(new, http, nav, simulated, note, unheard) } finally { synchronized(this@TripSharing) { if (trip === new) { trip = null; on.value = false } } }
             }
         }
         val at = formatArrivalClock(ns.remainingDuration)
@@ -68,12 +69,14 @@ object TripSharing {
         on.value = false
     }
 
-    private suspend fun follow(trip: TripShare.Trip, http: OkHttpClient, nav: NavSession, simulated: Boolean, unheard: () -> Unit) {
+    private suspend fun follow(trip: TripShare.Trip, http: OkHttpClient, nav: NavSession, simulated: Boolean, note: (String) -> Unit, unheard: () -> Unit) {
         val outbox = NostrOutbox(http, NostrRelays.DEFAULT)
         var route: Route? = null
         var lineAt = 0L
         fun now() = System.currentTimeMillis() / 1000
-        var hopeUntil: Long? = now() + UNHEARD_S
+        val began = now()
+        var hopeUntil: Long? = began + UNHEARD_S
+        note("sharing the trip")
         fun say(state: TripShare.State) {
             val ns = nav.state.value
             trip.position(
@@ -109,7 +112,9 @@ object TripSharing {
                 // hears it drops the trip by itself, within the hour.
                 val end = now() + LAST_WORD_S
                 while (outbox.waiting() && now() < end) { outbox.retry(); delay(1_000) }
-                Log.i("VelaTrip", "shared trip over, ${outbox.taken()} update(s) taken" + if (outbox.waiting()) ", the end not by every relay" else "")
+                val over = "shared trip over after ${(now() - began) / 60} min, ${outbox.taken()} update(s) taken" + if (outbox.waiting()) ", the end not by every relay" else ""
+                Log.i("VelaTrip", over)
+                note(over)
                 outbox.close()
             }
         }

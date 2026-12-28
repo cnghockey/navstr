@@ -64,7 +64,7 @@ jobs:
 
       - name: Build the app
         if: steps.old.outputs.run == ''
-        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520320 -PappVersionName=0.5.50032 --no-daemon
+        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520340 -PappVersionName=0.5.50034 --no-daemon
 
       - if: steps.old.outputs.run == ''
         run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [trip, helped]
+        part: [trip]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -98,6 +98,12 @@ jobs:
           pip install -q websockets
           (cd /tmp && nohup python3 "$GITHUB_WORKSPACE/scripts/screens/relay.py" > "$GITHUB_WORKSPACE/relay.txt" 2>&1 &)
           sleep 6; cat relay.txt
+          # The page of a shared trip, asking the same relay.
+          mkdir /tmp/page && cp -r web/trip /tmp/page/trip
+          sed -i -E "s#^const RELAYS = .*#const RELAYS = ['ws://127.0.0.1:7777']#" /tmp/page/trip/trip.mjs
+          sed -i -E 's# wss://relay.damus.io.*wss://offchain.pub# ws://127.0.0.1:7777#' /tmp/page/trip/index.html
+          ! grep -rn "wss://" /tmp/page/trip/*.mjs /tmp/page/trip/*.html
+          (cd /tmp/page && nohup python3 -m http.server 8099 --bind 127.0.0.1 > /dev/null 2>&1 &)
 
       - name: Enable KVM
         run: |

@@ -110,10 +110,18 @@ def wanted(e, f):
     if e["created_at"] < f.get("since", 0): return False
     return all(any(t[0] == k[1:] and t[1] in v for t in e["tags"]) for k, v in f.items() if k.startswith("#"))
 
+# Who asked for what, so that a new event goes to them at once, as a relay does. The page that opens a shared trip is heard this way.
+OPEN = {}
 async def talk(ws, *_):
+    try: await serve(ws)
+    finally: [OPEN.pop(k) for k in list(OPEN) if k[0] is ws]
+
+async def serve(ws):
     async for text in ws:
         m = json.loads(text)
+        if m[0] == "CLOSE": OPEN.pop((ws, m[1]), None)
         if m[0] == "REQ":
+            OPEN[(ws, m[1])] = m[2:]
             hits = [e for e in EVENTS + list(SENT.values()) + (BUSY if os.path.exists("/tmp/busy") else []) if any(wanted(e, f) for f in m[2:])]
             print("asked", [f.get("kinds") for f in m[2:]], "->", len(hits), flush=True)
             for e in hits: await ws.send(json.dumps(["EVENT", m[1], e]))
@@ -121,6 +129,10 @@ async def talk(ws, *_):
         elif m[0] == "EVENT":
             keep(m[1]); print("sent", m[1]["kind"], len(m[1]["content"]), flush=True)
             await ws.send(json.dumps(["OK", m[1]["id"], True, ""]))
+            for (to, sub), asked in list(OPEN.items()):
+                if any(wanted(m[1], f) for f in asked):
+                    try: await to.send(json.dumps(["EVENT", sub, m[1]]))
+                    except Exception: pass
 
 async def main():
     import websockets

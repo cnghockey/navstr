@@ -142,6 +142,13 @@
     <string name="drive_extras_media_body">Play, pause and skip from the drive screen, 30 seconds back and forward in a podcast, and its speed when the app allows it. It works with any app that has controls in the phone\'s notifications, such as Fountain or NewPipe.</string>
     <string name="trip_share_opened">Someone opened your trip</string> <!-- a short message during the drive -->
     <string name="trip_share_opened_more">Your trip was opened in %1$d browsers so far</string> <!-- a short message during the drive; format: 2 or more -->
+    <string name="zap_receive_q">Receive your zaps in this wallet too?</string>
+    <string name="zap_receive_q_body">Now they go to %1$s. In the zap wallet, the zaps you receive pay for the zaps you send. You can change it later on this page.</string> <!-- format: a Lightning address -->
+    <string name="zap_receive_yes">Yes, in this wallet</string>
+    <string name="zap_receive_keep">Keep my address</string>
+    <string name="zap_receive_here">Zaps for your reports arrive in your zap wallet.</string>
+    <string name="zap_receive_here_hint">Other drivers zap your reports at the wallet\'s Lightning address. It is public: anyone can link it to every report and vote this phone sends, with their positions.</string>
+    <string name="zap_receive_other">Use another address</string>
     <string name="zap_self">Test your zaps</string>
     <string name="zap_self_hint">Zap yourself to see that both sides work. The sats leave the wallet that pays your zaps and go to your own address, as another driver\'s zap would. It costs only the fee, a few sats at most. Like any zap, it can be public.</string>
     <string name="zap_self_button">Zap yourself %1$d sats</string>
@@ -153,6 +160,7 @@
     <string name="zap_self_no_address">First set a Lightning address above: the zap needs a place to go.</string>
     <string name="zap_self_no_sats">First add sats to the zap wallet above. This test needs %1$d.</string>
     <string name="zap_self_no_wallet">First connect your own wallet above, or let the zap wallet pay.</string>
+    <string name="zap_self_refused">Nothing was paid. Your wallet said: %1$s</string> <!-- format: the wallet's own words, often in English -->
     <string name="zap_self_not_found">Nothing was paid. Your address wasn\'t found, or it doesn\'t answer, so other drivers can\'t zap you now. Set it again above, then try once more.</string>
     <string name="road_report_simulated">Simulated drive: nothing was sent</string> <!-- the driver reported something or answered "Still there?" in a demo -->
     <string name="trip_share_opened_none">Nobody has opened the link yet.</string>

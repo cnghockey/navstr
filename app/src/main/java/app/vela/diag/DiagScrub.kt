@@ -7,7 +7,8 @@ package app.vela.diag
  * bias, an off-route fix or a viewport box says which AREA without saying which building.
  *
  * With "Redact places in exports" on (issue #507): coordinates round to ONE place (~10 km), the
- * quoted search terms and intents become "[redacted]", a nav start's destination label goes,
+ * quoted search terms and intents become "[redacted]", a drive's destination label goes from its
+ * start and its end, a result's name goes from its opening hours,
  * URLs keep only their host, `cid=` values go, and the reviews probes (page text) drop their
  * detail entirely. Timing, counts, zoom levels and error text stay, which is what a dev needs to
  * follow a "route came back empty" or "search hung" report.
@@ -17,7 +18,8 @@ internal object DiagScrub {
     private val quoted = Regex("\"[^\"]*\"")
     private val url = Regex("""https?://[^\s"'<>]+""")
     private val cid = Regex("""cid=\d+""")
-    private val navStart = Regex("""^(start (?:→|->) ).*""")
+    private val navLabel = Regex("""^((?:start|arrived) (?:→|->) ).*""")
+    private val placeStatus = Regex("""^.*(: openNow=)""")
 
     fun summary(s: String, redact: Boolean): String {
         val places = if (redact) 1 else 2
@@ -32,7 +34,8 @@ internal object DiagScrub {
             v.substring(0, end) + "/[redacted]"
         }
         out = cid.replace(out, "cid=[redacted]")
-        out = navStart.replace(out) { m -> m.groupValues[1] + "[redacted]" }
+        out = navLabel.replace(out) { m -> m.groupValues[1] + "[redacted]" }
+        out = placeStatus.replace(out) { m -> "[redacted]" + m.groupValues[1] }
         return out
     }
 

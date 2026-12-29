@@ -35,8 +35,8 @@ object Zap {
         data class Paid(val proven: Boolean) : Result
         /** The author has no Lightning address, or one that does not take this amount. */
         data object NoAddress : Result
-        /** Nothing was paid. [why] is for the log. */
-        data class Failed(val why: String) : Result
+        /** Nothing was paid. [why] is for the log, [said] the wallet's own words when it refused. */
+        data class Failed(val why: String, val said: String? = null) : Result
         /** The wallet got the request and did not answer in time: it may have paid. */
         data object NoAnswer : Result
     }
@@ -189,10 +189,15 @@ object Zap {
     fun pay(http: OkHttpClient, wallet: WalletConnect.Connection, ready: Prepared.Ready): Result =
         when (val r = WalletConnect.payInvoice(http, wallet, ready.info ?: return Result.Failed("no wallet info"), ready.invoice)) {
             is WalletConnect.PayResult.Paid -> Result.Paid(proves(ready.checked, r.preimage))
-            is WalletConnect.PayResult.Failed -> Result.Failed("wallet: ${r.code}")
+            is WalletConnect.PayResult.Failed -> Result.Failed("wallet: ${words(r.code)}", words(r.message) ?: words(r.code))
             WalletConnect.PayResult.NotSent -> Result.Failed("no relay took the request")
             WalletConnect.PayResult.NoAnswer -> Result.NoAnswer
         }
+
+    /** What a wallet [said], fit for the screen and the log: one short line, with no invoice, key or
+     *  address in it. Null when nothing is left. */
+    fun words(said: String?): String? = said?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }
+        ?.joinToString(" ") { if (it.length > 24 || '@' in it) "…" else it }?.take(120)?.takeIf { it.isNotEmpty() }
 
     /** The client for LNURL calls: a 10 s limit per call, and no redirect from https to http. */
     private fun web(http: OkHttpClient): OkHttpClient =

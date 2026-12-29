@@ -22,7 +22,7 @@ The base app's requests are in [PRIVACY.md](../../PRIVACY.md). This page lists w
 | **Places that take bitcoin** (the Bitcoin button) | BTC Map (api.btcmap.org) sends its whole list, every place in the world, the first time you ask. After that it sends what changed, once a week at most. It sees your IP and that you use NavSTR, never where you are or what you look for: the phone searches the list itself. If you open one of the places, NavSTR looks up its Google page, as for any place |
 | **Media controls** | Nobody. NavSTR reads the player's title and state on the phone |
 | **Listen for tunnel beacons** (a test, off by default) | Nobody. The phone listens to Bluetooth during a drive and keeps counts for the last ten drives: how many beacons, how many tunnels, how many other devices. No beacon's number, no device's address, no place |
-| **Send a log** (Settings > Diagnostics) | Only when you tap it: how long searches and requests took, and the tunnel beacon counts, encrypted for the people who make NavSTR. No words, places or addresses |
+| **Send a log** (Settings > Diagnostics) | Only when you tap it: how long searches and requests took, and the tunnel beacon counts, encrypted for the people who make NavSTR. No words, places or addresses, unless you turned on "Share diagnostics" (off by default). Then your recent searches, routes and destinations go too, with positions rounded to about 1 km, and what your wallet said about your last zaps. The app says which of the two it is before you send. "Redact places in exports" takes the words and places out |
 
 ## Home and Work
 

@@ -92,6 +92,11 @@ object ZapWallet {
         s.received
     }
 
+    /** The address the zaps go to, when the driver is to be asked if they want them here instead. */
+    fun receivesElsewhere(): String? = RoadZap.receive.value?.takeIf {
+        on.value && ZapWalletRules.askToReceive(it, address.value, prefs().getString(KEY_PUBLISHED, null), RoadZap.receiveChosen.value)
+    }
+
     /** Make the wallet's address the one other drivers zap. False when no relay took it. */
     suspend fun publishAddress(): Boolean = act(false) { publish(it) }
 

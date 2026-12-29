@@ -75,6 +75,10 @@ class ZapTest {
             listOf(listOf("relays", "wss://nos.lol", "wss://relay.damus.io"), listOf("amount", "21000"), listOf("p", recipient), listOf("e", report), listOf("k", "1315")),
             zr.tags,
         )
+        assertEquals(
+            "a zap of a person names no event", zr.tags.take(3),
+            Zap.request(secret, recipient, null, 1315, 21_000, listOf("wss://nos.lol", "wss://relay.damus.io"), 1_700_000_000)!!.tags,
+        )
         val text = zr.toJson().toString()
         val url = Zap.invoiceUrl(Zap.readPayInfo(obj(payJson))!!, 21_000, text)
         assertEquals("me", url.queryParameter("user"))

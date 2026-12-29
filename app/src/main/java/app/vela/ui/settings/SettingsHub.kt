@@ -540,6 +540,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> = listOf(
     R.string.settings_road_zap to SettingsSection.ROAD_REPORTS,
     R.string.zap_wallet to SettingsSection.ROAD_REPORTS,
     R.string.settings_road_receive to SettingsSection.ROAD_REPORTS,
+    R.string.zap_self to SettingsSection.ROAD_REPORTS,
     // About
     R.string.settings_support to SettingsSection.ABOUT,
     R.string.settings_built_on to SettingsSection.ABOUT,

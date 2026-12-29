@@ -100,17 +100,16 @@ object Zap {
     }
 
     /** The signed zap request for [amountMsat] to [recipient] for the event [eventId] of
-     *  [eventKind]; the recipient's server publishes its receipt to [relays]. */
-    fun request(secret: ByteArray, recipient: String, eventId: String, eventKind: Int, amountMsat: Long, relays: List<String>, createdAt: Long): NostrEvent? =
+     *  [eventKind], or for the person when it is null; the recipient's server publishes its
+     *  receipt to [relays]. */
+    fun request(secret: ByteArray, recipient: String, eventId: String?, eventKind: Int, amountMsat: Long, relays: List<String>, createdAt: Long): NostrEvent? =
         NostrEvent.signed(
             secret, createdAt, KIND_REQUEST,
             listOf(
                 listOf("relays") + relays,
                 listOf("amount", amountMsat.toString()),
                 listOf("p", recipient),
-                listOf("e", eventId),
-                listOf("k", eventKind.toString()),
-            ),
+            ) + if (eventId == null) emptyList() else listOf(listOf("e", eventId), listOf("k", eventKind.toString())),
             "",
         )
 
@@ -146,12 +145,12 @@ object Zap {
 
     /**
      * Blocking: everything before the payment of a zap of [eventId] (of [eventKind], by
-     * [recipient]) for [amountMsat], signed by [secret], to be paid by [wallet], or by the
+     * [recipient]; null zaps the person) for [amountMsat], signed by [secret], to be paid by [wallet], or by the
      * built-in wallet when it is null. [relays] are asked for the recipient's profile and named
      * for the receipt. Moves no money.
      */
     fun prepare(
-        http: OkHttpClient, relays: List<String>, secret: ByteArray, recipient: String, eventId: String, eventKind: Int,
+        http: OkHttpClient, relays: List<String>, secret: ByteArray, recipient: String, eventId: String?, eventKind: Int,
         amountMsat: Long, wallet: WalletConnect.Connection?,
     ): Prepared {
         fun stop(r: Result) = Prepared.Stopped(r)

@@ -9,6 +9,10 @@ import app.vela.core.nostr.Hex
 import app.vela.core.nostr.Schnorr
 import app.vela.ui.icons.Pothole
 import app.vela.ui.icons.Sym
+import app.vela.wallet.ZapWallet
+import app.vela.wallet.ZapWallet.Line
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.SecureRandom
 
@@ -21,8 +25,9 @@ import java.security.SecureRandom
 object RoadReport {
     val on = mutableStateOf(true)
 
-    /** The report the driver is asked about, until [untilMs]; it was made at [createdAt] (seconds). */
-    data class Ask(val reportId: String, val type: RoadReportType, val createdAt: Long, val untilMs: Long)
+    /** The report the driver is asked about, until [untilMs]; it was made at [createdAt] (seconds),
+     *  and by this phone when it is their [own]: then no zap goes with the answer. */
+    data class Ask(val reportId: String, val type: RoadReportType, val createdAt: Long, val untilMs: Long, val own: Boolean)
 
     val ask = mutableStateOf<Ask?>(null)
 
@@ -337,6 +342,54 @@ object RoadZap {
         if (claim == app.vela.core.data.RoadZaps.Claim.OK) p.edit().putString(KEY_LEDGER, ledger.encode()).commit()
         return claim
     }
+
+    /**
+     * The test in the settings: zap this driver's own key, along the way another driver's zap
+     * takes. The address is looked up on the relays and the driver's wallet pays, so it shows that
+     * they can send and that others can reach them. It names no report: no badge and no weekly
+     * total counts it. What happened, or what is missing.
+     */
+    suspend fun zapMyself(context: Context, http: okhttp3.OkHttpClient): Line = withContext(Dispatchers.IO) {
+        val n = sats.value
+        val me = RoadReportKey.existingPublic(context)
+        val address = receive.value
+        if (address == null || me == null) return@withContext Line(R.string.zap_self_no_address)
+        // First what is on its way already, so that what comes in later is this zap.
+        if (!ownWallet.value) ZapWallet.sync()
+        if (!ready) return@withContext if (ownWallet.value) Line(R.string.zap_self_no_wallet) else Line(R.string.zap_self_no_sats, n + app.vela.core.data.ZapWalletRules.FEE_SATS)
+        val wallet = if (ownWallet.value) connection(context) ?: return@withContext Line(R.string.zap_self_no_wallet) else null
+        val before = ZapWallet.balance.value
+        val prepared = app.vela.core.nostr.Zap.prepare(
+            http, app.vela.core.nostr.NostrRelays.PROFILE, RoadReportKey.secret(context), me, null, app.vela.core.data.RoadReports.KIND_REPORT, n * 1000L, wallet,
+        )
+        val result = when (prepared) {
+            is app.vela.core.nostr.Zap.Prepared.Stopped -> prepared.result
+            is app.vela.core.nostr.Zap.Prepared.Ready -> if (wallet != null) app.vela.core.nostr.Zap.pay(http, wallet, prepared) else ZapWallet.payZap(prepared, n.toLong())
+        }
+        android.util.Log.i("VelaRoadReports", "zap to myself, $n sats: $result")
+        when (result) {
+            is app.vela.core.nostr.Zap.Result.Paid -> Unit
+            app.vela.core.nostr.Zap.Result.NoAddress -> return@withContext Line(R.string.zap_self_not_found)
+            is app.vela.core.nostr.Zap.Result.Failed -> return@withContext Line(R.string.road_zap_failed)
+            app.vela.core.nostr.Zap.Result.NoAnswer -> return@withContext Line(R.string.road_zap_no_answer)
+        }
+        if (!ZapWallet.on.value || address != ZapWallet.address.value) return@withContext Line(R.string.zap_self_elsewhere, n, address)
+        var back = 0L
+        for (i in 1..BACK_TRIES) {
+            back += ZapWallet.sync()
+            if (back >= n) break
+            kotlinx.coroutines.delay(BACK_WAIT_MS)
+        }
+        android.util.Log.i("VelaRoadReports", "zap to myself, $back sats came back")
+        when {
+            back < n -> Line(R.string.zap_self_wait)
+            wallet != null -> Line(R.string.zap_self_received, back)
+            else -> Line(R.string.zap_self_back, n, maxOf(0L, before + back - n - ZapWallet.balance.value))
+        }
+    }
+
+    private const val BACK_TRIES = 8
+    private const val BACK_WAIT_MS = 3_000L
 
     private fun file(c: Context) = File(c.noBackupFilesDir, "road_zap_wallet")
     private fun prefs(c: Context) = c.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)

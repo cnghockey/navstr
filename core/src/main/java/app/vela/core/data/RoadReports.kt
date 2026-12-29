@@ -260,6 +260,10 @@ object RoadReportAlerts {
     const val ASK_FROM_M = 30.0
     const val ASK_UNTIL_M = 600.0
 
+    /** A driver is asked about their own report only this long after they made it: until then they
+     *  know, since they just saw it. After that nobody may be nearer to say that it is gone. */
+    const val OWN_AFTER_S = 900L
+
     /** The reports of [reports] that lie on [route], in order along it. */
     fun onRoute(route: List<LatLng>, reports: List<RoadReport>): List<OnRoute> {
         if (route.size < 2 || reports.isEmpty()) return emptyList()
@@ -297,12 +301,13 @@ object RoadReportAlerts {
     }
 
     /** The index of the report to ask about now, or null: one the car passed between
-     *  [ASK_FROM_M] and [ASK_UNTIL_M] ago, not asked yet, and not the driver's own ([own] is the
-     *  driver's public key) or one announced as a zone, whose question would give its spot.
-     *  [asked] holds report ids. */
-    fun toAsk(items: List<OnRoute>, traveledM: Double, asked: Set<String>, own: String?): Int? {
+     *  [ASK_FROM_M] and [ASK_UNTIL_M] ago, not asked yet, and not one the driver made in the last
+     *  [OWN_AFTER_S] ([own] is the driver's public key, [now] in seconds) or one announced as a
+     *  zone, whose question would give its spot. [asked] holds report ids. */
+    fun toAsk(items: List<OnRoute>, traveledM: Double, asked: Set<String>, own: String?, now: Long): Int? {
         for ((i, o) in items.withIndex()) {
-            if (o.report.id in asked || o.report.pubkey == own || o.zoneKm > 0) continue
+            if (o.report.id in asked || o.zoneKm > 0) continue
+            if (o.report.pubkey == own && now - o.report.createdAt < OWN_AFTER_S) continue
             val past = traveledM - o.atM
             if (past in ASK_FROM_M..ASK_UNTIL_M) return i
         }

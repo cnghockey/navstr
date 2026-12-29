@@ -925,6 +925,40 @@ internal fun RoadZapRows(vm: MapViewModel) {
     }
     GroupDivider()
     RoadZapReceiveRows(vm)
+    if (app.vela.ui.RoadZap.sats.value > 0) {
+        GroupDivider()
+        ZapMyselfRows(vm)
+    }
+}
+
+/** The test of both sides: a zap from the driver's wallet to the driver's own address. */
+@Composable
+private fun ZapMyselfRows(vm: MapViewModel) {
+    val context = LocalContext.current
+    var status by remember { mutableStateOf<String?>(null) }
+    var running by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Text(stringResource(R.string.zap_self), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(R.string.zap_self_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        status?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        androidx.compose.material3.FilledTonalButton(
+            modifier = Modifier.dpadHighlight(CircleShape),
+            enabled = !running,
+            onClick = {
+                running = true
+                status = context.getString(R.string.zap_self_running)
+                vm.zapMyself { status = it.read(context); running = false }
+            },
+        ) { Text(stringResource(R.string.zap_self_button, app.vela.ui.RoadZap.sats.value)) }
+    }
 }
 
 /** The driver's own wallet, connected through Nostr Wallet Connect. */

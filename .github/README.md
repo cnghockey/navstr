@@ -74,6 +74,7 @@ Who gets what, feature by feature: [what NavSTR adds](../docs/navstr/PRIVACY.md)
 | **Zap from a wallet you already have** | Connect it with Nostr Wallet Connect. |
 | **Get zapped for your reports** | A Lightning address, from any wallet. It becomes public, next to your reports. |
 | **Do both with no other app** | Turn on the small ecash wallet in the app. One switch, no signup. |
+| **See if it works** | Tap "Zap yourself" in the settings. The sats leave your wallet and come to your own address. You pay only the fee. |
 
 The wallet in the app uses ecash (Cashu). A service called a mint holds the sats, not your phone. If the mint closes, they are lost. So it is for small change: it holds 5,000 sats at most. Write down its 12 words.
 

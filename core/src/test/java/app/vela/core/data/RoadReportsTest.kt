@@ -198,13 +198,29 @@ class RoadReportsTest {
     }
 
     @Test
-    fun theDriverIsAskedJustAfterPassingAndNeverAboutTheirOwnReport() {
-        val items = listOf(RoadReportAlerts.OnRoute(at(0.0, 0.0, "a", key = "me"), 1000.0), RoadReportAlerts.OnRoute(at(0.0, 0.0, "b"), 1200.0))
-        assertNull(RoadReportAlerts.toAsk(items, 1210.0, emptySet(), own = "me")) // b passed only 10 m ago
-        assertEquals(1, RoadReportAlerts.toAsk(items, 1300.0, emptySet(), own = "me"))
-        assertEquals(0, RoadReportAlerts.toAsk(items, 1300.0, emptySet(), own = "other"))
-        assertNull(RoadReportAlerts.toAsk(items, 1300.0, setOf("b"), own = "me"))
-        assertNull(RoadReportAlerts.toAsk(items, 1900.0, emptySet(), own = "me")) // 700 m past
+    fun theDriverIsAskedJustAfterPassingAndNotAboutWhatTheyJustReported() {
+        val mine = at(0.0, 0.0, "a", key = "me")
+        val items = listOf(RoadReportAlerts.OnRoute(mine, 1000.0), RoadReportAlerts.OnRoute(at(0.0, 0.0, "b"), 1200.0))
+        val soon = mine.createdAt + 899
+        fun ask(traveled: Double, asked: Set<String> = emptySet(), own: String = "me", now: Long = soon) = RoadReportAlerts.toAsk(items, traveled, asked, own, now)
+        assertNull(ask(1210.0)) // b passed only 10 m ago
+        assertEquals(1, ask(1300.0))
+        assertEquals(0, ask(1300.0, own = "other"))
+        assertNull(ask(1300.0, setOf("b")))
+        assertNull(ask(1900.0)) // 700 m past
+        // Days later nobody else may have passed: the one who reported it can say that it is gone.
+        assertEquals(0, ask(1210.0, now = mine.createdAt + 4 * 86_400))
+        assertNull("once in a drive", ask(1210.0, setOf("a"), now = mine.createdAt + 4 * 86_400))
+    }
+
+    @Test
+    fun theOneWhoReportedItTakesItDown() {
+        val r = RoadReport("w", "me", RoadReportType.CONSTRUCTION, LatLng(38.5, -121.7), 1_000_000L, 1_000_000L + 15 * 86_400)
+        val later = r.createdAt + 4 * 86_400
+        assertTrue(RoadReports.visible(r, emptyList(), later))
+        val gone = RoadVote("v", "me", "w", false, later)
+        assertFalse(RoadReports.visible(r, listOf(gone), later + 1))
+        assertFalse(RoadReports.visible(r, listOf(gone), later + 86_400))
     }
 
     @Test
@@ -220,7 +236,7 @@ class RoadReportsTest {
         val items = listOf(RoadReportAlerts.OnRoute(r, 1000.0, zoneKm = 2))
         assertNull(RoadReportAlerts.due(items, 500.0, 25.0, emptySet())) // 500 m ahead, lead 300 m
         assertEquals(0, RoadReportAlerts.due(items, 750.0, 25.0, emptySet()))
-        assertNull(RoadReportAlerts.toAsk(items, 1100.0, emptySet(), null))
-        assertEquals(0, RoadReportAlerts.toAsk(listOf(items[0].copy(zoneKm = 0)), 1100.0, emptySet(), null))
+        assertNull(RoadReportAlerts.toAsk(items, 1100.0, emptySet(), null, 0L))
+        assertEquals(0, RoadReportAlerts.toAsk(listOf(items[0].copy(zoneKm = 0)), 1100.0, emptySet(), null, 0L))
     }
 }

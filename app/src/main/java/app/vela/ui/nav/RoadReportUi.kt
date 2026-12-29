@@ -111,6 +111,7 @@ private fun RoadReportPicker(onPick: (RoadReportType) -> Unit, onDismiss: () -> 
 /**
  * "Still there?" for a report the car just passed, above the drive's bar: Still there sends a
  * confirmation, Gone a denial. It leaves by itself after a few seconds; no answer sends nothing.
+ * The driver's own older report has no zap: it would pay themselves.
  */
 @Composable
 internal fun RoadReportAskCard() {
@@ -154,7 +155,7 @@ internal fun RoadReportAskCard() {
                     Icon(Sym.Check, contentDescription = null, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(8.dp))
                     // With zaps set up, the button says what the tap sends.
-                    if (app.vela.ui.RoadZap.ready) Text(stringResource(R.string.road_report_still_there_zap, app.vela.ui.RoadZap.sats.value), maxLines = 2)
+                    if (app.vela.ui.RoadZap.ready && !ask.own) Text(stringResource(R.string.road_report_still_there_zap, app.vela.ui.RoadZap.sats.value), maxLines = 2)
                     else Text(stringResource(R.string.road_report_still_there))
                 }
                 OutlinedButton(

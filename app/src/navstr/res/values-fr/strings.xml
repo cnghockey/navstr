@@ -140,6 +140,7 @@
     <string name="drive_extras_media_body">Lecture, pause et piste suivante depuis l\'écran de conduite, 30 secondes en arrière et en avant dans un balado, et sa vitesse quand l\'app le permet. Fonctionne avec toute app qui a des commandes dans les notifications du téléphone, comme Fountain ou NewPipe.</string>
     <string name="trip_share_opened">Quelqu\'un a ouvert votre trajet</string>
     <string name="trip_share_opened_more">Votre trajet a été ouvert dans %1$d navigateurs jusqu\'ici</string>
+    <string name="road_report_simulated">Trajet simulé : rien n\'a été envoyé</string>
     <string name="trip_share_opened_none">Personne n\'a encore ouvert le lien.</string>
     <string name="trip_share_opened_once">Le lien a été ouvert dans un navigateur.</string>
     <string name="trip_share_opened_by">Le lien a été ouvert dans %1$d navigateurs. Un téléphone et un ordinateur comptent pour deux. Plus que prévu ? Touchez Arrêter.</string>

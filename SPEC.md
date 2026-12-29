@@ -10751,6 +10751,14 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   saw it 10 minutes ago". Satoshi is the name of every driver who reports, since the card never
   knows who it was. With zaps ready its first button is "Yes, zap 21 sats", in the amount of
   `RoadZap.sats`, the one `NavController.zapRoadReport` pays; else it is "Still there".
+- The driver's own report gets the question too, from 15 minutes after they made it
+  (`RoadReportAlerts.OWN_AFTER_S`), in the same words and with no zap, which would pay themselves.
+  Before 0.5.50035 it was never asked, so road work that was long over was announced to everybody for
+  its 15 days, unless another driver said "Gone". "Gone" on one's own report sends the vote, which
+  ends it in every app that counts votes, and a request to delete it (NIP-09).
+- A simulated or replayed drive sends no report, vote or zap and says so
+  (`NavController.simulatedSendsNothing`): the car isn't there, and reports are public. Before
+  0.5.50035 it sent all three.
 - A system TTS keeps the voice chosen in its own settings (`TextToSpeech.defaultVoice`) when that
   voice speaks the directions' language, offline and installed (`VoiceGuide.ownVoice`). Otherwise
   it sets the language and takes the best-rated installed offline voice for it
@@ -13220,6 +13228,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `degradedRecheckSec` | 20 | 10 to 120, never over recheckSec | remote+adb | `RecheckDials.kt` | re-check interval while the route is degraded or off Google's line (the fast heal) |
 | `degradedTries` | 6 | 0 to 10, 0 turns the fast heal off | remote+adb | `RecheckDials.kt` | fast-heal re-checks per degraded route, then the normal interval |
 | `demoClock` | unset | above 0, else none | adb-only | `DemoClock.kt` | pins "now" to this many minutes after midnight, for screenshots |
+| `demoSends` | unset | any number | adb-only | `NavController.kt` | lets a simulated drive send road reports, votes and zaps, for the README's pictures with a relay of their own |
 | `demoSpeedup` | 1 | above 1, else 1 | adb-only | `MapScreen.kt`, `NavController.kt` | runs Simulate driving this many times faster |
 | `departureTwins` | 1 | switch | remote+adb | `OpenServiceDials.kt` | a run two transit feeds list is one row on a station's board (8, Stops and boards); 0 lists each feed's copy |
 | `detailsCacheSec` | 900 | 60 to 86400 | remote+adb | `MapAskDials.kt` | how long a place's details (popular times) are reused |

@@ -21,8 +21,9 @@ import java.security.SecureRandom
 object RoadReport {
     val on = mutableStateOf(true)
 
-    /** The report the driver is asked about, until [untilMs]; it was made at [createdAt] (seconds). */
-    data class Ask(val reportId: String, val type: RoadReportType, val createdAt: Long, val untilMs: Long)
+    /** The report the driver is asked about, until [untilMs]; it was made at [createdAt] (seconds),
+     *  and by this phone when it is their [own]: then no zap goes with the answer. */
+    data class Ask(val reportId: String, val type: RoadReportType, val createdAt: Long, val untilMs: Long, val own: Boolean)
 
     val ask = mutableStateOf<Ask?>(null)
 

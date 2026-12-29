@@ -142,6 +142,7 @@
     <string name="drive_extras_media_body">Play, pause and skip from the drive screen, 30 seconds back and forward in a podcast, and its speed when the app allows it. It works with any app that has controls in the phone\'s notifications, such as Fountain or NewPipe.</string>
     <string name="trip_share_opened">Someone opened your trip</string> <!-- a short message during the drive -->
     <string name="trip_share_opened_more">Your trip was opened in %1$d browsers so far</string> <!-- a short message during the drive; format: 2 or more -->
+    <string name="road_report_simulated">Simulated drive: nothing was sent</string> <!-- the driver reported something or answered "Still there?" in a demo -->
     <string name="trip_share_opened_none">Nobody has opened the link yet.</string>
     <string name="trip_share_opened_once">The link was opened in one browser.</string>
     <string name="trip_share_opened_by">The link was opened in %1$d browsers. A phone and a laptop count as two. More than you expected? Tap Stop.</string> <!-- format: 2 or more -->

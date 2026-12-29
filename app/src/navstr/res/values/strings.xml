@@ -142,9 +142,9 @@
     <string name="drive_extras_media_body">Play, pause and skip from the drive screen, 30 seconds back and forward in a podcast, and its speed when the app allows it. It works with any app that has controls in the phone\'s notifications, such as Fountain or NewPipe.</string>
     <string name="trip_share_opened">Someone opened your trip</string> <!-- a short message during the drive -->
     <string name="trip_share_opened_more">Your trip was opened in %1$d browsers so far</string> <!-- a short message during the drive; format: 2 or more -->
-    <string name="zap_receive_q">Receive your zaps in this wallet too?</string>
-    <string name="zap_receive_q_body">Now they go to %1$s. In the zap wallet, the zaps you receive pay for the zaps you send. You can change it later on this page.</string> <!-- format: a Lightning address -->
-    <string name="zap_receive_yes">Yes, in this wallet</string>
+    <string name="zap_receive_q">Receive your zaps in your zap wallet?</string>
+    <string name="zap_receive_q_body">The zaps for your reports now go to %1$s. In your zap wallet, they would pay for the zaps you send. You can change it later on this page.</string> <!-- format: a Lightning address -->
+    <string name="zap_receive_yes">Yes, in my zap wallet</string>
     <string name="zap_receive_keep">Keep my address</string>
     <string name="zap_receive_here">Zaps for your reports arrive in your zap wallet.</string>
     <string name="zap_receive_here_hint">Other drivers zap your reports at the wallet\'s Lightning address. It is public: anyone can link it to every report and vote this phone sends, with their positions.</string>

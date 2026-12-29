@@ -11800,7 +11800,7 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   the page. While `MapUiState.updateInfo` holds an update, a row above them names it and opens
   About.
 - Where zaps arrive (NavSTR): a zap wallet publishes its own Lightning address when the driver has
-  none. When they published one before, the page asks once, "Receive your zaps in this wallet too?"
+  none. When they published one before, the page asks once, "Receive your zaps in your zap wallet?"
   (`ZapWalletRules.askToReceive`). "Yes" publishes the wallet's address and "Keep my address" ends
   the question. So does any address set or taken off while there is a wallet. With a wallet, the
   page puts the field for another address behind "Use another address".

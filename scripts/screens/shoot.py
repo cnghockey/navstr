@@ -57,8 +57,15 @@ def start(wait=12):
 def stop(): sh(f"am force-stop {PKG}"); time.sleep(1)
 def setup(**kv):
     """The first-start answers and the settings, written while no process of the app can hold the old ones."""
-    stop(); prefs("vela_onboarding", **STEPS); prefs("vela_settings", **kv)
+    came_back = 0
+    for _ in range(6):
+        stop(); prefs("vela_onboarding", **STEPS); prefs("vela_settings", **kv)
+        # Android can start the media listener again after a stop. That process would keep the old settings.
+        pid = sh(f"pidof {PKG}; true")
+        if not pid: break
+        came_back += 1; print("  the app came back while its settings were written, process", pid, flush=True)
     sh(f"cmd notification allow_listener {PKG}/app.vela.media.MediaListener")
+    return came_back
 
 adb("root"); adb("wait-for-device"); time.sleep(3)
 adb("reverse", "tcp:7777", "tcp:7777")
@@ -220,6 +227,7 @@ if part in ("all", "receive"):
     W = dict(SET, kit_wallet=True, road_zap_payer=False)
     def zap_page(loc, **kv):
         setup(**W, **kv); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
+        print("  address in the settings:", sh(f"grep -o 'road_zap_receive_address.>[^<]*' /data/data/{PKG}/shared_prefs/vela_settings.xml"), flush=True)
         if tap("Settings|Param.tres"): time.sleep(3); tap("Road reports and zaps|Signalements et zaps"); time.sleep(5)
     def down(label):
         for _ in range(14):
@@ -235,6 +243,9 @@ if part in ("all", "receive"):
         zap_page(loc, road_zap_receive_address=mine); print("  asked when it is there already:", bool(find(keep))); down(last); shot("here" + tag)
         stop()
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+    n = 0
+    for i in range(10): start(4); n += setup(**W, road_zap_receive_address=mine) > 0
+    print(f"  the app came back during the write: {n} of 10 times"); stop()
 
 if part in ("all", "helped"):
     setup(**SET); drive()
@@ -263,3 +274,4 @@ if part in ("all", "drive", "night", "amount"):
             print("  overview: back", tap("Re-center", tries=2)); time.sleep(3)
     dev("state"); dev("end")
 open(f"{OUT}/logcat.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"Vela|AndroidRuntime|FATAL", l))[-400000:])
+open(f"{OUT}/starts.txt", "w").write("\n".join(l for l in sh("logcat -b events -d").splitlines() if re.search(r"am_(proc_start|proc_died|kill).*app\.vela", l)))

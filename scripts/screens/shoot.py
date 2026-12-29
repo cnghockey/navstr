@@ -147,11 +147,12 @@ def drive(wait=8):
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
     dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); dev("start"); time.sleep(wait); clear()
 def pull_up(): sh("input swipe 540 2230 540 900 350"); time.sleep(3)
-def friend(link, who, picture=None):
-    """Opens the link in Chrome on this machine: the real page (web/trip, told to ask this machine's relay). Each [who] is another browser."""
+def friend(link, who):
+    """Opens the link in Chrome on this machine, until it is ended: the real page (web/trip, told to ask this machine's relay). Each [who] is another
+    browser. With --screenshot Chrome ends as soon as the page is drawn, which is before the page has told the phone."""
     url = "http://127.0.0.1:8099/trip/#" + link.split("#")[1]
     cmd = ["google-chrome", "--headless=new", f"--user-data-dir=/tmp/friend-{who}", "--no-first-run", "--window-size=412,892", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-           "--timeout=9000", f"--screenshot={os.path.abspath(OUT)}/{picture or 'friend-' + who}.png", url]
+           url]
     return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 if part in ("all", "trip"):
@@ -171,7 +172,7 @@ if part in ("all", "trip"):
             for who in ("a", "a", "b"):
                 p = friend(link[0], who)
                 for i in range(6): time.sleep(1.5); shot(f"opened-{who}-{int(time.time() - T0)}")
-                p.wait(timeout=60)
+                p.terminate(); p.wait(timeout=60)
             # A tap on the figures, where the eye is, opens the list.
             print("  the eye:", tap(".*opened in 2 browsers.*")); time.sleep(3); shot("opened-list"); sh("input keyevent 4"); time.sleep(2)
         if tap("Route overview", tries=2): time.sleep(12); shot("trip-overview"); tap("Re-center", tries=2); time.sleep(15); shot("trip-recentered")
@@ -187,8 +188,8 @@ if part in ("all", "trip"):
         sh("input keyevent 4"); time.sleep(15); sh("input keyevent 4"); time.sleep(2); shot("trip-fr")
         for who in ("c", "d") if link else ():
             p = friend(link[0], who)
-            for i in range(5): time.sleep(1.5); shot(f"opened-fr-{who}-{i}")
-            p.wait(timeout=60)
+            for i in range(6): time.sleep(1.5); shot(f"opened-fr-{who}-{i}")
+            p.terminate(); p.wait(timeout=60)
         pull_up(); shot("trip-list-fr"); sh("input keyevent 4"); time.sleep(2)
     dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 

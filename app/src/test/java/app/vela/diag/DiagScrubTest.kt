@@ -24,6 +24,14 @@ class DiagScrubTest {
     @Test fun navStartLosesItsDestinationLabel() {
         assertEquals("start → [redacted]", DiagScrub.summary("start → Mikuni Davis", redact = true))
         assertEquals("start → Mikuni Davis", DiagScrub.summary("start → Mikuni Davis", redact = false))
+        assertEquals("arrived → [redacted]", DiagScrub.summary("arrived → 100 F St", redact = true))
+        assertEquals("arrived (trip 812s)", DiagScrub.summary("arrived (trip 812s)", redact = true))
+    }
+
+    @Test fun aResultsHoursLoseItsName() {
+        val s = "100 F St: openNow=null status=\"null\" permClosed=false | hours(0): "
+        assertEquals("[redacted]: openNow=null status=\"[redacted]\" permClosed=false | hours(0): ", DiagScrub.summary(s, redact = true))
+        assertEquals(s, DiagScrub.summary(s, redact = false))
     }
 
     @Test fun urlsKeepOnlyTheirHostAndCidsGo() {

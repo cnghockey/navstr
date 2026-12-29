@@ -92,6 +92,16 @@ class ZapTest {
     ).jsonObject["examples"]!!.jsonArray.associate { it.jsonObject["title"]!!.jsonPrimitive.content.take(20) to it.jsonObject["invoice"]!!.jsonPrimitive.content }
 
     @Test
+    fun whatAWalletSaidIsShownWithoutItsSecrets() {
+        assertEquals("Cannot send to self", Zap.words(" Cannot send\nto  self "))
+        assertEquals("PAYMENT_FAILED", Zap.words("PAYMENT_FAILED"))
+        assertEquals("no route for … to …", Zap.words("no route for lnbc210n1${"q".repeat(200)} to me@example.com"))
+        assertEquals(120, Zap.words("no ".repeat(200))!!.length)
+        assertNull(Zap.words(" \n"))
+        assertNull(Zap.words(null))
+    }
+
+    @Test
     fun onlyTheAmountAskedForIsPaid() {
         val hashed = bolt11.getValue("Now send \$24 for an ")
         assertNotNull(Zap.checkInvoice(hashed, 2_000_000_000))

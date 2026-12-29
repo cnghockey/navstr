@@ -347,9 +347,9 @@ object RoadZap {
      * The test in the settings: zap this driver's own key, along the way another driver's zap
      * takes. The address is looked up on the relays and the driver's wallet pays, so it shows that
      * they can send and that others can reach them. It names no report: no badge and no weekly
-     * total counts it. What happened, or what is missing.
+     * total counts it. What happened, or what is missing; [note] gets the result for the log.
      */
-    suspend fun zapMyself(context: Context, http: okhttp3.OkHttpClient): Line = withContext(Dispatchers.IO) {
+    suspend fun zapMyself(context: Context, http: okhttp3.OkHttpClient, note: (String) -> Unit): Line = withContext(Dispatchers.IO) {
         val n = sats.value
         val me = RoadReportKey.existingPublic(context)
         val address = receive.value
@@ -366,11 +366,12 @@ object RoadZap {
             is app.vela.core.nostr.Zap.Prepared.Stopped -> prepared.result
             is app.vela.core.nostr.Zap.Prepared.Ready -> if (wallet != null) app.vela.core.nostr.Zap.pay(http, wallet, prepared) else ZapWallet.payZap(prepared, n.toLong())
         }
-        android.util.Log.i("VelaRoadReports", "zap to myself, $n sats: $result")
+        note("to myself, $n sats, ${if (wallet == null) "zap wallet" else "own wallet"}: $result")
         when (result) {
             is app.vela.core.nostr.Zap.Result.Paid -> Unit
             app.vela.core.nostr.Zap.Result.NoAddress -> return@withContext Line(R.string.zap_self_not_found)
-            is app.vela.core.nostr.Zap.Result.Failed -> return@withContext Line(R.string.road_zap_failed)
+            is app.vela.core.nostr.Zap.Result.Failed ->
+                return@withContext result.said?.let { Line(R.string.zap_self_refused, it) } ?: Line(R.string.road_zap_failed)
             app.vela.core.nostr.Zap.Result.NoAnswer -> return@withContext Line(R.string.road_zap_no_answer)
         }
         if (!ZapWallet.on.value || address != ZapWallet.address.value) return@withContext Line(R.string.zap_self_elsewhere, n, address)
@@ -380,7 +381,7 @@ object RoadZap {
             if (back >= n) break
             kotlinx.coroutines.delay(BACK_WAIT_MS)
         }
-        android.util.Log.i("VelaRoadReports", "zap to myself, $back sats came back")
+        note("to myself: $back sats came back")
         when {
             back < n -> Line(R.string.zap_self_wait)
             wallet != null -> Line(R.string.zap_self_received, back)

@@ -9392,7 +9392,7 @@ class MapViewModel @Inject constructor(
     /** The settings' test: the driver zaps their own address ([app.vela.ui.RoadZap.zapMyself]). It
      *  runs to its end when the page is left. */
     fun zapMyself(done: (app.vela.wallet.ZapWallet.Line) -> Unit) {
-        viewModelScope.launch { done(app.vela.ui.RoadZap.zapMyself(appContext, http)) }
+        viewModelScope.launch { done(app.vela.ui.RoadZap.zapMyself(appContext, http) { diag.record("zap", it) }) }
     }
 
     /** Try the driver's login with New York State, and keep it unless it is refused. [done] gets

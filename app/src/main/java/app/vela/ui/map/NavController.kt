@@ -2371,7 +2371,7 @@ internal class NavController(
                             if (wallet != null) app.vela.core.nostr.Zap.pay(http, wallet, prepared) else app.vela.wallet.ZapWallet.payZap(prepared, sats.toLong())
                     }
                 }
-                android.util.Log.i("VelaRoadReports", "zap $sats sats: $result")
+                diag.record("zap", "a report, $sats sats, ${if (wallet == null) "zap wallet" else "own wallet"}: $result")
                 when (result) {
                     is app.vela.core.nostr.Zap.Result.Paid ->
                         listOfNotNull(appContext.getString(R.string.road_zap_sent, sats), countForBadges { it.copy(zaps = it.zaps + 1) }).joinToString("\n")

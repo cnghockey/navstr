@@ -11804,7 +11804,9 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   is seldom a report to zap, so this is how one sees that both sides work. It takes the way of another
   driver's zap: the address is looked up on the relays, its service gives the invoice, the wallet
   pays. When the address is the zap wallet's, the wallet collects for half a minute and the line says
-  what came back and what the fee was; for another address it names where the sats went. It names no
+  what came back and what the fee was; for another address it names where the sats went. When a
+  connected wallet refuses, the line gives its own words (`Zap.words`: no invoice, key or address).
+  This test and a zap of a report each leave a `zap` line in the diagnostics. The test names no
   report, so no badge, weekly total or "Your report helped" counts it, nor the limit of zaps a day.
 - Badges (NavSTR, `RoadBadges`, `RoadBadge`) reward road reports with no public ranking: every
   report already carries its driver's key and an exact place, so a name on a list would lead to
@@ -13685,7 +13687,8 @@ from GitHub (5.8). With "Use Vela without Google" on, only the open services are
   `DiagExporter` shares it as a JSON file when the user asks. Nothing is uploaded.
 - `DiagScrub`: a plain export rounds coordinate-shaped decimals to 2 places (about 1 km).
   "Redact places in exports" rounds to 1 place (about 10 km), replaces quoted text, drops a
-  navigation start's destination label, keeps only the host of a URL, blanks `cid` values and
+  drive's destination label at its start and its end and a result's name before its opening hours
+  (these two since 0.5.50036), keeps only the host of a URL, blanks `cid` values and
   drops page-text detail. Counts, zoom levels and error text stay. A breadcrumb that can carry a
   name or an address needs a case in `DiagScrubTest`.
 - A page probe logs the path only up to `/@`, where Google puts a coordinate derived from the

@@ -151,6 +151,7 @@
     <string name="zap_self_no_address">Choisissez d\'abord une adresse Lightning ci-dessus : le zap doit aller quelque part.</string>
     <string name="zap_self_no_sats">Ajoutez d\'abord des sats au portefeuille de zaps ci-dessus. Ce test en demande %1$d.</string>
     <string name="zap_self_no_wallet">Connectez d\'abord votre propre portefeuille ci-dessus, ou laissez payer le portefeuille de zaps.</string>
+    <string name="zap_self_refused">Rien n\'a été payé. Votre portefeuille a répondu : %1$s</string>
     <string name="zap_self_not_found">Rien n\'a été payé. Votre adresse est introuvable ou ne répond pas : les autres conducteurs ne peuvent pas vous envoyer de zap. Choisissez-la de nouveau ci-dessus, puis réessayez.</string>
     <string name="road_report_simulated">Trajet simulé : rien n\'a été envoyé</string>
     <string name="trip_share_opened_none">Personne n\'a encore ouvert le lien.</string>

@@ -66,7 +66,8 @@ for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
 sh(f"settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night {"yes" if NIGHT else "no"}")
 for c in ("enter", f"clock -e hhmm {'2121' if NIGHT else '0921'}", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
     sh(f"am broadcast -a com.android.systemui.demo -e command {c}")
-sh(f"setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoClock {1281 if NIGHT else 561}")
+# demoSends: a simulated drive sends no road report without it (the relay here is this machine's own).
+sh(f"setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoSends 1; setprop debug.vela.tune.demoClock {1281 if NIGHT else 561}")
 
 STEPS = dict(welcome_done=True, location_prompt_done=True, notif_prompt_done=True, voice_prompt_done=True, donate_prompt_done=True, car_prompt_done=True, drive_extras_2_done=True)
 SET = dict(road_reports_on=True, media_controls=True, demo_drive=True, self_update_check=False)

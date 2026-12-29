@@ -226,7 +226,7 @@ if part in ("all", "receive"):
             if find(label): break
             sh("input swipe 540 1800 540 900 400"); time.sleep(1.5)
         sh("input swipe 540 1700 540 1300 400"); time.sleep(1.5)
-    for loc, tag, yes, keep, last in (("en-US", "", "Yes, in this wallet", "Keep my address", "Zap yourself.*"), ("fr-CA", "-fr", "Oui, dans ce portefeuille", "Garder mon adresse", "Vous envoyer.*")):
+    for loc, tag, yes, keep, last in (("en-US", "", "Yes, in my zap wallet", "Keep my address", "Zap yourself.*"), ("fr-CA", "-fr", "Oui, dans mon portefeuille", "Garder mon adresse", "Vous envoyer.*")):
         zap_page(loc, road_zap_receive_address="me@example.com"); shot("ask" + tag)
         print("  yes:", tap(yes)); time.sleep(4); shot("ask-yes" + tag)   # there is no wallet to publish it: the question says so and stays
         print("  keep:", tap(keep)); time.sleep(2); down(last); shot("kept" + tag)

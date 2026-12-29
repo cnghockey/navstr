@@ -117,6 +117,20 @@ class CashuWalletTest {
         assertEquals(0, w.balance())
     }
 
+    /** "Zap yourself": the wallet pays an invoice that its own mint made for its own address. An
+     *  empty wallet asks the price only, so no sat moves. */
+    @Test
+    fun theDefaultMintPaysItsOwnAddress() = runBlocking {
+        val w = wallet("self", ZapWalletRules.DEFAULT_MINT).apply { create() }
+        assertTrue(w.usable())
+        val invoice = Zap.plainInvoice(OkHttpClient(), w.address!!, 21)
+        assertNotNull("no invoice from the address", invoice)
+        val cost = w.cost(invoice!!)
+        assertNotNull("the mint gives no quote for it", cost)
+        assertTrue("fee ${cost!!.fee}", cost.fee in 0..ZapWalletRules.FEE_SATS)
+        assertEquals(21 + cost.fee, cost.missing)
+    }
+
     /** The test mint behind a line that goes dead: what [cut] names gets no answer. With
      *  [reaches] the mint got the request and its answer was lost, without it the mint saw nothing. */
     private inner class Line {

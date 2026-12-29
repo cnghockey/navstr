@@ -11799,6 +11799,13 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   driver's badges, what a zap sends, who pays it and the Lightning address). Settings > Navigation keeps the same switch and a row that opens
   the page. While `MapUiState.updateInfo` holds an update, a row above them names it and opens
   About.
+- "Test your zaps" (NavSTR, `RoadZap.zapMyself`), at the end of the same page while zaps are on,
+  sends the amount of a zap from the driver's wallet to the driver's own key. With few drivers there
+  is seldom a report to zap, so this is how one sees that both sides work. It takes the way of another
+  driver's zap: the address is looked up on the relays, its service gives the invoice, the wallet
+  pays. When the address is the zap wallet's, the wallet collects for half a minute and the line says
+  what came back and what the fee was; for another address it names where the sats went. It names no
+  report, so no badge, weekly total or "Your report helped" counts it, nor the limit of zaps a day.
 - Badges (NavSTR, `RoadBadges`, `RoadBadge`) reward road reports with no public ranking: every
   report already carries its driver's key and an exact place, so a name on a list would lead to
   everywhere that driver went. There are four: Genesis Block (the first report a relay took), Pizza

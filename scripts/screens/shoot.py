@@ -57,15 +57,13 @@ def start(wait=12):
 def stop(): sh(f"am force-stop {PKG}"); time.sleep(1)
 def setup(**kv):
     """The first-start answers and the settings, written while no process of the app can hold the old ones."""
-    came_back = 0
-    for _ in range(6):
-        stop(); prefs("vela_onboarding", **STEPS); prefs("vela_settings", **kv)
-        # Android can start the media listener again after a stop. That process would keep the old settings.
-        pid = sh(f"pidof {PKG}; true")
-        if not pid: break
-        came_back += 1; print("  the app came back while its settings were written, process", pid, flush=True)
+    # Android starts an allowed media listener again after every stop, and that process would keep the old settings.
+    sh(f"cmd notification disallow_listener {PKG}/app.vela.media.MediaListener")
+    stop(); prefs("vela_onboarding", **STEPS); prefs("vela_settings", **kv)
+    pid = sh(f"pidof {PKG}; true")
+    if pid: print("  the app came back while its settings were written, process", pid, flush=True)
     sh(f"cmd notification allow_listener {PKG}/app.vela.media.MediaListener")
-    return came_back
+    return bool(pid)
 
 adb("root"); adb("wait-for-device"); time.sleep(3)
 adb("reverse", "tcp:7777", "tcp:7777")
@@ -244,7 +242,7 @@ if part in ("all", "receive"):
         stop()
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
     n = 0
-    for i in range(10): start(4); n += setup(**W, road_zap_receive_address=mine) > 0
+    for i in range(10): start(4); n += setup(**W, road_zap_receive_address=mine)
     print(f"  the app came back during the write: {n} of 10 times"); stop()
 
 if part in ("all", "helped"):

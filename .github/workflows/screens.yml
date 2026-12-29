@@ -62,9 +62,17 @@ jobs:
           ! grep -n '"wss://' $f
           grep -n 'val DEFAULT\|val PROFILE' $f
 
+      - name: Show a zap wallet that isn't there
+        if: steps.old.outputs.run == ''
+        run: |
+          # Its library runs on arm64 phones only, and no sats belong in a picture kit. With kit_wallet set, the screens see one.
+          f=app/src/main/java/app/vela/wallet/ZapWallet.kt
+          sed -i 's#^    val supported: Boolean get() = .*#    val supported: Boolean get() = true#; s#^        backedUp.value = on.value .. p.getBoolean(KEY_BACKED_UP, false)$#&\n        if (p.getBoolean("kit_wallet", false)) { on.value = true; balance.value = 187; backedUp.value = true; address.value = "npub1" + "q".repeat(58) + "@npub.cash" }#' $f
+          [ $(grep -c 'kit_wallet\|supported: Boolean get() = true' $f) = 2 ]
+
       - name: Build the app
         if: steps.old.outputs.run == ''
-        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520350 -PappVersionName=0.5.50035 --no-daemon
+        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520370 -PappVersionName=0.5.50037 --no-daemon
 
       - if: steps.old.outputs.run == ''
         run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
@@ -83,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [zapself]
+        part: [receive]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

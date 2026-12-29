@@ -214,6 +214,28 @@ if part in ("all", "zapself"):
     if tap("Report", tries=3): time.sleep(2); print("  police:", tap("Police", tries=2)); time.sleep(2); shot("simulated-sends-nothing")
     dev("end"); stop(); sh("setprop debug.vela.tune.demoSends 1")
 
+if part in ("all", "receive"):
+    # Where zaps arrive, with a zap wallet that only the screens see (screens.yml): the question, both answers, and the page after it.
+    mine = "npub1" + "q" * 58 + "@npub.cash"
+    W = dict(SET, kit_wallet=True, road_zap_payer=False)
+    def zap_page(loc, **kv):
+        setup(**W, **kv); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
+        if tap("Settings|Param.tres"): time.sleep(3); tap("Road reports and zaps|Signalements et zaps"); time.sleep(5)
+    def down(label):
+        for _ in range(14):
+            if find(label): break
+            sh("input swipe 540 1800 540 900 400"); time.sleep(1.5)
+        sh("input swipe 540 1700 540 1300 400"); time.sleep(1.5)
+    for loc, tag, yes, keep, last in (("en-US", "", "Yes, in this wallet", "Keep my address", "Zap yourself.*"), ("fr-CA", "-fr", "Oui, dans ce portefeuille", "Garder mon adresse", "Vous envoyer.*")):
+        zap_page(loc, road_zap_receive_address="me@example.com"); shot("ask" + tag)
+        print("  yes:", tap(yes)); time.sleep(4); shot("ask-yes" + tag)   # there is no wallet to publish it: the question says so and stays
+        print("  keep:", tap(keep)); time.sleep(2); down(last); shot("kept" + tag)
+        stop(); start(15); clear(); tap("Settings|Param.tres"); time.sleep(3); tap("Road reports and zaps|Signalements et zaps"); time.sleep(5)
+        print("  asked again after a restart:", bool(find(keep)))
+        zap_page(loc, road_zap_receive_address=mine); print("  asked when it is there already:", bool(find(keep))); down(last); shot("here" + tag)
+        stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+
 if part in ("all", "helped"):
     setup(**SET); drive()
     for kind in ("Police", "Pothole") if tap("Report", tries=3) else ():

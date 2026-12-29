@@ -194,6 +194,26 @@ if part in ("all", "trip"):
         pull_up(); shot("trip-list-fr"); sh("input keyevent 4"); time.sleep(2)
     dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
+if part in ("all", "zapself"):
+    # The test at the end of the zap settings, with no address set yet, in both languages.
+    for loc, page, button, tag in (("en-US", "Road reports and zaps", "Zap yourself 21 sats", ""), ("fr-CA", "Signalements.*", "Vous envoyer 21 sats", "-fr")):
+        setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
+        if tap("Settings|Param.tres"):
+            time.sleep(3)
+            if tap(page):
+                time.sleep(4)
+                for _ in range(12):
+                    if find(button): break
+                    sh("input swipe 540 1800 540 900 400"); time.sleep(1.5)
+                sh("input swipe 540 1800 540 1200 400"); time.sleep(1.5); shot("zapself" + tag)
+                print("  zap yourself:", tap(button)); time.sleep(5); shot("zapself-asked" + tag)
+        stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+    # A simulated drive as a driver has it: a report stays on the phone, and the app says so.
+    sh("setprop debug.vela.tune.demoSends ''"); setup(**SET); drive()
+    if tap("Report", tries=3): time.sleep(2); print("  police:", tap("Police", tries=2)); time.sleep(2); shot("simulated-sends-nothing")
+    dev("end"); stop(); sh("setprop debug.vela.tune.demoSends 1")
+
 if part in ("all", "helped"):
     setup(**SET); drive()
     for kind in ("Police", "Pothole") if tap("Report", tries=3) else ():

@@ -25,6 +25,12 @@ object ZapWalletRules {
     /** Whether [balance] pays a zap of [sats] and its fee. */
     fun canZap(balance: Long, sats: Int): Boolean = sats > 0 && balance >= sats + FEE_SATS
 
+    /** Whether to ask the driver to receive their zaps in the wallet: they [published] an address that
+     *  is neither the wallet's own ([mine]) nor one of an [earlier] wallet of this phone, which moves
+     *  by itself, and they did not choose yet ([chose]). */
+    fun askToReceive(published: String?, mine: String?, earlier: String?, chose: Boolean): Boolean =
+        !chose && published != null && mine != null && published != mine && published != earlier
+
     private val LOADS = listOf(500L, 1_000L, 2_000L, 5_000L)
 
     /** The amounts Add sats offers with [balance] in the wallet. */

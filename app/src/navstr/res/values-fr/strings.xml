@@ -140,6 +140,13 @@
     <string name="drive_extras_media_body">Lecture, pause et piste suivante depuis l\'écran de conduite, 30 secondes en arrière et en avant dans un balado, et sa vitesse quand l\'app le permet. Fonctionne avec toute app qui a des commandes dans les notifications du téléphone, comme Fountain ou NewPipe.</string>
     <string name="trip_share_opened">Quelqu\'un a ouvert votre trajet</string>
     <string name="trip_share_opened_more">Votre trajet a été ouvert dans %1$d navigateurs jusqu\'ici</string>
+    <string name="zap_receive_q">Recevoir aussi vos zaps dans ce portefeuille ?</string>
+    <string name="zap_receive_q_body">Ils vont maintenant à %1$s. Dans le portefeuille de zaps, les zaps que vous recevez paient ceux que vous envoyez. Vous pourrez changer plus tard sur cette page.</string>
+    <string name="zap_receive_yes">Oui, dans ce portefeuille</string>
+    <string name="zap_receive_keep">Garder mon adresse</string>
+    <string name="zap_receive_here">Les zaps pour vos signalements arrivent dans votre portefeuille de zaps.</string>
+    <string name="zap_receive_here_hint">Les autres conducteurs envoient leurs zaps à l\'adresse Lightning du portefeuille. Elle est publique : n\'importe qui peut la relier à chaque signalement et vote de ce téléphone, avec leurs positions.</string>
+    <string name="zap_receive_other">Utiliser une autre adresse</string>
     <string name="zap_self">Tester vos zaps</string>
     <string name="zap_self_hint">Envoyez-vous un zap pour voir que les deux côtés fonctionnent. Les sats quittent le portefeuille qui paie vos zaps et vont à votre propre adresse, comme le zap d\'un autre conducteur. Seuls les frais sont perdus, quelques sats au plus. Comme tout zap, il peut être public.</string>
     <string name="zap_self_button">Vous envoyer %1$d sats</string>

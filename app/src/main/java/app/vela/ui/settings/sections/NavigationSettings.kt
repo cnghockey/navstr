@@ -1005,6 +1005,37 @@ private fun ConnectedWalletRows(vm: MapViewModel) {
     }
 }
 
+/**
+ * Asked once when there is a zap wallet and the zaps go to an address the driver published before:
+ * do they want them in the wallet? A tap outside the question leaves it for the next visit.
+ */
+@Composable
+private fun ReceiveHereQuestion() {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var later by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<Int?>(null) }
+    val other = app.vela.wallet.ZapWallet.receivesElsewhere() ?: return
+    if (later) return
+    app.vela.ui.VelaDialog(
+        onDismissRequest = { later = true },
+        title = stringResource(R.string.zap_receive_q),
+        confirmText = stringResource(R.string.zap_receive_yes),
+        onConfirm = {
+            if (status != R.string.settings_road_receive_publishing) {
+                status = R.string.settings_road_receive_publishing
+                // Published: the address is the wallet's from then on, and the question goes.
+                scope.launch { if (!app.vela.wallet.ZapWallet.publishAddress()) status = R.string.settings_road_receive_failed }
+            }
+        },
+        dismissText = stringResource(R.string.zap_receive_keep),
+        onDismiss = { app.vela.ui.RoadZap.chooseReceive(context) },
+    ) {
+        Text(stringResource(R.string.zap_receive_q_body, other))
+        status?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
+    }
+}
+
 /** Receiving zaps: the Lightning address published on the report key's profile. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -1013,19 +1044,27 @@ private fun RoadZapReceiveRows(vm: MapViewModel) {
     var status by remember { mutableStateOf<Int?>(null) }
     var editing by remember { mutableStateOf(false) }
     val address = app.vela.ui.RoadZap.receive.value
+    val zapWallet = app.vela.wallet.ZapWallet
+    val here = zapWallet.on.value && address != null && address == zapWallet.address.value
+    ReceiveHereQuestion()
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(stringResource(R.string.settings_road_receive), style = MaterialTheme.typography.bodyLarge)
         Text(
-            stringResource(R.string.settings_road_receive_hint),
+            stringResource(if (here) R.string.zap_receive_here_hint else R.string.settings_road_receive_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp),
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (address == null) stringResource(R.string.settings_road_receive_unset) else stringResource(R.string.settings_road_receive_current, address),
+            when {
+                address == null -> stringResource(R.string.settings_road_receive_unset)
+                here -> stringResource(R.string.zap_receive_here)
+                else -> stringResource(R.string.settings_road_receive_current, address)
+            },
             style = MaterialTheme.typography.bodyLarge,
         )
+        if (here) Text(address.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         status?.let {
             Text(
                 stringResource(it),
@@ -1036,8 +1075,7 @@ private fun RoadZapReceiveRows(vm: MapViewModel) {
         }
         Spacer(Modifier.height(8.dp))
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val zapWallet = app.vela.wallet.ZapWallet
-            if (zapWallet.on.value && zapWallet.address.value != null && zapWallet.address.value != address) {
+            if (zapWallet.on.value && zapWallet.address.value != null && !here) {
                 androidx.compose.material3.FilledTonalButton(
                     modifier = Modifier.dpadHighlight(CircleShape),
                     onClick = {
@@ -1046,12 +1084,18 @@ private fun RoadZapReceiveRows(vm: MapViewModel) {
                     },
                 ) { Text(stringResource(R.string.zap_wallet_use_address)) }
             }
-            androidx.compose.material3.FilledTonalButton(
-                modifier = Modifier.dpadHighlight(CircleShape),
-                onClick = { editing = true },
-            ) { Text(stringResource(R.string.settings_road_receive_set)) }
+            // With a zap wallet, an address typed by hand is the rare case: it stands back.
+            if (zapWallet.on.value) {
+                androidx.compose.material3.TextButton(modifier = Modifier.dpadHighlight(CircleShape), onClick = { editing = true }) {
+                    Text(stringResource(R.string.zap_receive_other))
+                }
+            } else {
+                androidx.compose.material3.FilledTonalButton(modifier = Modifier.dpadHighlight(CircleShape), onClick = { editing = true }) {
+                    Text(stringResource(R.string.settings_road_receive_set))
+                }
+            }
             if (address != null) {
-                androidx.compose.material3.FilledTonalButton(
+                androidx.compose.material3.TextButton(
                     modifier = Modifier.dpadHighlight(CircleShape),
                     onClick = {
                         status = R.string.settings_road_receive_publishing
@@ -1062,7 +1106,7 @@ private fun RoadZapReceiveRows(vm: MapViewModel) {
         }
     }
     if (editing) {
-        var draft by remember { mutableStateOf(address.orEmpty()) }
+        var draft by remember { mutableStateOf(address.takeIf { !here }.orEmpty()) }
         app.vela.ui.VelaDialog(
             onDismissRequest = { editing = false },
             title = stringResource(R.string.settings_road_receive_title),

@@ -271,11 +271,20 @@ object RoadZap {
      *  this driver's reports; null when none is published. */
     val receive = mutableStateOf<String?>(null)
 
+    /** True once the driver chose, with a zap wallet on the phone, where their zaps arrive. */
+    val receiveChosen = mutableStateOf(false)
+
+    fun chooseReceive(context: Context) {
+        receiveChosen.value = true
+        prefs(context).edit().putBoolean(KEY_CHOSEN, true).apply()
+    }
+
     fun init(context: Context) {
         val p = prefs(context)
         sats.value = p.getInt(KEY_SATS, app.vela.core.data.RoadZaps.DEFAULT_SATS)
         wallet.value = p.getString(KEY_WALLET_LABEL, null)
         receive.value = p.getString(KEY_RECEIVE, null)
+        receiveChosen.value = p.getBoolean(KEY_CHOSEN, false)
         ownWallet.value = !app.vela.wallet.ZapWallet.supported || p.getBoolean(KEY_PAYER, wallet.value != null)
     }
 
@@ -294,6 +303,7 @@ object RoadZap {
         android.util.Log.i("VelaRoadReports", "profile ${if (address == null) "cleared" else "published"}, accepted by $accepted relay(s)")
         if (accepted == 0) return false
         receive.value = address
+        if (ZapWallet.on.value) chooseReceive(context)
         prefs(context).edit().putString(KEY_RECEIVE, address).putBoolean(KEY_DECLINED, address == null).apply()
         return true
     }
@@ -398,6 +408,7 @@ object RoadZap {
     private const val KEY_WALLET_LABEL = "road_zap_wallet_label"
     private const val KEY_LEDGER = "road_zap_ledger"
     private const val KEY_RECEIVE = "road_zap_receive_address"
+    private const val KEY_CHOSEN = "road_zap_receive_chosen"
     private const val KEY_DECLINED = "road_zap_receive_declined"
     private const val KEY_PAYER = "road_zap_payer"
 }

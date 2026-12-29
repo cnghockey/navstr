@@ -11799,6 +11799,11 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   driver's badges, what a zap sends, who pays it and the Lightning address). Settings > Navigation keeps the same switch and a row that opens
   the page. While `MapUiState.updateInfo` holds an update, a row above them names it and opens
   About.
+- Where zaps arrive (NavSTR): a zap wallet publishes its own Lightning address when the driver has
+  none. When they published one before, the page asks once, "Receive your zaps in this wallet too?"
+  (`ZapWalletRules.askToReceive`). "Yes" publishes the wallet's address and "Keep my address" ends
+  the question. So does any address set or taken off while there is a wallet. With a wallet, the
+  page puts the field for another address behind "Use another address".
 - "Test your zaps" (NavSTR, `RoadZap.zapMyself`), at the end of the same page while zaps are on,
   sends the amount of a zap from the driver's wallet to the driver's own key. With few drivers there
   is seldom a report to zap, so this is how one sees that both sides work. It takes the way of another

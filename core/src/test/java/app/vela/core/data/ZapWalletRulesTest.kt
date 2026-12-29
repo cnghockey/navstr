@@ -2,6 +2,7 @@ package app.vela.core.data
 
 import app.vela.core.nostr.Npub
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,6 +22,16 @@ class ZapWalletRulesTest {
         assertEquals(5, ZapWalletRules.maxFee(10))
         assertEquals(5, ZapWalletRules.maxFee(100))
         assertEquals(250, ZapWalletRules.maxFee(5_000))
+    }
+
+    @Test
+    fun oneIsAskedOnceToReceiveInTheWallet() {
+        assertTrue(ZapWalletRules.askToReceive("me@example.com", "npub1a@npub.cash", null, chose = false))
+        assertFalse("answered", ZapWalletRules.askToReceive("me@example.com", "npub1a@npub.cash", null, chose = true))
+        assertFalse("there already", ZapWalletRules.askToReceive("npub1a@npub.cash", "npub1a@npub.cash", null, chose = false))
+        assertFalse("an earlier wallet's moves by itself", ZapWalletRules.askToReceive("npub1b@npub.cash", "npub1a@npub.cash", "npub1b@npub.cash", chose = false))
+        assertFalse("none, or taken off", ZapWalletRules.askToReceive(null, "npub1a@npub.cash", null, chose = false))
+        assertFalse("no wallet, or no address yet", ZapWalletRules.askToReceive("me@example.com", null, null, chose = false))
     }
 
     @Test

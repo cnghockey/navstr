@@ -29,6 +29,12 @@ object RoadNameShort {
 
     fun shorten(name: String): String = shortened(name, shown = true)
 
+    /** [text] with each route number held to its letters by a no-break space: "toward I 80" wrapped
+     *  between the "I" and the "80". For a line that is drawn; never compared or spoken. */
+    fun unbroken(text: String): String = ROUTE.replace(text, "$1\u00A0$2")
+
+    private val ROUTE = Regex("""\b([A-Z]{1,3}) (\d)""")
+
     /** [name] with every street word after the first shortened, in any case or language: a key
      *  that two spellings of one street share ("Covell Boulevard", "Covell Blvd",
      *  `RouteGeometry.streetCore`). Never shown. */

@@ -145,6 +145,18 @@ class TurnCardTextTest {
     }
 
     @Test
+    fun frenchCardNamesTheSignAndNotTheWholeSentence() {
+        val fr = app.vela.core.i18n.FrNavStrings
+        fun face(full: String, vararg shields: String) = TurnCardText.of(full, null, fr.cardDestination(full), shields.toList())
+        assertEquals(TurnCardText("", "", ""), face("Prenez la bretelle à gauche vers I 80", "I 80"))
+        assertEquals("Sacramento / South Lake Tahoe", face("Restez légèrement à gauche vers Sacramento, South Lake Tahoe", "US 50")?.main)
+        assertNull(face("Continuez tout droit"))
+        // The route's own steps are not joined by it.
+        assertNull(fr.signDestination("Prenez la bretelle à gauche vers I 80"))
+        assertEquals("OUEST", fr.shieldDirection("W"))
+    }
+
+    @Test
     fun englishSignDestination() {
         assertEquals("I 5 S: Los Angeles, Sacramento", en.signDestination("Take exit 4A toward I 5 S: Los Angeles, Sacramento"))
         assertNull(en.signDestination("Turn right onto Main St"))

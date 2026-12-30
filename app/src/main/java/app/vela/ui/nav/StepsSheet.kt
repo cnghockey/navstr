@@ -633,7 +633,7 @@ fun StepRow(
                         Column(Modifier.weight(1f)) {
                             val continueLabel = stringResource(R.string.steps_continue)
                             Text(
-                                m.instruction.ifEmpty { continueLabel }.let { romanize(it) },
+                                app.vela.core.util.RoadNameShort.unbroken(m.instruction.ifEmpty { continueLabel }.let { romanize(it) }),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                                 color = ink,

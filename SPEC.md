@@ -10637,7 +10637,8 @@ nearest 10, at least 10; under 800 feet to the nearest 50; then miles to a tenth
 the nearest 10 m, then kilometers to a tenth. English has its own steps between 800 feet and a
 mile (4.6, Guidance). A distance on the phone's screen (`formatDistance`) goes in the car's steps
 (`ManeuverMapper.carDistance`): under 100 feet or meters to the nearest 10, at least 10; then to
-the nearest 50; miles from 1,000 feet and kilometers from 1,000 m, to a tenth. English's `inThen` lowers the instruction's first letter when its first word
+the nearest 50; miles from 1,000 feet and kilometers from 1,000 m, to a tenth, with a comma in a
+language that writes one (`tenths`, which ratings go through too: "24,9 km"). English's `inThen` lowers the instruction's first letter when its first word
 is one a line of Vela's own or a Google step opens with (`EN_LEAD_WORDS`: "Turn", "Take", "At",
 "Your" and the like), so the line is one sentence: "In 500 feet, at the roundabout, take the 2nd
 exit onto Elm Street", "In 500 feet, your destination will be on the left". A route number or a
@@ -11525,11 +11526,13 @@ driving mode it is hidden with it.
   `TurnCardText.towns`; `titleLarge` when compact; at most 2 lines) for where you are going. The
   distance leads since 1.0: it is what changes and what a glance is for. Each name's closing street word is drawn at 0.6 em
   (`RoadNameShort.trailingType`: "Russell Blvd"), tied to the name's last word by a no-break space
-  so a wrap never leaves it alone. For a turn whose text contains
+  so a wrap never leaves it alone. A route number is tied to its letters the same way in the
+  sentence, the "Then" foot and the step list (`RoadNameShort.unbroken`: "I 80"). For a turn whose text contains
   `Maneuver.road` whole-word, that line is the road, with the words after it small below (at
   most 1 line); the words before it are not shown, except at a roundabout, where they carry the
   exit number (at most 2 lines). Otherwise, when the language gives the sign destinations
-  (`NavStrings.signDestination`, the text after " toward "; English and Romanian), they are split
+  (`NavStrings.cardDestination`, the text after " toward "; English, Romanian and French, whose
+  " vers " is for the card alone: the route's steps are told apart by `signDestination`), they are split
   on ":" and ",", minus any that is a chip (a route number compared as letters and digits, a
   direction letter allowed), and joined with " / " as Google writes them. A street among them
   (`RoadNameShort.isStreet`: a street word, long or short, after its first word) is shortened and
@@ -11596,7 +11599,8 @@ driving mode it is hidden with it.
   digits cut "113" to "11" at 2.0.
 - Away from the car (panned, pinched, previewing a step), `NavRecenterPill` takes the speed box's
   place and the road name hides.
-- The road name (`RoadLabel`, pref `road_label`) defaults to `PUCK`: a pill under the arrow,
+- The road name (`RoadLabel`, pref `road_label`) defaults to `PUCK`: a pill under the arrow, hidden
+  while the drive is paused or off the route (the map then draws the car, and nothing reports where),
   clamped to the window, and kept right of the speed readout (`speedBoxRightPx` plus 8 dp)
   whenever its bottom is below the readout's top: with large text the readout is wide and the
   arrow low enough that a long name slid behind it. The other values are `BAR` (centered above

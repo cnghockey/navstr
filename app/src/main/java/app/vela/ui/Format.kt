@@ -49,14 +49,21 @@ fun formatDistance(meters: Double): String =
         // On a UK phone yards, in the same steps (`RegionRules.ukEnglish`).
         if (feet < 1000 && app.vela.core.nav.RegionRules.ukEnglish()) "${if (yards < 100) maxOf(10, (yards / 10).roundToInt() * 10) else (yards / 50).roundToInt() * 50} yd"
         else if (feet < 1000) "${if (feet < 100) maxOf(10, (feet / 10).roundToInt() * 10) else (feet / 50).roundToInt() * 50} ft"
-        else String.format(Locale.US, "%.1f mi", meters / 1609.344)
+        else tenths(meters / 1609.344) + " mi"
     } else {
         // Meters in the same steps as feet and the car's turn card (`ManeuverMapper.carDistance`):
         // 50 m at/above 100 m, 10 m below (min 10, never "0 m"). The phone's turn card counted
         // down 933, 897, 853 m.
         if (meters < 1000) "${if (meters < 100) maxOf(10, (meters / 10).roundToInt() * 10) else (meters / 50).roundToInt() * 50} m"
-        else String.format(Locale.US, "%.1f km", meters / 1000.0)
+        else tenths(meters / 1000.0) + " km"
     }
+
+/** [value] to one decimal, with the comma in a language that writes one ("24,9 km"). The digits stay
+ *  Latin in every language. */
+fun tenths(value: Double, locale: Locale = AppLocale.effective()): String {
+    val s = String.format(Locale.US, "%.1f", value)
+    return if (java.text.DecimalFormatSymbols.getInstance(locale).decimalSeparator == ',') s.replace('.', ',') else s
+}
 
 /** An area in the user's units: sq ft, acres, sq mi, or m², hectares, km². */
 fun formatArea(m2: Double): String =

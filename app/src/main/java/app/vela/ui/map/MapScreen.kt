@@ -675,7 +675,9 @@ fun MapScreen(
         // A landscape phone has no 200 dp to give: there the floor let the list run up over the banner.
         val cfg = LocalConfiguration.current
         val over = if (cfg.screenHeightDp < 500) 0.dp else app.vela.ui.nav.DriveSheet.topPx.intValue.toDp()
-        (cfg.screenHeightDp.dp - bannerBottom - 150.dp - over).coerceAtLeast(if (cfg.screenWidthDp > cfg.screenHeightDp) 64.dp else if (over > 0.dp) 120.dp else 200.dp)
+        // On its side the bar is the figures alone, and the list has the whole room under the card.
+        val bar = if (cfg.screenHeightDp < 500) 92.dp * cfg.fontScale.coerceAtLeast(1f) else 150.dp
+        (cfg.screenHeightDp.dp - bannerBottom - bar - over).coerceAtLeast(if (cfg.screenWidthDp > cfg.screenHeightDp) 64.dp else if (over > 0.dp) 120.dp else 200.dp)
     }
     val navBarClearance = with(LocalDensity.current) {
         // bar height + its 16dp bottom padding + a 16dp gap — reproduces the old 132dp at default font scale
@@ -1277,7 +1279,10 @@ fun MapScreen(
             // It gives way while the camera is away from the car: above the bar the Re-center
             // pill takes that strip, and under the arrow the reported car position stops moving
             // with the map, so the label sat where the car had been.
-            val yields = state.navCameraDetached || navZoomOverride
+            // Paused or off the route the map draws the car itself and nothing reports where, so
+            // the label stood on the last place it heard of, over the car.
+            val yields = state.navCameraDetached || navZoomOverride ||
+                (roadLabelMode != app.vela.ui.RoadLabel.BAR && (state.navPaused || state.nav.offRoute))
             if (onRoad != null && !yields && (havePuck || roadLabelMode == app.vela.ui.RoadLabel.BAR)) {
                 val uiLang = app.vela.ui.AppLocale.effective().language
                 val shownRoad =
@@ -3209,7 +3214,7 @@ private fun SearchResults(
                         ElevatedFilterChip(
                             selected = minRating > 0.0,
                             onClick = { ratingMenu = true },
-                            label = { Text(if (minRating > 0.0) String.format(Locale.US, "%.1f+ ★", minRating) else stringResource(R.string.mapscreen_filter_rating)) },
+                            label = { Text(if (minRating > 0.0) app.vela.ui.tenths(minRating) + "+ ★" else stringResource(R.string.mapscreen_filter_rating)) },
                             shape = androidx.compose.foundation.shape.CircleShape,
                             colors = chipColors,
                             border = null,
@@ -3217,9 +3222,9 @@ private fun SearchResults(
                         )
                         VelaMenu(expanded = ratingMenu, onDismissRequest = { ratingMenu = false }) {
                             item(stringResource(R.string.mapscreen_filter_any_rating)) { minRating = 0.0; ratingMenu = false }
-                            item("3.5+ ★") { minRating = 3.5; ratingMenu = false }
-                            item("4.0+ ★") { minRating = 4.0; ratingMenu = false }
-                            item("4.5+ ★") { minRating = 4.5; ratingMenu = false }
+                            item(app.vela.ui.tenths(3.5) + "+ ★") { minRating = 3.5; ratingMenu = false }
+                            item(app.vela.ui.tenths(4.0) + "+ ★") { minRating = 4.0; ratingMenu = false }
+                            item(app.vela.ui.tenths(4.5) + "+ ★") { minRating = 4.5; ratingMenu = false }
                         }
                     }
                     // Price ceiling: a menu of the four levels instead of blind cycling.
@@ -3377,7 +3382,7 @@ private fun ResultPlaceCard(
                 modifier = Modifier.padding(top = 3.dp),
             ) {
                 Text(
-                    String.format(Locale.US, "%.1f", r),
+                    app.vela.ui.tenths(r),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = SheetPalette.ink(dark),

@@ -349,7 +349,7 @@ object TurnCard {
      *  rerouting, at the start and the arrival, and for a step the language cannot take apart. */
     fun textParts(full: String, road: String?, type: ManeuverType, rerouting: Boolean, signs: List<CardSign>, strings: NavStrings = NavStringsRegistry.current()): TurnCardText? =
         if (rerouting || type == ManeuverType.ARRIVE || type == ManeuverType.DEPART) null
-        else TurnCardText.of(full, road, strings.signDestination(full), signs.map { it.label })
+        else TurnCardText.of(full, road, strings.cardDestination(full), signs.map { it.label })
 
     private fun isRoundabout(type: ManeuverType) = type == ManeuverType.ROUNDABOUT || type == ManeuverType.EXIT_ROUNDABOUT
 

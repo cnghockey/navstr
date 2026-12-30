@@ -11043,15 +11043,14 @@ class MapViewModel @Inject constructor(
         }
         // "Show places on the map" master switch (user 2026-07-15): off = clean basemap, only
         // searched results draw. Clear whatever is up so flipping the toggle acts immediately.
-        // The open places layer owns the dots where it covers the view (2026-09-14): no Google
-        // fan-out at all, the map draws the baked tiles, Google is asked only when a place is tapped.
+        // "Open data" asks Google for no place on the map, ever: Google is asked only when a place is
+        // tapped. It used to ask until the archive of the view was found, which is a second after
+        // each start: 15 searches around the spot where the map opens. Where there is no archive the
+        // basemap's own icons draw, as they do without Google.
         // In the "both" setting the layer still draws the map, and the fan-out below runs once the
         // view has properly settled to fill in what the open data lacks (the map drops the overlap).
-        // Without Google no Google dot draws, not even from the cache: Vela's data where an archive
-        // covers the view, the basemap's own icons elsewhere (issue #1108).
-        if (!app.vela.ui.MapPoiPrefs.showPois.value || app.vela.ui.GoogleFree.on.value ||
-            (app.vela.ui.MapPoiPrefs.openPlacesOnly && s.placesOverlays.isNotEmpty())
-        ) {
+        // Without Google no Google dot draws, not even from the cache (issue #1108).
+        if (!app.vela.ui.MapPoiPrefs.asksGoogleForMap) {
             ambientJob?.cancel()
             lastAmbientCenter = null
             app.vela.ui.map.AmbientStability.reset()

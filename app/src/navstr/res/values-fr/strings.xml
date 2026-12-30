@@ -275,6 +275,9 @@
     <string name="set_parking_button">Bouton sur la carte</string>
     <string name="set_parking_none">Pas enregistré</string>
     <string name="set_buttons">Boutons sur la carte</string>
+    <string name="set_buttons_row">Raccourcis de recherche en rangée</string>
+    <string name="set_buttons_one">Raccourcis de recherche en un bouton</string>
+    <string name="set_buttons_none">Sans raccourcis de recherche</string>
     <string name="set_place_pages">Avis et photos</string>
     <string name="set_results">Résultats de recherche</string>
     <string name="set_results_contacts">Vos contacts aussi</string>

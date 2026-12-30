@@ -6473,8 +6473,10 @@ Settings > Search and places > "Place icons on the map" (`MapPoiPrefs.placesSour
   on. In that mode the picker (here and in the layers panel) shows Vela data chosen, grays Google
   and Both so they take no tap and no focus, and says why under them. No Google dot draws, the
   ambient cache included. Flipping either setting reaches `onPoiPrefsChanged` at once.
-- Where no archive covers the view, every value behaves as `google`. Without Google the
-  basemap's POI tiers draw there.
+- `open` never asks Google which places are in the view (`MapPoiPrefs.asksGoogleForMap`), also while
+  the archive of the view is still being looked up, about a second after a start. Where no archive
+  covers the view it draws the basemap's POI tiers, as without Google. `both` behaves as `google`
+  there.
 - "Show places" is the master switch for the ambient layer, the open layer and the basemap POI
   tiers (`refreshPlacesOverlays`; `onPoiPrefsChanged` applies it at once).
 - "Parks, schools and civic places" off drops the `park`, `edu` and `civic` groups from the
@@ -11831,7 +11833,7 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
   notice was tapped. When a line opens it is brought into
   view, since the one that closed above it took its height away. The motion follows `PageTransitions`.
 - `ToggleRow` shows the first sentence of its hint (`firstSentence`, by the app's language), three lines
-  at most, with "More" after it, and the rest on a tap. With keys (`rememberDpadMode`)
+  at most, with "More" after it ("…" where the word has no room), and the rest on a tap. With keys (`rememberDpadMode`)
   the hint is whole, for a keypad cannot tap on text.
 - What Google gets (`PRIVACY`): three ways to use Google, through Tor, directly or not at all
   (`HideAddress` and `GoogleFree`), then "It gets" and "It doesn't get" for the way that is picked. Your

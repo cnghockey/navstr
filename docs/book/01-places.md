@@ -9,8 +9,8 @@ reviews, photos and phone.
 The pins are open data baked in this repository. The sheet is Google, asked when you tap.
 Settings > Search and places > "Place icons on the map" picks what draws the pins:
 
-- Vela data (the default): the baked places archive. Browsing does not reach Google where an
-  archive covers the view, and a downloaded region works offline.
+- Vela data (the default): the baked places archive. Browsing never reaches Google, and a
+  downloaded region works offline.
 - Both: the archive, plus one Google fan-out per settled view.
 - Google: Google's answer for the view, refetched on every pan. Nothing draws offline.
 
@@ -18,8 +18,8 @@ With "Use Vela without Google" on, the map draws Vela data whatever the pick, an
 shows Google and Both grayed with a line saying why. The pick is kept and applies again when
 Google is turned back on (`MapPoiPrefs.effectiveSource`, [SPEC 5.1](../../SPEC.md#51-sources)).
 
-Where no archive covers the view, every mode draws Google's places, or, without Google, the
-basemap's own named points. A Google place's icon comes from its type, which Google sends the
+Where no archive covers the view, Google and Both draw Google's places. Vela data draws the
+basemap's own named points, and so does every mode without Google. A Google place's icon comes from its type, which Google sends the
 same in every language, before its category, which comes in the phone's language
 ([SPEC 5.1, Icon groups](../../SPEC.md#icon-groups)). The default is
 `Calibration.defaultPlacesSource = "open"`, and a remote change to it reaches only people who
@@ -373,7 +373,7 @@ tiles.
 
 ### Google's own ranking, when Google is drawing
 
-In Google or Both mode, and wherever no archive covers the view, the pins come from a fan-out
+In Google or Both mode, the pins come from a fan-out
 of 15 category searches (8 on a low-RAM or low-data device), fewer when the remote dial
 `ambientTerms` caps them, which keeps schools and parks. Each is ordered by its own
 relevance, so Vela computes one ranking:
@@ -630,7 +630,7 @@ describe an ordinary week. Syntax it does not understand is shown as its own tex
   are gone until OSM maps them.
 - A non-Latin place without `name_en` cannot match Google's English name in Both mode, so both
   copies can draw.
-- Where no archive covers the view, offline or without Google, only areas browsed in the last 14
+- In Google or Both mode, where no archive covers the view and offline, only areas browsed in the last 14
   days keep Google's dots, and only the last 32 of them.
 - Legal forms written with dots survive. Each word is checked against the legal-form list
   before single letters are joined, so "S.r.l." becomes "srl" too late.

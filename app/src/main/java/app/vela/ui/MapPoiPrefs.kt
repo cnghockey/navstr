@@ -33,8 +33,8 @@ object MapPoiPrefs {
     /** Where the businesses on the browse map come from, one of [SOURCE_OPEN] (the Overture places
      *  layer where a region file covers the view, Google only on tap, works offline), [SOURCE_GOOGLE]
      *  (the ambient fan-out on every pan, nothing offline) or [SOURCE_BOTH] (the open layer draws the
-     *  map and one Google fetch per settled view fills in what it lacks). Outside any region file all
-     *  three behave like Google. The user picks; each option's costs are stated in Settings. The
+     *  map and one Google fetch per settled view fills in what it lacks, or all of it outside any region
+     *  file). The user picks; each option's costs are stated in Settings. The
      *  map reads [effectiveSource], not this. */
     val placesSource = mutableStateOf(SOURCE_OPEN)
     /** The user's own pick, or null while they have never touched the picker (the fleet default,
@@ -48,6 +48,9 @@ object MapPoiPrefs {
     val openPlaces: Boolean get() = effectiveSource != SOURCE_GOOGLE
     /** The open places layer alone owns the map's businesses where it covers the view. */
     val openPlacesOnly: Boolean get() = effectiveSource == SOURCE_OPEN
+    /** Google may be asked which places are in the view. Never with [SOURCE_OPEN], also while the
+     *  region file is still being looked up and where there is none: Settings says so. */
+    val asksGoogleForMap: Boolean get() = showPois.value && !openPlacesOnly
     /** A region download also pulls the Vela places archive covering it (on by default), so the
      *  map's businesses draw offline. Off keeps places streaming-only, which is free when online. */
     val placesWithDownloads = mutableStateOf(true)

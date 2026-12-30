@@ -202,6 +202,16 @@ PAGES = [  # each page of the settings, with the lines that open in it
     ("set_update", []),
     ("set_more", []),
 ]
+if part == "map":
+    # The shops on the map with "Open data": how long they take, on a new phone and after a restart, and that Google is not asked.
+    setup(**SET)
+    for turn, places in (("new", (("davis", "38.5449,-121.7405"), ("sacramento", "38.5785,-121.4900"))), ("again", (("davis", "38.5449,-121.7405"), ("lyon", "45.7600,4.8400")))):
+        start(12); clear()
+        for name, spot in places:
+            dev("sim", spot); t = time.time()
+            for wait in (4, 8, 15, 30):
+                time.sleep(max(0, wait - (time.time() - t))); shot(f"map-{turn}-{name}-{wait:02d}")
+        stop()
 if part in ("all", "look", "look-fr", "look-night"):
     # Every page of the settings, and every line of it opened. At night the pages only.
     loc = "fr-CA" if part == "look-fr" else "en-US"; w = words(loc); tag = part[4:]

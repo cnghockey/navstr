@@ -66,7 +66,6 @@
     <string name="nav_distance">مسافت</string>
     <string name="nav_done">انجام شد</string>
     <string name="nav_edit_route">ویرایش مسیر</string>
-    <string name="nav_edit_route_hint">افزودن توقف در مسیر</string>
     <string name="nav_end">پایان</string>
     <string name="nav_end_confirm_body">مسیر و توقف‌های آن پاک می‌شوند.</string>
     <string name="nav_end_confirm_end">پایان</string>

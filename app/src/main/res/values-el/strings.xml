@@ -345,7 +345,6 @@
     <string name="settings_live_rechecks">Επανέλεγχος ζωντανής κίνησης κατά την πλοήγηση</string>
     <string name="settings_live_rechecks_hint">Κάθε λίγα λεπτά κατά την οδήγηση, το Vela ζητά από την Google ενημερωμένα δεδομένα κίνησης από την τρέχουσα θέση σας. Έτσι μπορεί να προτείνει ταχύτερες διαδρομές και να υπολογίζει ζωντανά την ώρα άφιξης, αλλά η Google μαθαίνει επίσης πού βρίσκεστε στη διαδρομή. Αν είναι απενεργοποιημένο, η διαδρομή εξακολουθεί να επανυπολογίζεται όταν βγείτε από αυτή.</string>
     <string name="nav_edit_route">Επεξεργασία διαδρομής</string>
-    <string name="nav_edit_route_hint">Προσθέστε μια στάση κατά μήκος του δρόμου</string>
     <string name="nav_bar_to_stop">To %1$s</string>
     <string name="nav_bar_trip">Διαδρομή %1$s · %2$s</string>
     <string name="nav_bar_your_stop">η στάση σας</string>

@@ -115,14 +115,23 @@ internal fun DriveDisc(icon: ImageVector, size: androidx.compose.ui.unit.Dp = 48
 }
 
 /** What the drive's sheet holds over the trip's figures: a question about a report, then the
- *  player. The open list draws it too, so nothing jumps when the list opens. */
+ *  player. The open list draws it too, so nothing jumps when the list opens. On a short screen (a
+ *  phone on its side) the two do not fit under the turn card, so the question stands alone. */
 @Composable
 internal fun DriveSheetTop() {
     Column(Modifier.fillMaxWidth().onSizeChanged { DriveSheet.topPx.intValue = it.height }) {
         RoadReportAsk()
-        MediaStrip()
+        if (!askOnShort()) MediaStrip()
     }
 }
+
+@Composable
+internal fun shortScreen(): Boolean = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 500
+
+/** A question or a warning is up on a short screen: it takes the player's place, and the turn card's
+ *  "Then". */
+@Composable
+internal fun askOnShort(): Boolean = app.vela.ui.RoadReport.ask.value != null && shortScreen()
 
 /** A thin line between two parts of the drive's sheet. */
 @Composable
@@ -141,7 +150,7 @@ internal object DriveSheet {
 @Composable
 internal fun DriveActions(onFindStop: () -> Unit, onPause: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DrivePill(stringResource(R.string.drive_find_stop), onFindStop, Modifier.weight(1f), icon = Sym.Search, tall = false)
+        DrivePill(stringResource(R.string.drive_find_stop), onFindStop, Modifier.weight(1.35f), icon = Sym.Search, tall = false)
         if (onPause != null) DrivePill(
             stringResource(R.string.drive_pause), onPause, Modifier.weight(1f), icon = Sym.Pause, tall = false, said = stringResource(R.string.nav_pause),
         )

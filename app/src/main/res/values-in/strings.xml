@@ -339,7 +339,6 @@
     <string name="settings_live_rechecks">Pemeriksaan ulang lalu lintas langsung saat navigasi</string>
     <string name="settings_live_rechecks_hint">Setiap beberapa menit selama berkendara, Vela meminta informasi lalu lintas terbaru dari posisi Anda saat ini kepada Google. Fitur ini mendukung penawaran rute yang lebih cepat dan perkiraan waktu kedatangan secara langsung, namun juga memberitahu Google posisi Anda di sepanjang rute. Nonaktif: rute Anda tetap dihitung ulang saat Anda keluar darinya.</string>
     <string name="nav_edit_route">Edit rute</string>
-    <string name="nav_edit_route_hint">Tambahkan perhentian di sepanjang jalan</string>
     <string name="nav_bar_to_stop">Ke %1$s</string>
     <string name="nav_bar_trip">Perjalanan %1$s · %2$s</string>
     <string name="nav_bar_your_stop">perhentian Anda</string>

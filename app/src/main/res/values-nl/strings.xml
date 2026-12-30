@@ -852,7 +852,6 @@
     <string name="settings_live_rechecks">Verkeer opnieuw controleren tijdens het navigeren</string>
     <string name="settings_live_rechecks_hint">Om de paar minuten tijdens een rit vraagt Vela Google om actueel verkeer vanaf je huidige positie. Dat maakt voorstellen voor een snellere route en de live aankomsttijd mogelijk, maar het vertelt Google ook waar op de route je bent. Uit: je route wordt nog steeds herberekend zodra je ervan afwijkt.</string>
     <string name="nav_edit_route">Route bewerken</string>
-    <string name="nav_edit_route_hint">Onderweg een stop toevoegen</string>
     <string name="nav_stops_remove_next">Volgende verwijderen</string>
     <string name="nav_stops_remove_confirm">%1$s uit deze rit verwijderen?</string>
     <string name="nav_stops_remove_action">Verwijderen</string>

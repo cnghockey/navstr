@@ -960,7 +960,6 @@
     <string name="settings_region_group_download">Завантажити все</string>
     <string name="settings_update_region">Оновити</string>
     <string name="nav_edit_route">Змінити маршрут</string>
-    <string name="nav_edit_route_hint">Додати зупинку дорогою</string>
     <string name="nav_stops_remove_next">Прибрати наступну</string>
     <string name="nav_stops_remove_confirm">Прибрати «%1$s» з цієї поїздки?</string>
     <!-- format -->

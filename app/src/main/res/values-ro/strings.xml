@@ -333,7 +333,6 @@
     <string name="settings_live_rechecks">Verificări ale traficului în timp real în timpul navigării</string>
     <string name="settings_live_rechecks_hint">La fiecare câteva minute, în timpul unei călătorii cu mașina, Vela solicită de la Google informații despre traficul recent din poziția ta actuală. Acest lucru permite sugestii de traseu mai rapide și ore de sosire precise, dar permite ca și Google să știe unde te afli pe traseu. Dezactivat: Traseul va fi în continuare redirecționat dacă te abați de la el.</string>
     <string name="nav_edit_route">Editează ruta</string>
-    <string name="nav_edit_route_hint">Adaugă o oprire pe traseu</string>
     <string name="nav_stops_remove_next">Elimină următoarea</string>
     <string name="nav_stops_remove_confirm">Elimini %1$s din această călătorie?</string>
     <string name="nav_stops_remove_action">Elimină</string>

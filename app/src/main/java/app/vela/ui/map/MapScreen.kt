@@ -674,7 +674,7 @@ fun MapScreen(
         val bannerBottom = if (navBannerBottomPx > 0) navBannerBottomPx.toDp() else 140.dp
         // A landscape phone has no 200 dp to give: there the floor let the list run up over the banner.
         val cfg = LocalConfiguration.current
-        val over = app.vela.ui.nav.DriveSheet.topPx.intValue.toDp()
+        val over = if (cfg.screenHeightDp < 500) 0.dp else app.vela.ui.nav.DriveSheet.topPx.intValue.toDp()
         (cfg.screenHeightDp.dp - bannerBottom - 150.dp - over).coerceAtLeast(if (cfg.screenWidthDp > cfg.screenHeightDp) 64.dp else if (over > 0.dp) 120.dp else 200.dp)
     }
     val navBarClearance = with(LocalDensity.current) {
@@ -1575,8 +1575,9 @@ fun MapScreen(
                     .popIn()
                     .onGloballyPositioned { navFabTopPx.intValue = it.boundsInWindow().top.toInt() },
             ) {
-                // The glyph is the state; a tap opens the three voice choices (issue 735).
-                app.vela.ui.nav.NavVoiceButton(muted = state.voiceMuted, onVoice = vm::setVoiceMode)
+                // The glyph is the state; a tap opens the three voice choices (issue 735). 4 dp in, as
+                // the next one, so both stand over the middle of the larger Report.
+                app.vela.ui.nav.NavVoiceButton(muted = state.voiceMuted, onVoice = vm::setVoiceMode, modifier = Modifier.padding(end = 4.dp))
                 // Whole-route overview (Google's fly-over): camera only, the drive keeps
                 // navigating; Re-center (above, it appears the moment this detaches the
                 // camera) glides straight back into the follow.
@@ -1587,7 +1588,7 @@ fun MapScreen(
                         if (state.inNavOverview) { vm.recenterNav(); navRecenterTick++ }
                         else { vm.navOverview(); navOverviewTick++ }
                     },
-                    modifier = Modifier.dpadHighlight(CircleShape),
+                    modifier = Modifier.padding(end = 4.dp).dpadHighlight(CircleShape),
                 ) {
                     if (state.inNavOverview) Icon(Sym.ZoomInMap, contentDescription = stringResource(R.string.mapscreen_recenter))
                     else Icon(Sym.ZoomOutMap, contentDescription = stringResource(R.string.nav_overview))
@@ -1754,7 +1755,8 @@ fun MapScreen(
                 // During nav the sheet wears the bar's own top, so bar -> sheet -> bar is one
                 // surface changing height; its button points down and closes.
                 header = if (state.navigating) { close ->
-                    app.vela.ui.nav.DriveSheetTop()
+                    // A short screen has no room for both: there the open list is the list alone.
+                    if (!app.vela.ui.nav.shortScreen()) app.vela.ui.nav.DriveSheetTop()
                     app.vela.ui.nav.NavBarTop(
                         remainingDistanceMeters = state.nav.remainingDistance,
                         remainingSeconds = state.nav.remainingDuration,

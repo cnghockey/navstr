@@ -353,7 +353,6 @@
     <string name="settings_live_rechecks">Priebežne overovať premávku počas navigácie</string>
     <string name="settings_live_rechecks_hint">Počas jazdy sa Vela každých pár minút opýta Googlu na aktuálnu dopravnú situáciu z vašej polohy. Vďaka tomu ponúka rýchlejšie trasy a aktuálny čas príchodu, no zároveň sa Google dozvie, kde na trase sa nachádzate. Vypnuté: ak z trasy zídete, prepočíta sa aj tak.</string>
     <string name="nav_edit_route">Upraviť trasu</string>
-    <string name="nav_edit_route_hint">Pridať zastávku na trase</string>
     <string name="nav_bar_to_stop">Do: %1$s</string>
     <string name="nav_bar_trip">Celá cesta %1$s · %2$s</string>
     <string name="nav_bar_your_stop">vaša zastávka</string>

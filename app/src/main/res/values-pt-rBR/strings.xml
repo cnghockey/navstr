@@ -851,7 +851,6 @@
     <string name="settings_live_rechecks">Verificar o trânsito ao vivo durante a navegação</string>
     <string name="settings_live_rechecks_hint">A cada dois minutos durante um trajeto, o Vela pede ao Google trânsito atualizado a partir da sua posição. É isso que permite propor rotas mais rápidas e o horário de chegada ao vivo, mas também diz ao Google em que ponto da rota você está. Desativado: a rota continua sendo recalculada quando você sai dela.</string>
     <string name="nav_edit_route">Editar rota</string>
-    <string name="nav_edit_route_hint">Adicionar uma parada pelo caminho</string>
     <string name="nav_stops_remove_next">Remover a próxima</string>
     <string name="nav_stops_remove_confirm">Remover %1$s desta viagem?</string>
     <string name="nav_stops_remove_action">Remover</string>

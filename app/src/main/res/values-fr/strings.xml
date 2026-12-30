@@ -961,7 +961,7 @@
     <string name="settings_region_group_download">Tout télécharger</string>
     <string name="settings_update_region">Mettre à jour</string>
     <string name="nav_edit_route">Modifier l\'itinéraire</string>
-    <string name="nav_edit_route_hint">Ajouter un arrêt en chemin</string>
+    <string name="nav_edit_route_address">S\'arrêter à une adresse</string>
     <string name="nav_stops_remove_next">Retirer le prochain</string>
     <string name="nav_stops_remove_confirm">Retirer %1$s de ce trajet ?</string>
     <string name="nav_stops_remove_action">Retirer</string>

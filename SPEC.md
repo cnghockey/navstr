@@ -5111,7 +5111,8 @@ Zoom to the next turn (`ZoomToTurn`, Settings > Driving, off by default; issue #
   zoom then frames the turn from where the arrow is drawn, each side's room counted on its own,
   and what still does not fit is taken by zooming out.
 - The speed box (bottom left, its measured right and top edges) and the drive's button column
-  (`NAV_FAB_COLUMN_DP` in from the right, from the compass 66 dp over the column's measured top,
+  (`NAV_FAB_COLUMN_DP` in from the right, from the compass, its first button also while the drive is
+  paused or off the route, 66 dp over the column's measured top,
   `navFabTopPx`) are corners: map behind the arrow ends at them, and the arrow's footprint stays
   clear of them, widened to half the road-name pill's measured width (`NavChromeEdges.pillWidthPx`)
   when the pill hangs under the arrow. A long street name leaves less room to the right.
@@ -11447,7 +11448,10 @@ driving mode it is hidden with it.
   other sheets' colors (`navBarLook()`, `SheetPalette`), or the theme's `surfaceContainerHigh` with
   its own inks under wallpaper colors. Everything that asks or plays during a drive is a part of it
   and not a card over it: a driver's report (4.6), then the media controls, each with a line under
-  it, then the trip's row (`DriveSheetTop`, `NavBarTop`).
+  it, then the trip's row (`DriveSheetTop`, `NavBarTop`). On a screen under 500 dp tall (a phone on
+  its side) a report's question or warning stands there alone, and the turn card leaves "Then" out
+  while it is up (`askOnShort`): with either of them the sheet reached over the turn card. The open
+  list has no `DriveSheetTop` there at all.
 - The trip's row holds End, the figures and a chevron, the two buttons 60 dp discs. The chevron opens
   the step list, on every phone and always; a tap on the figures and a swipe up open it too. There is
   no grab bar. The road's name, when it is set to be inside the bar, is over the figures.
@@ -11464,7 +11468,8 @@ driving mode it is hidden with it.
   the top of the step list (`DriveActions`).
 - Pause is beside "Find a stop" at the top of the step list. With `PauseInBar` on (pref
   `nav_pause_in_bar`, off since 1.0) it is in the trip's row beside the chevron. While the drive is
-  paused the row has the button that goes on, whatever the setting.
+  paused the row has the button that goes on, whatever the setting, and the line under the time says
+  "Paused" in the place of the distance.
 - The voice button (`NavVoiceButton`): the glyph is the voice mode, and a tap slides the three
   choices out beside it for 6 s, the current one filled.
 - `PreferButtons` (pref `prefer_buttons`, off) adds the zoom buttons. The step list's button no
@@ -11551,12 +11556,12 @@ driving mode it is hidden with it.
   pale lavender glares in a dark car. With Material You colors in use (`wallpaperColorsInUse`) the card
   takes the wallpaper's: the live card `primaryContainer` with its ink, a swiped-ahead step
   `surfaceVariant` with its ink, the "Then" foot the card's color 15 percent toward black, the
-  lane strip black at 22 percent over either, and the unlit lane arrows halfway between the ink
-  and the strip.
+  lane strip black at 22 percent over either.
 - A drive's first step shows Google's straight arrow with a dashed tail (`HeadToward` in
   `StepsSheet.kt`).
   The lane strip under a preview is #45454F (`DriveInk.PreviewStrip`), under the live card black at 12
-  percent, so that it and the "Then" foot under it are two things.
+  percent, so that it and the "Then" foot under it are two things. The card's unlit lane arrows are
+  55 percent of the way from its ink to the strip.
 - Lanes (`LaneDiagram`, or `LaneGuide` for the count-based hint) sit on a strip across the card's
   foot, centered, as on Google's card; in both layouts.
   The arrows are Google's, measured off its card (`laneGlyphs`), in units of a glyph 97 tall: one

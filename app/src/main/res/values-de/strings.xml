@@ -944,7 +944,6 @@
     <string name="settings_region_group_download">Alle herunterladen</string>
     <string name="settings_update_region">Aktualisieren</string>
     <string name="nav_edit_route">Route bearbeiten</string>
-    <string name="nav_edit_route_hint">Einen Zwischenstopp unterwegs hinzufügen</string>
     <string name="nav_stops_remove_next">Nächsten entfernen</string>
     <string name="nav_stops_remove_confirm">%1$s aus dieser Fahrt entfernen?</string>
     <string name="nav_stops_remove_action">Entfernen</string>

@@ -862,7 +862,6 @@
     <string name="settings_live_rechecks">Sprawdzanie ruchu na żywo podczas nawigacji</string>
     <string name="settings_live_rechecks_hint">Co kilka minut jazdy Vela pyta Google o świeże dane o ruchu z twojej bieżącej pozycji. Dzięki temu działają propozycje szybszych tras i czas przyjazdu na żywo, ale to także mówi Google, w którym miejscu trasy jesteś. Wył.: trasa i tak przeliczy się, gdy z niej zjedziesz.</string>
     <string name="nav_edit_route">Edytuj trasę</string>
-    <string name="nav_edit_route_hint">Dodaj przystanek po drodze</string>
     <string name="nav_stops_remove_next">Usuń następny</string>
     <string name="nav_stops_remove_confirm">Usunąć %1$s z tej trasy?</string>
     <string name="nav_stops_remove_action">Usuń</string>

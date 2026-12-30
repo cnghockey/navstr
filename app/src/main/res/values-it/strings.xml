@@ -853,7 +853,6 @@
     <string name="settings_live_rechecks">Controlli del traffico in tempo reale durante la navigazione</string>
     <string name="settings_live_rechecks_hint">Ogni due minuti circa durante un viaggio, Vela chiede a Google il traffico aggiornato dalla tua posizione attuale. È ciò che permette di proporre percorsi più veloci e l\'orario di arrivo in tempo reale, ma dice anche a Google a che punto del percorso sei. Disattivato: il percorso viene comunque ricalcolato se te ne allontani.</string>
     <string name="nav_edit_route">Modifica percorso</string>
-    <string name="nav_edit_route_hint">Aggiungi una tappa lungo la strada</string>
     <string name="nav_stops_remove_next">Rimuovi la prossima</string>
     <string name="nav_stops_remove_confirm">Rimuovere %1$s da questo viaggio?</string>
     <string name="nav_stops_remove_action">Rimuovi</string>

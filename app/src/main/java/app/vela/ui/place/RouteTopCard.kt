@@ -51,10 +51,7 @@ import app.vela.R
 import app.vela.ui.dpadHighlight
 import app.vela.ui.dpadFieldEscape
 import app.vela.ui.map.coversMap
-
-// The map result pins' red (PoiIcons.RESULT_RED) — the destination pin on this card is the same
-// species as the pin the route ends at on the map, so the two must stay the same ink.
-private val DestinationRed = Color(0xFFDB4437)
+import app.vela.ui.theme.card
 
 // One endpoint row's height; the connector dots between rows key off it too.
 private val ENDPOINT_ROW = 44.dp
@@ -62,7 +59,7 @@ private val GLYPH_RAIL = 26.dp
 
 /**
  * Google's directions header: while the route chooser is open the search bar swaps for this card —
- * origin row, stops, destination row down a glyph rail (origin ring, connector dots, red pin),
+ * origin row, stops, destination row down a glyph rail (origin ring, connector dots, pin),
  * back arrow on the left, swap on the right. The rows moved OUT of the bottom chooser (which keeps
  * mode chips / leave-now / routes / Start), so the endpoints stay visible and editable even while
  * the chooser is collapsed to its Start bar — and the whole thing reads like gmaps on a small
@@ -81,8 +78,8 @@ fun RouteTopCard(
     onAddStop: (() -> Unit)? = null,
     onSwap: () -> Unit,
     onClose: () -> Unit,
-    // The Google-style chooser experiment: no visible Add stop row; a menu on the top right holds
-    // Edit stops and Add stop instead, with the swap under it, as Google lays the card out.
+    // The chooser with the route cards: a small "Stop" button ends the destination row, and a menu on
+    // the top right holds Edit stops and Add stop, with the swap under it.
     googleStyle: Boolean = false,
     // Saving the picked route (issue #622) under a name; null hides the item (no route yet, transit).
     onSaveRoute: ((String, Boolean) -> Unit)? = null,
@@ -98,13 +95,15 @@ fun RouteTopCard(
     // them, and nothing on it can be edited until they have all answered.
     val link = LinkTrip.view.value
     val resolving = link?.resolving == true
+    val dark = app.vela.ui.theme.isAppInDarkTheme()
     Card(
         // The layers button's column hangs under the card, as it does under the bar (TopButtons).
         modifier.then(app.vela.ui.map.rememberTopEdge(chips = false)).coversMap().fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        // Same tone as the search bar it replaces, so the top chrome reads as one family.
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        shape = RoundedCornerShape(24.dp),
+        // The search bar it replaces, tone and edge, so the top chrome reads as one family.
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (dark) 0.dp else 6.dp),
+        border = app.vela.ui.map.mapButtonRing(dark),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 2.dp, top = 6.dp, bottom = 6.dp)) {
             IconButton(onClick = onClose, modifier = Modifier.size(40.dp).dpadHighlight(CircleShape)) {
@@ -182,8 +181,10 @@ fun RouteTopCard(
                     editable = onEditDestination != null,
                     editLabel = stringResource(R.string.place_change_destination),
                     onClick = onEditDestination,
+                    trailing = if (!googleStyle || !showStopControls || onAddStop == null || stops.isNotEmpty()) null
+                    else ({ AddStopPill(onAddStop) }),
                 ) {
-                    Icon(Sym.Place, contentDescription = null, tint = DestinationRed, modifier = Modifier.size(20.dp))
+                    Icon(Sym.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 }
                 // Add stop keeps its own quiet row (gmaps buries it in an overflow menu; a
                 // visible row is the discoverable version and the card has the room).
@@ -292,6 +293,29 @@ fun RouteTopCard(
     }
 }
 
+/** "+ Stop" at the end of the destination row, while the trip has no stop yet. */
+@Composable
+private fun AddStopPill(onAddStop: () -> Unit) {
+    val label = stringResource(R.string.place_add_stop)
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(start = 8.dp, end = 4.dp)
+            .height(36.dp)
+            .clip(CircleShape)
+            .background(accent.copy(alpha = 0.12f))
+            .dpadHighlight(CircleShape)
+            .clickable { onAddStop() }
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .padding(start = 10.dp, end = 14.dp),
+    ) {
+        Icon(Sym.Add, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(stringResource(R.string.route_stop_short), style = MaterialTheme.typography.labelLarge, color = accent, maxLines = 1)
+    }
+}
+
 /**
  * One endpoint line: fixed glyph rail + the name, gmaps' row grammar.
  *
@@ -339,9 +363,9 @@ private fun EndpointRow(
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
-        if (trailing != null) { Spacer(Modifier.weight(1f)); trailing() }
+        trailing?.invoke()
     }
 }
 
@@ -387,7 +411,7 @@ private fun LinkTripRows(link: LinkTrip.View, meName: String, ink: Color, dim: C
         editable = false, editLabel = "", onClick = null,
         trailing = { LookupMark(link.destination.lookup) },
     ) {
-        Icon(Sym.Place, contentDescription = null, tint = DestinationRed, modifier = Modifier.size(20.dp))
+        Icon(Sym.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
     }
     Text(
         stringResource(R.string.link_trip_finding),

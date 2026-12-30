@@ -310,18 +310,18 @@ class CarMapRenderer(
         /** The next limit change beside the limit sign at overlay scale 1: its gap, the smaller sign
          *  and the distance pill under it. */
         const val UPCOMING_W = 72f
-        /** The route line: the phone's blue ahead, gray where driven, gray alternates, px at
+        /** The route line: the phone's purple ahead, gray where driven, gray alternates, px at
          *  Normal; the phone's Route line thickness multiplies these and the arrows' sizes. */
         const val ROUTE_PX = 20f
         const val DRIVEN_PX = 18f
         const val OTHER_ROUTE_PX = 14f
-        const val ROUTE_BLUE = "#1f6feb"
+        const val ROUTE_COLOR = app.vela.ui.map.MapInk.PURPLE_LIT
 
         /** The line where the road flows: green while the trip is shared, as on the phone. */
-        internal fun flowColor(shared: Boolean): Int = Color.parseColor(if (shared) app.vela.ui.TripSharing.LINE else ROUTE_BLUE)
+        internal fun flowColor(shared: Boolean): Int = Color.parseColor(if (shared) app.vela.ui.TripSharing.LINE else ROUTE_COLOR)
         const val DRIVEN_GRAY = "#7b8494"
         const val OTHER_GRAY = "#8a93a3"
-        const val PAUSED_LAVENDER = "#9c8ad6"
+        const val PAUSED_LAVENDER = app.vela.ui.map.MapInk.PAUSED
         /** Traffic grades 1 to 3 on the line ahead: moderate, heavy, severe. */
         val TRAFFIC_COLORS = listOf("#f9a825", "#e53935", "#8e1414")
         /** Corridor furniture kinds and dot colors ([corridor]). */
@@ -577,7 +577,7 @@ class CarMapRenderer(
         val k = scale()
         bubbleText.textSize = 24f * k
         bubbleText.color = if (b.picked) Color.WHITE else Color.parseColor("#202124")
-        bubbleFill.color = if (b.picked) Color.parseColor("#1f6feb") else Color.WHITE
+        bubbleFill.color = if (b.picked) Color.parseColor(app.vela.ui.map.MapInk.PURPLE) else Color.WHITE
         bubbleEdge.strokeWidth = 2f * k
         val w = bubbleText.measureText(b.label) + 28f * k
         val h = 40f * k
@@ -613,9 +613,9 @@ class CarMapRenderer(
     private val pinRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE }
     private val pinDot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val bgPaint = Paint().apply { color = Color.parseColor("#0f1420") }
-    // Traffic colors (match the phone route line): free-flow blue → amber → red.
+    // Traffic colors (match the phone route line): free-flow purple → amber → red.
     private val trafficPaints = mapOf(
-        0 to strokePaint(ROUTE_BLUE, ROUTE_PX), // free-flowing, the phone route's blue; wider and darker like Google's car line (user 2026-10-15)
+        0 to strokePaint(ROUTE_COLOR, ROUTE_PX), // free-flowing, the phone route's purple by night; wider and darker like Google's car line (user 2026-10-15)
         1 to strokePaint(TRAFFIC_COLORS[0], ROUTE_PX), // moderate
         2 to strokePaint(TRAFFIC_COLORS[1], ROUTE_PX), // heavy
         3 to strokePaint(TRAFFIC_COLORS[2], ROUTE_PX), // severe

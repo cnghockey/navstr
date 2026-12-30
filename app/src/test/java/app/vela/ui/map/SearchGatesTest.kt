@@ -84,4 +84,39 @@ class SearchGatesTest {
         assertFalse(SearchGates.of(MapUiState(replaying = true), false, false, driving = true).drivingChrome)
         assertFalse(SearchGates.of(MapUiState(arrived = true), false, false, driving = true).drivingChrome)
     }
+
+    @Test fun `the panel holds the search on the bare map only`() {
+        fun of(s: MapUiState, open: Boolean = false, driving: Boolean = false, fits: Boolean = true) =
+            SearchGates.of(s, searchExpanded = open, searchFocused = false, driving = driving, panelFits = fits)
+        assertTrue(of(MapUiState()).wherePanel)
+        assertTrue(SearchGates.whereLive.value)
+        // A short or a keypad screen keeps the bar at the top.
+        assertFalse(of(MapUiState(), fits = false).wherePanel)
+        assertFalse(SearchGates.whereLive.value)
+        assertFalse(of(MapUiState(), open = true).wherePanel)
+        assertFalse(of(MapUiState(selected = place)).wherePanel)
+        assertFalse(of(MapUiState(results = results)).wherePanel)
+        assertFalse(of(MapUiState(results = results, resultsCollapsed = true)).wherePanel)
+        assertFalse(of(MapUiState(directionsOpen = true)).wherePanel)
+        assertFalse(of(MapUiState(navigating = true)).wherePanel)
+        assertFalse(of(MapUiState(pickOnMap = MapPick.DEST)).wherePanel)
+        assertFalse(of(MapUiState(), driving = true).wherePanel)
+    }
+
+    @Test fun `with the panel, the bar over a place or a list has a way back`() {
+        fun back(s: MapUiState, open: Boolean = false, fits: Boolean = true) =
+            SearchGates.of(s, searchExpanded = open, searchFocused = false, driving = false, panelFits = fits).barHasBack
+        assertTrue(back(MapUiState(), open = true))
+        assertTrue(back(MapUiState(selected = place)))
+        assertTrue(back(MapUiState(results = results)))
+        assertFalse(back(MapUiState()))
+        assertFalse(back(MapUiState(selected = place), fits = false))
+    }
+
+    @Test fun `the panel needs an upright touch screen with room for a map over it`() {
+        assertTrue(WherePanel.fits(landscape = false, keysFirst = false, heightDp = 800))
+        assertFalse(WherePanel.fits(landscape = true, keysFirst = false, heightDp = 800))
+        assertFalse(WherePanel.fits(landscape = false, keysFirst = true, heightDp = 800))
+        assertFalse(WherePanel.fits(landscape = false, keysFirst = false, heightDp = 480))
+    }
 }

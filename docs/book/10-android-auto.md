@@ -370,9 +370,9 @@ builds the style again, once per change: the new look picked in Settings, or the
 appeared once the network came back. Nothing is asked again while a style is being built.
 
 All screens share one renderer and switch its mode: following (the landing screen and the
-drive), preview (the chosen route framed in blue, the other listed routes in gray under
+drive), preview (the chosen route framed in purple, the other listed routes in gray under
 it, a red dot at the destination, and each route's time in a bubble on its own stretch, as
-Google's car preview labels them: blue on the chosen route, white on the others) and results (numbered pins framed with the car). A renderer per
+Google's car preview labels them: purple on the chosen route, white on the others) and results (numbered pins framed with the car). A renderer per
 screen freezes the map, because the host does not deliver the surface again to a new callback.
 
 ### The snapshot fallback

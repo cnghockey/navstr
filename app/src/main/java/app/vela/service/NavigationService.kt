@@ -534,9 +534,9 @@ class NavigationService : Service() {
         internal const val CAR_CHANNEL_ID = "vela_car"
         private const val NOTIF_ID = 42
 
-        /** The live-update bar's color for road that is not congested: the route line's own blue,
+        /** The live-update bar's color for road that is not congested: the route line's own purple,
          *  so the notification and the map agree about what the drive looks like. */
-        private const val TRAFFIC_CLEAR = 0xFF1F6FEB.toInt()
+        private const val TRAFFIC_CLEAR = 0xFF9250F0.toInt() // MapInk.PURPLE_LIT
         /** The per-turn second card older builds posted beside this one. */
         private const val OLD_TURN_ALERT_ID = 43
         /** How long a turn's banner keeps the card on the turn channel. The system's heads-up

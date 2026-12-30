@@ -117,12 +117,13 @@ object HideExternalLinks {
     private const val KEY = "hide_external_links"
 }
 
-/** Reviews load only when the user taps "Show reviews" on a place (pref `reviews_on_tap`, off). */
+/** A place's reviews load only after a tap on it (pref `reviews_on_tap`). On by default: a place
+ *  opens with the answer, and Google is asked for the rest when somebody wants it. */
 object ReviewsOnTap {
-    val on = mutableStateOf(false)
+    val on = mutableStateOf(true)
 
     fun init(context: Context) {
-        on.value = prefs(context).getBoolean(KEY, false)
+        on.value = prefs(context).getBoolean(KEY, true)
     }
 
     fun set(context: Context, value: Boolean) {
@@ -152,12 +153,13 @@ object RouteTrafficOnTap {
     private const val KEY = "route_traffic_on_tap"
 }
 
-/** Place photos load only when the user taps Show photos (pref `photos_on_tap`, off). */
+/** A place's photos load only after a tap on it (pref `photos_on_tap`), on by default like
+ *  [ReviewsOnTap]. */
 object PhotosOnTap {
-    val on = mutableStateOf(false)
+    val on = mutableStateOf(true)
 
     fun init(context: Context) {
-        on.value = prefs(context).getBoolean(KEY, false)
+        on.value = prefs(context).getBoolean(KEY, true)
     }
 
     fun set(context: Context, value: Boolean) {
@@ -258,11 +260,12 @@ object SearchActions {
     @Volatile var openNow: ((on: Boolean) -> Unit)? = null
 }
 
-/** The Home chip at the head of the map's category row: the action that opens the routes to
- *  Home. Set by the view model; a holder, since MapScreen cannot take another argument (the
- *  method size limit). */
+/** The Home chip at the head of the map's category row, and Home and Work on the map's panel: the
+ *  actions that open the routes there. Set by the view model; a holder, since MapScreen cannot
+ *  take another argument (the method size limit). */
 object HomeChip {
     @Volatile var open: (() -> Unit)? = null
+    @Volatile var work: (() -> Unit)? = null
 }
 
 /** Settings > Search and places "Open now on by default" (#1027), default off. On, a search for a kind of

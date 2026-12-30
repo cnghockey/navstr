@@ -555,8 +555,8 @@ the fastest one uses a toll road. When the avoiding route runs the same way as t
 Google still marks it as tolled, nothing more is said. When it differs, the fastest row says "May
 have tolls" and the avoiding row says "No tolls", added at the end of the list, past the usual
 four if need be, when it is not already one of the routes. Each row shows its own time and
-distance. In the Google-style chooser a line under the open route's time puts the two side by side,
-"No tolls: 6 h 48 min (16 min longer)", and a tap opens the other one. The word is "may" because Vela has no toll record behind it. A drive started on the
+distance. In the chooser the two stand side by side as cards, the fastest with its toll and the other
+with "No tolls" beside its time. The word is "may" because Vela has no toll record behind it. A drive started on the
 "No tolls" row keeps avoiding tolls in its reroutes and rechecks, so a recheck never offers the
 tolled route back as faster.
 

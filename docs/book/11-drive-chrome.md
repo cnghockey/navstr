@@ -372,7 +372,7 @@ merged node sits in the middle of the junction.
 They draw from z15.4, just under the camera's 15.5 floor, above the route line.
 
 Turn arrows (Settings > Driving, on by default) are short white arrows with a thin dark
-indigo edge drawn inside the blue line through each turn ahead, 30 m before the maneuver point to
+indigo edge drawn inside the purple line through each turn ahead, 30 m before the maneuver point to
 30 m past the corner, from z14, the way Google draws them. They are cut from the line the map
 draws, so they sit on it, and follow a wavy road within half a meter. A corner is rounded into an
 arc of up to 5 m radius, so the arrow curves through the turn the way the car does. The arrow is
@@ -396,14 +396,14 @@ change on them, never new geometry ([SPEC 6.3, Turn arrows](../../SPEC.md#turn-a
 
 ### The route line during a drive
 
-The line is as wide as a two-lane street (`ROUTE_REAL_M = 8.5` m), with a dark blue outline of
+The line is as wide as a two-lane street (`ROUTE_REAL_M = 8.5` m), with a dark purple outline of
 `ROUTE_OUTLINE_DP = 1.25` dp a side. Settings > Driving > Route line thickness draws it 1.35
 (Thick) or 1.7 (Extra thick) times as wide at every zoom, with its outline, the alternates and
 the turn arrows in step, in the route preview, during a drive and on the car screen
 ([SPEC 6.3](../../SPEC.md#63-layer-rules), Route line). Where two roads' centers meet at a
 junction the line turns on a curve that starts 10 m before the corner and ends 10 m after it, a
 right angle passing 3.5 m inside the corner, so the arrow on the line goes round the turn the
-way the car does (SPEC 4.8, The geometry drawn). It is blue, with the slow stretches Google
+way the car does (SPEC 4.8, The geometry drawn). It is purple, with the slow stretches Google
 reports in amber, red and dark red; the delay of the trip as a whole colors the time left in the
 bar and never the line, so a trip with no slow stretch is never amber end to end. In the first
 1.5 km ahead a slow stretch holds until two rechecks in a row leave it out, so the colors just

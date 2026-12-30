@@ -150,10 +150,11 @@ internal fun RoadReportAsk() {
             DriveDisc(RoadReport.icon(ask.type))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(if (ask.untilMs == null) R.string.road_report_ahead else R.string.road_report_still_there_q, stringResource(RoadReport.label(ask.type))),
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 25.sp), fontWeight = FontWeight.Bold,
-                )
+                val title = stringResource(if (ask.untilMs == null) R.string.road_report_ahead else R.string.road_report_still_there_q, stringResource(RoadReport.label(ask.type)))
+                val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold)
+                // On a phone on its side a second line would push the sheet over the turn card: there
+                // the question shrinks to one ("Signalé : Nid-de-poule. Toujours là ?").
+                if (short) FitText(title, titleStyle, look.ink) else Text(title, style = titleStyle)
                 // Every driver who reports goes by one name: nobody knows who it was.
                 Text(
                     stringResource(R.string.road_report_seen, RoadReport.age(LocalContext.current, System.currentTimeMillis() / 1000 - ask.createdAt)),

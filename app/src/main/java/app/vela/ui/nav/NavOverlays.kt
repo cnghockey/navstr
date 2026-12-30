@@ -701,7 +701,7 @@ internal fun SignChip(sign: Sign, onBanner: Boolean = false, exitLeft: Boolean =
  *  when the text's [fitShape] changes, not when only its figures do: started over on every
  *  distance tick, a line that did not fit drew full size and cut off for a frame each time. */
 @Composable
-private fun FitText(
+internal fun FitText(
     text: String,
     style: androidx.compose.ui.text.TextStyle,
     color: Color,

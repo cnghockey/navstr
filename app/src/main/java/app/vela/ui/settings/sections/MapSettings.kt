@@ -1,9 +1,8 @@
 package app.vela.ui.settings.sections
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,189 +10,223 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.vela.R
-import app.vela.ui.StartView
-import app.vela.ui.dpadHighlight // D-pad-only operation (docs/dpad.md)
-import app.vela.ui.settings.GroupDivider
-import app.vela.ui.settings.settingsAnchor
-import app.vela.ui.settings.SettingsGroup
-import app.vela.ui.settings.SettingsScaffold
-import app.vela.ui.settings.Hint
-import app.vela.ui.settings.SelectableRow
-import app.vela.ui.settings.ToggleRow
+import app.vela.core.data.tiles.MapStyle
+import app.vela.ui.*
+import app.vela.ui.icons.SymOutlined
+import app.vela.ui.settings.*
+import app.vela.ui.theme.AppTheme
+import app.vela.ui.theme.MapThemeMode
 
-/** Map sub-screen: how the map looks and moves (traffic, transit, topography, layers button,
- * tilt, north lock, 3D, missing-building fill, house numbers). Cameras live under Navigation, places under Places
- * (settings reshuffle, 2026-09-17). */
+/** Settings > Map: live traffic, then the lines about what the map shows, how it looks and how it moves. */
 @Composable
 internal fun MapSettingsScreen(onBack: () -> Unit, homeSet: Boolean = false) {
     val context = LocalContext.current
     SettingsScaffold(stringResource(R.string.settings_map), onBack) { topRow ->
-        Spacer(Modifier.height(4.dp))
         SettingsGroup {
-        // The top focusable control: Back routes its DOWN here, UP from here goes back to Back.
-        LiveTrafficRow(switchModifier = topRow)
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_transit_layer),
-            checked = app.vela.ui.TransitLayer.on.value,
-            onCheckedChange = { app.vela.ui.TransitLayer.set(context, it) },
-            hint = stringResource(R.string.settings_transit_layer_hint),
-        )
-        // Which kinds of line (discussion #648). Shown only while the lines are on.
-        if (app.vela.ui.TransitLayer.on.value) {
-            ToggleRow(
-                label = stringResource(R.string.settings_transit_lines_metro),
-                checked = app.vela.ui.TransitLayer.metro.value,
-                onCheckedChange = { app.vela.ui.TransitLayer.setMetro(context, it) },
-            )
-            ToggleRow(
-                label = stringResource(R.string.settings_transit_lines_trains),
-                checked = app.vela.ui.TransitLayer.trains.value,
-                onCheckedChange = { app.vela.ui.TransitLayer.setTrains(context, it) },
-            )
+            // The top focusable control: Back routes its DOWN here, UP from here goes back to Back.
+            LiveTrafficRow(switchModifier = topRow)
         }
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_bike_share_layer),
-            checked = app.vela.ui.BikeShareLayer.on.value,
-            onCheckedChange = { app.vela.ui.BikeShareLayer.set(context, it) },
-            hint = stringResource(R.string.settings_bike_share_layer_hint),
-        )
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_topography),
-            checked = app.vela.ui.Topography.on.value,
-            onCheckedChange = { app.vela.ui.Topography.set(context, it) },
-            hint = stringResource(R.string.settings_topography_hint),
-        )
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_layers_button),
-            checked = app.vela.ui.LayersButton.on.value,
-            onCheckedChange = { app.vela.ui.LayersButton.set(context, it) },
-            hint = stringResource(R.string.settings_layers_button_hint),
-        )
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_parking_button),
-            checked = app.vela.ui.ParkingButton.on.value,
-            onCheckedChange = { app.vela.ui.ParkingButton.set(context, it) },
-            hint = stringResource(R.string.settings_parking_button_hint),
-        )
-        GroupDivider()
-        AutoParkingRows()
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_smooth_zoom),
-            checked = app.vela.ui.SmoothZoom.on.value,
-            onCheckedChange = { app.vela.ui.SmoothZoom.set(context, it) },
-            hint = stringResource(R.string.settings_smooth_zoom_hint),
-        )
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_two_finger_tilt),
-            checked = app.vela.ui.MapTilt.on.value,
-            onCheckedChange = { app.vela.ui.MapTilt.set(context, it) },
-            hint = stringResource(R.string.settings_two_finger_tilt_hint),
-        )
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_keep_north_up),
-            checked = app.vela.ui.NorthLock.on.value,
-            onCheckedChange = { app.vela.ui.NorthLock.set(context, it) },
-            hint = stringResource(R.string.settings_keep_north_up_hint),
-        )
-        GroupDivider()
-        // Moot under "Keep north up", which holds every view north-up.
-        if (!app.vela.ui.NorthLock.on.value) {
-            ToggleRow(
-                label = stringResource(R.string.settings_turn_with_travel),
-                checked = app.vela.ui.TurnWithTravel.on.value,
-                onCheckedChange = { app.vela.ui.TurnWithTravel.set(context, it) },
-                hint = stringResource(R.string.settings_turn_with_travel_hint),
-            )
+        SettingsGroup {
+            FoldRow(SettingsFold.LAYERS, SymOutlined.Layers, layersLine()) { LayerRows() }
             GroupDivider()
+            FoldRow(SettingsFold.BUILDINGS, SymOutlined.Apartment, buildingsLine()) { BuildingRows() }
+            GroupDivider()
+            FoldRow(SettingsFold.NAMES, SymOutlined.Signpost, namesLine()) {
+                // Which name a road or place label shows (issue #738): English where OpenStreetMap has
+                // one, then the basemap's machine romanization or the local script, or the local name alone.
+                listOf(
+                    MapNames.ENGLISH_LATIN to R.string.settings_map_names_english_latin,
+                    MapNames.ENGLISH_LOCAL to R.string.settings_map_names_english_local,
+                    MapNames.LOCAL to R.string.settings_map_names_local,
+                    MapNames.LOCAL_ENGLISH to R.string.settings_map_names_local_english,
+                ).forEach { (id, label) -> SelectableRow(stringResource(label), MapNames.mode.value == id, { MapNames.set(context, id) }) }
+                Hint(stringResource(R.string.settings_map_names_hint))
+            }
+            GroupDivider()
+            FoldRow(SettingsFold.COLORS, SymOutlined.Palette, colorsLine()) { ColorRows() }
         }
-        ToggleRow(
-            label = stringResource(R.string.settings_buildings_3d),
-            checked = app.vela.ui.Buildings3d.on.value,
-            onCheckedChange = { app.vela.ui.Buildings3d.set(context, it) },
-            hint = stringResource(R.string.settings_buildings_3d_hint),
-        )
-        GroupDivider()
-        ToggleRow(
-            label = stringResource(R.string.settings_building_overlay),
-            checked = app.vela.ui.BuildingOverlay.on.value,
-            onCheckedChange = { app.vela.ui.BuildingOverlay.set(context, it) },
-            hint = stringResource(R.string.settings_building_overlay_hint),
-        )
-        GroupDivider()
-        StartViewRows(homeSet)
-        // Category shortcuts under the search bar (issue #654): the row, one button, or none.
-        GroupDivider()
-        Text(
-            stringResource(R.string.settings_category_chips),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
-        )
-        listOf(
-            app.vela.ui.CategoryChipsPref.Mode.ROW to stringResource(R.string.settings_category_chips_row),
-            app.vela.ui.CategoryChipsPref.Mode.BUTTON to stringResource(R.string.settings_category_chips_button),
-            app.vela.ui.CategoryChipsPref.Mode.HIDDEN to stringResource(R.string.settings_category_chips_hidden),
-        ).forEach { (mode, label) ->
-            SelectableRow(
-                label = label,
-                selected = app.vela.ui.CategoryChipsPref.mode.value == mode,
-                onClick = { app.vela.ui.CategoryChipsPref.set(context, mode) },
-            )
+        SettingsGroup {
+            FoldRow(SettingsFold.MOVES, SymOutlined.Explore, movesLine()) { MoveRows() }
+            GroupDivider()
+            FoldRow(SettingsFold.OPENS, SymOutlined.LocationSearching, opensLine(homeSet)) { StartViewRows(homeSet) }
         }
-        Hint(stringResource(R.string.settings_category_chips_hint))
-        // House numbers: how far out they appear (issue #329). Numbers come from OpenStreetMap
-        // and, in the US, OpenAddresses, so a missing number is usually missing data.
-        GroupDivider()
-        Text(
-            stringResource(R.string.settings_house_numbers),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.settingsAnchor(stringResource(R.string.settings_house_numbers)).padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
-        )
-        listOf(
-            app.vela.ui.HouseNumbers.NEAR to stringResource(R.string.settings_house_numbers_near),
-            app.vela.ui.HouseNumbers.NORMAL to stringResource(R.string.settings_house_numbers_normal),
-            app.vela.ui.HouseNumbers.FAR to stringResource(R.string.settings_house_numbers_far),
-            app.vela.ui.HouseNumbers.FURTHEST to stringResource(R.string.settings_house_numbers_furthest),
-        ).forEach { (id, label) ->
-            SelectableRow(
-                label = label,
-                selected = app.vela.ui.HouseNumbers.level.value == id,
-                onClick = { app.vela.ui.HouseNumbers.set(context, id) },
-            )
+        SettingsGroup {
+            FoldRow(SettingsFold.PARKING, SymOutlined.LocalParking, parkingLine()) {
+                AutoParkingRows()
+                ToggleRow(
+                    label = stringResource(R.string.settings_parking_button),
+                    checked = ParkingButton.on.value,
+                    onCheckedChange = { ParkingButton.set(context, it) },
+                    hint = stringResource(R.string.settings_parking_button_hint),
+                )
+            }
+            GroupDivider()
+            FoldRow(SettingsFold.BUTTONS, SymOutlined.Tune, buttonsLine()) { ButtonRows() }
         }
-        Hint(stringResource(R.string.settings_house_numbers_hint))
-        // Which name a road or place label shows (issue #738): English where OpenStreetMap has
-        // one, then the basemap's machine romanization or the local script, or the local name alone.
-        GroupDivider()
-        Text(
-            stringResource(R.string.settings_map_names),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.settingsAnchor(stringResource(R.string.settings_map_names)).padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
-        )
-        listOf(
-            app.vela.ui.MapNames.ENGLISH_LATIN to stringResource(R.string.settings_map_names_english_latin),
-            app.vela.ui.MapNames.ENGLISH_LOCAL to stringResource(R.string.settings_map_names_english_local),
-            app.vela.ui.MapNames.LOCAL to stringResource(R.string.settings_map_names_local),
-            app.vela.ui.MapNames.LOCAL_ENGLISH to stringResource(R.string.settings_map_names_local_english),
-        ).forEach { (id, label) ->
-            SelectableRow(
-                label = label,
-                selected = app.vela.ui.MapNames.mode.value == id,
-                onClick = { app.vela.ui.MapNames.set(context, id) },
-            )
-        }
-        Hint(stringResource(R.string.settings_map_names_hint))
-        }
-
         Spacer(Modifier.height(24.dp))
     }
+}
+
+@Composable
+private fun LayerRows() {
+    val context = LocalContext.current
+    ToggleRow(
+        label = stringResource(R.string.settings_transit_layer),
+        checked = TransitLayer.on.value,
+        onCheckedChange = { TransitLayer.set(context, it) },
+        hint = stringResource(R.string.settings_transit_layer_hint),
+    )
+    // Which kinds of line (discussion #648). Shown only while the lines are on.
+    if (TransitLayer.on.value) {
+        ToggleRow(stringResource(R.string.settings_transit_lines_metro), TransitLayer.metro.value, { TransitLayer.setMetro(context, it) })
+        ToggleRow(stringResource(R.string.settings_transit_lines_trains), TransitLayer.trains.value, { TransitLayer.setTrains(context, it) })
+    }
+    ToggleRow(
+        label = stringResource(R.string.settings_bike_share_layer),
+        checked = BikeShareLayer.on.value,
+        onCheckedChange = { BikeShareLayer.set(context, it) },
+        hint = stringResource(R.string.settings_bike_share_layer_hint),
+    )
+    ToggleRow(
+        label = stringResource(R.string.settings_topography),
+        checked = Topography.on.value,
+        onCheckedChange = { Topography.set(context, it) },
+        hint = stringResource(R.string.settings_topography_hint),
+    )
+}
+
+@Composable
+private fun BuildingRows() {
+    val context = LocalContext.current
+    ToggleRow(
+        label = stringResource(R.string.settings_buildings_3d),
+        checked = Buildings3d.on.value,
+        onCheckedChange = { Buildings3d.set(context, it) },
+        hint = stringResource(R.string.settings_buildings_3d_hint),
+    )
+    ToggleRow(
+        label = stringResource(R.string.settings_building_overlay),
+        checked = BuildingOverlay.on.value,
+        onCheckedChange = { BuildingOverlay.set(context, it) },
+        hint = stringResource(R.string.settings_building_overlay_hint),
+    )
+    // How far out they appear (issue #329). Numbers come from OpenStreetMap and, in the US,
+    // OpenAddresses, so a missing number is usually missing data.
+    ChoiceRows(
+        R.string.settings_house_numbers,
+        listOf(
+            HouseNumbers.NEAR to R.string.settings_house_numbers_near,
+            HouseNumbers.NORMAL to R.string.settings_house_numbers_normal,
+            HouseNumbers.FAR to R.string.settings_house_numbers_far,
+            HouseNumbers.FURTHEST to R.string.settings_house_numbers_furthest,
+        ),
+        HouseNumbers.level.value,
+    ) { HouseNumbers.set(context, it) }
+    Hint(stringResource(R.string.settings_house_numbers_hint))
+}
+
+/** The map's own light and dark, apart from the app's (user 2026-09-28), then its look and colors. */
+@Composable
+private fun ColorRows() {
+    val context = LocalContext.current
+    listOf(
+        MapThemeMode.FOLLOW to R.string.settings_map_theme_follow,
+        MapThemeMode.LIGHT to R.string.settings_theme_light,
+        MapThemeMode.DARK to R.string.settings_theme_dark,
+        MapThemeMode.AMOLED to R.string.settings_theme_amoled,
+        MapThemeMode.AUTO to R.string.settings_theme_auto, // by the sun under any app theme (issue #874)
+    ).forEach { (mode, label) -> SelectableRow(stringResource(label), AppTheme.mapMode.value == mode, { AppTheme.setMap(context, mode) }) }
+    Hint(stringResource(R.string.settings_map_theme_hint))
+    // The app's own look, or one of OpenFreeMap's other styles as served (issue #750). The color
+    // sets below apply to the app's own look only.
+    ChipChoices(
+        title = stringResource(R.string.settings_map_look),
+        choices = MapStyle.entries.map {
+            it to stringResource(
+                when (it) {
+                    MapStyle.LIBERTY -> R.string.settings_map_look_liberty
+                    MapStyle.BRIGHT -> R.string.settings_map_look_bright
+                    MapStyle.POSITRON -> R.string.settings_map_look_positron
+                    MapStyle.FIORD -> R.string.settings_map_look_fiord
+                    MapStyle.DARK -> R.string.settings_map_look_dark
+                },
+            )
+        },
+        selected = { MapLook.style.value == it },
+        hint = stringResource(R.string.settings_map_look_hint),
+    ) { MapLook.set(context, it) }
+    if (MapLook.style.value.painted) ChipChoices(
+        title = stringResource(R.string.settings_map_colors),
+        choices = listOf(
+            MapColors.MODERN to stringResource(R.string.settings_map_colors_modern),
+            MapColors.CLASSIC to stringResource(R.string.settings_map_colors_classic),
+            MapColors.CONTRAST to stringResource(R.string.settings_map_colors_contrast),
+        ),
+        selected = { MapColors.current() == it },
+        hint = stringResource(R.string.settings_map_colors_hint),
+    ) { MapColors.set(context, it) }
+}
+
+@Composable
+private fun MoveRows() {
+    val context = LocalContext.current
+    ToggleRow(
+        label = stringResource(R.string.settings_keep_north_up),
+        checked = NorthLock.on.value,
+        onCheckedChange = { NorthLock.set(context, it) },
+        hint = stringResource(R.string.settings_keep_north_up_hint),
+    )
+    // Moot under "Keep north up", which holds every view north-up.
+    if (!NorthLock.on.value) ToggleRow(
+        label = stringResource(R.string.settings_turn_with_travel),
+        checked = TurnWithTravel.on.value,
+        onCheckedChange = { TurnWithTravel.set(context, it) },
+        hint = stringResource(R.string.settings_turn_with_travel_hint),
+    )
+    ToggleRow(
+        label = stringResource(R.string.settings_two_finger_tilt),
+        checked = MapTilt.on.value,
+        onCheckedChange = { MapTilt.set(context, it) },
+        hint = stringResource(R.string.settings_two_finger_tilt_hint),
+    )
+    ToggleRow(
+        label = stringResource(R.string.settings_smooth_zoom),
+        checked = SmoothZoom.on.value,
+        onCheckedChange = { SmoothZoom.set(context, it) },
+        hint = stringResource(R.string.settings_smooth_zoom_hint),
+    )
+}
+
+@Composable
+private fun ButtonRows() {
+    val context = LocalContext.current
+    ToggleRow(
+        label = stringResource(R.string.settings_layers_button),
+        checked = LayersButton.on.value,
+        onCheckedChange = { LayersButton.set(context, it) },
+        hint = stringResource(R.string.settings_layers_button_hint),
+    )
+    // Under the search bar (issue #654): the row, one button, or none.
+    ChoiceRows(
+        R.string.settings_category_chips,
+        listOf(
+            CategoryChipsPref.Mode.ROW to R.string.settings_category_chips_row,
+            CategoryChipsPref.Mode.BUTTON to R.string.settings_category_chips_button,
+            CategoryChipsPref.Mode.HIDDEN to R.string.settings_category_chips_hidden,
+        ),
+        CategoryChipsPref.mode.value,
+    ) { CategoryChipsPref.set(context, it) }
+    Hint(stringResource(R.string.settings_category_chips_hint))
+    // The locate and parking buttons' shape (issue #797): round, or square-cornered beside Material You apps.
+    ChipChoices(
+        title = stringResource(R.string.settings_map_buttons),
+        choices = listOf(
+            MapButtonShape.ROUND to stringResource(R.string.settings_map_buttons_round),
+            MapButtonShape.SQUARE to stringResource(R.string.settings_map_buttons_square),
+        ),
+        selected = { MapButtonShape.mode.value == it },
+        hint = stringResource(R.string.settings_map_buttons_hint),
+    ) { MapButtonShape.set(context, it) }
 }
 
 /** "Where the map opens": the phone's position, the view the map was left on, Home (offered only
@@ -202,12 +235,6 @@ internal fun MapSettingsScreen(onBack: () -> Unit, homeSet: Boolean = false) {
 @Composable
 private fun StartViewRows(homeSet: Boolean) {
     val context = LocalContext.current
-    val title = stringResource(R.string.settings_start_view)
-    Text(
-        title,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.settingsAnchor(title).padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
-    )
     val shown = app.vela.ui.shownStartMode(StartView.mode.value, homeSet, StartView.place.value != null)
     // Takes the view the map is on now, picks the option and says so.
     val useCurrent = {
@@ -239,7 +266,7 @@ private fun StartViewRows(homeSet: Boolean) {
         // button below replaces it.
         onClick = { if (StartView.place.value != null) StartView.set(context, StartView.PLACE) else useCurrent() },
     )
-    androidx.compose.foundation.layout.Box(Modifier.padding(start = 54.dp, end = 16.dp, bottom = 4.dp)) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         androidx.compose.material3.FilledTonalButton(
             modifier = Modifier.dpadHighlight(androidx.compose.material3.ButtonDefaults.filledTonalShape),
             onClick = useCurrent,

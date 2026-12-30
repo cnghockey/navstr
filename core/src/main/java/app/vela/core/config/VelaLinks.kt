@@ -72,9 +72,9 @@ object VelaLinks {
     /** Key to (base key, path appended to the base). */
     private val DERIVED: Map<String, Pair<String, String>> = mapOf(
         PRIVACY to (REPO to "/blob/main/PRIVACY.md"),
-        // docs/ANDROID-AUTO.md on the docs site, opened from Settings > Android Auto.
+        // docs/ANDROID-AUTO.md on the docs site, opened from Settings > Car screen.
         ANDROID_AUTO_GUIDE to (PAGES to "/docs/android-auto/"),
-        // docs/keep-updating.md, opened from the "Keep Vela updating" notice and Settings > About.
+        // docs/keep-updating.md, opened from the "Keep Vela updating" notice and Settings > Update.
         KEEP_UPDATING_GUIDE to (PAGES to "/docs/keep-updating/"),
         CALIBRATION to (RAW to "/calibration.json"),
         // The same file and signature on the website, off GitHub, for when GitHub does not answer.

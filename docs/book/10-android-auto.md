@@ -17,12 +17,12 @@ which saves where the car is as the phone's parking button does (offered after a
 button on), and Done, which ends the arrival on the phone too. A second row on the map recenters and shows the rest of the route. The posted limit sits in
 the bottom corner when Vela knows it, with the next limit change on the route and its distance
 beside it when "Show upcoming speed limit changes" is on; your speed sits beside it only if "Your
-speed on the car screen" is on under Settings > Android Auto, since the car has a speedometer of its
+speed on the car screen" is on under Settings > Car screen, since the car has a speedometer of its
 own. "Lane guidance on the car screen", on the same page and in the car's settings, turns the lane
 arrows off.
 The turn card then does not grow as a turn comes near, which would make Zoom to the next turn pull
 back out.
-With "Road ahead bar on the car screen" on (Settings > Android Auto, off by default, apart from the
+With "Road ahead bar on the car screen" on (Settings > Car screen, off by default, apart from the
 phone's bar), a strip on the left of the map, beside the cards, shows traffic and upcoming lights,
 stop signs, crossings, humps, cameras and limit drops. In that corner it is narrow, which is why it
 waits to be asked for.
@@ -39,7 +39,7 @@ While the car shows Vela, the phone shows a card in place of its map, as Android
 apps do: "Vela is on your car screen", the next turn in large type during a drive, and "Show map
 here", which brings the phone's map back until the car disconnects. The map comes back by itself
 when the car disconnects. A switch that keeps the map every time, "Show the map on the phone too",
-is on the Settings > Android Auto page, with the switches that change only the car screen.
+is on the Settings > Car screen page, with the switches that change only the car screen.
 
 Whether Vela is listed depends on how it was installed. Android Auto refuses an app that Google
 Play does not own, and Vela is not on Play. [The install gate](#the-install-gate) says what is
@@ -218,7 +218,7 @@ style layers, so they move with the map in the same frame:
 - During a drive, turn arrows for the next `CAR_ARROWS` (3) turns up to the next stop, cut by
   the phone's `TurnArrowGeometry` and drawn its way: a white shaft with an indigo edge and a
   triangle head, under the light and stop sign glyphs, as on the phone, so the sign at a turn
-  shows on top of its arrow. Settings > Navigation "Turn arrows on the route" turns them off here too.
+  shows on top of its arrow. Settings > Driving "Turn arrows on the route" turns them off here too.
 - During a drive, the driven road's number along the route, one a mile apart, as the phone draws
   it. The basemap's own road numbers are off in a drive: every numbered road in view carried them,
   the other carriageway's too, and the tilted map packed them together toward the horizon. With
@@ -238,7 +238,7 @@ shows while navigating, on the map-only landing and in a free drive: once the ca
 2.5 m/s, until it has stood still for two minutes, as the phone arms its limit lookup. It then
 shows on the map beside the destinations card, a nearby list and the route preview; Search and
 Saved are full-screen lists that hide the map. The speed badge sits beside it when "Your
-speed on the car screen" is on, unless Settings > Navigation "Show speed and speed limit" is off.
+speed on the car screen" is on, unless Settings > Driving "Show speed and speed limit" is off.
 The sign takes the phone's shape: the US "SPEED LIMIT" rectangle when the phone is set to the US,
 the red ring elsewhere, and a red number past 3 mph or 5 km/h over. `CarRoadLimit` looks the limit
 up once the car has moved 18 m, one lookup at a time, and keeps it across an untagged stretch of
@@ -790,7 +790,7 @@ What is established:
 - An in-app update replaces both records, and the car drops Vela until it is installed the same
   way again. So when either record names Play (`InstallSource.setForCar`), the updater holds the
   downloaded APK back, says "This update will drop Vela from Android Auto", and offers the file to
-  save for that installer. "Update anyway" installs it. Settings > About shows who installed Vela,
+  save for that installer. "Update anyway" installs it. Settings > Update shows who installed Vela,
   and who started the install when that differs.
 - With sandboxed Play, as on GrapheneOS, no installer gets Vela listed
   ([SPEC 10.6](../../SPEC.md#106-android-auto) says why).

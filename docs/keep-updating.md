@@ -10,7 +10,7 @@ This page shows how to turn the setting on, so that Vela keeps updating however 
 - Most phones sold with Google Play get the check. Vela shows a notice once on a phone that has
   Google's verifier.
 - GrapheneOS and LineageOS ship without Google's verifier, so nothing changes there. On such a
-  phone, Settings > About > Keep Vela updating is grayed and says there is nothing to do.
+  phone, Settings > Update > Keep Vela updating is grayed and says there is nothing to do.
 - An install from a computer with adb is never checked.
 
 ## When it starts
@@ -39,7 +39,7 @@ screens can differ a little from phone to phone.
 5. From then on, an install or an update of Vela shows a warning about an unverified developer.
    Tap "Install anyway".
 
-Vela can take you part of the way. Settings > About > Keep Vela updating has a button that opens
+Vela can take you part of the way. Settings > Update > Keep Vela updating has a button that opens
 Developer options, or the About phone page while Developer options is off. No shortcut opens the
 setting itself.
 
@@ -76,7 +76,7 @@ whether Google's verifier (`com.google.android.verifier`) is on the phone. That 
 the phone and nothing is sent anywhere.
 
 The notice shows once. Closed without a choice, it comes back after a week. "Show me how" and
-"Don't remind me" end it. This guide stays one tap away in Settings > About > Keep Vela
+"Don't remind me" end it. This guide stays one tap away in Settings > Update > Keep Vela
 updating.
 
 ## Google's own pages

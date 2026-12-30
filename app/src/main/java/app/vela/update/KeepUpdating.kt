@@ -56,7 +56,7 @@ object KeepUpdating {
         platform ?: (verifierInstalled && play == PlayServices.SYSTEM)
 
     /**
-     * This phone will not check, so Settings > About says there is nothing to do: Play services is
+     * This phone will not check, so Settings > Update says there is nothing to do: Play services is
      * not part of the system (none, or GrapheneOS's sandboxed Play) and the platform names no
      * verification service. A phone with Play in its system is never counted out, verifier or not:
      * Google can install the verifier on it with a Play update.

@@ -69,7 +69,7 @@ object DevCommands {
             m.vm.previewNotice(n)
             "ok: showing the ${n.level} notice ${n.id}, ${n.text.size} other language(s)"
         },
-        Command("sim", "sim <lat,lng | off>", "Settings > Diagnostics > Simulate my location") { m, a ->
+        Command("sim", "sim <lat,lng | off>", "Settings > More > Logs and tests > Simulate my location") { m, a ->
             if (a.equals("off", ignoreCase = true)) {
                 m.vm.stopSimulateLocation()
                 return@Command "ok: simulated location off"
@@ -177,7 +177,7 @@ class DevMap(private val context: Context, val vm: MapViewModel) {
      */
     fun copyTrip(n: Int): String {
         val list = vm.recordedTrips()
-        if (list.isEmpty()) return "error: no recorded trips (Settings > Diagnostics, record trips)"
+        if (list.isEmpty()) return "error: no recorded trips (Settings > More > Logs and tests, record trips)"
         val t = list.getOrNull(n - 1) ?: return "error: ${list.size} trip(s) recorded; n is 1 to ${list.size}"
         val csv = trips.rawCsv(t.id) ?: return "error: that trip could not be read"
         val dir = java.io.File(context.getExternalFilesDir(null) ?: return "error: no app files folder", "dev")

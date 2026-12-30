@@ -7,7 +7,7 @@ dot for the rest, more of them as you zoom in. Tap one and a sheet opens with it
 reviews, photos and phone.
 
 The pins are open data baked in this repository. The sheet is Google, asked when you tap.
-Settings > Places > "Place icons on the map" picks what draws the pins:
+Settings > Search and places > "Place icons on the map" picks what draws the pins:
 
 - Vela data (the default): the baked places archive. Browsing does not reach Google where an
   archive covers the view, and a downloaded region works offline.
@@ -342,7 +342,7 @@ z18.5, and a place in the default or health group must be in the top `openGeneri
 of its block or reach `openGenericMinProminence` (4.0), else it is a dot until
 `GENERIC_ICON_ZOOM` (20.3). This keeps a tower's office tenants from each taking a pin.
 
-Settings > Places > "Place names" moves every icon and label step above out by one zoom
+Settings > Search and places > "Place names" moves every icon and label step above out by one zoom
 (More) or two (Most), and the Google layer's label steps below with them. The dots keep
 their steps. The tiles still bound it: a place baked for z16 is not in a z15 tile, so Most
 at z15 can only name what that tile holds.

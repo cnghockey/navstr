@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.net.URI
 
 /**
- * An Android Auto replacement that Settings > Android Auto names and links (SPEC 10.6). [note] is
+ * An Android Auto replacement that Settings > Car screen names and links (SPEC 10.6). [note] is
  * the remote list's own line about it, shown under the name in place of the app's built-in one.
  */
 data class CarApp(val name: String, val url: String, val note: String? = null) {

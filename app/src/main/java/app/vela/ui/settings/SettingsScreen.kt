@@ -24,14 +24,16 @@ import app.vela.ui.settings.sections.PrivacySettingsScreen
 import app.vela.ui.settings.sections.PerformanceSettingsScreen
 import app.vela.ui.settings.sections.DiagnosticsSettingsScreen
 import app.vela.ui.settings.sections.MapSettingsScreen
+import app.vela.ui.settings.sections.MoreSettingsScreen
 import app.vela.ui.settings.sections.NavigationSettingsScreen
 import app.vela.ui.settings.sections.OfflineSettingsScreen
-import app.vela.ui.settings.sections.PlacesSettingsScreen
 import app.vela.ui.settings.sections.QuickChipsSettingsScreen
 import app.vela.ui.settings.sections.RoadReportSettingsScreen
 import app.vela.ui.settings.sections.SavedPlacesSettingsScreen
 import app.vela.ui.settings.sections.SearchSettingsScreen
+import app.vela.ui.settings.sections.UpdateSettingsScreen
 import app.vela.ui.settings.sections.VoiceSettingsScreen
+import app.vela.ui.settings.sections.ZapSettingsScreen
 
 // A page preview must not steal keypad focus from the page the user is leaving.
 internal val LocalSettingsPageActive = androidx.compose.runtime.compositionLocalOf { true }
@@ -60,7 +62,6 @@ fun SettingsScreen(vm: MapViewModel, navController: androidx.navigation.NavHostC
     val direction = if (androidx.compose.ui.platform.LocalLayoutDirection.current ==
         androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
     val close: () -> Unit = { navController.popBackStack(MAP_ROUTE, false) }
-    val toHub: () -> Unit = { navController.popBackStack(SettingsSection.HUB.route, false) }
     androidx.navigation.compose.NavHost(
         navController = navController,
         startDestination = MAP_ROUTE,
@@ -91,9 +92,21 @@ fun SettingsScreen(vm: MapViewModel, navController: androidx.navigation.NavHostC
                     }
                     navController.currentBackStackEntry?.savedStateHandle?.set("highlight", label)
                 }
+                // A page opened from another page goes on top of it, so Back returns there.
+                val push: (SettingsSection) -> Unit = { navController.navigate(it.route) { launchSingleTop = true } }
+                // Only while this page is the one on the screen: a second tap must not close the next.
+                val back: () -> Unit = { if (navController.currentDestination?.route == section.route) navController.popBackStack() }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                // Found by the settings search, or by a button on the map: that line is open. The voice
+                // library is open too while the phone has none of its voices.
+                val openFold = rememberSaveable {
+                    val library = openVoiceLibrary || section == SettingsSection.VOICE && highlight == null && state.installedVoiceIds.isEmpty()
+                    mutableStateOf((if (library) SettingsFold.VOICE_LIBRARY else SettingsFold.holding(context, section, highlight))?.name)
+                }
                 val lifecycleState by entry.lifecycle.currentStateAsState()
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalSettingsHighlight provides highlight,
+                    LocalOpenFold provides openFold,
                     LocalSettingsPageActive provides (lifecycleState == androidx.lifecycle.Lifecycle.State.RESUMED),
                 ) {
                     when (section) {
@@ -103,28 +116,24 @@ fun SettingsScreen(vm: MapViewModel, navController: androidx.navigation.NavHostC
                             onOpen = open,
                             onBack = close,
                         )
-                        SettingsSection.APPEARANCE -> AppearanceSettingsScreen(vm, onBack = toHub)
-                        SettingsSection.MAP -> MapSettingsScreen(onBack = toHub, homeSet = state.home != null)
-                        SettingsSection.PLACES -> PlacesSettingsScreen(onBack = toHub)
-                        SettingsSection.NAVIGATION -> NavigationSettingsScreen(vm, onBack = toHub, onOpenReports = { open(SettingsSection.ROAD_REPORTS, null) })
-                        SettingsSection.ROAD_REPORTS -> RoadReportSettingsScreen(vm, onBack = toHub)
-                        SettingsSection.VOICE -> VoiceSettingsScreen(vm, onBack = toHub, openLibrary = openVoiceLibrary)
-                        SettingsSection.ANDROID_AUTO -> AndroidAutoSettingsScreen(onBack = toHub)
-                        // Quick search buttons is a page under Search: pushed on top of it, so Back
-                        // returns to Search, the one stack deeper than map, hub, page.
-                        SettingsSection.SEARCH -> SearchSettingsScreen(
-                            vm,
-                            onBack = toHub,
-                            onOpenQuickChips = { navController.navigate(SettingsSection.QUICK_CHIPS.route) { launchSingleTop = true } },
-                        )
-                        SettingsSection.QUICK_CHIPS -> QuickChipsSettingsScreen(onBack = { navController.popBackStack() })
-                        SettingsSection.OFFLINE -> OfflineSettingsScreen(vm, onBack = toHub, onCloseSettings = close, onOpenVoice = { open(SettingsSection.VOICE, null) })
-                        SettingsSection.SAVED_PLACES -> SavedPlacesSettingsScreen(vm, onBack = toHub, onCloseSettings = close)
-                        SettingsSection.PRIVACY -> PrivacySettingsScreen(vm, onBack = toHub)
-                        SettingsSection.PERFORMANCE -> PerformanceSettingsScreen(onBack = toHub)
-                        SettingsSection.DIAGNOSTICS -> DiagnosticsSettingsScreen(vm, onBack = toHub, onCloseSettings = close)
-                        SettingsSection.BACKUP -> BackupSettingsScreen(onBack = toHub)
-                        SettingsSection.ABOUT -> AboutSettingsScreen(vm, onBack = toHub)
+                        SettingsSection.PRIVACY -> PrivacySettingsScreen(vm, onBack = back)
+                        SettingsSection.ZAPS -> ZapSettingsScreen(vm, onBack = back, onOpenReports = { push(SettingsSection.ROAD_REPORTS) })
+                        SettingsSection.ROAD_REPORTS -> RoadReportSettingsScreen(vm, onBack = back, onOpenZaps = { push(SettingsSection.ZAPS) })
+                        SettingsSection.NAVIGATION -> NavigationSettingsScreen(vm, onBack = back, onOpenReports = { push(SettingsSection.ROAD_REPORTS) })
+                        SettingsSection.VOICE -> VoiceSettingsScreen(vm, onBack = back)
+                        SettingsSection.ANDROID_AUTO -> AndroidAutoSettingsScreen(onBack = back)
+                        SettingsSection.MAP -> MapSettingsScreen(onBack = back, homeSet = state.home != null)
+                        SettingsSection.SEARCH -> SearchSettingsScreen(vm, onBack = back, onOpenQuickChips = { push(SettingsSection.QUICK_CHIPS) })
+                        SettingsSection.QUICK_CHIPS -> QuickChipsSettingsScreen(onBack = back)
+                        SettingsSection.SAVED_PLACES -> SavedPlacesSettingsScreen(vm, onBack = back, onCloseSettings = close)
+                        SettingsSection.OFFLINE -> OfflineSettingsScreen(vm, onBack = back, onCloseSettings = close, onOpenVoice = { push(SettingsSection.VOICE) })
+                        SettingsSection.APPEARANCE -> AppearanceSettingsScreen(onBack = back)
+                        SettingsSection.UPDATE -> UpdateSettingsScreen(vm, onBack = back)
+                        SettingsSection.MORE -> MoreSettingsScreen(onBack = back, onOpen = push)
+                        SettingsSection.BACKUP -> BackupSettingsScreen(onBack = back)
+                        SettingsSection.PERFORMANCE -> PerformanceSettingsScreen(onBack = back)
+                        SettingsSection.DIAGNOSTICS -> DiagnosticsSettingsScreen(vm, onBack = back, onCloseSettings = close)
+                        SettingsSection.ABOUT -> AboutSettingsScreen(onBack = back)
                     }
                 }
             }

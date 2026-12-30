@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
  * `play.google.com/log` and the account bar's `ogads-pa` calls were the POSTs left.
  *
  * Google's page telemetry (`play.google.com/log`, `gen_204` pings, the account bar's async data)
- * can be answered locally with an empty 200 and never sent: Settings > Privacy "Block Google's page
+ * can be answered locally with an empty 200 and never sent: Settings > What Google gets "Block Google's page
  * telemetry" ([GoogleTelemetry], default OFF since 2026-09-25, was always on with the proxy).
  * Nothing Vela reads depends on it, but a browser that never sends it looks less like one.
  */
@@ -84,7 +84,7 @@ object WebProxy {
         if (url.scheme != "https") return null
         val host = url.host.orEmpty()
         val path = url.path.orEmpty()
-        // Every request a Google page makes after it loads, proxy on or off (Settings > Privacy >
+        // Every request a Google page makes after it loads, proxy on or off (Settings > What Google gets >
         // Requests to Google). Preflights are the browser's own and not counted.
         if (app.vela.core.net.GoogleUsage.isGoogle(host) && !req.method.equals("OPTIONS", true)) {
             app.vela.core.net.GoogleUsage.record(

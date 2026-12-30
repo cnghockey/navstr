@@ -25,7 +25,7 @@ import javax.inject.Singleton
  * on the NewPipe footing.
  *
  * The GET is made once per session: at the first request after launch, and again after a new
- * session starts ([SessionHeal.epoch]: Settings > Privacy "Start a new session now", or a 400).
+ * session starts ([SessionHeal.epoch]: Settings > What Google gets "Start a new session now", or a 400).
  *
  * In consent-gated regions (much of the EU) a cookieless GET would redirect to a
  * consent wall; the shared cookie jar (CoreModule's InMemoryCookieJar) pre-seeds

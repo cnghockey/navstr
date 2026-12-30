@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import app.vela.core.data.tiles.MapStyle
 
 /**
- * Settings > Appearance > Map look (pref `map_look`, default the Vela look on Liberty): which
+ * Settings > Map > Map look (pref `map_look`, default the Vela look on Liberty): which
  * OpenFreeMap style the basemap loads (issue #750). A process-wide holder like [MapColors]. A
  * change reloads the map through `styleKey`, and asks `MapFonts` for that look's patched style.
  */

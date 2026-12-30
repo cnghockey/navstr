@@ -197,7 +197,7 @@ matched on name or address. Network rows that repeat one of these are dropped. T
 feature id and on name plus location rounded to about 5 m, since saved and recent places carry
 no feature id.
 
-Contacts are matched only when Settings > Search > "Search your contacts" is on. It is off by
+Contacts are matched only when Settings > Search and places > "Search your contacts" is on. It is off by
 default and asks for the contacts permission when turned on. Contacts with a postal address are
 loaded into memory once (`ContactAddresses`), because a provider query per keystroke stutters. A
 contact row shows the person's photo and the address book's label for the address.
@@ -369,7 +369,7 @@ first, up to 8 (`openSpreadCells`), three at a time. On "restaurants open now" a
 58 by 26 km view at 2:15 AM, the first answer held 20 places with 1 open, and the 8 cells added 43
 open places out to 23 km. A name's list is not spread. SPEC 5.6 has the rules.
 
-Settings > Search > "Open now on by default" (off by default) starts a search for a kind of place
+Settings > Search and places > "Open now on by default" (off by default) starts a search for a kind of place
 that way. `SearchKind.isKindQuery` reads the words before anything is asked. A category word or
 words that only describe a business count ("coffee", "thai food", "pizza near sacramento"). A name
 ("Olive Garden"), a town, anything with a digit, and words that only name an area or a street
@@ -380,7 +380,7 @@ is opened and closed. "Search this area" keeps the chip on. When nothing is open
 search runs with the chip off and a toast says so. While Google is refusing searches the chip only
 filters. SPEC 5.6 has the rules.
 
-Settings > Search > "Include places opening soon" (off by default) makes the chip also keep a
+Settings > Search and places > "Include places opening soon" (off by default) makes the chip also keep a
 closed place that opens within the next 30 minutes (`OpenSoon`, the `openSoonMin` dial). The status
 text says whether a place is open, read through the word tables. The weekly hours say when it opens:
 English lines and the lines of Vela's own places parse. Google's hours in another language do not,
@@ -406,7 +406,7 @@ country, a postal code or a street address the same way, and that answer is show
 Google's site: an entry with no category and no rating (`Place.isAreaOrAddress`) gets no related
 rows, no other locations and no nearby page. "paris" from Atlanta is the city, without the
 bakeries named for it. `SearchParser` adds the branches named in that place's related block
-whose names carry the query. With Settings > Search > "Find other locations automatically" on
+whose names carry the query. With Settings > Search and places > "Find other locations automatically" on
 (the default), the search also asks for "<name> near me" over a `BRANCH_SPAN_M` (30 km) window,
 which returns a list with full cards. The window is centered on the focused place when it lies
 inside the area searched (half the search span from the point the search ranks from, at least
@@ -482,7 +482,7 @@ Every submitted query, typed or spoken, first goes through `QueryIntents.parse(t
 
 Null means plain search. There are word tables for 16 languages. Estonian, Maltese, Thai and
 Persian have none and get only the English table. English is tried as a fallback in each, because
-"navigate to" on a French phone is common. Settings > Search lists example phrases
+"navigate to" on a French phone is common. Settings > Search and places lists example phrases
 (`VoiceCommandExamples`), and a test parses every one.
 
 The mic turns speech into text with Vela's on-device model when it is installed, or with an
@@ -585,7 +585,7 @@ index is read on Enter.
 
 ### Without Google
 
-With Settings > Privacy > "Use Vela without Google" on, the data source never calls Google.
+With Settings > What Google gets > No Google on, the data source never calls Google.
 
 - `suggest` returns nothing, so typing always runs the fallback, with Photon answering the
   search part.
@@ -689,7 +689,7 @@ away. A link that gives the point and its name together (`q=lat,lng(Name)`, what
 share carries, or a Google link whose query is the name and then `lat,lng`, what Share writes for
 a place with no Google id) always opens that point, or the place of that name right on it, never a
 list of the name's namesakes nearby. Sent to directions, its destination is that point under that
-name. A kind of place named at a point ("cafe") lists what is close by. Settings > Navigation >
+name. A kind of place named at a point ("cafe") lists what is close by. Settings > Driving >
 "Links from other apps" changes that. "Open directions" sends location links to the route
 chooser too. "Start navigation" starts the drive for both kinds once a route exists, after the
 same checks the Start button makes (precise location, the notification permission). It suits
@@ -778,7 +778,7 @@ search and the car's lists: Restaurants, Coffee, Gas, Groceries, Things to do, H
 charging, Parking, Pharmacy, ATMs, Parks, Hospitals, Banks, Post offices, Campgrounds. The
 in-nav search puts Gas and EV charging first (`forDrive`).
 
-Settings > Search > Quick search buttons changes which show and in what order, everywhere at
+Settings > Search and places > Quick search buttons changes which show and in what order, everywhere at
 once: a switch per chip and a handle to drag it up or down, with Reset to default. The choice is
 stored by the chip's fixed English key (`QuickChipsPref`), so it survives a language change and an
 update that adds a chip, which lands at the end of a saved order and in its own place when only

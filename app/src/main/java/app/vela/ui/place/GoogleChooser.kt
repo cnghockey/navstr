@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The route chooser laid out like Google Maps' own (the 2026 layout, read off the app on the 4a),
- * an EXPERIMENT behind Settings > Diagnostics so it can be compared with [DirectionsPanel] on the
+ * an EXPERIMENT behind Settings > More > Logs and tests so it can be compared with [DirectionsPanel] on the
  * same build. What differs from the shipped chooser, all on purpose:
  *
  * - A header with the MODE as the title ("Drive") and three round actions: options, share, close.
@@ -708,7 +708,7 @@ internal fun SavedRouteChip(name: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** The per-trip door to Settings > Navigation > "Avoid surveillance cameras" (discussion #676: it
+/** The per-trip door to Settings > Driving > "Avoid surveillance cameras" (discussion #676: it
  *  was switched on once in Settings and forgotten, and a route that was not the fastest led the
  *  list with no way to say "not this time" where the other avoid options are). Same switch, same
  *  stickiness as the tolls, highways and ferries chips beside it. */

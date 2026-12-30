@@ -4,7 +4,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 
 /**
- * The drive arrow's heading turned by the phone's gyroscope (Settings > Diagnostics, "Turn the
+ * The drive arrow's heading turned by the phone's gyroscope (Settings > More > Logs and tests, "Turn the
  * arrow with the gyroscope"). The road's direction at the arrow, taken with no look-ahead, is the
  * reference; the car's measured rate of turn moves the heading between frames, so the arrow turns
  * when the car turns: never before it, as a heading read off the route ahead did at corners the

@@ -5,7 +5,7 @@ Google is adding a check to Android called developer verification. On phones wit
 ## Who it affects
 
 - **Most phones sold with Google Play** get the check. NavSTR shows a notice once on a phone that has Google's verifier.
-- **GrapheneOS and LineageOS** ship without it, so nothing changes there. Settings > About > Keep NavSTR updating is then gray and says that there is nothing to do.
+- **GrapheneOS and LineageOS** ship without it, so nothing changes there. Settings > Update > Keep NavSTR updating is then gray and says that there is nothing to do.
 - **An install from a computer with adb** is never checked.
 
 ## When it starts
@@ -25,7 +25,7 @@ You do this once per phone: a few minutes, then a wait of one day. The names of 
 4. Wait 24 hours. This wait happens only once. Then confirm with your screen lock, and choose how long the setting stays on: 7 days, or always.
 5. From then on, an install or an update of NavSTR shows a warning about an unverified developer. Tap "Install anyway".
 
-Settings > About > Keep NavSTR updating has a button that opens Developer options, or the About phone page while they are off. No shortcut opens the setting itself.
+Settings > Update > Keep NavSTR updating has a button that opens Developer options, or the About phone page while they are off. No shortcut opens the setting itself.
 
 ## If an update did not install
 

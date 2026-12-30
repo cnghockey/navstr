@@ -357,7 +357,7 @@ androidComponents {
 // string that says "Vela" is written again with "NavSTR", in all languages, and the copy wins over the original.
 // app/src/navstr/res holds NavSTR's own words (the name, About, the donation page) and wins over both.
 //
-// Vela is named where it is thanked: Settings > About > Built on Vela Maps (settings_about_hint, in every language).
+// Vela is named where it is thanked: Settings > More > About > Built on Vela Maps (settings_about_hint, in every language).
 // ⛔ The tip buttons ("Support Vela" upstream) are renamed because they open NavSTR's own address (NavStr.TIP_PAGE). Change both
 // together, or the app asks for money in the wrong name.
 abstract class NavstrStrings : DefaultTask() {

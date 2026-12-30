@@ -20,7 +20,7 @@ Most of this is invisible. It shows in a few places:
 - A line over the search results when Google turns a search away: "Google isn't answering
   searches right now. These results are from open map data." When a reply has changed shape so
   that the app cannot read it, search or directions says it "needs recalibration".
-- Settings > Privacy: "Use Vela without Google", the switches for what Google is asked, how
+- Settings > What Google gets: "Use Vela without Google", the switches for what Google is asked, how
   long a Google session lives, "Block Google's page telemetry", and "Requests to Google", a
   count of what this phone has sent.
 
@@ -114,7 +114,7 @@ go first in the merged pool so de-duplication keeps the complete copies. The dia
 
 A name search that lands on one branch of a chain looks up the other branches with 1 to 5
 extra requests, one of them the plain search again when the first reply was stripped. With
-Settings > Search > "Find other locations automatically" off (it is on by default), the lookup
+Settings > Search and places > "Find other locations automatically" off (it is on by default), the lookup
 waits for a tap on "Show other locations".
 
 The per-place requests retry, as described under
@@ -208,7 +208,7 @@ can override only the thing that moved. The bundle carries:
 - Word tables, for the places where the app reads localized text to decide something: open and
   closed words per language, transit-category words, the food words a search along a route
   reads (`nameFilterFoodWords`), and the review page's words and CSS selectors.
-- Lists: the Android Auto replacements Settings > Android Auto names (`carApps`), colors for
+- Lists: the Android Auto replacements Settings > Car screen names (`carApps`), colors for
   transit lines whose feed has none (`transitLineColors`), and bike-share operators never drawn
   as stations (`bikeShareSkip`).
 - Fleet defaults such as the voice, the map palette and the places source. A user's own
@@ -375,7 +375,7 @@ the app over Cronet, with the WebView's own cookies so the page keeps its sessio
 Google's pages also report on themselves. Every hidden page and the All reviews page answer ad,
 analytics and logging requests with an empty body (`web/BlockedHosts`): `play.google.com/log`,
 `gen_204` and `log204` pings, `csi.gstatic.com` and the ad hosts. Nothing Vela reads depends on
-them. Settings > Privacy > "Block Google's page telemetry" (off by default) also answers the
+them. Settings > What Google gets > "Block Google's page telemetry" (off by default) also answers the
 account bar's `ogads-pa` calls with an empty 200, with the proxy on or off.
 
 Logcat `VelaWebProxy` prints each path once as `carries:`, `answers locally:` or
@@ -395,7 +395,7 @@ starts out limited, which is why the per-place requests use the saved one.
 
 A saved cookie carries no name or account, but everything an install asks Google while it lasts
 can be linked together. So the saved session is thrown away on a schedule
-(`web/SessionRotation`, Settings > Privacy > Google session):
+(`web/SessionRotation`, Settings > What Google gets > Google session):
 
 | Setting | A new session | Cost |
 | --- | --- | --- |
@@ -415,7 +415,7 @@ In the limited view a place sheet gets thinner, which reads as a broken app, so
 marks the session limited, and so does "More reviews" loading nothing on the All reviews page.
 A first page of 40 or more clears the mark. A missing popular-times chart alone marks nothing,
 because many places have none. While the session is marked, a Google place with no chart shows
-the dim line where the chart would be, and the All reviews page and Settings > Privacy say the
+the dim line where the chart would be, and the All reviews page and Settings > What Google gets say the
 same. The mark belongs to the session and a rotation clears it.
 
 The sheet holds space for the chart while details load, except while the session is marked and
@@ -518,10 +518,10 @@ The switches that put a piece back on its page:
   stopped at `FIRST_PHOTOS = 6`, and `nativeDetails` 0 goes straight to the details page.
   `nativeReviewFeed`, `searchReviews`, `searchPopularTimes` and `imagesOnScreen` work the other
   way: 1 turns each on.
-- Per phone: Settings > Performance > "Load all photos and reviews" walks the whole gallery and
+- Per phone: Settings > More > Speed and memory > "Load all photos and reviews" walks the whole gallery and
   reads up to 50 reviews on every tap.
 
-Settings > Places has the switches that send less: "Load reviews only when I tap", "Load photos
+Settings > Search and places has the switches that send less: "Load reviews only when I tap", "Load photos
 only when I tap", "Show reviews" and "Load photos", and "Wait for popular times", which when
 off gives every piece a single try. The method table is in
 [SPEC 3.7](../../SPEC.md#37-hidden-webview-scrapes). `VelaPlaceLoad` logcat lines say which
@@ -533,7 +533,7 @@ path each piece took.
 day. The count stays on the phone. `GoogleTransport.hook` records each request through the
 shared client, whether Cronet or OkHttp carries it. A hidden page load is counted where it
 starts, and each request a Google page makes after it loads is counted as page resources.
-Settings > Privacy > "Requests to Google" shows today and the last week by purpose, the
+Settings > What Google gets > "Requests to Google" shows today and the last week by purpose, the
 diagnostics export carries the counts without URLs, and 14 days are kept (`KEEP_DAYS`).
 
 A request to Google sent through any other client would be missing from the count and would
@@ -541,7 +541,7 @@ not carry the browser identity.
 
 ### "Use Vela without Google"
 
-One switch in Settings > Privacy (`ui/GoogleFree`, pref `google_free`, off by default),
+One switch in Settings > What Google gets (`ui/GoogleFree`, pref `google_free`, off by default),
 mirrored into the core module's `NoGoogle` flag and checked wherever a Google request would
 start. A new install is asked first: the page after the welcome screen (`GoogleChoice` in
 `WelcomeScreen.kt`) offers "Use Google", preselected, and "No Google", each with a line on what

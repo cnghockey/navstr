@@ -43,7 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Settings > Android Auto (SPEC 10.6). Every phone gets "Car screen", the switches that change only
+ * Settings > Car screen (SPEC 10.6). Every phone gets "Car screen", the switches that change only
  * the car screen, then the switch that keeps the phone's map while a car screen is up
  * ([app.vela.ui.CarPhoneMap]). With `CarReadiness.enabled` the readiness check comes first
  * ([ReadinessGroups]), and the page waits for its read.
@@ -65,7 +65,7 @@ internal fun AndroidAutoSettingsScreen(onBack: () -> Unit) {
             val c = check ?: return@SettingsScaffold
             ReadinessGroups(c, topRow)
         }
-        // Keys and holders as they were under Settings > Navigation, so the choices and the
+        // Keys and holders as they were under Settings > Driving, so the choices and the
         // settings backup carry over. The first switch is the first focus stop with the check off.
         SettingsGroup(title = stringResource(R.string.car_screen_group)) {
             // Lane arrows on the car's turn card (issue #866), on by default; the car's own

@@ -6,7 +6,7 @@ License-plate readers (ALPR; Flock is the best-known brand) draw as purple badge
 A corner with several heads draws one badge, and from zoom 16 each head with a known facing adds
 a cone showing which way it looks.
 
-Settings > Navigation > Cameras has the switches. All but the first are off by default.
+Settings > Driving > Cameras has the switches. All but the first are off by default.
 
 - Surveillance cameras: the plate camera layer.
 - Speed cameras: amber badges for fixed speed cameras. Under it, Warn me out loud says "Speed
@@ -176,7 +176,7 @@ most `CONTROLS_ONSCREEN_CAP` (400) heads, nearest the center first.
 With the route chooser open or a drive running, the layer shows only the cameras on the shown
 routes. That set is computed once per set of routes, so moving the view costs nothing. During a
 drive, badges hide with the other icons while the map swings through a turn and come back when
-it settles (Settings > Performance > Simplify the map in turns, on by default).
+it settles (Settings > More > Speed and memory > Simplify the map in turns, on by default).
 
 The road-ahead bar marks a plate camera within 40 m that passes the facing test, and a speed
 camera within 40 m. [SPEC 4.9](../../SPEC.md#49-road-furniture-cameras-and-alerts) has the

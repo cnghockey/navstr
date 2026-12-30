@@ -10,67 +10,73 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
-// The containers are tints of the logo's purple too, not Material's stock ones, so the map FABs
-// and the selected chips match the buttons.
+// One set of colors for the whole app: near-white pages with white cards by day, near-black pages with
+// cards a step above them at night, and the logo's purple for what can be tapped. The containers are
+// tints of that purple, so the map's buttons and the selected chips match. Orange is for sats only
+// ([NavStrOrange]).
 private val LightColors = lightColorScheme(
-    // Neutral near-whites like Google Maps (no purple cast): a full-white page is
-    // harsh, and the container roles step down so bars/cards still read as layers.
-    background = androidx.compose.ui.graphics.Color(0xFFF8F9FA),
-    surface = androidx.compose.ui.graphics.Color(0xFFF8F9FA),
-    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
-    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFF1F3F4),
-    surfaceContainer = androidx.compose.ui.graphics.Color(0xFFE8EAED),
-    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFDADCE0),
-    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFDADCE0),
-    // Google's neutral grays for the roles Material otherwise fills with its stock purple-tinted
-    // baseline: lavender tiles and road-ahead track, purple-gray secondary text and borders.
-    onSurface = androidx.compose.ui.graphics.Color(0xFF1F1F1F),
-    surfaceVariant = androidx.compose.ui.graphics.Color(0xFFE8EAED),
-    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF444746),
-    outline = androidx.compose.ui.graphics.Color(0xFF747775),
-    outlineVariant = androidx.compose.ui.graphics.Color(0xFFC4C7C5),
+    background = androidx.compose.ui.graphics.Color(0xFFF6F6FA),
+    surface = androidx.compose.ui.graphics.Color(0xFFF6F6FA),
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFFFFFFFF), // the cards
+    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFF1F1F7),
+    surfaceContainer = androidx.compose.ui.graphics.Color(0xFFECECF2), // fields
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFE5E5ED),
+    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFE2E2EA),
+    onSurface = androidx.compose.ui.graphics.Color(0xFF17171C),
+    onBackground = androidx.compose.ui.graphics.Color(0xFF17171C),
+    surfaceVariant = androidx.compose.ui.graphics.Color(0xFFECECF2),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF5B5B66),
+    outline = androidx.compose.ui.graphics.Color(0xFF767683),
+    outlineVariant = androidx.compose.ui.graphics.Color(0xFFD3D3DE),
     primary = NavStrPurple,
     onPrimary = androidx.compose.ui.graphics.Color.White,
-    primaryContainer = androidx.compose.ui.graphics.Color(0xFFE9DDFF),
-    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFF23005C),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFFEBDFFB),
+    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFF3B0F73),
     secondary = NavStrPurpleDark,
-    secondaryContainer = androidx.compose.ui.graphics.Color(0xFFE8DEF8),
-    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF23005C),
+    secondaryContainer = androidx.compose.ui.graphics.Color(0xFFEBDFFB),
+    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF3B0F73),
+    error = androidx.compose.ui.graphics.Color(0xFFB3261E),
+    errorContainer = androidx.compose.ui.graphics.Color(0xFFFCE4E2),
     tertiary = VelaAmber,
     // Attention surfaces (the faster-route offer, warn-level notices) ride tertiaryContainer.
     // Without these, Material's baseline kicked in and drew them PINK (user 2026-07-14) -
-    // amber tints keep them on-brand with the VelaAmber accent.
+    // amber tints match the VelaAmber accent.
     tertiaryContainer = androidx.compose.ui.graphics.Color(0xFFFFDCBE),
     onTertiaryContainer = androidx.compose.ui.graphics.Color(0xFF2C1600),
 )
 
 private val DarkColors = darkColorScheme(
-    // Neutral near-black surfaces under the purple accent.
-    background = androidx.compose.ui.graphics.Color(0xFF131314),
-    surface = androidx.compose.ui.graphics.Color(0xFF131314),
-    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF131314),
-    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF131314),
-    surfaceContainer = androidx.compose.ui.graphics.Color(0xFF1E1F20),
-    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF282A2C),
-    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF333537),
-    onSurface = androidx.compose.ui.graphics.Color(0xFFE8EAED),
-    // Material's baseline here is a purple-gray (#49454F); Google's neutral instead.
-    surfaceVariant = androidx.compose.ui.graphics.Color(0xFF444746),
-    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFE3E3E3),
-    outline = androidx.compose.ui.graphics.Color(0xFF5F6368),
-    outlineVariant = androidx.compose.ui.graphics.Color(0xFF5F6368),
+    background = androidx.compose.ui.graphics.Color(0xFF121216),
+    surface = androidx.compose.ui.graphics.Color(0xFF121216),
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF0E0E12),
+    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF17171C),
+    surfaceContainer = androidx.compose.ui.graphics.Color(0xFF1F1F26), // the cards
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF2A2A33), // fields
+    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF34343F),
+    onSurface = androidx.compose.ui.graphics.Color(0xFFF3F3F6),
+    onBackground = androidx.compose.ui.graphics.Color(0xFFF3F3F6),
+    surfaceVariant = androidx.compose.ui.graphics.Color(0xFF34343F),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFB0B0BD),
+    outline = androidx.compose.ui.graphics.Color(0xFF757584),
+    outlineVariant = androidx.compose.ui.graphics.Color(0xFF4A4A57),
     primary = NavStrPurpleLight,
-    onPrimary = androidx.compose.ui.graphics.Color(0xFF37107A),
-    primaryContainer = androidx.compose.ui.graphics.Color(0xFF5316A6),
-    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFE9DDFF),
+    onPrimary = androidx.compose.ui.graphics.Color(0xFF2A0A55),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFF36264F),
+    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFE6D8FF),
     secondary = NavStrPurple,
-    secondaryContainer = androidx.compose.ui.graphics.Color(0xFF4B3872),
-    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFFE8DEF8),
+    secondaryContainer = androidx.compose.ui.graphics.Color(0xFF36264F),
+    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFFE6D8FF),
+    error = androidx.compose.ui.graphics.Color(0xFFFFB4AB),
+    errorContainer = androidx.compose.ui.graphics.Color(0xFF4A1D1A),
     tertiary = VelaAmber,
     // See LightColors: baseline tertiaryContainer is pink; keep the attention cards amber.
     tertiaryContainer = androidx.compose.ui.graphics.Color(0xFF6B4520),
     onTertiaryContainer = androidx.compose.ui.graphics.Color(0xFFFFDCBE),
 )
+
+/** The ground of a card of settings: white by day, a step above the page at night. */
+val androidx.compose.material3.ColorScheme.card: androidx.compose.ui.graphics.Color
+    get() = if (surface.luminance() > 0.5f) surfaceContainerLowest else surfaceContainer
 
 // AMOLED: the dark scheme on TRUE BLACK surfaces (every lit pixel costs battery on OLED, and
 // pure black is its own look). Container roles step up in near-blacks so cards and the title bar
@@ -83,10 +89,10 @@ private fun androidx.compose.material3.ColorScheme.onTrueBlack() = copy(
     surface = androidx.compose.ui.graphics.Color(0xFF000000),
     surfaceDim = androidx.compose.ui.graphics.Color(0xFF000000),
     surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF000000),
-    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF060809),
-    surfaceContainer = androidx.compose.ui.graphics.Color(0xFF0B0E0F),
-    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF121617),
-    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF191E1F),
+    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF08080B),
+    surfaceContainer = androidx.compose.ui.graphics.Color(0xFF111116),
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF191920),
+    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF22222B),
 )
 
 /**

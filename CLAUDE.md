@@ -125,7 +125,7 @@ addresses and "checked on a drive to X" notes add up to where the developer live
   countries or the whole catalog, never the maintainer's region by itself.
 - An assistant that knows where the user is must not write it into code, docs, commits or its
   own notes. Use it while reproducing a bug; write up the mechanism only.
-- Screenshots use Settings > Diagnostics > Simulate my location and Simulate driving. Check
+- Screenshots use Settings > More > Logs and tests > Simulate my location and Simulate driving. Check
   the corners: recents, labels and street names.
 - Recorded trips, diagnostics exports and adb dumps hold raw GPS. Never attach them to an
   issue or a commit. The in-app Share on a trip trims the ends (`core/replay/TripScrub`).
@@ -653,7 +653,7 @@ signed file the app fetches at launch (SPEC 11).
 
 ## Testing on a phone
 
-- Fake the location with Settings > Diagnostics > Simulate my location. Tap the switch, not
+- Fake the location with Settings > More > Logs and tests > Simulate my location. Tap the switch, not
   the row. Put it back on Davis afterward.
 - A drive with no GPS: Simulate driving. Turn both off for real use.
 - A moving test without the simulator: add `gps` and `network` test providers before turning

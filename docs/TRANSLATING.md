@@ -47,10 +47,10 @@ are separate systems, so support differs by language.
   settings.
 - **Dictation** runs on the phone. The default model is multilingual Whisper, set to the app
   language: tiny for English, base for any other language, with small as a bigger option.
-  Settings > Search offers SenseVoice (English, Chinese, Japanese, Korean, Cantonese) and
+  Settings > Search and places offers SenseVoice (English, Chinese, Japanese, Korean, Cantonese) and
   Moonshine (English only) as alternatives.
 
-The language setting is in Settings > Appearance. "Follow system language" is on by default.
+The language setting is in Settings > Look and language. "Follow system language" is on by default.
 "Directions language", beside it, can show and speak the turns in another of these languages than
 the menus.
 

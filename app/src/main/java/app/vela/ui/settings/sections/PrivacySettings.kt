@@ -1,232 +1,247 @@
 package app.vela.ui.settings.sections
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.foundation.layout.fillMaxWidth
-import app.vela.ui.settings.settingsAnchor
-import app.vela.ui.dpadHighlight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.vela.R
-import app.vela.ui.settings.PageIntro
-import app.vela.ui.settings.SettingsGroup
-import app.vela.ui.settings.SettingsScaffold
+import app.vela.net.TorLink
+import app.vela.ui.GoogleFree
+import app.vela.ui.HideAddress
 import app.vela.ui.dpadHighlight // D-pad-only operation (docs/dpad.md)
+import app.vela.ui.icons.SymOutlined
+import app.vela.ui.map.MapViewModel
+import app.vela.ui.settings.*
 
-/** "Tor: hide my IP from Google", and while it is on, whether Tor is connected. Not shown
- *  on a phone whose chip Tor's library has no build for. */
+/** Settings > What Google gets: one choice of three, what that gives Google and what it does not, then
+ *  each thing it is asked, how often, and what this phone keeps. */
 @Composable
-private fun HideAddressRow() {
+internal fun PrivacySettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
-    val on = app.vela.ui.HideAddress.on.value
-    if (!on && !androidx.compose.runtime.remember { app.vela.net.TorLink.supported(context) }) return
-    app.vela.ui.settings.GroupDivider()
-    app.vela.ui.settings.ToggleRow(
-        label = stringResource(R.string.hide_address),
-        checked = on,
-        onCheckedChange = { app.vela.ui.HideAddress.set(context, it) },
-        hint = stringResource(R.string.hide_address_hint),
-    )
-    if (!on) return
-    if (app.vela.ui.HideAddress.paused.value) {
-        app.vela.ui.settings.Hint(stringResource(R.string.tor_card_paused))
-        Spacer(Modifier.height(8.dp))
-        return
-    }
-    val percent = app.vela.net.TorLink.percent.value
-    val state = when (app.vela.net.TorLink.state.value) {
-        app.vela.net.TorLink.State.OFF -> return
-        app.vela.net.TorLink.State.CONNECTING ->
-            if (percent in 1..99) stringResource(R.string.hide_address_connecting_percent, percent) else stringResource(R.string.hide_address_connecting)
-        app.vela.net.TorLink.State.CONNECTED -> stringResource(R.string.hide_address_connected)
-        app.vela.net.TorLink.State.UNREACHABLE -> stringResource(R.string.hide_address_unreachable)
-        app.vela.net.TorLink.State.UNSUPPORTED -> stringResource(R.string.hide_address_unsupported)
-    }
-    app.vela.ui.settings.Hint(state)
-    Spacer(Modifier.height(8.dp))
-}
-
-/** Privacy sub-screen: the how-Vela-handles-data explainer, the privacy policy link and Clear
- *  history. The places source moved to Places and live rechecks to Navigation (2026-09-17). */
-@Composable
-internal fun PrivacySettingsScreen(vm: app.vela.ui.map.MapViewModel, onBack: () -> Unit) {
-    val context = LocalContext.current
-    SettingsScaffold(stringResource(R.string.settings_privacy), onBack) { topRow ->
-        Spacer(Modifier.height(4.dp))
-        PageIntro(stringResource(R.string.settings_data_privacy_hint))
-        // The master switch (2026-09-21): one control instead of the four-toggle recipe the FAQ
-        // used to give, and it reaches the surfaces those toggles could not (search, Street View,
-        // transit, the satellite fallback, the traffic raster).
+    val google = !GoogleFree.on.value
+    val tor = google && HideAddress.on.value
+    // Tor's library has no build for 32-bit x86: no row there, unless the setting came with a backup.
+    val torHere = remember { TorLink.supported(context) } || HideAddress.on.value
+    SettingsScaffold(stringResource(R.string.set_google_gets), onBack) { topRow ->
         SettingsGroup {
-            app.vela.ui.settings.ToggleRow(
-                label = stringResource(R.string.settings_google_free),
-                checked = app.vela.ui.GoogleFree.on.value,
-                onCheckedChange = { app.vela.ui.GoogleFree.set(context, it) },
-                hint = stringResource(R.string.settings_google_free_hint),
-                switchModifier = topRow,
-            )
-            // Only meaningful while the switch is on: whether a shared short link may still ask
-            // Google's shortener where it points.
-            if (app.vela.ui.GoogleFree.on.value) {
-                app.vela.ui.settings.GroupDivider()
-                app.vela.ui.settings.ToggleRow(
+            if (torHere) {
+                Way(SymOutlined.Shield, R.string.set_google_tor, R.string.set_google_tor_gives, tor, topRow) {
+                    GoogleFree.set(context, false)
+                    if (HideAddress.on.value) HideAddress.comeBack(context) else HideAddress.set(context, true)
+                }
+                GroupDivider()
+            }
+            Way(SymOutlined.Language, R.string.set_google_direct, R.string.set_google_direct_gives, google && !tor, if (torHere) Modifier else topRow) {
+                GoogleFree.set(context, false)
+                HideAddress.set(context, false)
+            }
+            GroupDivider()
+            // Tor stays as it was set, for the day Google is asked again.
+            Way(SymOutlined.Map, R.string.set_google_none, R.string.set_google_none_gives, !google) { GoogleFree.set(context, true) }
+        }
+        if (tor) torSays()?.let { PageIntro(it) }
+        PageIntro(stringResource(if (!google) R.string.settings_google_free_hint else if (tor) R.string.hide_address_ask_yes_costs else R.string.settings_data_privacy_hint))
+
+        val seesIp = google && (!tor || HideAddress.paused.value)
+        SettingsGroup(title = stringResource(R.string.set_gets)) {
+            if (google) {
+                InfoRow(SymOutlined.Search, stringResource(R.string.set_gets_search), stringResource(R.string.set_gets_search_how))
+                GroupDivider()
+                InfoRow(SymOutlined.Directions, stringResource(R.string.set_gets_trips), stringResource(R.string.set_gets_trips_how))
+                if (seesIp) {
+                    GroupDivider()
+                    InfoRow(SymOutlined.Smartphone, stringResource(R.string.set_gets_ip), stringResource(R.string.set_gets_ip_how))
+                }
+            } else {
+                // A shared short link can still be asked about, once, with no cookies.
+                if (GoogleFree.resolveLinks.value) InfoRow(SymOutlined.Link, stringResource(R.string.set_gets_links), stringResource(R.string.set_gets_links_how))
+                else InfoRow(SymOutlined.PublicOff, stringResource(R.string.set_gets_nothing), stringResource(R.string.set_gets_nothing_how))
+                GroupDivider()
+                ToggleRow(
                     label = stringResource(R.string.settings_google_free_links),
-                    checked = app.vela.ui.GoogleFree.resolveLinks.value,
-                    onCheckedChange = { app.vela.ui.GoogleFree.setResolveLinks(context, it) },
+                    checked = GoogleFree.resolveLinks.value,
+                    onCheckedChange = { GoogleFree.setResolveLinks(context, it) },
                     hint = stringResource(R.string.settings_google_free_links_hint),
                 )
             }
-            HideAddressRow()
         }
-        // With Google on: everything it is used for, switch by switch. The same rows sit on
-        // their own pages; this is the one place that lists them all.
-        if (!app.vela.ui.GoogleFree.on.value) {
-            Spacer(Modifier.height(8.dp))
-            GoogleUsesSection(vm)
-        }
-        // How long one Google session lives (2026-09-23, web/SessionRotation): a saved cookie is a
-        // pseudonymous history, a new one gets Google's limited view. Pointless with Google off.
-        if (!app.vela.ui.GoogleFree.on.value) {
-            Spacer(Modifier.height(8.dp))
-            SettingsGroup {
-                app.vela.ui.settings.SubHead(stringResource(R.string.settings_google_session))
-                app.vela.ui.settings.Hint(stringResource(R.string.settings_google_session_hint))
-                if (app.vela.web.GoogleStanding.limited.value) {
-                    app.vela.ui.settings.Hint(stringResource(R.string.settings_google_session_limited))
-                }
-                val rot = app.vela.web.SessionRotation
-                listOf(
-                    rot.WEEK to R.string.settings_google_session_week,
-                    rot.DAY to R.string.settings_google_session_day,
-                    rot.LAUNCH to R.string.settings_google_session_launch,
-                ).forEach { (key, label) ->
-                    app.vela.ui.settings.SelectableRow(
-                        label = stringResource(label),
-                        selected = rot.mode.value == key,
-                        onClick = { rot.setMode(context, key) },
-                    )
-                }
-                // What "every time" costs, shown once it is picked, so nobody wonders why the most
-                // private option is not the default (user 2026-09-23).
-                if (rot.mode.value == rot.LAUNCH) {
-                    app.vela.ui.settings.Hint(stringResource(R.string.settings_google_session_launch_hint))
-                }
-                androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    FilledTonalButton(
-                        modifier = Modifier.dpadHighlight(androidx.compose.material3.ButtonDefaults.filledTonalShape),
-                        onClick = {
-                            rot.startNewNow(context)
-                            android.widget.Toast.makeText(context, context.getString(R.string.settings_google_session_done), android.widget.Toast.LENGTH_SHORT).show()
-                        },
-                    ) { Text(stringResource(R.string.settings_google_session_now)) }
-                }
-                app.vela.ui.settings.ToggleRow(
-                    label = stringResource(R.string.settings_block_google_telemetry),
-                    checked = app.vela.web.GoogleTelemetry.block.value,
-                    onCheckedChange = { app.vela.web.GoogleTelemetry.set(context, it) },
-                    hint = stringResource(R.string.settings_block_google_telemetry_hint),
-                )
+        if (google) SettingsGroup(title = stringResource(R.string.set_never)) {
+            if (!seesIp) {
+                InfoRow(SymOutlined.Shield, stringResource(R.string.set_gets_ip), stringResource(R.string.set_never_ip_how))
+                GroupDivider()
             }
+            InfoRow(SymOutlined.Home, stringResource(R.string.set_never_home), stringResource(R.string.set_never_home_how))
+            GroupDivider()
+            InfoRow(SymOutlined.Person, stringResource(R.string.set_never_account), stringResource(R.string.set_never_account_how))
         }
-        MapsLinksGroup()
-        Spacer(Modifier.height(8.dp))
-        GoogleUsageGroup()
+
         Spacer(Modifier.height(8.dp))
         SettingsGroup {
-        androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-        FilledTonalButton(
-            modifier = Modifier.dpadHighlight(androidx.compose.material3.ButtonDefaults.filledTonalShape),
-            onClick = {
+            if (google) {
+                FoldRow(SettingsFold.GOOGLE_USES, SymOutlined.Tune, stringResource(R.string.set_asks_state)) {
+                    Hint(stringResource(R.string.settings_google_uses_hint))
+                    GoogleUsesRows(vm)
+                }
+                GroupDivider()
+            }
+            FoldRow(SettingsFold.GOOGLE_ASKED, SymOutlined.List, askedLine()) { GoogleUsageRows() }
+            if (google) {
+                GroupDivider()
+                FoldRow(SettingsFold.GOOGLE_SESSION, SymOutlined.Refresh, sessionLine()) { SessionRows() }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                GroupDivider()
+                MapsLinksFold()
+            }
+        }
+        SettingsGroup {
+            SettingRow(
+                SymOutlined.Policy, stringResource(R.string.set_policy), stringResource(R.string.set_policy_state),
+                anchor = stringResource(R.string.settings_privacy_button), end = { RowEnd(SymOutlined.OpenInNew) },
+            ) {
                 runCatching {
                     context.startActivity(
-                        android.content.Intent(
-                            android.content.Intent.ACTION_VIEW,
-                            android.net.Uri.parse(app.vela.core.config.VelaLinks.privacy()),
-                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(app.vela.core.config.VelaLinks.privacy()))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
-            },
-        ) { Text(stringResource(R.string.settings_privacy_button)) }
-        }
-        }
-        // Clear history (issue #425): one row for what used to be spread over three screens
-        // (Clear recents on the search page, Clear all under Parking history, trips one at a
-        // time under Diagnostics). Confirmed, since it cannot be undone.
-        Spacer(Modifier.height(8.dp))
-        var confirmClear by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-        SettingsGroup {
-        androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().settingsAnchor(stringResource(R.string.settings_clear_history)).padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text(stringResource(R.string.settings_clear_history), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(R.string.settings_clear_history_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-            FilledTonalButton(
-                modifier = Modifier.padding(top = 8.dp).dpadHighlight(androidx.compose.material3.ButtonDefaults.filledTonalShape),
-                onClick = { confirmClear = true },
-            ) { Text(stringResource(R.string.settings_clear_history_action)) }
-        }
-        }
-        if (confirmClear) {
-            app.vela.ui.VelaDialog(
-                onDismissRequest = { confirmClear = false },
-                title = stringResource(R.string.settings_clear_history_confirm_title),
-                confirmText = stringResource(R.string.settings_clear_history_action),
-                onConfirm = {
-                    vm.clearAllHistory()
-                    confirmClear = false
-                    android.widget.Toast.makeText(context, context.getString(R.string.settings_clear_history_done), android.widget.Toast.LENGTH_SHORT).show()
-                },
-                dismissText = stringResource(android.R.string.cancel),
-                onDismiss = { confirmClear = false },
-            ) {
-                Text(stringResource(R.string.settings_clear_history_confirm_body), style = MaterialTheme.typography.bodyMedium)
             }
+            GroupDivider()
+            FoldRow(SettingsFold.HISTORY, SymOutlined.History, stringResource(R.string.set_history_state)) { HistoryRows(vm) }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** One of the three ways to use Google, or not. */
+@Composable
+private fun Way(icon: ImageVector, title: Int, gives: Int, picked: Boolean, modifier: Modifier = Modifier, onPick: () -> Unit) {
+    SettingRow(
+        icon, stringResource(title), stringResource(gives),
+        modifier = modifier.semantics { selected = picked; role = Role.RadioButton },
+        end = { ChoiceMark(picked) },
+        onClick = onPick,
+    )
+}
+
+/** How Tor is doing while it is not simply connected, or null. */
+@Composable
+private fun torSays(): String? {
+    if (HideAddress.paused.value) return stringResource(R.string.tor_card_paused)
+    val percent = TorLink.percent.value
+    return when (TorLink.state.value) {
+        TorLink.State.OFF, TorLink.State.CONNECTED -> null
+        TorLink.State.CONNECTING ->
+            if (percent in 1..99) stringResource(R.string.hide_address_connecting_percent, percent) else stringResource(R.string.hide_address_connecting)
+        TorLink.State.UNREACHABLE -> stringResource(R.string.hide_address_unreachable)
+        TorLink.State.UNSUPPORTED -> stringResource(R.string.hide_address_unsupported)
+    }
+}
+
+/** How long one Google session lives (2026-09-23, web/SessionRotation): a saved cookie is a history
+ *  without a name, and a new one gets Google's limited view. */
+@Composable
+private fun SessionRows() {
+    val context = LocalContext.current
+    val rot = app.vela.web.SessionRotation
+    Hint(stringResource(R.string.settings_google_session_hint))
+    if (app.vela.web.GoogleStanding.limited.value) Hint(stringResource(R.string.settings_google_session_limited))
+    listOf(
+        rot.WEEK to R.string.settings_google_session_week,
+        rot.DAY to R.string.settings_google_session_day,
+        rot.LAUNCH to R.string.settings_google_session_launch,
+    ).forEach { (key, label) -> SelectableRow(stringResource(label), rot.mode.value == key, { rot.setMode(context, key) }) }
+    // What "every time" costs, shown once it is picked, so nobody wonders why the most
+    // private option is not the default (user 2026-09-23).
+    if (rot.mode.value == rot.LAUNCH) Hint(stringResource(R.string.settings_google_session_launch_hint))
+    TonalLine(R.string.settings_google_session_now) {
+        rot.startNewNow(context)
+        android.widget.Toast.makeText(context, context.getString(R.string.settings_google_session_done), android.widget.Toast.LENGTH_SHORT).show()
+    }
+    ToggleRow(
+        label = stringResource(R.string.settings_block_google_telemetry),
+        checked = app.vela.web.GoogleTelemetry.block.value,
+        onCheckedChange = { app.vela.web.GoogleTelemetry.set(context, it) },
+        hint = stringResource(R.string.settings_block_google_telemetry_hint),
+    )
+}
+
+/** Clear history (issue #425): one button for what used to be spread over three screens. Confirmed,
+ *  since it cannot be undone. */
+@Composable
+private fun HistoryRows(vm: MapViewModel) {
+    val context = LocalContext.current
+    var confirm by remember { mutableStateOf(false) }
+    Hint(stringResource(R.string.settings_clear_history_hint))
+    TonalLine(R.string.settings_clear_history) { confirm = true }
+    if (!confirm) return
+    app.vela.ui.VelaDialog(
+        onDismissRequest = { confirm = false },
+        title = stringResource(R.string.settings_clear_history_confirm_title),
+        confirmText = stringResource(R.string.settings_clear_history_action),
+        onConfirm = {
+            vm.clearAllHistory()
+            confirm = false
+            android.widget.Toast.makeText(context, context.getString(R.string.settings_clear_history_done), android.widget.Toast.LENGTH_SHORT).show()
+        },
+        dismissText = stringResource(android.R.string.cancel),
+        onDismiss = { confirm = false },
+    ) {
+        Text(stringResource(R.string.settings_clear_history_confirm_body), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** A button on a line of its own, inside a line that is open. */
+@Composable
+private fun TonalLine(label: Int, onClick: () -> Unit) {
+    Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        FilledTonalButton(modifier = Modifier.dpadHighlight(ButtonDefaults.filledTonalShape), onClick = onClick) { Text(stringResource(label)) }
     }
 }
 
 /** How many requests went to Google, today and over the last week, by purpose (2026-09-25,
  *  core/net/GoogleUsage). Read when the page opens; the numbers are a snapshot, not live. */
 @Composable
-private fun GoogleUsageGroup() {
-    val today = androidx.compose.runtime.remember { app.vela.diag.GoogleUsageStore.today() }
-    val week = androidx.compose.runtime.remember { app.vela.diag.GoogleUsageStore.week() }
-    val avg = androidx.compose.runtime.remember { app.vela.diag.GoogleUsageStore.weekDailyAverage() }
-    SettingsGroup {
-        app.vela.ui.settings.SubHead(stringResource(R.string.settings_google_usage))
-        app.vela.ui.settings.Hint(stringResource(R.string.settings_google_usage_hint))
-        if (week.isEmpty()) {
-            app.vela.ui.settings.Hint(stringResource(R.string.settings_google_usage_none))
-        } else {
-            Text(
-                stringResource(R.string.settings_google_usage_summary, today.sumOf { it.second }, avg),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-            )
-            val todayMap = today.toMap()
-            week.forEach { (kind, n) ->
-                Text(
-                    stringResource(R.string.settings_google_usage_row, googleUsageLabel(kind), todayMap[kind] ?: 0, n),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-        }
+private fun GoogleUsageRows() {
+    val today = remember { app.vela.diag.GoogleUsageStore.today() }
+    val week = remember { app.vela.diag.GoogleUsageStore.week() }
+    val avg = remember { app.vela.diag.GoogleUsageStore.weekDailyAverage() }
+    Hint(stringResource(R.string.settings_google_usage_hint))
+    if (week.isEmpty()) {
+        Hint(stringResource(R.string.settings_google_usage_none))
+        return
+    }
+    Text(
+        stringResource(R.string.settings_google_usage_summary, today.sumOf { it.second }, avg),
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    )
+    val todayMap = today.toMap()
+    week.forEach { (kind, n) ->
+        Text(
+            stringResource(R.string.settings_google_usage_row, googleUsageLabel(kind), todayMap[kind] ?: 0, n),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
     }
 }
 
@@ -249,16 +264,15 @@ private fun googleUsageLabel(kind: String): String = when {
     else -> stringResource(R.string.google_usage_kind_other)
 }
 
-/** Whether Android hands Google Maps links to Vela (issue #614). Android 12+ never lets an app verify
- *  someone else's domain, so the links open in the browser, or in a Google app that has verified
- *  them, until they are switched on under the app's "Open by default" page. A host a Google app
- *  has verified cannot be switched on while that app's own "Open supported links" is on. This
- *  shows the state, says so, and opens that page. */
+/** Whether Android hands Google Maps links to the app (issue #614). Android 12+ never lets an app
+ *  verify someone else's domain, so the links open in the browser, or in a Google app that has
+ *  verified them, until they are switched on under the app's "Open by default" page. A host a Google
+ *  app has verified cannot be switched on while that app's own "Open supported links" is on. The line
+ *  shows the state, and what is in it says so and opens that page. */
 @Composable
-private fun MapsLinksGroup() {
-    if (android.os.Build.VERSION.SDK_INT < 31) return
+private fun MapsLinksFold() {
     val context = LocalContext.current
-    var state by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(mapsLinkState(context)) }
+    var state by remember { mutableStateOf(mapsLinkState(context)) }
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(owner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
@@ -267,10 +281,8 @@ private fun MapsLinksGroup() {
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    Spacer(Modifier.height(8.dp))
-    SettingsGroup {
-        app.vela.ui.settings.SubHead(stringResource(R.string.settings_maps_links))
-        app.vela.ui.settings.Hint(
+    FoldRow(SettingsFold.GOOGLE_LINKS, SymOutlined.Link, mapsLinksLine(state)) {
+        Hint(
             stringResource(
                 when (state) {
                     2 -> R.string.settings_maps_links_on
@@ -279,23 +291,18 @@ private fun MapsLinksGroup() {
                 }
             )
         )
-        // A host another app has verified (Google Maps, the Google app) cannot be selected for Vela
+        // A host another app has verified (Google Maps, the Google app) cannot be selected here
         // while that app opens its supported links: Android refuses the selection.
-        if (state < 2) app.vela.ui.settings.Hint(stringResource(R.string.settings_maps_links_owned))
-        androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            FilledTonalButton(
-                modifier = Modifier.dpadHighlight(androidx.compose.material3.ButtonDefaults.filledTonalShape),
-                onClick = {
-                    runCatching {
-                        context.startActivity(
-                            android.content.Intent(
-                                android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                                android.net.Uri.parse("package:" + context.packageName),
-                            ),
-                        )
-                    }
-                },
-            ) { Text(stringResource(R.string.settings_maps_links_open)) }
+        if (state < 2) Hint(stringResource(R.string.settings_maps_links_owned))
+        TonalLine(R.string.settings_maps_links_open) {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                        android.net.Uri.parse("package:" + context.packageName),
+                    ),
+                )
+            }
         }
     }
 }

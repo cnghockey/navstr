@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * "Tor: hide my IP from Google" (Settings > Privacy, pref `google_via_tor`, off by
+ * "Tor: hide my IP from Google" (Settings > What Google gets, pref `google_via_tor`, off by
  * default): every request to Google goes through Tor and nothing else does. Mirrored into the
  * `:core` rule [GoogleViaTor]; [TorLink] runs Tor. While Tor is not connected Google is not asked
  * and the open sources answer.

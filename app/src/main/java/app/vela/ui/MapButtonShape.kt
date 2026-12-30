@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /** The locate and parking buttons' shape (issue #797): round, the default, or square-cornered
- *  for a home screen of Material You apps. Settings > Appearance > Map buttons, pref
+ *  for a home screen of Material You apps. Settings > Map > Map buttons, pref
  *  `map_button_shape`. */
 object MapButtonShape {
     const val ROUND = "round"

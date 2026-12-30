@@ -75,7 +75,7 @@ object CoreModule {
         ObfRouteEngine { File(app.vela.core.data.OfflineRoot.dir ?: context.filesDir, "obf") }
 }
 
-/** A cookie jar the app can empty (Settings > Privacy "Start a new Google session"). */
+/** A cookie jar the app can empty (Settings > What Google gets "Start a new Google session"). */
 interface ResettableCookieJar : CookieJar {
     fun reset()
 }

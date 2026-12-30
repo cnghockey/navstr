@@ -134,7 +134,7 @@ class LocationProvider @Inject constructor(
         deviceUpdates(1_000L, 0f).shareIn(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), SharingStarted.WhileSubscribed())
     }
 
-    /** A pretend position (Settings > Diagnostics > Simulate my location). While set, [lastKnown]
+    /** A pretend position (Settings > More > Logs and tests > Simulate my location). While set, [lastKnown]
      *  and [updates] answer with it and the phone's own fixes are not asked for at all. The phone
      *  map applies the setting itself; this is what makes the car screens follow it too, so a
      *  demo on a head unit never shows where the phone really is. */

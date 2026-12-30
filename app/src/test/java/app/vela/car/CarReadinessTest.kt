@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Settings > Android Auto and the one-time card: which state a phone is in, when the card
+/** Settings > Car screen and the one-time card: which state a phone is in, when the card
  *  shows, and that the switch being off hides the card and the page's readiness check (SPEC 10.6). */
 class CarReadinessTest {
     private fun check(

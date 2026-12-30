@@ -3,116 +3,103 @@ package app.vela.ui
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import app.vela.R
 import java.io.File
 
 /**
- * The typeface Vela's own UI is drawn in (issue #252).
+ * The typeface of the app's own screens (issue #252).
  *
- * **Google Sans itself cannot be shipped**: it is proprietary, not on Google Fonts, not licensed
- * for third-party use. Its open sibling CAN: Google Sans Flex was released under the SIL Open Font
- * License on 2025-11-18, and is bundled as a built-in choice ([setBuiltin], the variable TTF in
- * `res/font`, the license in `assets/licenses`). It covers Latin and Vietnamese only, so Cyrillic,
- * Greek, Hebrew and CJK text falls through to the system font glyph by glyph. Android also has no API to list the fonts a user has installed, and
- * the download-a-font-on-demand mechanism is served by Play Services, which our users do not have.
+ * **Figtree** is the default: three weights, open-licensed (SIL OFL, `assets/licenses`). Google Sans
+ * Flex and Vazirmatn (Persian and Arabic) come with the app too, under the same license. Figtree has
+ * no Vietnamese letters, so a phone in Vietnamese starts on Google Sans Flex, or a word would mix two
+ * fonts. For a script the chosen font lacks (Cyrillic, Greek, Hebrew, CJK), Android draws whole words
+ * in its system font.
  *
- * What IS possible, and is what this does: the user hands us a font file from their own storage and
- * we render with it. Vela never distributes it, never fetches it, and never uploads it - the file is
- * copied into app storage and read locally. Whatever someone is licensed to have on their own
- * device, they can use here.
+ * The user can also hand over a font file of their own. Android has no API to list the fonts that are
+ * installed, and its download-a-font service is part of Play Services. The file is copied into app
+ * storage and read there. NavSTR never sends it anywhere: whatever someone is licensed to have on
+ * their phone, they can use here.
  *
- * **This changes the app's UI text only, NOT map labels.** Those are drawn by MapLibre from
+ * **This changes the app's screens only, NOT map labels.** Those are drawn by MapLibre from
  * pre-generated signed-distance-field glyph atlases (see MapFonts - the Roboto-over-Noto set on
  * Pages), not from a system typeface: turning an arbitrary TTF into those atlases means rendering
  * every glyph range on-device, which is a different project entirely. So a custom font restyles the
  * sheets, search, settings and nav cards; the street names on the map stay as they are.
  */
 object AppFont {
+    enum class Choice { FIGTREE, FLEX, VAZIRMATN, SYSTEM, CUSTOM }
+
+    val choice = mutableStateOf(Choice.FIGTREE)
 
     /** The family to draw UI text in, or null for the platform default. Read in the theme. */
     val family = mutableStateOf<FontFamily?>(null)
 
-    /** File name the user picked, for display. Null when on the system font. */
+    /** File name of the user's own font, for display. */
     val customName = mutableStateOf<String?>(null)
 
-    /** The bundled Google Sans Flex is the UI font. */
-    val builtin = mutableStateOf(false)
-
-    /** True when the bundled Vazirmatn family is selected. */
-    val vazirmatn = mutableStateOf(false)
+    private fun figtree(): FontFamily = FontFamily(
+        Font(R.font.figtree_regular, FontWeight.Normal),
+        Font(R.font.figtree_semibold, FontWeight.Medium), // Material's titles and buttons ask for Medium
+        Font(R.font.figtree_semibold, FontWeight.SemiBold),
+        Font(R.font.figtree_bold, FontWeight.Bold),
+    )
 
     /** One Font per weight the type scale uses, each pinning the variable font's weight axis. */
     @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-    private fun flexFamily(): FontFamily = FontFamily(
+    private fun flex(): FontFamily = FontFamily(
         listOf(400, 500, 600, 700).map { w ->
-            androidx.compose.ui.text.font.Font(
-                app.vela.R.font.google_sans_flex,
-                weight = androidx.compose.ui.text.font.FontWeight(w),
-                variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(
-                    androidx.compose.ui.text.font.FontVariation.weight(w),
-                ),
-            )
+            Font(R.font.google_sans_flex, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
         },
     )
 
-    private fun vazirmatnFamily(): FontFamily = FontFamily(
-        listOf(
-            androidx.compose.ui.text.font.Font(app.vela.R.font.vazirmatn_regular, weight = androidx.compose.ui.text.font.FontWeight.Normal),
-            androidx.compose.ui.text.font.Font(app.vela.R.font.vazirmatn_medium, weight = androidx.compose.ui.text.font.FontWeight.Medium),
-            androidx.compose.ui.text.font.Font(app.vela.R.font.vazirmatn_semibold, weight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-            androidx.compose.ui.text.font.Font(app.vela.R.font.vazirmatn_bold, weight = androidx.compose.ui.text.font.FontWeight.Bold),
-        ),
+    private fun vazirmatn(): FontFamily = FontFamily(
+        Font(R.font.vazirmatn_regular, FontWeight.Normal),
+        Font(R.font.vazirmatn_medium, FontWeight.Medium),
+        Font(R.font.vazirmatn_semibold, FontWeight.SemiBold),
+        Font(R.font.vazirmatn_bold, FontWeight.Bold),
     )
 
-    fun setBuiltin(context: Context) {
-        family.value = flexFamily()
-        builtin.value = true
-        vazirmatn.value = false
+    private fun show(c: Choice) {
+        choice.value = c
         customName.value = null
-        fontFile(context).delete()
-        prefs(context).edit().remove(KEY_NAME).remove(KEY_SYSTEM).remove(KEY_VAZIRMATN).apply()
+        family.value = when (c) {
+            Choice.FIGTREE -> figtree()
+            Choice.FLEX -> flex()
+            Choice.VAZIRMATN -> vazirmatn()
+            Choice.SYSTEM, Choice.CUSTOM -> null
+        }
     }
 
-    /** Select the bundled Persian/Arabic family. */
-    fun setVazirmatn(context: Context) {
-        family.value = vazirmatnFamily()
-        builtin.value = false
-        vazirmatn.value = true
-        customName.value = null
+    /** One of the app's own fonts, or the phone's. The user's font file goes. */
+    fun set(context: Context, c: Choice) {
+        show(c)
         fontFile(context).delete()
-        prefs(context).edit().remove(KEY_NAME).remove(KEY_SYSTEM).putBoolean(KEY_VAZIRMATN, true).apply()
+        val e = prefs(context).edit()
+        KEYS.values.forEach { e.remove(it) }
+        e.remove(KEY_NAME).putBoolean(KEYS.getValue(c), true).apply()
     }
 
     /** A font file is a few hundred KB; anything far past that is not a font we want to load. */
     private const val MAX_BYTES = 12L * 1024 * 1024
 
-    /** Google Sans Flex unless the user chose otherwise (the default since 2026-09-30): a font
-     *  file of their own, or the system font (an explicit pick, [KEY_SYSTEM]). */
     fun init(context: Context) {
         val p = prefs(context)
         val name = p.getString(KEY_NAME, null)
         if (name != null) {
             val f = fontFile(context)
             val fam = if (f.exists()) load(f) else null
-            if (fam != null) { family.value = fam; customName.value = name; builtin.value = false; vazirmatn.value = false; return }
+            if (fam != null) { choice.value = Choice.CUSTOM; family.value = fam; customName.value = name; return }
             // Unreadable now (a corrupt copy): drop the choice and fall through to the default.
             f.delete(); p.edit().remove(KEY_NAME).apply()
         }
-        if (p.getBoolean(KEY_SYSTEM, false)) {
-            builtin.value = false
-            vazirmatn.value = false
-            return
-        }
-        if (p.getBoolean(KEY_VAZIRMATN, false)) {
-            family.value = vazirmatnFamily()
-            builtin.value = false
-            vazirmatn.value = true
-            return
-        }
-        family.value = flexFamily()
-        builtin.value = true
-        vazirmatn.value = false
+        show(KEYS.entries.firstOrNull { p.getBoolean(it.value, false) }?.key ?: defaultFor(AppLocale.effective().language))
     }
+
+    internal fun defaultFor(language: String): Choice = if (language == "vi") Choice.FLEX else Choice.FIGTREE
 
     /**
      * Adopt the font at [uri]. Returns false when it is not a usable font file, in which case
@@ -144,22 +131,13 @@ object AppFont {
         val fam = load(tmp)
         if (fam == null) { tmp.delete(); return false }
         if (!app.vela.core.util.AtomicFiles.replace(tmp, fontFile(context))) return false
+        choice.value = Choice.CUSTOM
         family.value = fam
         customName.value = displayName
-        builtin.value = false
-        vazirmatn.value = false
-        prefs(context).edit().putString(KEY_NAME, displayName).remove(KEY_SYSTEM).remove(KEY_VAZIRMATN).apply()
+        val e = prefs(context).edit().putString(KEY_NAME, displayName)
+        KEYS.values.forEach { e.remove(it) }
+        e.apply()
         return true
-    }
-
-    /** The platform font, as an explicit choice (the default is the bundled font). */
-    fun clear(context: Context) {
-        family.value = null
-        customName.value = null
-        builtin.value = false
-        vazirmatn.value = false
-        fontFile(context).delete()
-        prefs(context).edit().remove(KEY_NAME).remove(KEY_VAZIRMATN).putBoolean(KEY_SYSTEM, true).apply()
     }
 
     /**
@@ -179,6 +157,8 @@ object AppFont {
     private fun fontFile(c: Context) = File(c.filesDir, "fonts/ui.ttf")
     private fun prefs(c: Context) = c.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)
     private const val KEY_NAME = "ui_font_name"
-    private const val KEY_SYSTEM = "ui_font_system"
-    private const val KEY_VAZIRMATN = "ui_font_vazirmatn"
+    private val KEYS = mapOf(
+        Choice.FIGTREE to "ui_font_figtree", Choice.FLEX to "ui_font_flex",
+        Choice.VAZIRMATN to "ui_font_vazirmatn", Choice.SYSTEM to "ui_font_system",
+    )
 }

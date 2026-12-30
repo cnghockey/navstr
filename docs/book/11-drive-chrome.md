@@ -91,7 +91,7 @@ beside it shows the side. A roundabout's own exit step repeats the roundabout, s
 roundabout names the step past it, and swiping ahead or back skips it; the glance screen and the
 car do the same (`CardSteps`).
 
-Settings > Navigation > Written directions on the turn card, when off, leaves the card its arrow,
+Settings > Driving > Written directions on the turn card, when off, leaves the card its arrow,
 the distance, the shields and the lanes, and the "Then" tab its arrow. It sits with the road name,
 the route line and the arrow settings. Spoken directions are set under Voice and do not change. A
 screen reader still hears each step from its arrow.
@@ -148,7 +148,7 @@ such as "Avoiding: Tolls · Satellite". Open, it holds:
   bike share, terrain, place icons, Driving mode and Measure are left out.
 - Guidance volume: Softer, Normal and Louder, the setting Settings > Voice has. Its Loudest shows
   as Louder. The sample line waits for a direction being spoken.
-- Settings: it closes the list and opens Settings > Navigation with the settings list one Back
+- Settings: it closes the list and opens Settings > Driving with the settings list one Back
   behind it, and Back from there is the drive.
 
 The bar's drag preview draws the same block, so nothing moves when the sheet takes over. The
@@ -160,7 +160,7 @@ the top of the step list has the trip in full ([chapter 4](04-navigation.md)).
 
 ### Media controls
 
-"Media controls during a drive" (Settings > Navigation, off by default) puts a card above the bar
+"Media controls during a drive" (Settings > Driving, off by default) puts a card above the bar
 with what another app is playing: the cover, the title and the artist, and its buttons. It is the
 player the phone's own media controls show, read the same way, from the app's media session, so
 it needs no code for any one app. Android hands those sessions only to an app with notification
@@ -198,7 +198,7 @@ North-up, the arrow sits in the middle of the map between the turn card and the 
 road ahead can run toward any edge of the screen. With "Zoom to the next turn" on it slides away
 from the next turn (below).
 
-"Current road name" (Settings > Navigation) puts the name under the arrow (the default), above
+"Current road name" (Settings > Driving) puts the name under the arrow (the default), above
 the bar, inside the bar, or nowhere. Under the arrow it stays clear of the speed readout, so a
 long name beside a wide readout sits to its right instead of behind it. Away from the car (a
 pan, a pinch, a step preview) the name
@@ -321,7 +321,7 @@ yield in a collision. The white ones yield to cameras, lights, stop signs and pl
 
 ### The road-ahead bar
 
-"Road ahead bar" (Settings > Navigation, off by default) draws the next `WINDOW_M = 5_000` m of
+"Road ahead bar" (Settings > Driving, off by default) draws the next `WINDOW_M = 5_000` m of
 the route as a strip on the left edge (`RouteBarStrip`). "Road ahead bar on the car screen" (off by
 default) draws it on the car screen beside the cards (`CarMapRenderer.drawRouteBar`), whatever the
 phone's switch says. Scaled to a whole long trip, everything
@@ -371,7 +371,7 @@ merged node sits in the middle of the junction.
 
 They draw from z15.4, just under the camera's 15.5 floor, above the route line.
 
-Turn arrows (Settings > Navigation, on by default) are short white arrows with a thin dark
+Turn arrows (Settings > Driving, on by default) are short white arrows with a thin dark
 indigo edge drawn inside the blue line through each turn ahead, 30 m before the maneuver point to
 30 m past the corner, from z14, the way Google draws them. They are cut from the line the map
 draws, so they sit on it, and follow a wavy road within half a meter. A corner is rounded into an
@@ -397,7 +397,7 @@ change on them, never new geometry ([SPEC 6.3, Turn arrows](../../SPEC.md#turn-a
 ### The route line during a drive
 
 The line is as wide as a two-lane street (`ROUTE_REAL_M = 8.5` m), with a dark blue outline of
-`ROUTE_OUTLINE_DP = 1.25` dp a side. Settings > Navigation > Route line thickness draws it 1.35
+`ROUTE_OUTLINE_DP = 1.25` dp a side. Settings > Driving > Route line thickness draws it 1.35
 (Thick) or 1.7 (Extra thick) times as wide at every zoom, with its outline, the alternates and
 the turn arrows in step, in the route preview, during a drive and on the car screen
 ([SPEC 6.3](../../SPEC.md#63-layer-rules), Route line). Where two roads' centers meet at a
@@ -432,7 +432,7 @@ over the whole route smears the cut across `routeLength / 256` meters.
 - A change of color, of the trail setting or of traffic repaints the pieces where they lie
   (`paintReset`). Re-anchoring them showed a strip of the wrong color behind the arrow, because
   paint lands at once and geometry a few frames later.
-- "Road behind you" (Settings > Navigation, off by default) keeps the driven part gray. Off,
+- "Road behind you" (Settings > Driving, off by default) keeps the driven part gray. Off,
   nothing is drawn behind the arrow. A walk or a ride is drawn as dots, and the ones already passed
   turn gray either way.
 - A paused drive draws the line ahead in `ROUTE_PAUSED_COLOR` (`#9C8AD6`, lavender). The arrow
@@ -462,7 +462,7 @@ of its own easing, and once it has swung more than 12 degrees it keeps its quick
 has caught up. On a mock turn from a stop that took the map's lag from 1.5 s to 0.5 s and the
 arrow's from 1.0 s to 0.7 s (SPEC 4.7).
 
-By default the arrow is turned by the rate the phone's gyroscope measures (Settings > Diagnostics
+By default the arrow is turned by the rate the phone's gyroscope measures (Settings > More > Logs and tests
 > "Turn the arrow with the gyroscope"; off goes back to the line ahead). The line ahead turns
 where its corner is drawn, which can be a second before or after the car turns; the gyroscope
 turns when the car does. The road's direction at the arrow pulls the heading back, slowly in a
@@ -503,11 +503,11 @@ three fixes, does it glide back onto where the fixes put the car, since sitting 
 a light reads as nothing and moving backwards does not. The first fix of a pull-away is taken at
 once when its own speed says the car is moving.
 
-The arrow is 202 px times "Arrow size" (Settings > Navigation) on a screen 1080 px wide or more,
+The arrow is 202 px times "Arrow size" (Settings > Driving) on a screen 1080 px wide or more,
 and scales down with a narrower screen, never under 0.4 of that: on an 800 by 480 screen it is
 90 px, where it would have been 42% of the width.
 
-"Navigation icon" (Settings > Navigation) swaps the arrow for a car, a UFO, a pirate ship or a
+"Navigation icon" (Settings > Driving) swaps the arrow for a car, a UFO, a pirate ship or a
 rubber duck, which in a drive are 3D (`ui/map/Puck3D.kt`): low-poly meshes for the car, UFO and
 ship, and a smooth, glossy duck ray cast per pixel on a worker thread. They are drawn at the
 heading rounded to a quarter degree, so on a straight they are not redrawn every frame, and the
@@ -547,7 +547,7 @@ nothing changes. With a large display size or large text:
   400 ms and moved a dp or more, so dragging the bar or a card animating in does not move the
   camera.
 
-"Zoom to the next turn" (Settings > Navigation, off by default) is for long stretches between
+"Zoom to the next turn" (Settings > Driving, off by default) is for long stretches between
 turns. Heading-up, the camera zooms out until the next turn sits 72 dp under the turn card, room for
 the turn's callout, or 72 dp under the top of the map when nothing covers it, and the speed zoom
 takes over once the turn is near enough for it. "Zoom out as far as" sets how far out it may go:
@@ -726,7 +726,7 @@ A paused drive shows "Paused" in the bar, turns the line ahead lavender and lets
 sleep. What pause holds, and the live update's conditions, are in [chapter 4](04-navigation.md).
 
 While a drive runs, Vela shows over the lock screen, so the power button brings back the route,
-not the PIN prompt ("Show the drive on the lock screen", Settings > Navigation, on by default).
+not the PIN prompt ("Show the drive on the lock screen", Settings > Driving, on by default).
 Pausing or ending the drive puts the lock screen back over it, and Settings asks for the unlock.
 
 "Wake the screen before each turn" (on by default, under that switch) lights a dark screen
@@ -779,7 +779,7 @@ The step list's first row is the stops row. With no stops it reads "Edit route" 
 stops editor. With stops it lists them and offers "Remove next", which asks first. The editor's
 Add stop opens search along the route. Each edit replans once ([chapter 4](04-navigation.md)).
 
-"Tap places while driving (experiment)" (Settings > Navigation, off by default) widens the
+"Tap places while driving (experiment)" (Settings > Driving, off by default) widens the
 drive's place icons from fuel to fuel and food, the best two per block of about 100 m
 (`NAV_DRIVE_BLOCK_TOP = 2`), because every icon is placement work under a moving camera.
 

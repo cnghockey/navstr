@@ -27,7 +27,7 @@ object GuidanceFix {
 
     @Volatile private var phoneFedAtMs = 0L
 
-    /** True while guidance steers by the raw GPS fix: Settings > Navigation "FreeFused" off, or
+    /** True while guidance steers by the raw GPS fix: Settings > Driving "FreeFused" off, or
      *  the remote settings' `freeFusedOff` dial. Asked once a fix. */
     @Volatile var rawWhen: () -> Boolean = { false }
 

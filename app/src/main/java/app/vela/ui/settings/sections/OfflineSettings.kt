@@ -40,6 +40,7 @@ import app.vela.ui.map.MapViewModel
 import app.vela.ui.settings.GroupDivider
 import app.vela.ui.settings.Hint
 import app.vela.ui.settings.PageIntro
+import app.vela.ui.settings.RowTitle
 import app.vela.ui.settings.SettingsGroup
 import app.vela.ui.settings.SettingsScaffold
 import app.vela.ui.settings.SubHead
@@ -108,11 +109,7 @@ internal fun OfflineSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onClose
         GroupDivider()
         // What a rebaked region does on its own (RegionUpdates): on an automatic setting a published
         // patch applies once a day, and a file with no patch downloads whole, on the setting's networks.
-        Text(
-            stringResource(R.string.settings_region_updates),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
-        )
+        RowTitle(stringResource(R.string.settings_region_updates))
         listOf(
             app.vela.ui.RegionUpdates.Mode.OFF to R.string.settings_region_updates_off,
             app.vela.ui.RegionUpdates.Mode.WIFI to R.string.settings_region_updates_wifi,
@@ -139,7 +136,7 @@ internal fun OfflineSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onClose
             FilledTonalButton(
                 onClick = { vm.updateAllRegions() },
                 enabled = state.routingDownloadingId == null && state.poiPackDownloadingId == null && state.regionUpdatingId == null,
-                modifier = Modifier.padding(start = 20.dp, top = 8.dp).dpadHighlight(androidx.compose.foundation.shape.CircleShape),
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp).dpadHighlight(androidx.compose.foundation.shape.CircleShape),
             ) { Text(stringResource(R.string.settings_update_all_regions, pending.size) + fmtUpdateMb(pending.sumOf { vm.regionUpdateMb(it, state) }).let { if (it.isEmpty()) "" else " · $it" }) }
         }
         app.vela.ui.RegionUpdates.lastResult.value?.let { Hint(it) }
@@ -256,7 +253,7 @@ internal fun OfflineSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onClose
             val hasCard = remember(state.storageMovePct) { loc.sdDir(context) != null }
             if (hasCard || loc.mode.value == loc.SD) {
                 GroupDivider()
-                SubHead(stringResource(R.string.settings_storage))
+                RowTitle(stringResource(R.string.settings_storage))
                 val moving = state.storageMovePct
                 if (moving != null) {
                     Hint(stringResource(R.string.settings_storage_moving, moving))

@@ -1985,7 +1985,7 @@ class CarMapRenderer(
             drawRouteBarIfOn(canvas, state)
             runCatching { drawPuck(canvas, proj, camUsed, tiltUsed, here) }
             // The speed badge on the drive screen, the map-only landing and in a free drive, unless
-            // Settings > Navigation "Show speed and speed limit" is off (issue #625).
+            // Settings > Driving "Show speed and speed limit" is off (issue #625).
             if ((state.navigating || driveScreen || signMoving) && app.vela.ui.SpeedDisplay.on.value) runCatching { drawSpeed(canvas) }
             if (state.navigating) runCatching { drawRoadName(canvas) }
             runCatching { drawAttribution(canvas) }
@@ -2070,7 +2070,7 @@ class CarMapRenderer(
     }
 
     /** The next turn arrows on the drive's route, as the snapshot path draws them; none while
-     *  paused or with Settings > Navigation "Turn arrows" off. */
+     *  paused or with Settings > Driving "Turn arrows" off. */
     internal fun currentArrows(st: NavSession.State): List<app.vela.core.nav.TurnArrowGeometry.Arrow> {
         val route = st.route ?: return emptyList()
         if (st.paused || !app.vela.ui.TurnArrows.on.value) return emptyList()
@@ -2202,7 +2202,7 @@ class CarMapRenderer(
     // The turn arrows (issue #804), as the phone draws them: a white shaft with Google's indigo
     // edge inside the route line, and a triangle head. Cut by the shared [TurnArrowGeometry] from
     // the line drawn here, for the next [CAR_ARROWS] turns up to the next stop, and kept until the
-    // route, the step or the leg changes. Settings > Navigation "Turn arrows" turns them off here too.
+    // route, the step or the leg changes. Settings > Driving "Turn arrows" turns them off here too.
     private class ArrowsKey(val route: Route, val step: Int, val untilM: Double) {
         // The route by identity: a new route object is a new set of arrows.
         override fun equals(other: Any?) = other is ArrowsKey && other.route === route && other.step == step &&
@@ -2328,7 +2328,7 @@ class CarMapRenderer(
         // The phone's puck bitmap (disc, shadow, chevron), turned by the heading against the
         // camera's bearing: straight up in heading-up nav, by the course in a north-up view.
         // PUCK_PX at the glance scale (CarScale.glance, 60 px at 160 dpi and on a 720 by 825 surface
-        // at 120 dpi), times Settings > Navigation > Puck size (PuckStyle), as on the phone.
+        // at 120 dpi), times Settings > Driving > Puck size (PuckStyle), as on the phone.
         val px = puckPx()
         val key = app.vela.ui.PuckStyle.key()
         // The car, UFO, ship and duck stand on the road as the phone's do: its 3D models, drawn

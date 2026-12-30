@@ -9,7 +9,7 @@ import app.vela.core.data.tiles.MapStyle
  */
 internal object CarStyleWatch {
     enum class Stale {
-        /** Settings > Appearance > Map look changed since the style was planned. */
+        /** Settings > Map > Map look changed since the style was planned. */
         LOOK,
         /** The look's patched style appeared since the plain URL, or the bundled Liberty, stood in for it. */
         PATCHED,

@@ -85,7 +85,7 @@ internal fun BoxScope.DrivingChrome(state: MapUiState, vm: MapViewModel) {
     if (!app.vela.ui.DrivingMode.on.value) return
     val context = LocalContext.current
     // The screen stays on for the whole mode, a sheet or a search up or not, under the same
-    // setting as a drive (Settings > Navigation, "Keep screen on while navigating"). The setting
+    // setting as a drive (Settings > Driving, "Keep screen on while navigating"). The setting
     // is read on every pass, since Settings draws over the map and this never leaves
     // composition; the clock below recomposes it once a minute. Keyed on the drive too: a drive
     // adds the same flag and clears it when it ends, and this puts it back.

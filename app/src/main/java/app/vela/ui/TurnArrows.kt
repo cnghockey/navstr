@@ -7,7 +7,7 @@ import app.vela.core.nav.NavSession
 
 /**
  * The arrows drawn on the route at its turns while navigating (issue #804): whether they are
- * wanted (Settings > Navigation, on by default) and which route, step and leg they are for.
+ * wanted (Settings > Driving, on by default) and which route, step and leg they are for.
  * `NavController` writes [update] per nav tick, change-gated on the route, the step and the leg's
  * end; `VelaMapView` reads [input] directly and cuts the arrows from the line it draws
  * (`TurnArrowGeometry.arrows`), so `MapScreen` carries no new parameter.

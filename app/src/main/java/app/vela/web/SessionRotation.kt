@@ -8,7 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import java.io.File
 
 /**
- * How long one Google session lives (2026-09-23, Settings > Privacy, pref `google_session_rotate`).
+ * How long one Google session lives (2026-09-23, Settings > What Google gets, pref `google_session_rotate`).
  *
  * A saved Google cookie is a pseudonymous ID: everything an install asks for while it lasts can be
  * linked into one history. Google also gives a NEW session a limited view (five reviews, popular

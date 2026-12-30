@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        // Over the lock screen while a drive runs and is not paused (Settings > Navigation, on by
+        // Over the lock screen while a drive runs and is not paused (Settings > Driving, on by
         // default): the power button wakes the phone to the route, not the PIN prompt.
         lifecycleScope.launch {
             kotlinx.coroutines.flow.combine(
@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 if (!show) app.vela.ui.LockScreenNav.driveStopped()
             }
         }
-        // Wake the screen before each turn (Settings > Navigation, on by default): the drive's
+        // Wake the screen before each turn (Settings > Driving, on by default): the drive's
         // step whose turn is near, or -1.
         lifecycleScope.launch {
             vm.state.map { s ->
@@ -166,7 +166,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Deprecated("Deprecated in Java")
-    /** The map keys (Settings > Navigation, issue #694). A key that types is offered only after
+    /** The map keys (Settings > Driving, issue #694). A key that types is offered only after
      *  nothing else took it, so a digit still types in a text field. */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         // Any key but volume ends a turn wake's glance screen, as a touch does.

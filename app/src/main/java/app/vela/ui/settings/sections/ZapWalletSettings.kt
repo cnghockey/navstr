@@ -78,10 +78,6 @@ internal fun ZapWalletRows() {
     }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(
-            if (on) stringResource(R.string.zap_wallet_balance, balance) else stringResource(R.string.zap_wallet),
-            style = MaterialTheme.typography.bodyLarge,
-        )
         Body(stringResource(R.string.zap_wallet_about))
         if (on) {
             Body(stringResource(R.string.zap_wallet_held, mint))

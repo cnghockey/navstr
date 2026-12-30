@@ -13,7 +13,7 @@ import android.view.WindowManager
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Settings > Navigation "Show the drive on the lock screen": while a drive runs and is not paused,
+ * Settings > Driving "Show the drive on the lock screen": while a drive runs and is not paused,
  * Vela shows over the lock screen, so the power button wakes the phone to the route instead of the
  * PIN prompt. On by default, as in Organic Maps. Paused or ended, the lock screen covers Vela
  * again, and Settings asks for the unlock first ([unlockThen]): saved places and trips are there.

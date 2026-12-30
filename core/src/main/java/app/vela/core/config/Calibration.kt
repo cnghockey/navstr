@@ -117,7 +117,7 @@ data class Calibration(
     // flip without an app release (the user wanted the call kept on the signed channel,
     // 2026-09-16); a user's explicit pick (map_places_source pref) always wins.
     val defaultPlacesSource: String = "open",
-    // Fleet switch for the route picker (Settings > Navigation). The Google-style picker is the
+    // Fleet switch for the route picker (Settings > Driving). The Google-style picker is the
     // default; flipping this true in the signed bundle puts everyone who never touched the toggle
     // back on the classic panel, without an app release (their own choice always wins).
     val classicRoutePicker: Boolean = false,
@@ -192,7 +192,7 @@ data class Calibration(
     // `VelaLinks` knows, so a renamed account or a moved repository reaches installed apps
     // through the signed channel. Https only; an unknown name or another scheme rejects the bundle.
     val links: Map<String, String> = emptyMap(),
-    // The Android Auto replacements Settings > Android Auto names and links, in order (SPEC 10.6).
+    // The Android Auto replacements Settings > Car screen names and links, in order (SPEC 10.6).
     // Remote because these apps are forks that come and go. Missing in the bundle: the compiled
     // [CarApp.DEFAULTS].
     val carApps: List<CarApp> = CarApp.DEFAULTS,

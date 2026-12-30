@@ -93,7 +93,7 @@ internal fun VoiceLibrary(vm: MapViewModel, state: MapUiState) {
             singleLine = true,
             shape = androidx.compose.foundation.shape.CircleShape,
             colors = app.vela.ui.settings.settingsFieldColors(),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).dpadFieldEscape(),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp).dpadFieldEscape(),
         )
     }
     fun matches(v: PiperVoice) = query.isBlank() ||
@@ -129,7 +129,7 @@ internal fun VoiceLibrary(vm: MapViewModel, state: MapUiState) {
                     .fillMaxWidth()
                     .dpadHighlight(RoundedCornerShape(8.dp))
                     .dpadClickable(enabled = query.isBlank()) { langExpanded[lang] = !expanded }
-                    .padding(vertical = 4.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -177,7 +177,7 @@ internal fun VoiceLibrary(vm: MapViewModel, state: MapUiState) {
                     )
                 }
                 if (query.isBlank() && group.size > limit) {
-                    TextButton(modifier = Modifier.dpadHighlight(androidx.compose.material3.ButtonDefaults.textShape), onClick = { langShowAll[lang] = !showAll }) {
+                    TextButton(modifier = Modifier.padding(horizontal = 4.dp).dpadHighlight(androidx.compose.material3.ButtonDefaults.textShape), onClick = { langShowAll[lang] = !showAll }) {
                         Text(
                             if (showAll) stringResource(R.string.settings_voice_show_less)
                             else stringResource(R.string.settings_voice_show_more, group.size - limit),
@@ -224,7 +224,7 @@ private fun VoiceRow(
         app.vela.core.voice.VoiceGender.NEUTRAL -> stringResource(R.string.settings_voice_gender_neutral)
     }
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -317,6 +317,6 @@ private fun VoiceRow(
     // The label above already reads "Installing…" during unpack; the bar must go indeterminate too,
     // or it sits frozen at 100% and reads as a hang (upstream 75c9104d, hunk f).
     if (downloading) {
-        app.vela.ui.VelaProgressBar(if (installing) null else downloadPct)
+        app.vela.ui.VelaProgressBar(if (installing) null else downloadPct, Modifier.padding(horizontal = 16.dp))
     }
 }

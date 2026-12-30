@@ -45,7 +45,7 @@ and zooms out ahead of a turn ([chapter 11, The camera](11-drive-chrome.md#the-c
   with the speed limit drop warning on, along the next 2 km of the route), your position leaves
   the phone as the start of a reroute, of a traffic recheck, and of the detour estimate for a
   tapped place.
-  Settings > Navigation > "Live traffic re-checks while navigating" turns the rechecks off.
+  Settings > Driving > "Live traffic re-checks while navigating" turns the rechecks off.
 - The speed limit is OpenStreetMap's `maxspeed`, from the downloaded region's file, else from
   the hosted speed-limit tiles. Its sign is the American "SPEED LIMIT" rectangle when the phone's
   region is the US, and the red ring everywhere else, the UK's miles included.
@@ -352,7 +352,7 @@ Wording rules that live in the routers and are heard here:
 
 ### Lights and stop signs
 
-"Lights and stop signs in directions" (Settings > Navigation, on by default) names the light
+"Lights and stop signs in directions" (Settings > Driving, on by default) names the light
 or stop sign at a turn, as Google does (a walk says none, switch
 `walkLightCues`): the far prompt says "At the next light, turn left onto
 La Rue Road" in place of the distance when no other light comes first. With exactly one light
@@ -543,13 +543,13 @@ their scatter, and it moves only when the fixes keep landing to one side of it, 
 freezes on a bad first fix either. While the GPS answers, a Wi-Fi fix that disagrees with it
 does not pull the dot. After a gap, the app away or the screen off, the dot stays where it was
 when the first fix back agrees with it, and its circle widens until the GPS is back. Steps count
-from the third in a steady rhythm. Settings > Diagnostics > "Record a location test" records
+from the third in a steady rhythm. Settings > More > Logs and tests > "Record a location test" records
 every fix, step and dot position for 1, 5 or 15 minutes into a new trip, with how strong the
 satellite signals behind each GPS fix were. A trimmed share cuts the ends as it does for a drive
 and keeps the steps and dot positions in the middle. Starting a drive stops the test, so the
 drive records into a trip of its own.
 
-Settings > Navigation "FreeFused" off steers by the raw GPS fix instead, and the dot takes a
+Settings > Driving "FreeFused" off steers by the raw GPS fix instead, and the dot takes a
 low-pass smoothing, which trails a walker by about 9 m. The remote dial `freeFusedOff` turns it
 off for everyone without a release.
 
@@ -1210,12 +1210,12 @@ on its own. Only clock rules count. "70 @ wet" and the Dutch "at busy times" rul
 weather or the overhead signs, so the plain limit shows. A downloaded region's file does not
 apply timed limits.
 
-"Speeding alert" (Settings > Navigation, off by default) says "You're over the speed limit" once
+"Speeding alert" (Settings > Driving, off by default) says "You're over the speed limit" once
 you have been more than 5 km/h over the badge's limit for 4 s (`holdMs`). The 5 km/h matches the
 point where the badge turns red. It can speak again after 8 s back under the limit (`rearmMs`),
 and never more often than every 45 s (`minGapMs`).
 
-"Warn before the speed limit drops" (Settings > Navigation, off by default) shows a card when
+"Warn before the speed limit drops" (Settings > Driving, off by default) shows a card when
 the posted limit on the route ahead drops by at least 20, 30 or 40 km/h (10, 20 or 25 mph; 30
 km/h or 20 mph unless changed). "Say it out loud" also speaks it: "Speed limit drops to 50
 kilometers per hour ahead". The road-ahead bar shows the new limit's sign where the drop is. The
@@ -1237,7 +1237,7 @@ the badge. Three rules keep the warning from inventing drops (`core/nav/LimitDro
 A drop is measured from the highest limit in the 500 m before it, so a limit that steps from 100
 to 70 to 50 over a few hundred meters is one drop of 50.
 
-"Show upcoming speed limit changes" (under Settings > Navigation > "Show speed and speed limit",
+"Show upcoming speed limit changes" (under Settings > Driving > "Show speed and speed limit",
 off by default) reuses the same route limits (`LimitDrops.nextChange`) to show the next limit
 change (up or down) and its distance beside the speed-limit sign within a configurable look-ahead
 distance (100 m to 1 km, default 300 m) on the phone and car screen.
@@ -1246,7 +1246,7 @@ distance (100 m to 1 km, default 300 m) on the phone and car screen.
 ### Bridge openings
 
 In the Netherlands a movable bridge opens for ships many times a day, and a closed road can hold
-you up for ten minutes or more. Settings > Navigation > Road alerts > "Bridge openings" (on by
+you up for ten minutes or more. Settings > Driving > On the road ahead > "Bridge openings" (on by
 default) announces a bridge on your route once it is within 5 km. "Bridge ahead is open" when
 NDW reports it open now. An "open" report more than an hour old is ignored, because the feed
 keeps a few that were never closed. "Bridge ahead: opening planned at 9:23" when a planned opening falls within
@@ -1261,7 +1261,7 @@ names each stop where its leg begins.
 
 The road name is the road entered by the last maneuver you passed, following any rename along
 the way, and on an unnamed ramp the road the ramp leads onto. Whether it shows the name or the
-number is in [chapter 11](11-drive-chrome.md). "Current road name" (Settings > Navigation) puts
+number is in [chapter 11](11-drive-chrome.md). "Current road name" (Settings > Driving) puts
 it under the arrow (the default), above the bottom bar, inside the bar, or nowhere. Under the
 arrow it follows the arrow and is clamped to stay on screen. Above the bar it stays centered
 and has room for a long name. Inside the bar it takes no map space.
@@ -1288,7 +1288,7 @@ colored like the route line and a point for each stop ahead.
 
 ### Testing without driving
 
-Two switches in Settings > Diagnostics make every nav screen testable at a desk:
+Two switches in Settings > More > Logs and tests make every nav screen testable at a desk:
 
 - "Simulate my location" pins the location dot to the map center at the moment it is turned on.
   Directions start from there and no GPS is read. Center the map on a fixture area (Davis) first.

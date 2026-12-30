@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: NavSTR version
-      description: Settings > About
+      description: Settings > Update
       placeholder: "0.5.50027"
     validations:
       required: true

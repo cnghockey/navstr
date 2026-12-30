@@ -22,7 +22,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 
 /**
- * Settings > Navigation > "Listen for tunnel beacons", off by default: a test that finds out whether
+ * Settings > Driving > "Listen for tunnel beacons", off by default: a test that finds out whether
  * the tunnels a driver uses have beacons ([TunnelBeacons]). It listens during a drive and keeps counts.
  * Guidance does not use them. ⛔ Never store a beacon's number: it stands for a place.
  */

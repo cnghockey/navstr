@@ -1257,7 +1257,7 @@ fun NavBarButton(onClick: () -> Unit, filled: Boolean = false, end: Boolean = fa
 }
 
 /** A button floating over the nav map: a black circle with a white glyph, which reads on any
- *  map; with wallpaper colors turned on (Settings > Appearance) it takes the theme's instead. */
+ *  map; with wallpaper colors turned on (Settings > Look and language) it takes the theme's instead. */
 @Composable
 fun NavFab(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val themed = app.vela.ui.theme.wallpaperColorsInUse()
@@ -1622,7 +1622,7 @@ fun ArrivalSummary(
 }
 
 /**
- * The in-drive "add this as a stop?" card (Settings > Navigation, off by default). A tap on a place
+ * The in-drive "add this as a stop?" card (Settings > Driving, off by default). A tap on a place
  * while driving only OFFERS it; this card's button is the second tap that changes the drive, which
  * is the whole point: one stray touch at speed must not re-route you.
  *

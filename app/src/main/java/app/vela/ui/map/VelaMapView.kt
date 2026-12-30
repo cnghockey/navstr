@@ -96,7 +96,7 @@ private val ROUTE_BASE_STOPS = floatArrayOf(10f, 7f, 14f, 11.2f, 15f, 11.5f, 16f
 // line is pixels there, not meters, and narrowing it only made the picker's lines read thin.
 private const val ROUTE_REAL_M = 8.5
 private const val ROUTE_CAP_DP = 32.0
-/** Settings > Navigation > Route line thickness ([app.vela.ui.RouteLineWidth]): every route width
+/** Settings > Driving > Route line thickness ([app.vela.ui.RouteLineWidth]): every route width
  *  curve, the outline, the alternates and the turn arrows included, is multiplied by it at every zoom. */
 private fun routeLineScale(): Double = app.vela.ui.RouteLineWidth.factor()
 // Alternates draw nearly as wide as the selected route (2026-10-01, discussion #639): at the old
@@ -1916,7 +1916,7 @@ fun VelaMapView(
         }
     }
 
-    // The car's rate of turn for the gyroscope-turned arrow (GyroTurn, Settings > Diagnostics):
+    // The car's rate of turn for the gyroscope-turned arrow (GyroTurn, Settings > More > Logs and tests):
     // [rate in deg/s, elapsedRealtime of the reading, 1 when it is played from a nav trace]. Only
     // while that switch is on in a live drive. With the adb dial gyroTrace the rate is a recorded
     // trace's, played by time (YawSource), for a mock drive on a phone lying still.
@@ -2405,7 +2405,7 @@ fun VelaMapView(
         openHiddenIds = hiddenOpenPlaceIds
         styleRef?.let { runCatching { applyOpenPlacesHidden(it) } }
     }
-    // Settings > Places > Place names: every icon and name step below moves out by this many zooms.
+    // Settings > Search and places > Place names: every icon and name step below moves out by this many zooms.
     val namesSooner = app.vela.ui.MapPoiPrefs.namesSooner.intValue
     LaunchedEffect(placesOverlays, styleRef, darkTheme, poiIconScale, poiLabelScale, namesSooner) {
         val style = styleRef ?: return@LaunchedEffect
@@ -3949,7 +3949,7 @@ fun VelaMapView(
                     val (cB, _) = pointAtMeters(puckLine, puckCum, camM + headWin)
                     if (kotlin.math.abs(cA.lat - cB.lat) + kotlin.math.abs(cA.lng - cB.lng) < 1e-7) Float.NaN else bearingDeg(cA, cB)
                 }
-                // GYROSCOPE MODE (GyroTurn, Settings > Diagnostics): the arrow turns at the rate the
+                // GYROSCOPE MODE (GyroTurn, Settings > More > Logs and tests): the arrow turns at the rate the
                 // phone measures the car turning, held to the road's bearing AT the arrow (no
                 // look-ahead), and the camera leads it only by that measured rate. The chord above
                 // turns where the line's corner is drawn, which can be a second off the car's turn.
@@ -3992,7 +3992,7 @@ fun VelaMapView(
                     navPuck.displayBearing = if (navPuck.displayBearing.isNaN()) chordBrg
                         else smoothBearing(navPuck.displayBearing, chordBrg, dtEase, 0.3f)
                 }
-                // Nav smoothness trace (issue #251, Settings > Diagnostics, off by default): one
+                // Nav smoothness trace (issue #251, Settings > More > Logs and tests, off by default): one
                 // row per frame of the numbers behind the camera, so a real drive can be diagnosed
                 // instead of a simulated one. No-op unless the user turned it on; carries no
                 // position data (see NavTrace).
@@ -8870,7 +8870,7 @@ private fun ensureTurnArrows(style: Style, arrows: List<app.vela.core.nav.TurnAr
 }
 
 /**
- * Puts the route line's thickness (Settings > Navigation > Route line thickness, [app.vela.ui.RouteLineWidth])
+ * Puts the route line's thickness (Settings > Driving > Route line thickness, [app.vela.ui.RouteLineWidth])
  * on [style]'s route layers when the pick or the style changes. Layers made later read the pick
  * themselves. Keyed on the setting alone, never on drive progress. A composable of its own, so
  * VelaMapView carries one call for it.
@@ -9768,7 +9768,7 @@ private const val GENERIC_ICON_ZOOM = 20.3f
 private const val ROAD_NAME_SPACING_CLOSE_PX = 300.0
 
 /** The Google ambient layer's names by zoom x prominence, every step moved out by [sooner] zooms
- *  (Settings > Places > Place names). */
+ *  (Settings > Search and places > Place names). */
 private fun ambientLabelField(sooner: Int): Expression {
     fun from(prom: Double) = Expression.switchCase(
         Expression.gte(Expression.get("prominence"), Expression.literal(prom)),

@@ -636,7 +636,7 @@ fun MapScreen(
         )
     }
     // Ending a drive. Back (a swipe from the edge, easy to make by accident) always asks first; the
-    // red X ends it straight away unless Settings > Navigation asks for a confirm there too
+    // red X ends it straight away unless Settings > Driving asks for a confirm there too
     // (NavEndConfirm, off by default, issue #624).
     var confirmEndNav by remember { mutableStateOf(false) }
     val requestEndNav: () -> Unit = { if (app.vela.ui.NavEndConfirm.on.value) confirmEndNav = true else vm.stopNav() }
@@ -1029,7 +1029,7 @@ fun MapScreen(
     val onStartNav: () -> Unit = {
         if (!fineGranted() && !vm.demoDriveOn()) showPreciseNeeded = true else proceedStartNav()
     }
-    // Name-this-drive prompt (opt-in, Settings > Diagnostics). Shown on the MAP right after a
+    // Name-this-drive prompt (opt-in, Settings > More > Logs and tests). Shown on the MAP right after a
     // recorded drive ends, because that is when you remember what the drive was; a name applied
     // later from the trips list is the same rename, just harder to recall.
     state.tripToName?.let { justRecorded ->
@@ -1828,7 +1828,7 @@ fun MapScreen(
                 else Modifier.align(Alignment.BottomCenter),
             )
 
-            // Tap-to-stop (Settings > Navigation): the tapped place is OFFERED here, above the
+            // Tap-to-stop (Settings > Driving): the tapped place is OFFERED here, above the
             // nav bar, and only the button adds it. Nothing else about the drive changes until then.
             BottomOverlay.NAV_STOP_OFFER -> {
                 val cand = state.navTapCandidate!!
@@ -2253,7 +2253,7 @@ fun MapScreen(
         // DOWN traversal into their rows (measured: DOWN from the results header jumped to
         // the zoom + button instead of the first result). During those, the map is behind
         // a panel anyway; zoom the map via the engaged crosshair after closing the panel.
-        // Touch phones get the same pair behind Settings > Navigation > "Prefer buttons over
+        // Touch phones get the same pair behind Settings > Driving > "Prefer buttons over
         // swipes" (issue #393): one pill in the bottom-right stack, above the parking button,
         // in the parking button's own dress so the corner reads as one set of controls.
         val zoomButtonsVisible = (dpadMode || app.vela.ui.PreferButtons.on.value) && !searchOpen && !state.navigating && !app.vela.ui.DrivingMode.on.value &&
@@ -2778,7 +2778,7 @@ private fun BoxScope.NavCorner(
 }
 
 /** The buttons that float over the browse map (locate, parking, layers): one surface for all,
- *  and the wallpaper's colors when that setting is on (Settings > Appearance), like the drive's. */
+ *  and the wallpaper's colors when that setting is on (Settings > Look and language), like the drive's. */
 @Composable
 internal fun mapButtonColor(dark: Boolean) =
     if (app.vela.ui.theme.wallpaperColorsInUse()) MaterialTheme.colorScheme.primaryContainer
@@ -2995,7 +2995,7 @@ private fun SearchResults(
     // the multi-result response often omits the status string, and dropping those places made the
     // filter read as broken ("open places disappear"); the place sheet already computes the same
     // fallback. A place with no status AND no parseable hours still drops (can't confirm open).
-    // With Settings > Search "Include places opening soon" on, a place that opens within the
+    // With Settings > Search and places "Include places opening soon" on, a place that opens within the
     // window passes too (`OpenSoon`, #1027).
     val nowForHours = remember(openOnly, results) { java.time.LocalDateTime.now() }
     val soonMin = app.vela.ui.OpenNowDefault.soonMinutes()
@@ -3744,7 +3744,7 @@ private fun MapSurface(
     onOverlayState: (String) -> Unit,
     onNavZoomOverride: (Boolean) -> Unit,
 ) {
-    // The MAP can be lit apart from the chrome (Settings > Appearance > Map): the style, the route
+    // The MAP can be lit apart from the chrome (Settings > Map > Colors of the map): the style, the route
     // colors and the map's own overlays take these; sheets, cards and bars keep the app theme.
     // Resolved HERE, not in MapScreen, whose method is at ART's verifier limit (PipNavOverlay).
     val mapDark = app.vela.ui.theme.isMapDark()
@@ -3757,7 +3757,7 @@ private fun MapSurface(
         val variant = if (mapDark) "streets-v2-dark" else "streets-v2"
         "https://api.maptiler.com/maps/$variant/style.json?key=${BuildConfig.MAPTILER_KEY}"
     } else {
-        // The chosen look (Settings > Appearance > Map look), swapped for its cached
+        // The chosen look (Settings > Map > Map look), swapped for its cached
         // Roboto-glyph patch when MapFonts has it ready (reactive - flips once the first
         // refresh lands). Offline REGION DEFINITIONS deliberately keep the plain URL (see MapFonts).
         MapFonts.effective(app.vela.ui.MapLook.style.value.uri)
@@ -4672,7 +4672,7 @@ private fun CategoryChips(onPick: (String) -> Unit, modifier: Modifier = Modifie
     // (localized label, STABLE English search query, icon) — the query is the logic key sent to Google
     // search (works in any locale), the label is what the user sees, so the chips localize without
     // changing what's searched. The list is in the user's order, less the chips switched off
-    // (Settings > Search > Quick search buttons, issue #779).
+    // (Settings > Search and places > Quick search buttons, issue #779).
     val categories = app.vela.ui.QuickCategories.all().map { Triple(it.label, it.query, it.icon) }
     // Settings > Map "Category shortcuts" (issue #654): the row, one chip with a menu, or nothing.
     when (app.vela.ui.CategoryChipsPref.mode.value) {
@@ -7051,7 +7051,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ScaleBarReader(
     movingFree: Boolean,
     chromeLift: androidx.compose.ui.unit.Dp,
 ) {
-    // Drawn on the map, so it follows the MAP's theme (Settings > Appearance > Map), read here
+    // Drawn on the map, so it follows the MAP's theme (Settings > Map > Colors of the map), read here
     // rather than in MapScreen, which has no bytecode to spare (see PipNavOverlay).
     ScaleBar(
         metersPerPixel = state.value,

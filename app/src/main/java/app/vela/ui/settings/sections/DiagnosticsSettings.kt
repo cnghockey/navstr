@@ -114,7 +114,7 @@ internal fun DiagnosticsSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onC
         }
         }
 
-        // Compatibility rendering moved to Settings > Performance (2026-09-22).
+        // Compatibility rendering moved to Settings > More > Speed and memory (2026-09-22).
         Spacer(Modifier.height(4.dp))
         SettingsGroup {
         // Building-overlay debug badge + fps readout on the map (the runOvlGate probe tooling).
@@ -160,7 +160,7 @@ internal fun DiagnosticsSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onC
 
         // Demo modes (moved here 2026-09-17): test tools, kept apart from the settings people use
         // every day. The Google-style route picker used to sit beside them as an experiment; it is
-        // the default now and lives in Settings > Navigation.
+        // the default now and lives in Settings > Driving.
         Spacer(Modifier.height(4.dp))
         DemoModesGroup(vm)
 

@@ -73,7 +73,7 @@ object TripScrub {
     const val NO_TRIM_M = 0.0
 
     /**
-     * The radius a share dialog starts on. With Settings > Diagnostics > "Redact places in
+     * The radius a share dialog starts on. With Settings > More > Logs and tests > "Redact places in
      * exports" on, that is the LARGEST option: the user has said they mean to post what they
      * export, so the ends are cut widest. The geometry in the middle is still never rounded.
      */

@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableStateOf
  * Share bar. OFF is Vela's classic panel, which lists every route at once - kept because it shows
  * more at a glance, and because a picker is the kind of thing people have muscle memory for.
  *
- * It shipped as an opt-in experiment (`exp_google_chooser`, Settings > Diagnostics) and graduated
+ * It shipped as an opt-in experiment (`exp_google_chooser`, Settings > More > Logs and tests) and graduated
  * once it had been driven; [init] carries an experimenter's explicit choice over to the new key so
  * nobody's picker changes under them, and [setRemoteDefault] lets the signed calibration bundle
  * put the fleet back on the classic panel without an app release if the new default goes wrong.

@@ -317,7 +317,7 @@ class SearchSpotCheckTest {
     /**
      * One path's answer. A refusal waits out the app's own hold and asks once more. A failed reply
      * (Google can answer a whole session with HTTP 400, and the core starts a new one at most every
-     * 10 minutes) starts a new session, as Settings > Privacy does, and asks once more.
+     * 10 minutes) starts a new session, as Settings > What Google gets does, and asks once more.
      */
     private fun ask(http: okhttp3.OkHttpClient, block: () -> Asked): Asked {
         repeat(2) { attempt ->

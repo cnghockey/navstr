@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * A new Google session when Google answers a request the session serves with HTTP 400 (SPEC 3.6,
  * Sessions). Google can answer every request of one session with 400 while a new session on the
  * same phone and network is answered, and nothing else ends that session before the user starts a
- * new one by hand. The request that got the 400 starts a new session the way Settings > Privacy >
+ * new one by hand. The request that got the 400 starts a new session the way Settings > What Google gets >
  * "Start a new session now" does ([startNew]) and is asked once more. At most one new session per
  * [gapMs]; a 400 on the second ask, or within the gap, is a failed reply as before.
  */

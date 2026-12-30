@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * whole core search built on it with the repository's signed `calibration.json`.
  */
 internal object LiveGoogle {
-    /** Starts a new Google session on [http] as Settings > Privacy does: an empty jar, and the
+    /** Starts a new Google session on [http] as Settings > What Google gets does: an empty jar, and the
      *  next request warms again. */
     fun newSession(http: OkHttpClient) {
         (http.cookieJar as? ResettableCookieJar)?.reset()

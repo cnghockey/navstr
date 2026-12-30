@@ -27,7 +27,7 @@ enum class PlayServices {
     }
 }
 
-/** Where a phone stands for showing Vela in Android Auto (Settings > Android Auto, SPEC 10.6). */
+/** Where a phone stands for showing Vela in Android Auto (Settings > Car screen, SPEC 10.6). */
 enum class CarState {
     /** Android Auto is here and Vela's install is recorded as Play's. Unknown sources is left. */
     READY,

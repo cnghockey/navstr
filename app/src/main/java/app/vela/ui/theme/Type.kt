@@ -3,6 +3,7 @@ package app.vela.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 
 /**
  * The Material 3 type scale, bumped ~12% across the board — every Vela UI element
@@ -15,6 +16,7 @@ private const val SCALE = 1.12f
 private fun TextStyle.scaled(): TextStyle = copy(
     fontSize = if (fontSize.isSpecified) fontSize * SCALE else fontSize,
     lineHeight = if (lineHeight.isSpecified) lineHeight * SCALE else lineHeight,
+    letterSpacing = 0.sp, // Material spaces for Roboto; Figtree is drawn wide enough
 )
 
 /**

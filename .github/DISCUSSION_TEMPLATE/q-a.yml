@@ -28,6 +28,6 @@ body:
     id: version
     attributes:
       label: Vela version
-      description: Settings > About. Optional, but it often changes the answer.
+      description: Settings > Update. Optional, but it often changes the answer.
     validations:
       required: false

@@ -2087,7 +2087,7 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(recents = emptyList(), recentPlaces = emptyList()) }
     }
 
-    /** Settings > Data and privacy > Clear history (issue #425): recent searches, recent places,
+    /** Settings > What Google gets > Clear history (issue #425): recent searches, recent places,
      *  parking history and every recorded trip in one go. Saved places and lists are untouched. */
     fun clearAllHistory() {
         clearViewedPlaces()
@@ -2163,6 +2163,9 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch {
             val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, app.vela.update.SelfUpdater.CHANNEL)
             if (info != null) _state.update { it.copy(updateInfo = info) }
+            // Settings says "you have the newest" from this time on ([app.vela.ui.settings.knownNewest]).
+            else if (!selfUpdater.lastFailed) appContext.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)
+                .edit().putLong("last_update_check_ms", System.currentTimeMillis()).apply()
             onResult(if (info == null && selfUpdater.lastFailed) null else info != null)
         }
     }
@@ -2787,7 +2790,7 @@ class MapViewModel @Inject constructor(
         app.vela.core.search.SearchKind.withOpenNow(q, appContext.getString(R.string.search_open_now_phrase))
 
     /**
-     * Whether a search of the user's own starts with Open now on: Settings > Search "Open now on
+     * Whether a search of the user's own starts with Open now on: Settings > Search and places "Open now on
      * by default" is on and [q] asks for a kind of place (`SearchKind.isKindQuery`). Only where the
      * chip would ask Google again (online, Google on, no drive), and not for a "Navigate to"
      * whose top hit opens directions.
@@ -3232,7 +3235,7 @@ class MapViewModel @Inject constructor(
             ", " + (if (s.offline) "offline" else "online")
     }
 
-    /** Offline, or the user turned Google off (Settings > Privacy): the Google-only fetches take
+    /** Offline, or the user turned Google off (Settings > What Google gets): the Google-only fetches take
      *  the same "nothing to ask" path either way. NOT [offlineNow] itself: that one also decides
      *  routing and basemap fallbacks, which must keep using the open services while online. */
     private fun googleOff(): Boolean = offlineNow() || app.vela.ui.GoogleFree.on.value
@@ -3423,7 +3426,7 @@ class MapViewModel @Inject constructor(
         if (remember) {
             openNowBase = null // a search of the user's own: the chip's reworded one is over
             recentStore.add(q)
-            // Settings > Search "Open now on by default" (#1027): a kind of place is asked the way
+            // Settings > Search and places "Open now on by default" (#1027): a kind of place is asked the way
             // the Open now chip asks it, and the list opens with the chip on. The box and the
             // recents keep the user's words.
             val openNow = !MapLinkParser.isShareLink(q) && (if (keepOpenNow) asksOpenNow() else kindOpenNow && startsOpenNow(q))
@@ -4003,7 +4006,7 @@ class MapViewModel @Inject constructor(
                     val d = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { dataSource.detourAlongRoute(route, along) }
                     withTimeoutOrNull(DETOUR_WAIT_MS) { d.await() } ?: run { d.cancel(); null }
                 }
-                // Places priced as too far off the route are hidden (Settings > Navigation).
+                // Places priced as too far off the route are hidden (Settings > Driving).
                 val limit = app.vela.ui.MaxDetour.minutes.value
                 val shown = priced?.let { app.vela.core.data.AlongRouteDetour.within(it, limit) } ?: along
                 _state.update {
@@ -5658,7 +5661,7 @@ class MapViewModel @Inject constructor(
      * [ensureReviews], called when the tab's area comes into view, starts it: the one-request review
      * feed ([fetchReviewsLight]) when [reviewFeedOn], else the hidden Google page (~137 Google
      * requests), which also runs when the feed comes back empty or limited ([ReviewLoadPolicy]).
-     * Settings > Performance "Load all photos and reviews" ([app.vela.ui.FullPlaceLoad]) keeps the
+     * Settings > More > Speed and memory "Load all photos and reviews" ([app.vela.ui.FullPlaceLoad]) keeps the
      * eager hidden-page load.
      */
     private fun requestReviews(p: Place) {
@@ -9803,7 +9806,7 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(tripRecordingEnabled = on) }
     }
 
-    /** "Delete drives after 30 days" (the first-run card, Settings > Diagnostics). Turning it on
+    /** "Delete drives after 30 days" (the first-run card, Settings > More > Logs and tests). Turning it on
      *  clears the old drives at once; after that at every launch and every drive's start. */
     fun setTripAutoClear(on: Boolean) {
         settingsPrefs.edit().putBoolean(TRIP_AUTO_CLEAR, on).apply()
@@ -9866,7 +9869,7 @@ class MapViewModel @Inject constructor(
      *  yet (Settings then shows a "nothing recorded" hint). */
     fun diagShareIntent(): android.content.Intent? = diagExporter.buildShareIntent()
 
-    /** Settings > Diagnostics > "Send a log": the log's short name, or null when it did not go. */
+    /** Settings > More > Logs and tests > "Send a log": the log's short name, or null when it did not go. */
     suspend fun sendLog(note: String): String? = app.vela.diag.LogSender.send(http, withContext(Dispatchers.IO) { diagExporter.json(sent = true, note = note) })
 
     /** A share/save intent for the saved-places list as a portable JSON file (via the
@@ -10115,7 +10118,7 @@ class MapViewModel @Inject constructor(
         radiusM: Double,
     ): List<app.vela.core.replay.TripScrub.Report?> = metas.map { scrubTripForSharing(it, radiusM) }
 
-    /** Whether Settings > Diagnostics > "Redact places in exports" is on. Trip shares then start on
+    /** Whether Settings > More > Logs and tests > "Redact places in exports" is on. Trip shares then start on
      *  the widest trim ([app.vela.core.replay.TripScrub.defaultRadius]). */
     fun redactExports(): Boolean = settingsPrefs.getBoolean(app.vela.diag.DiagExporter.REDACT_PREF, false)
 
@@ -10463,7 +10466,7 @@ class MapViewModel @Inject constructor(
                 asrActiveId = app.vela.voice.AsrEngine.active(appContext).id,
             )
         }
-        // "Load voice search at startup" (Settings > Performance): the earlier behavior, kept as a
+        // "Load voice search at startup" (Settings > More > Speed and memory): the earlier behavior, kept as a
         // choice and on by default only on roomy phones.
         if (app.vela.ui.SpeechPreload.on.value) warmAsrForSearch()
     }

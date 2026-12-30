@@ -301,7 +301,7 @@ private fun LayersPanel(vm: MapViewModel, onClose: () -> Unit) {
             ),
         )
         // Where the map's places come from, and the Google-free switch, one tap from the map
-        // (issue #626): the same holders Settings > Places and Privacy flip. The places choice only
+        // (issue #626): the same holders Settings > Search and places and Privacy flip. The places choice only
         // changes the map's pins; search still asks Google unless Google-free is on, which is why
         // that switch sits here too. Google-free shows Vela data chosen and grays the other two,
         // and the stored pick stays for when Google is back (issue #1108).

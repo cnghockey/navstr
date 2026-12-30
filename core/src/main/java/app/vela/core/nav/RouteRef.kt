@@ -194,7 +194,7 @@ internal fun isFreewayName(name: String): Boolean {
 }
 
 /**
- * Settings > Navigation > Road numbers first (issue #836). On, a road that has a route number goes
+ * Settings > Driving > Road numbers first (issue #836). On, a road that has a route number goes
  * by the number everywhere it is named: the pill under the arrow, the car's "Continue on", and
  * the turn directions built after the switch moved. Off, [roadLabel]'s own rule decides. Set by
  * the app's holder of the same name; a `:core` flag because `:core` never reaches up into the app.

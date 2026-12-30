@@ -114,11 +114,11 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.FullPlaceLoad.init(this)
         // Google-host requests over Chrome's network stack (Cronet), built lazily on the first one.
         // Calibration `useCronet` 0, or an engine that fails to build, leaves them on OkHttp.
-        // Before Cronet opens its cache: a due rotation deletes it (Settings > Privacy).
+        // Before Cronet opens its cache: a due rotation deletes it (Settings > What Google gets).
         app.vela.web.SessionRotation.init(this)
         app.vela.web.GoogleStanding.init(this)
         app.vela.web.GoogleTelemetry.init(this)
-        app.vela.diag.GoogleUsageStore.init(this) // Settings > Privacy > Requests to Google
+        app.vela.diag.GoogleUsageStore.init(this) // Settings > What Google gets > Requests to Google
         app.vela.diag.NetTimesStore.init(this) // how long searches took, for a log the user can send
         // adb-only: `setprop debug.vela.tune.googleReqLog 1` logs every counted Google request
         // (`VelaGoogleReq kind | host/path`) so a place open can be broken down request by request.
@@ -191,7 +191,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.PopularTimesHint.init(this) // the popular-times placeholder (issue #904)
         app.vela.ui.TurnWithTravel.init(this) // Settings > Map "Turn the map as you drive" (issue #905)
         app.vela.ui.ParkingButton.init(this) // parking button shown with no spot saved (issue #626)
-        app.vela.ui.CarPhoneMap.init(this) // Settings > Android Auto "Show the map on the phone too"
+        app.vela.ui.CarPhoneMap.init(this) // Settings > Car screen "Show the map on the phone too"
         app.vela.ui.LinkAction.init(this) // what a location link from another app does (discussion #640)
         app.vela.ui.StartView.init(this) // where the map opens, and the view picked for it
         app.vela.ui.NavEndConfirm.init(this) // ask before ending a drive, off by default (issue #624)

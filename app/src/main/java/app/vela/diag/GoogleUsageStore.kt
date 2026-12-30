@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 /**
  * Keeps [GoogleUsage]'s per-day counts on the phone across restarts (`google_usage` in its own
- * prefs file, [GoogleUsage.KEEP_DAYS] days) and summarizes them for Settings > Privacy and the
+ * prefs file, [GoogleUsage.KEEP_DAYS] days) and summarizes them for Settings > What Google gets and the
  * diagnostics export. Nothing here leaves the phone.
  */
 object GoogleUsageStore {

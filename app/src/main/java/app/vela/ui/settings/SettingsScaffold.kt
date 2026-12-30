@@ -4,23 +4,30 @@ import app.vela.ui.icons.Sym
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusEvent
@@ -30,15 +37,24 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.vela.R
 import app.vela.ui.dpadHighlight // D-pad-only operation (docs/dpad.md)
 import app.vela.ui.dpadContainVertical
+import app.vela.ui.dpadRowSibling
 import app.vela.ui.dpadSwallowHorizontal
+import app.vela.ui.theme.card
+
+/** The round button at the right of a page's title: the search on the hub. */
+internal class HeaderAction(val icon: ImageVector, val label: String, val onClick: () -> Unit)
 
 /**
- * The shared frame for every Settings page (the hub and each sub-screen): a back-button TopAppBar
- * over a scrolling Column. It carries, in ONE place, the hard-won D-pad focus plumbing the old
+ * The shared frame for every Settings page (the hub and each sub-screen): a round Back button
+ * and the title over a scrolling Column, with room for one [HeaderAction]. It carries, in ONE place, the hard-won D-pad focus plumbing the old
  * single-page Settings had inline (docs/dpad.md, both halves device-found at 240x320):
  *
  *  - The page opens ALREADY FOCUSED on the Back button, via a settle-window retry loop (below)
@@ -47,7 +63,7 @@ import app.vela.ui.dpadSwallowHorizontal
  *    land. A page that places initial focus elsewhere (the hub restoring focus to the row you came
  *    back from) passes [autoFocusBack] = false - the Back button keeps its requester so the UP
  *    bridge still works, it just doesn't grab focus on open.
- *  - DOWN from Back ENTERS the content: Compose's directional search can't cross the TopAppBar ->
+ *  - DOWN from Back ENTERS the content: Compose's directional search can't cross the header ->
  *    Column boundary and CLEARS focus instead, so Back routes DOWN straight to the first content
  *    row via requestFocus (never moveFocus, which clears at a container edge). The content lambda
  *    receives that bridge as [topRow] - ATTACH IT to the page's FIRST focusable control.
@@ -65,9 +81,11 @@ internal fun SettingsScaffold(
     title: String,
     onBack: () -> Unit,
     autoFocusBack: Boolean = true,
+    action: HeaderAction? = null,
     content: @Composable ColumnScope.(topRow: Modifier) -> Unit,
 ) {
-    val backFocus = remember { FocusRequester() }
+    val headerFocus = remember { List(2) { FocusRequester() } }
+    val backFocus = headerFocus[0]
     val topRowFocus = remember { FocusRequester() }
     var atTopItem by remember { mutableStateOf(false) }
     // The auto-focus SETTLE WINDOW (device-found on the hub, 240x320): opening Settings tears the
@@ -105,39 +123,49 @@ internal fun SettingsScaffold(
             }
         }
     }
-    // Stock-Settings top bar: a LARGE collapsing title (the big left-aligned heading that shrinks
-    // into the bar as you scroll), in the Settings font. Transparent over the page background like
-    // the Pixel Settings app - the old always-elevated pinned bar read dated (user 2026-07-23).
-    val scrollBehavior = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            androidx.compose.material3.LargeTopAppBar(
-                title = { Text(title) },
-                scrollBehavior = scrollBehavior,
-                colors = androidx.compose.material3.TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier
-                            .dpadHighlight(androidx.compose.foundation.shape.CircleShape)
-                            .focusRequester(backFocus)
-                            .onFocusEvent { backFocused = it.isFocused }
-                            .onKeyEvent { ev ->
-                                if (ev.type == KeyEventType.KeyDown) userDrove = true
-                                if (ev.key == Key.DirectionDown && ev.type == KeyEventType.KeyDown) {
-                                    runCatching { topRowFocus.requestFocus() }; true
-                                } else false
-                            }
-                            .dpadSwallowHorizontal(),
-                    ) {
-                        Icon(Sym.ArrowBack, contentDescription = stringResource(R.string.settings_back))
-                    }
+    @Composable
+    fun HeaderButton(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+        FilledIconButton(
+            onClick = onClick,
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.card, contentColor = MaterialTheme.colorScheme.onSurface),
+            modifier = Modifier
+                .size(48.dp)
+                .dpadHighlight(CircleShape)
+                .then(modifier)
+                .onKeyEvent { ev ->
+                    if (ev.type == KeyEventType.KeyDown) userDrove = true
+                    if (ev.key == Key.DirectionDown && ev.type == KeyEventType.KeyDown) {
+                        runCatching { topRowFocus.requestFocus() }; true
+                    } else false
                 },
-            )
+        ) { Icon(icon, contentDescription = label) }
+    }
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                    .dpadSwallowHorizontal()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HeaderButton(
+                    Sym.ArrowBack, stringResource(R.string.settings_back),
+                    Modifier.dpadRowSibling(if (action != null) headerFocus else headerFocus.take(1), 0).onFocusEvent { backFocused = it.isFocused },
+                    onBack,
+                )
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 14.dp).semantics { heading() },
+                )
+                if (action != null) HeaderButton(action.icon, action.label, Modifier.dpadRowSibling(headerFocus, 1), action.onClick)
+            }
         },
     ) { padding ->
         Column(

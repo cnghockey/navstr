@@ -302,7 +302,7 @@ internal class NavController(
                         navigating = ns.navigating,
                         navPaused = ns.paused,
                         // Every drive starts in the chosen orientation (heading-up unless
-                        // Settings > Navigation says north-up, or Settings > Map keeps north up).
+                        // Settings > Driving says north-up, or Settings > Map keeps north up).
                         // The compass toggle is per-drive.
                         navNorthUp = if (navStarted) app.vela.ui.NavNorthUp.on.value || app.vela.ui.NorthLock.on.value else it.navNorthUp,
                         arrived = ns.arrived,
@@ -658,7 +658,7 @@ internal class NavController(
      *  NavStrings table doesn't implement passLights (currently all but English). Best-effort + IO;
      *  a fetch miss just leaves the route unchanged. */
     /**
-     * Settings > Navigation "Lights and stop signs in directions" (pref `nav_traffic_lights`, on
+     * Settings > Driving "Lights and stop signs in directions" (pref `nav_traffic_lights`, on
      * by default, [NAV_TRAFFIC_LIGHTS_DEFAULT]): mark the lights and stop signs before each turn of [route], the one just taken
      * up by the drive, and the turns at one, and hand the marked copy to the session, which speaks
      * "Go past this light, then ...", "At the light, ..." and "At the stop sign, ..." from it.

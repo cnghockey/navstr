@@ -23,7 +23,7 @@ logged-out browser's. They are not tied to an account.
   address, the search text, the pin, and the map area or the trip's endpoints. It does not see
   a Google account, and no key labels the traffic as Vela's. The one possible label is a header
   Android's WebView adds; see below.
-- **One switch turns Google off:** Settings > Privacy > "Use Vela without Google". The first run
+- **One switch turns Google off:** Settings > What Google gets > No Google. The first run
   asks the same question before the map loads. With Google on, the Privacy page lists every
   smaller switch in one place: reviews, photos, tapped-place lookups, the traffic requests.
   With the main switch on, search
@@ -46,9 +46,9 @@ logged-out browser's. They are not tied to an account.
 | **google.com** (places on the map) | with "Place icons on the map" on **Both** (one request after you stop panning) or **Google** (as you pan), and on **Vela data** where Vela has no place data for the view | your IP, the map area |
 | **google.com** (place details, photos, reviews) | opening a place | your IP, the place's name and address or Google's id for it, and the Google session cookie (below). Photos and reviewers' pictures load from Google's image hosts (`googleusercontent.com`, `ggpht.com`) |
 | **google.com** (shared lists, My Maps) | opening a shared Google Maps list link, or a Google My Maps link | your IP, the list's or the map's id, and the same short-lived cookie. A My Maps map's marker icons load from Google's icon server (`mt.googleapis.com`), or from the addresses the map's author gave them |
-| **google.com** (a point's address) | long-pressing to drop a pin, tapping a house number, a building or an unnamed icon, picking a point with "Choose on map", and opening a link that is only a coordinate, when the phone has not looked up the same spot (within about 10 m) in the last 30 days. "Look up dropped pins on Google" (Settings > Privacy) or "Use Vela without Google" turns it off, and the address then comes from the phone or Nominatim | your IP, that one coordinate (as the point and as the center of a map view about 1.5 km tall), and the same short-lived cookie |
-| **google.com** (directions) | planning a driving route, a walking route once, and a cycling route when the bike-lanes setting is off or its routers have no answer | your IP, and the coordinates of the start, the end and any stops. When the end is a place found on Google, its name, address and Google id too. The start is your position when you route from "Your location". Google's answer is the route you drive. A drive is asked twice, the second time with tolls avoided, to show a no-toll route beside a toll one; Settings > Navigation > "No-toll route option" turns the second off |
-| **google.com** (directions, during a drive) | when you leave the route, and every 2 minutes or so for traffic (every 45 seconds or so, a few times, while stuck in traffic the route did not show; every 20 seconds or so, up to six times, while the route lacks Google's line, its live traffic or some street names, as after a reroute or a start with no signal). The remote settings can move these between every minute and every 10 minutes, between every 20 seconds and every 2 minutes while stuck, and between every 10 seconds and every 2 minutes for a route that lacks them, never outside that | your IP, your current position and the destination (with its name, address and Google id when it is a Google place). Settings > Navigation > "Live traffic re-checks while navigating" turns the periodic one off |
+| **google.com** (a point's address) | long-pressing to drop a pin, tapping a house number, a building or an unnamed icon, picking a point with "Choose on map", and opening a link that is only a coordinate, when the phone has not looked up the same spot (within about 10 m) in the last 30 days. "Look up dropped pins on Google" (Settings > What Google gets) or "Use Vela without Google" turns it off, and the address then comes from the phone or Nominatim | your IP, that one coordinate (as the point and as the center of a map view about 1.5 km tall), and the same short-lived cookie |
+| **google.com** (directions) | planning a driving route, a walking route once, and a cycling route when the bike-lanes setting is off or its routers have no answer | your IP, and the coordinates of the start, the end and any stops. When the end is a place found on Google, its name, address and Google id too. The start is your position when you route from "Your location". Google's answer is the route you drive. A drive is asked twice, the second time with tolls avoided, to show a no-toll route beside a toll one; Settings > Driving > "No-toll route option" turns the second off |
+| **google.com** (directions, during a drive) | when you leave the route, and every 2 minutes or so for traffic (every 45 seconds or so, a few times, while stuck in traffic the route did not show; every 20 seconds or so, up to six times, while the route lacks Google's line, its live traffic or some street names, as after a reroute or a start with no signal). The remote settings can move these between every minute and every 10 minutes, between every 20 seconds and every 2 minutes while stuck, and between every 10 seconds and every 2 minutes for a route that lacks them, never outside that | your IP, your current position and the destination (with its name, address and Google id when it is a Google place). Settings > Driving > "Live traffic re-checks while navigating" turns the periodic one off |
 | **google.com** (hidden pages) | the features only a browser engine gets, listed under "The hidden pages" | your IP, the page's address (the place, or a transit trip's endpoints), the Google session cookie, and whatever Google's own page script collects |
 | **google.com / googleapis.com** (Street View) | opening Street View, walking between panoramas, going back in time; with photos loading by themselves, the Street View picture above a Google listing's place card | your IP, the place's coordinate or a panorama id, then image tile coordinates. For the picture above the card, the panorama Google's reply named, or, when it named none, the listing's coordinate to find the nearest one |
 | **google.com/maps/vt** (traffic layer) | "Live traffic overlay" on (Settings > Map, off by default) | your IP, the tile coordinates in view |
@@ -85,7 +85,7 @@ Google hosts above: `www.google.com`, `google.com`, `maps.googleapis.com`,
 `streetviewpixels-pa.googleapis.com` or `mt1.google.com`. A settings file that names any other
 host is refused whole.
 
-Settings > Privacy > "Live traffic only when I tap" keeps a planned route on the open routers
+Settings > What Google gets > "Live traffic only when I tap" keeps a planned route on the open routers
 alone until you tap Show traffic on the route list. Until then Google is not asked.
 
 ## Google, specifically
@@ -111,7 +111,7 @@ What Google does not get from Vela:
     over every time Vela starts.
   - Opening a place and the hidden pages carry the WebView's cookie, which is kept on disk like
     a browser's. While a session lasts, Google can link the places opened under it into one
-    history with no name attached. **Settings > Privacy > Google session** starts a new one
+    history with no name attached. **Settings > What Google gets > Google session** starts a new one
     every week by default, every day, or every time Vela opens, and has a button to start one
     now.
   - When Google answers a search, directions or place request with HTTP 400, Vela starts a new
@@ -120,7 +120,7 @@ What Google does not get from Vela:
 **The limited view.** Google gives some signed-out sessions, new ones especially, a trimmed
 answer: fewer photos per page, popular times missing, and a "More reviews" button that loads
 nothing. It is decided per session, not per IP address. Vela notices and says so in one line on
-the place sheet and under Settings > Privacy > Google session. It usually lifts by itself.
+the place sheet and under Settings > What Google gets > Google session. It usually lifts by itself.
 Starting a new session rarely helps, because new sessions start out limited, which is why the
 default is a week.
 
@@ -149,7 +149,7 @@ Some of Google's data is only served to a real browser engine. For these Vela lo
 `google.com/maps` page in a hidden, logged-out WebView and reads the result:
 
 - **Reviews:** a place's first reviews, loaded when you scroll to them, and the full-screen
-  reviews page when you open it. Settings > Places > "Show reviews" turns reviews off, and
+  reviews page when you open it. Settings > Search and places > "Show reviews" turns reviews off, and
   "Load reviews only when I tap" waits for a button.
 - **Photos, as a fallback:** the first photos and each "More photos" page are plain requests.
   The gallery page, which also carries the Menu tab, is loaded only when those come back empty
@@ -161,7 +161,7 @@ Some of Google's data is only served to a real browser engine. For these Vela lo
 - **A shared place link that names only Google's place id** (`maps?cid=`), opened in Vela: the
   page says where the place is.
 
-Settings > Performance > "Load all photos and reviews" (off by default) makes every place you
+Settings > More > Speed and memory > "Load all photos and reviews" (off by default) makes every place you
 open walk its whole gallery and up to 50 reviews, which means more page loads.
 
 Two remote settings, both off, take reviews and popular times from Google Search instead: the
@@ -174,11 +174,11 @@ Google's id for it, and the session cookie. Popular times read that way are kept
 This is the one place Google's own JavaScript runs on your phone. It runs with no login, but
 like any browser visit to Google it can set cookies or fingerprint the browser. The page's
 logging pings and ad and analytics requests are answered on the phone and never reach Google.
-The account bar's background calls go out by default; **Settings > Privacy > "Block Google's
+The account bar's background calls go out by default; **Settings > What Google gets > "Block Google's
 page telemetry"** answers those on the phone too. Nothing Vela shows depends on any of them. If you never open a Google place, transit
 directions, or a board outside Transitous's coverage, no hidden page loads.
 
-**You can see the numbers.** Settings > Privacy > "Requests to Google" counts every request
+**You can see the numbers.** Settings > What Google gets > "Requests to Google" counts every request
 Vela sends to Google, today and over the last week, by purpose, including what the hidden pages
 load. It is counted on your phone and sent nowhere. The only Google traffic it cannot see is
 map tiles the map draws itself (the traffic layer and some satellite imagery).
@@ -194,12 +194,12 @@ Stored locally and never transmitted:
 - Places you opened while online, kept so they open offline ("Keep viewed places for offline")
 - The addresses of spots you dropped a pin on or tapped in the last 30 days (2,000 at most), so
   the same spot is not looked up twice. They are in the app's cache: Android's Clear cache
-  deletes them, and so do Settings > Privacy > "Clear history" and Settings > Offline maps >
+  deletes them, and so do Settings > What Google gets > "Clear history" and Settings > Offline maps >
   "Clear map cache"
 
 Uninstalling the app removes all of it.
 
-**Contacts (off by default).** With Settings > Search > "Search your contacts" on, typing a
+**Contacts (off by default).** With Settings > Search and places > "Search your contacts" on, typing a
 contact's name suggests their saved postal addresses, with the contact's photo and the address
 label from your address book. The contact list is read and matched on the phone; the
 permission is asked when you flip the switch. If you pick a suggestion, the address text is
@@ -225,7 +225,7 @@ when the car's Bluetooth drops with Vela closed, Vela can take one location fix 
 spot. Vela uses location in the background for nothing else. Turning the option off stops it;
 Android's settings take the permissions back.
 
-**Media controls during a drive (off by default).** With Settings > Navigation > "Media controls
+**Media controls during a drive (off by default).** With Settings > Driving > "Media controls
 during a drive" on, Vela shows what another app is playing, from the media session Android
 shares with apps that have notification access: the title, the artist, the cover and whether it
 plays. Android's access page says such an app can read all notifications. Vela reads none: its
@@ -238,7 +238,7 @@ settings take the access back.
 Vela has no analytics, no advertising, no crash reporting, and no telemetry of its own that
 runs without you turning it on. The Google pages Vela loads in hidden WebViews never send their
 logging pings or ad requests. Their account bar's background calls go out by default, and
-Settings > Privacy can block them. The app
+Settings > What Google gets can block them. The app
 makes network requests only to the services in the table, only when a feature needs them. It is
 GPLv3: every request is in
 [`core/data/google`](core/src/main/java/app/vela/core/data/google),
@@ -248,7 +248,7 @@ GPLv3: every request is in
 
 The search bar's mic turns speech into a query one of two ways:
 
-- **On your phone.** If you download one of the speech models (Settings > Search; the default
+- **On your phone.** If you download one of the speech models (Settings > Search and places; the default
   is Whisper tiny, about 58 MB, in English and Whisper base, about 91 MB, in other languages),
   the mic records into Vela and transcribes on the device. The
   model is downloaded once from Vela's GitHub releases. The audio is never written to disk and
@@ -258,12 +258,12 @@ The search bar's mic turns speech into a query one of two ways:
   the mic hands off through Android's speech-recognition intent. That app records the audio.
   Vela gets the recognized text back and needs no microphone permission for this path.
 
-With neither available, the mic offers to download Vela's own model. Settings > Search turns
+With neither available, the mic offers to download Vela's own model. Settings > Search and places turns
 the feature off.
 
 ## Diagnostics (off by default)
 
-Settings > Diagnostics > "Share diagnostics" keeps a short local log of what the app did:
+Settings > More > Logs and tests > "Share diagnostics" keeps a short local log of what the app did:
 searches, routes computed, parsing failures, navigation events. It exists so you can export it
 and hand it to a developer.
 
@@ -278,11 +278,11 @@ and hand it to a developer.
 
 ## Trip recording
 
-Settings > Diagnostics > "Save my trips (for replay)" is a second switch and more revealing than
+Settings > More > Logs and tests > "Save my trips (for replay)" is a second switch and more revealing than
 diagnostics. A new
 install asks on its first screens, with "Save my drives on this phone" and "Delete drives after
 30 days" both on; installs from before October 23, 2026 keep the setting they had, and their
-drives are not deleted until they turn the second switch on under Settings > Diagnostics.
+drives are not deleted until they turn the second switch on under Settings > More > Logs and tests.
 
 - When on, Vela records the GPS trace of each drive to a file on your phone, so a trip can be
   replayed later to test turn-by-turn, or attached to a bug report.
@@ -302,7 +302,7 @@ drives are not deleted until they turn the second switch on under Settings > Dia
   distance. A trip too short to keep anything is left out, never sent untrimmed. At "0 m" every
   trip goes untrimmed.
 - "Save to phone" writes a trip's full trace to a folder you pick on the phone.
-- Recorded trips have Replay, Share, Save to phone, Rename and Delete in Settings > Diagnostics.
+- Recorded trips have Replay, Share, Save to phone, Rename and Delete in Settings > More > Logs and tests.
 
 There is no traffic-sharing or location-sharing feature. If one is ever added it will need a
 server and a new consent screen, and this file will change the day it ships.

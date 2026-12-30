@@ -128,12 +128,13 @@ fun WelcomeScreen(vm: app.vela.ui.map.MapViewModel, onGetStarted: () -> Unit) {
     }
 }
 
-/** The per-feature switches from Settings > Privacy, reachable before the map exists: the same
- *  section, in the same frame as a Settings page, with Continue under it. */
+/** The per-feature switches from Settings > What Google gets, reachable before the map exists: the
+ *  same rows, in the same frame as a Settings page, with Continue under it. */
 @Composable
 private fun GoogleUsesPage(vm: app.vela.ui.map.MapViewModel, onBack: () -> Unit, onDone: () -> Unit) {
     app.vela.ui.settings.SettingsScaffold(stringResource(R.string.settings_google_uses), onBack) { topRow ->
-        app.vela.ui.settings.sections.GoogleUsesSection(vm, topRow, title = false)
+        app.vela.ui.settings.PageIntro(stringResource(R.string.settings_google_uses_hint))
+        app.vela.ui.settings.SettingsGroup { app.vela.ui.settings.sections.GoogleUsesRows(vm, topRow) }
         Spacer(Modifier.height(20.dp))
         Box(Modifier.padding(horizontal = 16.dp)) {
             WelcomeButton(stringResource(R.string.welcome_continue), autoFocus = false, onGetStarted = onDone)
@@ -207,7 +208,7 @@ private fun WelcomeIntro(onNext: () -> Unit) {
 
 /**
  * Use Google or not, asked once before the map exists. Each option is two short lines: what you
- * get, then what Google sees. Google is preselected. The same switch is Settings > Privacy >
+ * get, then what Google sees. Google is preselected. The same switch is Settings > What Google gets >
  * "Use Vela without Google", and the full list of what is sent is in PRIVACY.md.
  */
 @Composable
@@ -289,7 +290,7 @@ private fun GoogleChoice(
 
 /**
  * The other first-run question, on the same page: license plate cameras. The map draws them
- * either way (Settings > Navigation > "Surveillance cameras"). The two switches are "Avoid
+ * either way (Settings > Driving > "Surveillance cameras"). The two switches are "Avoid
  * surveillance cameras" and, together, "Plate camera heads-up" and "Say when a plate camera is
  * ahead". Both start off.
  */
@@ -322,7 +323,7 @@ private fun CameraChoices(avoid: Boolean, warn: Boolean, onAvoid: (Boolean) -> U
 }
 
 /**
- * The third first-run question: saved drives. Kept on the phone (Settings > Diagnostics, "Save my
+ * The third first-run question: saved drives. Kept on the phone (Settings > More > Logs and tests, "Save my
  * trips"), so a drive can be replayed or attached to a bug report; nothing is sent. Both switches
  * start on, and the second deletes drives past `TripRetention.KEEP_DAYS`. Without saving there is
  * nothing to clear, so the second follows the first.
@@ -512,7 +513,7 @@ fun WhatsNewPrompt(version: String, notes: String, onOpenRelease: () -> Unit, on
             ) {
                 Text(notes, style = MaterialTheme.typography.bodyMedium)
             }
-            // The same switch as Settings > About, where the prompt is.
+            // The same switch as Settings > More > About, where the prompt is.
             val context = androidx.compose.ui.platform.LocalContext.current
             androidx.compose.foundation.layout.Row(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,

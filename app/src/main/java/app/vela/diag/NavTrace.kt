@@ -9,7 +9,7 @@ import java.io.File
  * Opt-in **nav smoothness trace** (issue #251): a per-frame record of the numbers behind the nav
  * camera, so a "the map swims / the puck jitters" report can be diagnosed from a REAL drive
  * instead of a simulated one. Recording only runs while navigating and only when the user turns
- * it on in Settings > Diagnostics.
+ * it on in Settings > More > Logs and tests.
  *
  * **It deliberately holds NO position data** - no latitude, longitude, street, or timestamp of
  * day. Every column is either a bearing, a distance ALONG the route, a speed, or a frame timing,
@@ -27,7 +27,7 @@ import java.io.File
  * and a restart loses at most a few seconds of it. Those files are not backed up.
  */
 object NavTrace {
-    /** Settings > Diagnostics toggle, persisted in `vela_settings`. Off by default. */
+    /** Settings > More > Logs and tests toggle, persisted in `vela_settings`. Off by default. */
     val enabled = mutableStateOf(false)
 
     // ~20 min at 60 fps. A full ring drops its OLDEST rows: a long drive keeps the most recent

@@ -65,7 +65,7 @@ private val notNow = mutableStateOf<Set<TollQuestion>>(emptySet())
 /**
  * Asks what a toll depends on, over the route chooser, the first time one of [routes] needs the
  * answer: "Do you have an E-ZPass?" around New York, or a transponder for a road that bills a fee
- * without one. The answer is kept (Settings > Navigation changes it) and the prices follow it at
+ * without one. The answer is kept (Settings > Driving changes it) and the prices follow it at
  * once. "Not now" leaves the price of a car with none, and asks again another day. A one-tap Start
  * ([starting]) is on its way to the drive and is not held up.
  */

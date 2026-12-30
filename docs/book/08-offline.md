@@ -139,7 +139,7 @@ below run a second test against the data itself.
 
 ```
 offlineNow = the latched offline flag || no network by either test
-googleOff  = offlineNow || Settings > Privacy > "Use Vela without Google"
+googleOff  = offlineNow || Settings > What Google gets > No Google
 ```
 
 Two tests say whether there is a network. Android's is a default network with internet

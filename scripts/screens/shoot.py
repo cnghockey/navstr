@@ -327,6 +327,24 @@ def drive(wait=8):
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
     dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); dev("start"); time.sleep(wait); clear()
 def pull_up(): sh("input swipe 540 2230 540 900 350"); time.sleep(3)
+if part == "ties":
+    # What ties the app to Play services: Android closes the app when they restart while it holds something of theirs.
+    def tied():
+        t = sh("dumpsys activity providers com.google.android.gms/.fonts.provider.FontsProvider"); t += sh("dumpsys activity providers | grep -A40 -i FontsProvider | head -80")
+        return sorted(set(l.strip() for l in t.splitlines() if PKG in l and "->" in l or "app.vela" in l))
+    print(sh("dumpsys webviewupdate | head -8"))
+    for name, more in (("google", {}), ("no-google", {"google_free": True})):
+        setup(**dict(SET, **more)); sh("logcat -c"); start(0); pid = ""
+        for i in range(14):
+            time.sleep(4); print(f"[{time.time()-T0:5.0f}s] {name} {i}", sh(f"pidof {PKG}; true"), tied()[:4], flush=True)
+        if name == "google":
+            dev("sim", "38.5449,-121.7405"); time.sleep(6); dev("route", "38.5766,-121.4932"); time.sleep(20); dev("start"); time.sleep(10)
+            print("  in the drive:", tied()[:4]); shot("ties-drive")
+        before = sh(f"pidof {PKG}; true"); print("  Play services restart:", sh("pidof com.google.android.gms.persistent; kill -9 $(pidof com.google.android.gms.persistent)")); time.sleep(8)
+        print("  the app before and after:", before, "->", sh(f"pidof {PKG}; true"), "in front:", front()); shot(f"ties-after-{name}")
+        open(f"{OUT}/fonts-{name}.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"[Ff]ont|[Ee]moji|cr_|chromium|VelaWeb", l) and "Mbgl-Http" not in l)[-200000:])
+        open(f"{OUT}/providers-{name}.txt", "w").write(sh("dumpsys activity providers")[-300000:])
+    stop()
 if part in ("d3", "d3-fr", "d3-night"):
     # The drive's own screen, piece by piece: the sheet, the list behind it, the report picker, a break, a step looked at, the phone on its side, the end.
     loc = "fr-CA" if part == "d3-fr" else "en-US"; w = words(loc); tag = part[2:]

@@ -87,7 +87,7 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
             navController.navigate(app.vela.ui.settings.SettingsSection.HUB.route) { launchSingleTop = true }
         }
     }
-    // The drive's step list opens Settings > Navigation with the hub one Back away (issue #1121).
+    // The drive's step list opens Settings > Driving with the hub one Back away (issue #1121).
     androidx.compose.runtime.DisposableEffect(navController) {
         app.vela.ui.nav.DriveActions.openNavigationSettings = {
             app.vela.ui.LockScreenNav.unlockThen(rootContext) {
@@ -286,7 +286,7 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
         // window (not a child Dialog) — genuinely full-screen and rotation-safe. Last child = top
         // z-order, above the map + sheet + settings.
         PlaceOverlays()
-        // The glance screen of a turn wake (Settings > Navigation), over everything.
+        // The glance screen of a turn wake (Settings > Driving), over everything.
         app.vela.ui.nav.TurnGlance(vm)
     }
     }

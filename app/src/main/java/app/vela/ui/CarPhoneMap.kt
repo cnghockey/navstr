@@ -49,11 +49,11 @@ import kotlinx.coroutines.flow.map
  * Android Auto and CarPlay apps do, the phone draws no map then: [held] takes the map screen out
  * of composition, so its MapView is destroyed and none of its frame loops runs, and [CarPhoneCard]
  * stands in its place. "Show map here" brings the map back for the rest of that car session;
- * Settings > Android Auto > Show the map on the phone too ([alwaysOn]) keeps it every time. The
+ * Settings > Car screen > Show the map on the phone too ([alwaysOn]) keeps it every time. The
  * map comes back by itself when the session ends.
  */
 object CarPhoneMap {
-    /** Settings > Android Auto, off by default: the phone keeps its map beside the car's. */
+    /** Settings > Car screen, off by default: the phone keeps its map beside the car's. */
     val alwaysOn = mutableStateOf(false)
 
     // The car session (CarBridge.session) in which "Show map here" was tapped; 0 for none.

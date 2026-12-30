@@ -49,7 +49,7 @@ SPARE_LABELS = {"pinned", "planned", "fixed on canary", "added", "help wanted"}
 
 MISSING_NOTE = (
     "This issue does not give an exact Vela version. Please edit it and put in the number from "
-    "Settings > About, such as 0.5.3244. Without it, this issue closes in 7 days.")
+    "Settings > Update, such as 0.5.3244. Without it, this issue closes in 7 days.")
 OLD_NOTE = (
     "This report names a build older than the current stable ({tag}). Please update, check "
     "whether it still happens, and edit the version above. Without that, this issue closes in "
@@ -159,7 +159,7 @@ def state(issue):
 # 0.5.3244, v0.5.3244 or 0.5.3244-canary. The run number has three digits or more and ends the
 # number, so 0.5x and 0.5.24.25 name no build.
 EXACT = re.compile(r"(?<![\d.])0\.\d+\.(\d{3,})(?!\.?\d)")
-# The version code Settings > About shows as "(build 52442)": (2000 + run) * 10 plus a chip digit.
+# The version code Settings > Update shows as "(build 52442)": (2000 + run) * 10 plus a chip digit.
 CODE = re.compile(r"(?<![\d.])(\d{5})(?!\.?\d)")
 
 

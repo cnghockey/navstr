@@ -57,7 +57,7 @@ object DriveActions {
     @Volatile var satelliteToggled: (() -> Unit)? = null
     /** A guidance volume tier was picked: the same value Settings > Voice writes. */
     @Volatile var setVolume: ((Float) -> Unit)? = null
-    /** Opens Settings > Navigation with the hub one Back away; Back from the hub is the drive. */
+    /** Opens Settings > Driving with the hub one Back away; Back from the hub is the drive. */
     @Volatile var openNavigationSettings: (() -> Unit)? = null
 }
 
@@ -109,7 +109,7 @@ internal fun volumeTier(volume: Float): Float = when {
  * The block at the top of the drive's step list, under the stops row (issue #1121): one row,
  * "Drive options" with a chevron, that opens in place on a tap or OK ([DriveOptionsOpen]) onto the
  * route picker's avoid chips with "Remember for next time", the layers panel's map type and
- * traffic tiles, the guidance volume, and a row into Settings > Navigation. Closed, the row names
+ * traffic tiles, the guidance volume, and a row into Settings > Driving. Closed, the row names
  * what differs from the defaults ([driveSummary]), so the steps stay in view. Google's swipe-up
  * menu during a drive carries the same kinds of things. [onSettings] runs before Settings opens:
  * the step list closes, so Back from Settings lands on the drive. [interactive] false draws it for

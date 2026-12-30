@@ -49,7 +49,7 @@ import app.vela.ui.theme.isAppInAmoled
 /**
  * What another app is playing, above the drive's bar (SPEC 10.2, Drive chrome): the cover, the
  * title and the artist, which open the player, then speed, previous, play or pause and next, each
- * only when the player takes it, or 30 seconds back and forward in place of previous and next (a podcast). Shows while Settings > Navigation > "Media controls during a
+ * only when the player takes it, or 30 seconds back and forward in place of previous and next (a podcast). Shows while Settings > Driving > "Media controls during a
  * drive" is on and a player has a session ([NowPlaying]); it wears the bar's colors.
  */
 @Composable

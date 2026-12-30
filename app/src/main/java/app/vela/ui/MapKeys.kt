@@ -10,7 +10,7 @@ import app.vela.ui.map.MapDpadController
 /**
  * Hardware keys that move the map from anywhere on it, without engaging the map target first
  * (issue #694): zoom, pan, rotate, and a select key that taps the middle of the visible map, held
- * for a long press. Set in Settings > Navigation, one key per action. 0 means not set.
+ * for a long press. Set in Settings > Driving, one key per action. 0 means not set.
  *
  * [MainActivity] offers every key event here. A key that types (a digit, a letter) is offered
  * only after the app's own handling passed on it, so it still types in a text field. A key that
@@ -36,7 +36,7 @@ object MapKeys {
     /** False while a Settings page covers the map. */
     @Volatile var mapShowing = true
 
-    /** "Show the crosshair" (Settings > Navigation, with the map keys), on by default: the select
+    /** "Show the crosshair" (Settings > Driving, with the map keys), on by default: the select
      *  key's crosshair shows while the keys are in use and fades [CROSSHAIR_SHOW_MS] after the last.
      *  Off, it never shows; select still taps the middle of the visible map. */
     val crosshair = androidx.compose.runtime.mutableStateOf(true)

@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Settings > Performance > "Load all photos and reviews" (pref `place_full_load`, 2026-09-23, off).
+ * Settings > More > Speed and memory > "Load all photos and reviews" (pref `place_full_load`, 2026-09-23, off).
  * Off: a place tap takes the first few photos and the first page of reviews and stops; "More
  * photos" and the All reviews page fetch the rest. On: the old behavior, the whole gallery walk and
  * up to 50 reviews on every tap. Each tap used to cost several hundred requests to Google across

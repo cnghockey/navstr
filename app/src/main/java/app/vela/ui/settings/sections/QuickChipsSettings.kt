@@ -69,7 +69,7 @@ internal fun PageRow(label: String, sub: String, onOpen: () -> Unit) {
 }
 
 /**
- * Settings > Search > Quick search buttons (issue #779): one row per chip in the user's order,
+ * Settings > Search and places > Quick search buttons (issue #779): one row per chip in the user's order,
  * a switch that takes it off the rows and a handle that moves it. Hidden chips keep their place
  * in the list, so switching one back on puts it where it was. Reset puts the default back.
  */

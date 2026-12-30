@@ -1,34 +1,75 @@
 package app.vela.ui.settings
 
-import app.vela.ui.icons.Sym
-
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.vela.R
 import app.vela.ui.VelaSwitch
 import app.vela.ui.dpadClickable // D-pad-only operation (docs/dpad.md)
 import app.vela.ui.dpadHighlight
+import app.vela.ui.dpadRowSibling
+import app.vela.ui.icons.Sym
+import app.vela.ui.rememberDpadMode
+import app.vela.ui.theme.card
 import androidx.compose.foundation.shape.RoundedCornerShape as DpadShape
 
-// The shared row/heading vocabulary for every Settings page (the hub and each sub-screen).
-// Moved verbatim out of the old single-page SettingsScreen so all section files share one copy.
-
+// The parts every Settings page is made of: cards on the page, rows in a card with a thin line
+// between them. A row says what the setting is and, under it, how it is set now.
 
 /** The row label a settings-search result asked for (issue #426). A section reads it through
  *  [settingsAnchor]: the matching row scrolls into view and glows for a moment, then the glow
@@ -74,110 +115,127 @@ internal fun Modifier.settingsAnchor(label: String, glow: Boolean = true): Modif
         }
 }
 
-@Composable
-internal fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.settingsAnchor(text).padding(vertical = 8.dp),
-    )
-}
-
-/** A [SectionTitle] that toggles a collapsible body - tap the whole row; a chevron shows the state. */
-@Composable
-internal fun CollapsibleSectionTitle(text: String, expanded: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
-    Row(
-        modifier.fillMaxWidth().settingsAnchor(text).dpadHighlight(DpadShape(6.dp)).dpadClickable(onClick = onToggle).padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            if (expanded) Sym.ExpandLess else Sym.ExpandMore,
-            contentDescription = if (expanded) stringResource(R.string.settings_collapse) else stringResource(R.string.settings_expand),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-    }
-}
-
-@Composable
-internal fun SelectableRow(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Row(
-        modifier.fillMaxWidth().settingsAnchor(label).dpadHighlight(DpadShape(10.dp)).dpadClickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // onClick = null: the RadioButton is display-only so the ROW is the single focus stop. A
-        // separately-focusable RadioButton made the row TWO focus stops, and a horizontal (LEFT/
-        // RIGHT) D-pad move into that nested target cleared focus with no way back (dpad audit
-        // 2026-07-08) - the Material "clickable row + indicator" pattern.
-        RadioButton(selected = selected, onClick = null, enabled = enabled)
-        androidx.compose.foundation.layout.Spacer(Modifier.width(14.dp))
-        // Disabled: grayed with Material's disabled content alpha, and the row is no focus stop.
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) androidx.compose.ui.graphics.Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-        )
-    }
-}
-
-/**
- * A settings section group: an optional accent [SubHead] over a FILLED rounded container of rows -
- * the modern M3 grouped-card treatment (user 2026-07-23: the fork's outlined boxes and hairlines
- * read dated). Structure comes from the container fill, not borders or dividers. The fill is the
- * surfaceContainer TOKEN so it themes itself: Material You tints it from the wallpaper, light/dark
- * pick their own step, and the AMOLED scheme's near-black container roles keep the layering on
- * true black. Purely structural: no focus behavior of its own.
- */
-@Composable
-internal fun SettingsGroup(
-    title: String? = null,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
-) {
-    androidx.compose.foundation.layout.Column(if (title != null) Modifier.settingsAnchor(title, glow = false) else Modifier) {
-    if (title != null) SubHead(title)
-    androidx.compose.material3.Surface(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        shape = DpadShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        androidx.compose.foundation.layout.Column(
-            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-            content = content,
-        )
-    }
-    }
-}
-
-/** A lighter heading for sub-parts within a section (e.g. "Map area" / "Routing regions" under
- * "Offline") and for [SettingsGroup] titles - brand-colored so it reads as the same accent system
- * as the hub and the collapsible headers. */
+/** A title above a card. */
 @Composable
 internal fun SubHead(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.settingsAnchor(text).padding(top = 10.dp, bottom = 4.dp, start = 16.dp),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.settingsAnchor(text).padding(start = 4.dp, top = 14.dp, bottom = 4.dp),
     )
 }
 
-/** The page-level "what this page is" caption. Plain small text (standard layout, no container). */
+/** A title above the choices or chips in a card. */
+@Composable
+internal fun RowTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.settingsAnchor(text).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+    )
+}
+
+/** The mark of a choice: a filled circle with a check, or an empty one. */
+@Composable
+internal fun ChoiceMark(selected: Boolean, enabled: Boolean = true) {
+    val scheme = MaterialTheme.colorScheme
+    val on = if (enabled) scheme.primary else scheme.onSurface.copy(alpha = 0.38f)
+    Box(
+        Modifier.size(24.dp).then(if (selected) Modifier.background(on, CircleShape) else Modifier.border(2.dp, scheme.outline.copy(alpha = if (enabled) 1f else 0.38f), CircleShape)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Icon(Sym.Check, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** One of several choices. The row is the single focus stop: a mark that took focus by itself made
+ *  two, and a horizontal key move into it cleared focus with no way back (dpad audit 2026-07-08). */
+@Composable
+internal fun SelectableRow(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .settingsAnchor(label)
+            .dpadHighlight(DpadShape(10.dp))
+            .dpadClickable(enabled = enabled, onClick = onClick)
+            .semantics { this.selected = selected; role = Role.RadioButton }
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Disabled: grayed with Material's disabled content alpha, and the row is no focus stop.
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+        )
+        ChoiceMark(selected, enabled)
+    }
+}
+
+/** A title and its choices, one row each. */
+@Composable
+internal fun <T> ChoiceRows(@StringRes title: Int, choices: List<Pair<T, Int>>, picked: T, onPick: (T) -> Unit) {
+    RowTitle(stringResource(title))
+    choices.forEach { (value, label) -> SelectableRow(stringResource(label), picked == value, { onPick(value) }) }
+}
+
+/** A choice out of a few short ones: chips under [title], more than one line of them if need be. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun <T> ChipChoices(title: String?, choices: List<Pair<T, String>>, selected: (T) -> Boolean, hint: String? = null, onPick: (T) -> Unit) {
+    Column((if (title != null) Modifier.settingsAnchor(title) else Modifier).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        if (title != null) Text(title, style = MaterialTheme.typography.bodyLarge)
+        // D-pad: the page swallows bare LEFT/RIGHT, so the chips drive their own (dpadRowSibling).
+        val focus = remember(choices.size) { List(choices.size) { FocusRequester() } }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            choices.forEachIndexed { i, (value, label) ->
+                FilterChip(
+                    selected = selected(value),
+                    onClick = { onPick(value) },
+                    label = { Text(label) },
+                    shape = CircleShape,
+                    modifier = Modifier.dpadHighlight(CircleShape).dpadRowSibling(focus, i),
+                )
+            }
+        }
+        if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * A card of settings, with an optional [SubHead] above it. Its color is a theme color
+ * ([app.vela.ui.theme.card]), so the wallpaper's colors and AMOLED black reach it. No focus behavior
+ * of its own.
+ */
+@Composable
+internal fun SettingsGroup(
+    title: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(if (title != null) Modifier.settingsAnchor(title, glow = false) else Modifier) {
+        if (title != null) SubHead(title)
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            shape = DpadShape(24.dp),
+            color = MaterialTheme.colorScheme.card,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), content = content)
+        }
+    }
+}
+
+/** The page-level "what this page is" caption. */
 @Composable
 internal fun PageIntro(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
 
@@ -191,26 +249,18 @@ internal fun Hint(text: String) {
     )
 }
 
-/**
- * The stock segmented-card gap: a full-bleed band in the PAGE background color that visually
- * splits a [SettingsGroup] into segments, exactly how the Pixel Settings app separates grouped
- * rows (no drawn hairlines - user 2026-07-23). Works because the group has no inner horizontal
- * padding; rows carry their own inset instead.
- */
+/** The thin line between two rows of a card. */
 @Composable
 internal fun GroupDivider() {
-    androidx.compose.foundation.layout.Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 1.dp)
-            .height(3.dp)
-            .background(MaterialTheme.colorScheme.surface),
-    )
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest))
 }
 
+/** The lines of a [ToggleRow]'s hint before a tap on it. */
+private const val HINT_LINES = 2
+
 /**
- * A "label + switch" settings row, hub-styled: the hint renders as a supporting line UNDER the
- * label inside the row (the old page drew it as a separate full-width paragraph below). One focus
+ * A "label + switch" settings row with its [hint] under the label. A long hint shows two lines and
+ * the rest on a tap; with keys it shows whole, for a keypad has no way to tap on text. One focus
  * stop: the ring lives on the [VelaSwitch] track (docs/dpad.md - a menu toggle row rings the
  * switch, not the row). [switchModifier] exists so a page can attach its top-row focus bridge to
  * its first switch.
@@ -226,20 +276,27 @@ internal fun ToggleRow(
     leading: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().settingsAnchor(label).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().settingsAnchor(label).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
-            androidx.compose.foundation.layout.Box(Modifier.padding(end = 12.dp)) { leading() }
+            Box(Modifier.padding(end = 12.dp)) { leading() }
         }
-        androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(end = 12.dp)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (hint != null) {
+                var whole by remember { mutableStateOf(false) }
+                var cut by remember { mutableStateOf(false) }
+                val all = whole || rememberDpadMode()
                 Text(
                     hint,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
+                    maxLines = if (all) Int.MAX_VALUE else HINT_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (!all) cut = it.hasVisualOverflow },
+                    // dpad-ok: with keys the hint is whole already, and the switch is the row's one stop.
+                    modifier = Modifier.padding(top = 2.dp).pointerInput(cut || whole) { if (cut || whole) detectTapGestures { whole = !whole } },
                 )
             }
         }
@@ -251,16 +308,119 @@ internal fun ToggleRow(
     }
 }
 
-/**
- * The Settings filled-field look: no outline, soft container, matching the hub search pill (an
- * outlined field reads dated - user 2026-07-23). Token colors so every theme and Material You
- * tint it. Pass with `shape = CircleShape` for single-line fields, a 20dp round rect for
- * multi-line ones.
- */
+/** A row that opens something: what it is, and under it how it is set now ([state]). */
+@Composable
+internal fun SettingRow(
+    icon: ImageVector?,
+    title: String,
+    state: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    /** The name the settings search finds this row by. */
+    anchor: String = title,
+    end: @Composable () -> Unit = { RowEnd(Sym.ChevronRight) },
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .settingsAnchor(anchor)
+            .dpadHighlight(DpadShape(20.dp))
+            .dpadClickable(onClick = onClick)
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(14.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            if (state != null) Text(state, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(10.dp))
+        end()
+    }
+}
+
+@Composable
+internal fun RowEnd(icon: ImageVector) {
+    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+}
+
+/** A row that only says something: no tap, no state to change. */
+@Composable
+internal fun InfoRow(icon: ImageVector, title: String, says: String) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(says, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** The name of the [SettingsFold] that is open on this page: one at a time. */
+internal val LocalOpenFold = compositionLocalOf<MutableState<String?>> { mutableStateOf(null) }
+
+/** A [SettingRow] whose settings open under it, in the same card. The line that was open closes. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun FoldRow(
+    fold: SettingsFold,
+    icon: ImageVector,
+    state: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val open = LocalOpenFold.current
+    val isOpen = open.value == fold.name
+    val title = stringResource(fold.title)
+    val says = stringResource(if (isOpen) R.string.settings_collapse else R.string.settings_expand)
+    // A line about one setting is found by that setting's own name too.
+    val alias = fold.labels.singleOrNull()?.let { stringResource(it) }?.takeIf { it.equals(LocalSettingsHighlight.current, ignoreCase = true) }
+    val motion = app.vela.ui.PageTransitions.enabled.value
+    val requester = remember { BringIntoViewRequester() }
+    var tapped by remember { mutableStateOf(false) }
+    // The line above that closed took its height away, and a line at the bottom opens below the edge.
+    LaunchedEffect(isOpen) {
+        if (isOpen && tapped) {
+            kotlinx.coroutines.delay(if (motion) FOLD_MS + 50L else 50L)
+            runCatching { requester.bringIntoView() }
+        }
+    }
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(requester)) {
+        SettingRow(
+            icon, title, state,
+            modifier = modifier.semantics { stateDescription = says },
+            tint = tint,
+            anchor = alias ?: title,
+            end = { RowEnd(if (isOpen) Sym.ExpandLess else Sym.ExpandMore) },
+            onClick = { tapped = true; open.value = if (isOpen) null else fold.name },
+        )
+        // Under the title, where the screen is wide enough for it.
+        val indent = if (LocalConfiguration.current.screenWidthDp >= 340) 40.dp else 0.dp
+        AnimatedVisibility(
+            isOpen,
+            enter = if (motion) expandVertically(tween(FOLD_MS)) + fadeIn(tween(FOLD_MS)) else androidx.compose.animation.EnterTransition.None,
+            exit = if (motion) shrinkVertically(tween(FOLD_MS)) + fadeOut(tween(FOLD_MS / 2)) else androidx.compose.animation.ExitTransition.None,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(start = indent, bottom = 12.dp), content = content)
+        }
+    }
+}
+
+private const val FOLD_MS = 200
+
+/** The look of a text field on a settings page: a soft filled field with no outline. Pass with
+ *  `shape = CircleShape` for single-line fields, a 20dp round rect for multi-line ones. */
 @Composable
 internal fun settingsFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+    focusedBorderColor = Color.Transparent,
+    unfocusedBorderColor = Color.Transparent,
     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
 )

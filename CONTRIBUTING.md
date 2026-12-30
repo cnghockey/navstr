@@ -60,11 +60,11 @@ can be acted on.
   are asked to split it. The same goes for replies: a new request in a comment is not answered
   there. Open its own issue.
 - **A bug report must be reproducible from what is written in it:** the steps in order, the
-  version (Settings > About), and for anything about routes, places or the map, the start, the
+  version (Settings > Update), and for anything about routes, places or the map, the start, the
   destination or the place. If you would rather not say where you were, use the location
-  simulator (Settings > Diagnostics > Simulate my location) in Davis, California and say so.
+  simulator (Settings > More > Logs and tests > Simulate my location) in Davis, California and say so.
   A report that cannot be reproduced from its text is closed.
-- **Diagnostics beat descriptions.** In Settings > Diagnostics turn on "Share diagnostics",
+- **Diagnostics beat descriptions.** In Settings > More > Logs and tests turn on "Share diagnostics",
   make the problem happen again, then tap "Export debug session". The log exists only while
   that switch is on, so switch it on first. Turn on "Redact places in exports" if the file
   must be safe to post.
@@ -85,7 +85,7 @@ can be acted on.
 - **A new issue gets an automatic first look.** A workflow compares it with earlier issues and
   comments with the closest few by shared wording. If one is the same thing, add your detail
   there. This is plain text matching (`scripts/issue-triage.py`).
-- **Bug reports and feature requests give the exact version** from Settings > About, such as
+- **Bug reports and feature requests give the exact version** from Settings > Update, such as
   0.5.3244. "Latest", "canary" or a date is not a version. Without one, or with a bug report on
   a build older than the current stable, the issue is labeled `incomplete` and closes after 7
   days. Edit the version in, or reply with it, and the label comes off. A reply with the version

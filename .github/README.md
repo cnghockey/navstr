@@ -212,7 +212,7 @@ You know your roads better than we do. You don't need to write code.
 2. Open it on your phone. Android asks you to allow installs from your browser: allow it, then tap **Install**.
 3. The first start asks you: Google or not, Tor, road reports, and the wallet (off unless you turn it on).
 
-The app tells you when a new version is out. To look yourself: Settings > About > Check for updates.
+The app tells you when a new version is out. To look yourself: Settings > Update > Check for updates.
 
 ## Honest limits
 

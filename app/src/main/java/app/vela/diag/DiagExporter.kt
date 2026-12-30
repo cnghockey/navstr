@@ -46,7 +46,7 @@ class DiagExporter @Inject constructor(
      *  and the last crash. */
     fun json(sent: Boolean = false, note: String = ""): String {
         val events = diag.snapshot()
-        // Settings > Diagnostics > "Redact places in exports" (issue #507): the same file with
+        // Settings > More > Logs and tests > "Redact places in exports" (issue #507): the same file with
         // the searches, destinations, links and names gone, for a report the user wants public.
         val redact = context.getSharedPreferences("vela_settings", Context.MODE_PRIVATE).getBoolean(REDACT_PREF, false)
 
@@ -57,7 +57,7 @@ class DiagExporter @Inject constructor(
             // Touchscreen, keypad-first and the D-pad devices behind it (SettingsDump.input).
             append(",\"input\":").append(quote(SettingsDump.input(context)))
             append(",\"note\":").append(quote(DiagScrub.note(redact)))
-            // Requests to Google per day and purpose (counts only, no URLs), Settings > Privacy.
+            // Requests to Google per day and purpose (counts only, no URLs), Settings > What Google gets.
             append(",\"googleRequests\":").append(GoogleUsageStore.exportJson())
             append(",\"times\":[").append(app.vela.core.net.NetTimes.snapshot().joinToString(",") { quote(it) }).append(']')
             if (sent) {

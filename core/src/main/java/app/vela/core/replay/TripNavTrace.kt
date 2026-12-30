@@ -3,7 +3,7 @@ package app.vela.core.replay
 import java.util.Locale
 
 /**
- * The nav smoothness trace a recorded trip keeps beside it (Settings > Diagnostics > Nav
+ * The nav smoothness trace a recorded trip keeps beside it (Settings > More > Logs and tests > Nav
  * smoothness trace): one row per drawn navigation frame of the numbers behind the camera, in a
  * file of its own so the trip stays small enough to read whole.
  *

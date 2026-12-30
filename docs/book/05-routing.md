@@ -549,8 +549,8 @@ without the avoid.
 Google's reply marks each route that has tolls ("This route has tolls.", read by its icon so the
 language does not matter), and that row says "May have tolls" as soon as it appears, alternates
 included. The reply offers no way round. So with the Avoid tolls chip off, the chooser also asks
-Google for the same trip with tolls avoided (Settings > Navigation > No-toll route option, also
-in Settings > Privacy with the other Google switches). The avoid flag changes the route only when
+Google for the same trip with tolls avoided (Settings > Driving > No-toll route option, also
+in Settings > What Google gets with the other Google switches). The avoid flag changes the route only when
 the fastest one uses a toll road. When the avoiding route runs the same way as the fastest, or
 Google still marks it as tolled, nothing more is said. When it differs, the fastest row says "May
 have tolls" and the avoiding row says "No tolls", added at the end of the list, past the usual
@@ -610,10 +610,10 @@ Vela asks for what it cannot know. The first time directions show a toll that de
 question comes up over the routes: "Do you have an E-ZPass?", or "Do you have a transponder for
 A-25?" for a road that bills a fee without one. Each road has its own question, since the A-25, the
 407 and E-ZPass do not take each other's transponders. From then on the route shows the price you
-pay, and Vela does not ask again; Settings > Navigation has the same choices. "Not now" shows the
+pay, and Vela does not ask again; Settings > Driving has the same choices. "Not now" shows the
 price of a car with none.
 
-"Warn before a route with tolls" (Settings > Navigation, off by default) makes Start ask first
+"Warn before a route with tolls" (Settings > Driving, off by default) makes Start ask first
 on a drive whose route says "May have tolls" or shows a toll price. The question gives the price
 when Vela has one. "Avoid tolls this trip" plans the trip again without tolls and keeps the
 chooser open so the new routes can be compared; the chip shows on, the drive's reroutes keep
@@ -778,7 +778,7 @@ open routers include passenger ferries, which run on their own timetable.
 
 ### Bikes
 
-With Settings > Navigation > "Bike routes prefer bike lanes and quiet streets" on (the
+With Settings > Driving > "Bike routes prefer bike lanes and quiet streets" on (the
 default, `RoutingPrefs.bikeSafe`), a bike trip is routed for safety:
 
 1. The on-phone bicycle profile, where a region covers the trip. It prefers signed cycle
@@ -874,7 +874,7 @@ voice and the banner use for a road named in another script than the guidance la
 
 ### Use Vela without Google
 
-Settings > Privacy > "Use Vela without Google" makes the Google directions call return empty
+Settings > What Google gets > No Google makes the Google directions call return empty
 before anything is sent. Every caller reads that as "Google did not answer": routes come from
 the open routers alone, with free-flow times, no Google alternates and no Google fallback. An
 avoid is honored by the on-phone router in a downloaded area, else by Valhalla's car route on a

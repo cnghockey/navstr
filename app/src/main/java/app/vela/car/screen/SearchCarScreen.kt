@@ -41,7 +41,7 @@ class SearchCarScreen(
     private var results: List<Place> = emptyList()
     /** Bare query rows from the autocomplete ("Starbucks"): picking one runs the full search. */
     private var queries: List<String> = emptyList()
-    // Contact rows (issue #243, opt-in Settings > Search): matched on the phone against the
+    // Contact rows (issue #243, opt-in Settings > Search and places): matched on the phone against the
     // in-memory address list, shown above the search results; picking one geocodes the
     // address and previews a route under the person's name.
     private var contacts: List<ContactAddresses.Entry> = emptyList()

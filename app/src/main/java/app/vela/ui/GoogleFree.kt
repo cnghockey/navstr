@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * "Use Vela without Google" (Settings > Privacy, pref `google_free`, off by default): the one
+ * "Use Vela without Google" (Settings > What Google gets, pref `google_free`, off by default): the one
  * switch that stops every request to a Google host. Mirrored into the `:core` flag
  * [app.vela.core.data.NoGoogle], which gates the data source at the network edge; the app gates
  * its own Google surfaces (hidden WebViews, the traffic raster, the satellite fallback, the tap

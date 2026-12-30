@@ -253,7 +253,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Drive options at the top of the step list, one row that opens on a tap and names what is set:
   avoid tolls, highways, ferries or cameras, which replans at once (for this drive, or saved with
   "Remember for next time"), the map look, satellite, traffic, the guidance volume, and a way into
-  Settings > Navigation and back.
+  Settings > Driving and back.
 - The time left is green, amber or red by the traffic on the trip still ahead: amber when
   traffic adds more than 15% and at least 2 minutes, red more than 40% and at least 5 minutes, so
   a short trip a few seconds slow stays green, and a jam already behind you does not count. The route
@@ -302,7 +302,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Road ahead bar" (off by default) is a strip with the traffic, lights, stop signs, crossings and
   cameras still ahead. Once on, it stays up for the whole drive; "Hide when nothing is ahead"
   hides it while the next 5 km have none of them. "Road ahead bar on the car screen" (off by
-  default, under Settings > Android Auto) shows it on the car screen too, beside the car's cards,
+  default, under Settings > Car screen) shows it on the car screen too, beside the car's cards,
   whatever the phone's switch says.
 - Arrows on the route through the turns ahead while you drive, the way Google draws them, on the
   phone and the car screen; off under Navigation. They curve through a corner, and on the phone
@@ -510,7 +510,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - The first run asks whether to use Google, and can open the list of what Google is used for.
   The same page asks whether to route around plate cameras and warn near them, and shows the
   badge the map uses for them; the camera settings show their badges too.
-- Settings > Privacy has every switch that decides what Google is asked, in one list.
+- Settings > What Google gets has every switch that decides what Google is asked, in one list.
 - "Use Vela without Google" stops every request to Google. Reviews, photos, live traffic and Street
   View go away.
 - "Open shared Google Maps links" still lets a short link resolve when Google is off.
@@ -541,10 +541,11 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   warm streets on slate; Modern by day), for the Vela look.
 - "Material You colors" tints buttons and accents from your wallpaper. With "AMOLED black" the
   backgrounds stay black.
-- "Font" offers Google Sans Flex, Vazirmatn, the system font or your own font file. "Interface size" scales the
-  interface.
+- "Font" offers Figtree, Google Sans Flex, Vazirmatn, the system font or your own font file.
+  "Interface size" scales the interface.
 - "Page transitions" turns sliding motion off. "Call it just Maps" renames the launcher entry.
-- Settings is a hub of pages with a search box that jumps to the row.
+- Settings shows how things are set now, on every row. Most rows open in place, and the search button
+  finds a setting by its name.
 - "Load voice search at startup", and "Compatibility rendering" for phones whose map crashes at
   startup.
 
@@ -612,8 +613,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Distances on the car show feet or meters near a turn, then miles or kilometers to a tenth.
 - The car's settings cover spoken directions, lane guidance, avoiding tolls, highways and ferries,
   and the traffic layer. With lane guidance off the car's turn card does not grow near a turn;
-  the switch is also under Settings > Android Auto.
-- Settings > Android Auto on the phone holds the switches that change only the car screen: lane
+  the switch is also under Settings > Car screen.
+- Settings > Car screen on the phone holds the switches that change only the car screen: lane
   guidance, the road ahead bar and your speed.
 - The phone and the car share one drive. A trip started on either shows on both, and when the
   car disconnects the drive goes on on the phone.
@@ -648,7 +649,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   afterward.
 - About shows the version and which app installed Vela.
 - On a phone with Google's verifier, a notice says once that Android will start blocking updates
-  of apps like Vela in 2027 unless a setting is on, and links a guide. Settings > About > "Keep
+  of apps like Vela in 2027 unless a setting is on, and links a guide. Settings > Update > "Keep
   Vela updating" opens the guide and Developer options. An update that did not install is
   mentioned at the next launch.
 - Project notices, such as "search is down", reach the map without an app update, in the app's language when the notice has it.

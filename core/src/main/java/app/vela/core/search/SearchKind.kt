@@ -49,7 +49,7 @@ object SearchKind {
      * category word ([OfflineRank.isCategoryQuery], "restaurants", "gas station") or words that
      * only describe a business ([QueryNameFilter.isKindOfPlace], "coffee", "thai food", "ice
      * cream"), also before "near|in|around <place>" ("pizza near sacramento"). These are the
-     * searches that Settings > Search "Open now on by default" starts with Open now on (#1027).
+     * searches that Settings > Search and places "Open now on by default" starts with Open now on (#1027).
      * Not a name ("Olive Garden", "cafe de flore"), a town, anything with a digit (an address, a
      * store number, "Pho 99"), nor words that only name an area or a street ("Union Square",
      * "North Beach", "Park Avenue").

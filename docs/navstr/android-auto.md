@@ -15,7 +15,7 @@ NavSTR has the car screens of Vela Maps, the app it is made from: search, routes
 
 On many phones the setting is not enough: Android Auto also asks the Play Store who installed the app. Drivers of the base app got past this with King Installer or Shizuku, which record the Play Store as the installer.
 
-⚠ An update from inside the app removes that record. NavSTR then offers the update as a file, so you can install it with the same tool. Settings > About shows who installed the app.
+⚠ An update from inside the app removes that record. NavSTR then offers the update as a file, so you can install it with the same tool. Settings > Update shows who installed the app.
 
 ## GrapheneOS and other phones without Google
 

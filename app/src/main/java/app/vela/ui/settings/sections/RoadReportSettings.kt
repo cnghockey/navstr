@@ -36,24 +36,21 @@ import app.vela.ui.RoadReport
 import app.vela.ui.dpadClickable
 import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.Sym
+import app.vela.ui.icons.SymOutlined
 import app.vela.ui.map.MapViewModel
-import app.vela.ui.settings.Hint
-import app.vela.ui.settings.PageIntro
-import app.vela.ui.settings.SettingsGroup
-import app.vela.ui.settings.SettingsScaffold
-import app.vela.ui.settings.ToggleRow
+import app.vela.ui.settings.*
+import app.vela.ui.theme.NavStrOrange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 
-/** Road reports and zaps: the reports' switch, and with them on, what all drivers did this week, the
- *  driver's badges, what a zap sends, who pays it and where yours arrive. */
+/** Settings > Road reports: the switch, and with it on, what all drivers did this week, the driver's
+ *  badges, and the way to the zaps. */
 @Composable
-internal fun RoadReportSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
+internal fun RoadReportSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenZaps: () -> Unit) {
     val context = LocalContext.current
-    SettingsScaffold(stringResource(R.string.settings_reports), onBack) { topRow ->
-        Spacer(Modifier.height(4.dp))
+    SettingsScaffold(stringResource(R.string.set_reports), onBack) { topRow ->
         PageIntro(stringResource(R.string.settings_reports_intro))
         SettingsGroup {
             ToggleRow(
@@ -63,13 +60,14 @@ internal fun RoadReportSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
                 hint = stringResource(R.string.settings_road_reports_hint),
                 switchModifier = topRow,
             )
+            if (RoadReport.on.value) {
+                GroupDivider()
+                SettingRow(SymOutlined.Bolt, stringResource(R.string.set_zaps), zapsLine(), tint = NavStrOrange, onClick = onOpenZaps)
+            }
         }
         if (RoadReport.on.value) {
-            Spacer(Modifier.height(8.dp))
             RoadWeekGroup(vm)
             RoadBadgesGroup()
-            Spacer(Modifier.height(8.dp))
-            SettingsGroup { RoadZapRows(vm) }
         }
         Spacer(Modifier.height(24.dp))
     }

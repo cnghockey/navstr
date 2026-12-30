@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Settings > Privacy "Block Google's page telemetry" (pref `block_google_telemetry`, default OFF,
+ * Settings > What Google gets "Block Google's page telemetry" (pref `block_google_telemetry`, default OFF,
  * 2026-09-25). Google's pages report on themselves: the `play.google.com/log` pings, `gen_204`
  * beacons and the account bar's background calls. Nothing Vela reads depends on them, so blocking
  * them costs nothing on screen, but a real browser always sends them, and a session whose pages

@@ -100,7 +100,7 @@ written by `:app` into a plain flag there: `CategoryFilter.enabled`, `LowRamMode
 
 #### Use Vela without Google
 
-`GoogleFree` (Settings > Privacy, pref `google_free`, default off) mirrors into
+`GoogleFree` (Settings > What Google gets, pref `google_free`, default off) mirrors into
 `NoGoogle.enabled`. With it on:
 
 - Search answers from Photon, two requests run together: 20 results softly biased toward the
@@ -200,7 +200,7 @@ router works out the first and last streets.
 
 #### Tor: hide my IP from Google
 
-`HideAddress` (Settings > Privacy, pref `google_via_tor`, default off, NavSTR) sends every request
+`HideAddress` (Settings > What Google gets, pref `google_via_tor`, default off, NavSTR) sends every request
 to a Google host through Tor and nothing else. Google sees the address of a Tor exit. It still sees
 the search or the trip, and the session (3.6) still ties requests together. It mirrors into
 `GoogleViaTor.on` (`core/net`), which holds the one rule: while it is on, nothing goes to Google
@@ -653,7 +653,7 @@ had listed bakeries named for it. That answer also skips the nearby page (5.6) a
 5. Up to 3 rows (`BRANCH_FILL_MAX`) still without an address, nearest first, are looked up by
    name at their own point (`searchOnce`, nearest within 60 m).
 
-This runs with the search when Settings > Search "Find other locations automatically" is on
+This runs with the search when Settings > Search and places "Find other locations automatically" is on
 (`OtherLocationsAuto`, pref `other_locations_auto`, default on, mirrored into
 `core/data/OtherLocations.auto`). It costs 1 to 5 Google requests per focused name search. Off,
 the reply returns `SearchResult.focus`, the list ends in a "Show other locations" row
@@ -922,7 +922,7 @@ OkHttp (no GREASE, ECH or ALPS)
   - Cost on a Pixel 9 place tap: about 0.2 s on the review page's load (2.15 s against 1.92 s).
 - Ad, analytics and logging requests (`play.google.com/log`, `gen_204`, `log204`,
   `csi.gstatic.com`, the ad hosts) are always answered with an empty body on the hidden pages
-  and All reviews (`BlockedHosts`, below). Settings > Privacy "Block Google's page telemetry"
+  and All reviews (`BlockedHosts`, below). Settings > What Google gets "Block Google's page telemetry"
   (`web/GoogleTelemetry`, pref `block_google_telemetry`, default off) adds the account bar's
   `ogads-pa.*` calls, answered locally with an empty 200. It works with the proxy on or off,
   and the dial `webProxyBlockLogs` overrides it when set.
@@ -969,7 +969,7 @@ the review retry. OSRM's retry backoff uses it too.
   `CronetTransport` sends them with the WebView's cookies (`WebViewCookieJar`; dial
   `agedSession`, default 1). Google gives a new session a limited view: five reviews, and
   popular times missing on busy places. Without Cronet the request keeps the app's session.
-- `web/SessionRotation` (Settings > Privacy, pref `google_session_rotate`) discards the saved
+- `web/SessionRotation` (Settings > What Google gets, pref `google_session_rotate`) discards the saved
   session every week (default), every day, or at every process start, and on "Start a new
   session now". A rotation clears the WebView's cookies and site storage, Cronet's disk cache
   when the engine has not opened it yet, and the WebView HTTP cache when the next Google
@@ -1006,7 +1006,7 @@ the review retry. OSRM's retry backoff uses it too.
   50 are asked for; a full session answers 50 and a limited one 10. The mark is stored against
   the session's start stamp and reset by a rotation. A missing popular-times chart is not
   evidence. While marked, a Google place without a chart shows `place_limited_view` where the
-  chart would be, and Settings > Privacy shows `settings_google_session_limited`.
+  chart would be, and Settings > What Google gets shows `settings_google_session_limited`.
 
 #### Request counter
 
@@ -1014,7 +1014,7 @@ the review retry. OSRM's retry backoff uses it too.
 `GoogleTransport.hook` records each one from the caller's `GoogleUsage.Kind` tag or
 `kindOf(url)`. A hidden page load counts at `HiddenWebView.request` or `ReviewsPanel`, and each
 request a Google page makes afterward at `WebProxy.intercept`, with the proxy on or off.
-`app/diag/GoogleUsageStore` keeps 14 days (`KEEP_DAYS`), Settings > Privacy shows today and the
+`app/diag/GoogleUsageStore` keeps 14 days (`KEEP_DAYS`), Settings > What Google gets shows today and the
 week, and the diagnostics export carries `googleRequests`. MapLibre's own tile fetches (traffic
 raster, the satellite fallback) are not counted. The hidden reviews page costs about 137
 requests per load, measured on a Pixel 9.
@@ -2503,7 +2503,7 @@ through what the plan avoided. They apply to DRIVE.
   route that a toll file still counts a charge on is "Fewer tolls". The open route's
   summary in the chooser carries its toll note too ("Fastest · via I-80 · May have tolls"), as
   Google's card does. The
-  switch is in Settings > Navigation and in the list of Google uses under Settings > Privacy
+  switch is in Settings > Driving and in the list of Google uses under Settings > What Google gets
   (`NoTollRouteRow`, 12).
 - Toll prices (`Tolls`, `routeTollText`): a route on a road in the toll file shows "Toll about $A
   to $B + $C fee" in place of "May have tolls". Google's reply gives no toll price. The file
@@ -2598,7 +2598,7 @@ through what the plan avoided. They apply to DRIVE.
   (No; Yes, from New York; Yes, from New Jersey; Yes, from another state) when a `TollCharge` is
   `byPass`, or "Do you have a transponder for A-25?" for a road with a fee. All the routes shown
   count, one question at a time (`TollQuestion.next`). The answer is kept, the prices follow it at
-  once, and it is not asked again; Settings > Navigation has the same choices. "Not now" shows the
+  once, and it is not asked again; Settings > Driving has the same choices. "Not now" shows the
   price of a car with none and asks again after Vela is next opened. Nothing is asked with Avoid
   tolls on, or on a one-tap Start, which is on its way to the drive. Android Auto does not ask.
 - A closed road on the route (`ClosedRoads`, NavSTR). The open router and the phone's own know
@@ -3230,7 +3230,7 @@ Each fix that reaches `NavSession.onLocation` runs in this order: project it ont
   the nav arrow is placed from the dot, and the speed-adaptive low-pass in `sanePosition`
   trailed a car slowing for a turn by 3 to 6 m (median 3.5 m at 2 to 8 m/s on a real drive),
   so turns showed late. With no drive on, the dot is the dot's own FreeFused (`DotFix`, below).
-  - Settings > Navigation "FreeFused" (`FreeFused`, pref `fused_position`, on) off, or the
+  - Settings > Driving "FreeFused" (`FreeFused`, pref `fused_position`, on) off, or the
     calibration dial `freeFusedOff` at 1, steers by the fix as it came (`GuidanceFix.rawWhen`):
     the car screen's feed too, and the dot takes the low-pass (`sanePosition`, which trails a
     walker by about 9 m and a slow car by up to 12 m) whether navigating or not. The filter is still fed, so turning it back on mid-drive finds it current. A trip
@@ -3320,7 +3320,7 @@ Each fix that reaches `NavSession.onLocation` runs in this order: project it ont
     own. A fix that disagrees starts the dot over from it. Otherwise a Wi-Fi fix 11 m off after
     eight minutes sitting still moved the dot 11 m, and the returning GPS walked it back over 7 s
     in hops of 1 to 4 m.
-  - Settings > Diagnostics > "Record a location test" (`startLocationTest`) records every fix as
+  - Settings > More > Logs and tests > "Record a location test" (`startLocationTest`) records every fix as
     it came, GPS, Wi-Fi and cell, each step (`W`) and where the dot was put (`N` kind `w`, or `o`
     for the old smoothing), into a new trip named "Location test" for 1, 5 or 15 minutes, then
     stops by itself. The row counts down and has Stop. Started or stopped by key, focus moves to
@@ -3887,7 +3887,7 @@ At 12 m a car gets 42 m and 84 m. `OFF_ROUTE_M` (40 m) and `FAR_OFF_M` (90 m) ar
 - Maneuvers more than `PASSED_SLACK_M` (75 m) behind are caught up silently, and so is every
   maneuver up to the landing point of the against-pass rule's jump (Progress and off route,
   `againstPassSkip`).
-- Lights and stop signs in directions (Settings > Navigation, pref `nav_traffic_lights`, on by
+- Lights and stop signs in directions (Settings > Driving, pref `nav_traffic_lights`, on by
   default, `NAV_TRAFFIC_LIGHTS_DEFAULT`; a switch set either way keeps its value; "go past this light" is in English, Hungarian, Romanian and Persian, "at the light"
   and the stop-sign phrases in English only). Not on a walk (switch `walkLightCues`,
   `WalkDials.lightCues`): they are a road user's landmark, and a walk neither looks them up nor
@@ -4828,7 +4828,7 @@ raw fix. The per-frame loop (the nav ticker) is in `ui/map/VelaMapView.kt`.
   arc about a turn radius before the corner's vertex (15 m for a 90 degree turn on a 15 m radius),
   and the 5 m window of a pull-away started the arrow turning 5 m before it. The lead is the
   ease's own lag. Dials `headWinMin` and `headLeadS`.
-- Gyroscope mode (`GyroHeading`; Settings > Diagnostics > "Turn the arrow with the gyroscope",
+- Gyroscope mode (`GyroHeading`; Settings > More > Logs and tests > "Turn the arrow with the gyroscope",
   pref `gyro_turn`, on by default, `GyroTurn`): the heading is turned by the phone's yaw rate and
   pulled toward the line's direction across the same window centered on the puck, with no lead.
   The chord turns where the line's corner is drawn, which on real corners was up to about a
@@ -4929,7 +4929,7 @@ raw fix. The per-frame loop (the nav ticker) is in `ui/map/VelaMapView.kt`.
   at the light, before the stop settle (Position and speed).
 - Zoom runs from 18.5 at a standstill to 15.8 at 30 m/s, on a speed eased over 0.6 s, less the
   framing's pull-back (below). A pinch sets an override that a pan or Re-center clears. With
-  "Zoom to the next turn" on (Settings > Navigation, off by default) the zoom is the lesser of
+  "Zoom to the next turn" on (Settings > Driving, off by default) the zoom is the lesser of
   that and the zoom that frames the next maneuver (Framing, below).
 - Tilt wants 55 degrees heading-up (0 north-up, or the angle a two-finger tilt set), capped by
   `navTiltCap` at a zoom the user pinched to: the whole tilt from `NAV_TILT_FULL_ZOOM` (15) in,
@@ -5065,7 +5065,7 @@ leaves visible. At the default display and font size the frame is unchanged.
 - On a 1080 x 2340 px, 420 dpi fixture: card bottom at 250 dp, no change. At 546 dpi with the card
   capped at a third of the screen (about 257 dp), the zoom pulls back about 0.8 levels.
 
-Zoom to the next turn (`ZoomToTurn`, Settings > Navigation, off by default; issue #781):
+Zoom to the next turn (`ZoomToTurn`, Settings > Driving, off by default; issue #781):
 
 - Heading-up, the zoom is the lesser of the speed's (its pull-back and `ZOOM_FLOOR` included)
   and the zoom at which the next maneuver's point lands `TURN_MARGIN_DP` (72 dp: room for the
@@ -5462,7 +5462,7 @@ clock, as real fixes do.
 Two launches in a row that die before the map's first render set `texture_render` (a TextureView
 map). On API 30 and above only `REASON_CRASH_NATIVE` counts: counting any death flipped healthy
 phones that had been force-stopped, and the TextureView renderer used 89 percent of a core on a
-Pixel 4a. Settings > Performance shows the date it engaged.
+Pixel 4a. Settings > More > Speed and memory shows the date it engaged.
 
 #### Diagnosing jitter
 
@@ -5570,7 +5570,7 @@ seconds ran 40 to 49 fps with all layers and 48 to 60 with it. No one layer grou
 - Each flip re-lays out the layers' sources, a 60 to 200 ms map frame. With the
   start threshold at 10 degrees, a gentle curve, which holds an 8 to 11 degree error, flipped
   the map through every bend.
-- Settings > Performance "Simplify the map in turns" (`TurnDeclutterPref`, pref
+- Settings > More > Speed and memory "Simplify the map in turns" (`TurnDeclutterPref`, pref
   `turn_declutter`, default on). Dial `debug.vela.tune.turnDeclutter 0` turns it off, read at
   each drive's start.
 - A hand gesture hides nothing: strokes with rests between would flip the set twice per stroke.
@@ -6457,7 +6457,7 @@ bar.
 
 ### 5.1 Sources
 
-Settings > Places > "Place icons on the map" (`MapPoiPrefs.placesSource`, pref
+Settings > Search and places > "Place icons on the map" (`MapPoiPrefs.placesSource`, pref
 `map_places_source`), also a tile row in the map's layers panel (10.2, Browse map).
 
 | Value | Label | Draws | Google while browsing |
@@ -6481,7 +6481,7 @@ Settings > Places > "Place icons on the map" (`MapPoiPrefs.placesSource`, pref
   ambient pool and the open layer.
 - `MapPoiPrefs.lookupTappedPlaces` (default on): whether a tapped open place is looked up on
   Google.
-- `GooglePinLookup.on` (default on, "Look up dropped pins on Google", also in Settings > Privacy's
+- `GooglePinLookup.on` (default on, "Look up dropped pins on Google", also in Settings > What Google gets's
   list of Google uses): whether a dropped pin's or a tapped house number's address can come from
   Google (3.1, Reverse geocoding) or only from the phone and Nominatim.
 
@@ -6799,7 +6799,7 @@ Density is decided by rank, not by collision. The named numbers are dials (11.5)
   or a landmark gets a name: a label is glyph layout plus a collision pass over four anchors.
 - Everything below the cut draws as a category-colored dot. Dots thin by opacity steps, because
   a filter cannot read zoom: none below z15, `rank` <= 6 at z15, <= 15 at z16, all from z17.
-- Settings > Places > "Place names" (`MapPoiPrefs.namesSooner`, pref `map_poi_names_sooner`:
+- Settings > Search and places > "Place names" (`MapPoiPrefs.namesSooner`, pref `map_poi_names_sooner`:
   Default 0, More 1, Most 2) moves every icon and label step in this table, and the ambient
   label steps (5.4), out by that many zooms. The dot steps and the overlap zooms stay. The tiles
   cap what can draw: a z15 tile holds only places baked for z15 (5.2, Ranks and minzoom).
@@ -7099,7 +7099,7 @@ when the feature ids match. Two requests at most.
   spread when it is still short. "More results" is offered as for the first answer alone. Measured on "restaurants
   open now" at Sacramento over a 58 by 26 km view at 2:15 AM (2026-12-17): the first answer held
   20 places, 1 of them open; the 8 cells added 51 places, 43 of them open, out to 23 km.
-- Settings > Search "Open now on by default" (`OpenNowDefault`, pref `open_now_default`, default
+- Settings > Search and places "Open now on by default" (`OpenNowDefault`, pref `open_now_default`, default
   off, #1027) starts a search for a kind of place with Open now on. The kind is read from the words
   alone, before any request (`SearchKind.isKindQuery`): a category word, or words that only describe
   a business (`QueryNameFilter.isKindOfPlace` with no results: "coffee", "thai food", "ice cream"),
@@ -7114,7 +7114,7 @@ when the feature ids match. Two requests at most.
   after a place is opened and closed. "Search this area" keeps Open now while the mark is on, also
   when the chip set it. When Google answers the open now search with nothing, the plain search
   runs with the chip off and a toast says nothing is open.
-- Settings > Search "Include places opening soon" (`OpenNowDefault.soon`, pref `open_now_soon`,
+- Settings > Search and places "Include places opening soon" (`OpenNowDefault.soon`, pref `open_now_soon`,
   default off, #1027) makes the Open now filter also keep a closed place that opens within
   `openSoonMin` (30) minutes (`OpenSoon`). Open or closed is the status text (`parseOpenNow`), else
   the weekly hours. The opening comes from the weekly hours (`OpeningHours.minutesUntilOpen`), which
@@ -7233,7 +7233,7 @@ when the feature ids match. Two requests at most.
   rating and no address at all is a country or a state (6.5), one whose address is only its
   region is a city or a county (11.5), and "Postal code" is 13. Anything else is a place. An area
   that a search without Google opens on its own is framed by its box instead (Without Google).
-- A result pin tapped on the map keeps the zoom, as in Google Maps, unless Settings > Search >
+- A result pin tapped on the map keeps the zoom, as in Google Maps, unless Settings > Search and places >
   "Zoom in on a tapped result" is on (`ResultTapZoom`, pref `result_tap_zoom`, off). The map pans only until
   the pin's point is inside `ResultCamera.clearBox`: `SIDE_DP` (32 dp) in from the sides and the
   side panel, `BOTTOM_DP` (24 dp) above the sheet's inset, and `TOP_DP` (120 dp: the search bar
@@ -7571,7 +7571,7 @@ when the feature ids match. Two requests at most.
   for `www.google.com` and `google.com`. While such an app is verified for a host and its own
   "Open supported links" is on, Android refuses to select that host for Vela
   (`ERROR_UNABLE_TO_APPROVE`, for the whole set in the request), and stock Settings grays the
-  host out with "Opens in" and the app's name. Settings > Privacy > Google Maps links reads
+  host out with "Opens in" and the app's name. Settings > What Google gets > Google Maps links reads
   `DomainVerificationUserState` (none, some or all of the hosts, `mapsLinkState`), opens the
   Open by default page, and while some host is not Vela's says that a held link needs that
   app's "Open supported links" off first.
@@ -8191,7 +8191,7 @@ The basemap is an OpenFreeMap style loaded from its live URL so tile paths follo
 current snapshot. Vela's zoom reads about one level lower than Google's for the same visible area
 (512-pixel tiles). Compare against Google by visible area, never by zoom number.
 
-Settings > Appearance > Map look (`MapLook.style`, pref `map_look`, default `liberty`) picks the
+Settings > Map > Map look (`MapLook.style`, pref `map_look`, default `liberty`) picks the
 style (`MapStyle`): Liberty is the Vela look, and Bright, Positron, Fiord and Black load as
 OpenFreeMap serves them (Black is OpenFreeMap's Dark style, named so in the app so it is not
 taken for the dark theme). All five share the `openmaptiles` source, the glyph server and the
@@ -8266,7 +8266,7 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
   night palettes are `DarkPalette` values (`MODERN_DARK`, `CONTRAST_DARK`) that `applyDark`
   paints; Contrast by day draws as Modern.
 - The map's light or dark is its own setting: `AppTheme.mapMode` (`MapThemeMode` FOLLOW / LIGHT /
-  DARK / AUTO / AMOLED, pref `theme_map_mode`, Settings > Appearance > Map). `isMapDark()` resolves the nav
+  DARK / AUTO / AMOLED, pref `theme_map_mode`, Settings > Map > Colors of the map). `isMapDark()` resolves the nav
   day/night override first, then the map mode, then the app theme (`mapDarkOwn`). AUTO ("Day and
   night") is `AppTheme.night` under any app theme. AMOLED is a fixed dark map.
 - True black: `isAppInAmoled()` (`appBlackOwn`) is the app on `ThemeMode.AMOLED`, or, with
@@ -8287,19 +8287,21 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
   (`navDayNightMatters`).
 - A build from before AUTO reads it from `theme_map_mode` as an unknown name and falls back to
   FOLLOW without rewriting the key (`mapModeFrom`), so the choice is back after an upgrade.
-- Vela's own light and dark schemes set every color role the app reads, with Google's neutral
-  grays where Material's baseline is purple-tinted: light `onSurface` #1F1F1F, `surfaceVariant`
-  #E8EAED, `onSurfaceVariant` #444746, `outline` #747775, `outlineVariant` #C4C7C5; dark
-  `surfaceVariant` #444746. The error roles keep Material's red. The accent is the logo's purple
-  (`NavStrPurple`, #691EC8 on light, `NavStrPurpleLight`, #CFB3FF on dark), and the drive
-  notification, the numbered stop pins and the trip shortcuts repeat it (`NavGlyphs.PURPLE`,
-  `PoiIcons`). The turn card, the route line and the map's own colors are not part of it.
+- NavSTR's own light and dark schemes (`Theme.kt`) set every color role the app reads. By day a page is
+  #F6F6FA with white cards, by night #121216 with #1F1F26 cards (`ColorScheme.card`); fields are one
+  step further from the page (#ECECF2, #2A2A33). Text is #17171C and #F3F3F6, quieter text #5B5B66 and
+  #B0B0BD, at 6:1 or more on a card. The error roles keep Material's red. The accent is the logo's purple
+  (`NavStrPurple`, #691EC8 on light, `NavStrPurpleLight`, #CFB3FF on dark), for what can be tapped, and
+  the drive notification, the numbered stop pins and the trip shortcuts repeat it
+  (`NavGlyphs.PURPLE`, `PoiIcons`). Orange (`NavStrOrange`) stands for sats only. The turn card, the
+  route line and the map's own colors are not part of it. The sheets over the map take the same cards
+  and text (`SheetPalette`).
 - `VelaTheme` puts the AMOLED surfaces on whichever dark scheme is in use
   (`ColorScheme.onTrueBlack`): Vela's own, or the wallpaper's with "Material You colors" on,
   whose accents are kept.
 - The full-screen search page is black under `isAppInAmoled()` (`SheetPalette.bg(dark, amoled)`),
   like the settings pages and the recent rows painted on it. The place and results sheets keep
-  `SheetPalette.Dark` (#131314) over the black map.
+  `SheetPalette.Dark` (#1F1F26) over the black map.
 - `styleKey` carries the style URI, the dark and AMOLED flags, the palette, satellite, the
   house-number level, the names mode and the offline basemap archive. A change in any of them
   reloads the style. The navigation icon is not in it: its image is replaced on the loaded style.
@@ -8700,7 +8702,7 @@ A version query on `BAKED_URL` moves the map cache off old tiles after a rebake.
   each side.
 - Alternates use `ALT_REAL_M` (7.65 m), capped at `ALT_CAP_DP` (30), with their edge
   (`vela-alt-route-edge`) inside that width. Both widths follow `roadWidthScale`.
-- Settings > Navigation > Route line thickness (`RouteLineWidth`, issue #1125) multiplies every
+- Settings > Driving > Route line thickness (`RouteLineWidth`, issue #1125) multiplies every
   stop of these curves, after the cap: Normal 1, Thick `THICK_FACTOR` (1.35), Extra thick
   `EXTRA_FACTOR` (1.7), equal steps. At z17.5 the 8.5 m line becomes 11.5 m and 14.5 m, about a
   three-lane and a four-lane road; at the 32 dp cap, 43 and 54 dp. The factor covers the route
@@ -8772,7 +8774,7 @@ A version query on `BAKED_URL` moves the map cache off old tiles after a rebake.
   within `DRAWN_WINDOW_M` (120 m) of where the guidance line puts it, scaled by the two lengths,
   the pass nearest that point winning (the drawn line puts both passes of a road driven twice on
   its center), so a U-turn's other carriageway is never taken for it.
-- `TurnArrows` (holder, `turn_arrows_on`, on by default under Settings > Navigation) is written
+- `TurnArrows` (holder, `turn_arrows_on`, on by default under Settings > Driving) is written
   by `NavController` per tick, change-gated on the route, the step and the leg's end like
   `NavTurnTarget`, so the arrows are built again only when one of those changes, never per frame;
   it publishes the route, step and `untilM` (`input`). The `turnArrowsByLeg` dial (on) turns the
@@ -10623,7 +10625,7 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
 - That dictionary is eSpeak NG's source (rhasspy/espeak-ng at the voices' commit; the engine is
   1.52-dev in sherpa-onnx 1.13.3) plus `tools/pronunciation/places.tsv`: 3,484 place names from
   the US, UK, Australia, Canada, Ireland and New Zealand with local pronunciations from English
-  Wikipedia (CC BY-SA 4.0, credited in Settings > About), American-only and British-only
+  Wikipedia (CC BY-SA 4.0, credited in Settings > More > About), American-only and British-only
   readings split by eSpeak's `?3` / `?!3` flags. `scripts/build-espeak-dict.sh <espeak-ng-data>`
   rebuilds it and stops unless the source reproduces the stock file byte for byte. The location
   guard skips the list (`scripts/check-location.sh` and `location-guard.yml`, kept in step).
@@ -11089,7 +11091,7 @@ planned keeps the instructions it was built with.
   a foreign source's spelling (OSM's `neighbourhood` place class, OSM tag values such as
   `fitness_centre`, the MOTIS wire field `cancelled`), marked where they appear.
 
-- Clock: Settings > Appearance > Clock (`clock_mode`) is the device's 12/24-hour setting, or
+- Clock: Settings > Look and language > Clock (`clock_mode`) is the device's 12/24-hour setting, or
   either for Vela alone. `Clock24.on` and `ClockFormat.use24h` carry it, and `ClockFormat.locale`
   the app language, refreshed on every resume. Every time Vela shows follows it, whatever clock
   the language prefers, in the language's own pattern from `ClockFormat.pattern`
@@ -11258,7 +11260,7 @@ reuses it.
   (`CardSteps.lead`): the refresh glyph and "Rerouting", or the no-signal glyph, "No signal" and
   where the route is, with no turn and no distance. Before a stop the next step waits for, both
   show the stop's name, the arrival glyph and its distance (4.6, Guidance).
-- Over the lock screen: while a drive runs and is not paused, and Settings > Navigation "Show the
+- Over the lock screen: while a drive runs and is not paused, and Settings > Driving "Show the
   drive on the lock screen" is on (`LockScreenNav`, on by default), `MainActivity` shows over the
   lock screen (`setShowWhenLocked`; the window flag on Android 8.0), so the power button wakes the
   phone to the route instead of the PIN prompt. Paused or ended, the lock screen covers the app
@@ -11290,10 +11292,11 @@ reuses it.
   `LayersCorner` (the layers button and its panel), each of which decides for itself when to
   draw.
 
-- UI font: Settings > Appearance > Font offers Google Sans Flex (the default; SIL OFL 1.1, in
-  `res/font`, license in `assets/licenses`), the system font (pref `ui_font_system`), or a
-  user file (`filesDir/fonts/ui.ttf`), through `velaTypography(family)`. Scripts Flex lacks
-  fall through to the system font.
+- UI font (`AppFont`): Settings > Look and language > Letters and size offers Figtree (the default, in
+  regular, semibold and bold), Google Sans Flex, Vazirmatn (all three SIL OFL 1.1, in `res/font`, with
+  their licenses in `assets/licenses`), the system font, or a user file (`filesDir/fonts/ui.ttf`),
+  through `velaTypography(family)`. A letter the font lacks falls through to the system font. Figtree
+  has no Vietnamese, so an app in Vietnamese starts on Google Sans Flex (`AppFont.defaultFor`).
 
 #### Browse map
 
@@ -11335,7 +11338,7 @@ reuses it.
   button's place. The move is not animated.
 - The layers button (`LayersCorner`, `ui/map/LayersPanel.kt`) opens a `VelaMenu` of picture
   tiles, four to a row, with a label under each. Three groups: Map type has the five looks
-  (`MapStyle`, the same pick as Settings > Appearance > Map look) and Satellite; Map details has
+  (`MapStyle`, the same pick as Settings > Map > Map look) and Satellite; Map details has
   traffic, transit lines, terrain and 3D buildings; Place icons has Vela data, Google and Both
   (`MapPoiPrefs.placesSource`); with Google off, Vela data shows chosen and the other two are
   grayed (5.1). The "Use Vela without Google" switch stays a row under them,
@@ -11404,7 +11407,7 @@ driving mode it is hidden with it.
   While paused, one tap resumes. A long press steps the voice (on, alerts only, off). The
   slide-out is the key path to the voice. The glyph shows pause or resume, the accent fill a held
   drive, a crossed speaker a muted one, a bell "Alerts only" (4.9).
-- Media controls (`MediaStrip`, issue #986): Settings > Navigation > "Media controls during a
+- Media controls (`MediaStrip`, issue #986): Settings > Driving > "Media controls during a
   drive" (`NowPlaying`, pref `media_controls`, off by default) puts a card 8 dp over the bar and 8
   dp in from its sides, in the bar's colors: the cover (44 dp: the session's art, album art or
   display icon, else a note glyph), the title and the artist, then speed, previous, play or pause
@@ -11578,7 +11581,7 @@ driving mode it is hidden with it.
   (`navBarRightPx`). The step list's height floor is 64 dp (200 dp in portrait), so it stops
   under the banner.
 - The route bar (`RouteBarStrip`) draws in portrait only and never in PiP. The car screen has its
-  own switch on Settings > Android Auto, "Road ahead bar on the car screen" (`RouteBarPref.carOn`,
+  own switch on Settings > Car screen, "Road ahead bar on the car screen" (`RouteBarPref.carOn`,
   off by default; 10.6, The map). With "Hide when
   nothing is ahead" on (pref `route_bar_hide_empty`, `RouteBarPref.hideEmpty`, off by default;
   issue #1058) it also hides, on both,
@@ -11608,7 +11611,7 @@ driving mode it is hidden with it.
   chosen, then Traffic), the rest of the panel left out; "Guidance volume" with Softer, Normal
   and Louder, the 0.6, 1.0 and 1.6 that Settings > Voice writes (`setVoiceVolume`; its Loudest,
   2.2, shows as Louder), whose sample waits behind a line being spoken; and a Settings row, which
-  closes the list and opens Settings > Navigation over the hub
+  closes the list and opens Settings > Driving over the hub
   (`DriveActions.openNavigationSettings`, set by `VelaRoot`), so Back twice returns to the drive.
   Every control is a D-pad stop with a focus ring.
 - The drive buttons and the speed box use `Modifier.popIn()` (a short scale and fade) when they
@@ -11629,7 +11632,7 @@ driving mode it is hidden with it.
 
 #### Route picker
 
-- `RoutePicker.googleStyle` (pref `route_picker_google`, Settings > Navigation) is on by default.
+- `RoutePicker.googleStyle` (pref `route_picker_google`, Settings > Driving) is on by default.
   A choice made under the old key `exp_google_chooser` carries over. The calibration field
   `classicRoutePicker` sets the default for anyone who never touched the switch.
 - On: `GoogleStyleDirectionsPanel` (`ui/place/GoogleChooser.kt`). The mode is the title, the mode
@@ -11747,7 +11750,7 @@ The whole UI works with a five-key D-pad and no touchscreen.
   map the field is that view, so every way out of search would open it again.
 - `adb shell input text` and `keyevent` flip the live input mode to Keyboard, which disables the
   unarmed search field. That is the test tool's effect.
-- Map keys (`ui/MapKeys`): one key code per action, 0 for none, set in Settings > Navigation by
+- Map keys (`ui/MapKeys`): one key code per action, 0 for none, set in Settings > Driving by
   pressing the key. The prefs are `zoom_key_in`, `zoom_key_out`, `map_key_pan_up`,
   `map_key_pan_down`, `map_key_pan_left`, `map_key_pan_right`, `map_key_rotate_ccw`,
   `map_key_rotate_cw` and `map_key_select`. Giving a key to one action takes it from any other.
@@ -11796,33 +11799,54 @@ Per-surface audits and the contributor procedure are in `docs/dpad.md`. The regr
 ### 10.4 Settings
 
 Settings is hub and spoke. `SettingsScreen` hosts a Navigation Compose `NavHost` with the map and
-one destination per `SettingsSection`. `SettingsHub` holds the category rows and the search.
-`SettingsScaffold` holds the focus plumbing every page builds on.
+one destination per `SettingsSection`. `SettingsHub` holds the first page and the search.
+`SettingsScaffold` holds the header (a round Back button, the title, at most one round action) and
+the focus plumbing every page builds on. `SettingsComponents` holds the parts every page is made of.
 
 - The map is `MAP_ROUTE` (`main/map`), a transparent destination over the composed map, so the
   camera and the shared `MapViewModel` survive. Each page is `settings/<section>` in
   locale-independent lowercase. Navigation matches routes case-insensitively, so the map and Map
   settings have distinct paths.
-- Back from a spoke returns to the hub, then the map. Opening Voice from Offline replaces the
-  spoke. The voice-library shortcut puts the hub under Voice. The host is composed after the map,
-  so its back handling wins while Settings is open.
-- `QUICK_CHIPS` (Settings > Search > Quick search buttons) is the one page under another: it is
-  pushed on top of Search with no `popUpTo`, has no hub row, and Back returns to Search. Each
-  row is a chip in `QuickCategories.arranged()` with a switch (`QuickChipsPref.setShown`) and a
+- Back from a spoke returns to the hub, then the map. The voice-library shortcut puts the hub under
+  Voice. The host is composed after the map, so its back handling wins while Settings is open.
+- A page opened from another page is pushed on top of it with no `popUpTo`, and Back returns there:
+  Voice from Offline, Zaps from Road reports and back. A `SettingsSection` with a `parent` has no hub
+  row, only a row on its parent: `QUICK_CHIPS` under `SEARCH`, and `BACKUP`, `PERFORMANCE`,
+  `DIAGNOSTICS` and `ABOUT` under `MORE`. A Back button acts only while its own page is the current
+  destination, or a second tap during the slide would close the page under it too.
+- `QUICK_CHIPS` (Settings > Search and places > Search results > Quick search buttons): each row is a chip in `QuickCategories.arranged()` with a switch (`QuickChipsPref.setShown`) and a
   `ReorderHandle` (`QuickCategories.move`, one row per row height dragged; focused, Up and Down
   move it and OK flips the switch). Rows are keyed on the chip so a moved row keeps focus.
   "Reset to default" clears both keys and is dimmed while nothing is customized.
-- NavSTR's list starts with "Privacy" and "Road reports and zaps" (`ROAD_REPORTS`,
-  `RoadReportSettingsScreen`: the reports' switch, and with it on the week of all drivers, the
-  driver's badges, what a zap sends, who pays it and the Lightning address). Settings > Navigation keeps the same switch and a row that opens
-  the page. While `MapUiState.updateInfo` holds an update, a row above them names it and opens
-  About.
+- The hub: `PrivacyCard` (the way to What Google gets, with `privacyLine`), then four cards of rows:
+  Zaps and Road reports; Driving, Voice and Car screen; Map, Search and places, Saved places and
+  Offline maps; Look and language, Update and More. A row says how the thing is set now, never what
+  the page is for: the sentences are in `SettingsState.kt`, each read from the same holders as the
+  settings. While `MapUiState.updateInfo` holds an update, a card under the first names it and opens
+  Update. "You have the newest" is said only when the last check is under 26 hours old, found nothing,
+  and no newer version was put aside with "Not now" (`knownNewest`).
+- A line that opens in place is a `SettingsFold` (page, title, the labels of the settings in it), drawn
+  by `FoldRow`. One is open at a time per page (`LocalOpenFold`, a saved name). A page starts with all
+  of them closed, except the one a search result is in, and the voice library while the phone has no
+  voice of the app's own or the map's no-voice notice was tapped. When a line opens it is brought into
+  view, since the one that closed above it took its height away. The motion follows `PageTransitions`.
+- `ToggleRow` cuts its hint to two lines and shows the rest on a tap. With keys (`rememberDpadMode`)
+  the hint is whole, for a keypad cannot tap on text.
+- What Google gets (`PRIVACY`): three ways to use Google, through Tor, directly or not at all
+  (`HideAddress` and `GoogleFree`), then "It gets" and "It doesn't get" for the way that is picked. Your
+  IP is under "It gets" while Tor is off, or on but set aside for the drive (`HideAddress.paused`).
+  Home reads "It gets a street 250 to 750 m away, as long as you don't search for the address". With
+  no Google, "Nothing" shows only while short links are not resolved.
+- Zaps (`ZAPS`, `ZapSettingsScreen`): how much a zap sends, who pays, the zap wallet, where yours
+  arrive, and the test. With zaps off (0 sats) the lines that need them are gone. Road reports
+  (`ROAD_REPORTS`): the reports' switch, a row to Zaps, the week of all drivers and the driver's
+  badges. The switch is under Settings > Driving > On the road ahead too, with a row to the page.
 - Where zaps arrive (NavSTR): a zap wallet publishes its own Lightning address when the driver has
-  none. When they published one before, the page asks once, "Receive your zaps in your zap wallet?"
+  none. When they published one before, the Zaps page asks once, "Receive your zaps in your zap wallet?"
   (`ZapWalletRules.askToReceive`). "Yes" publishes the wallet's address and "Keep my address" ends
   the question. So does any address set or taken off while there is a wallet. With a wallet, the
   page puts the field for another address behind "Use another address".
-- "Test your zaps" (NavSTR, `RoadZap.zapMyself`), at the end of the same page while zaps are on,
+- "Test your zaps" (NavSTR, `RoadZap.zapMyself`), the last line of the same page while zaps are on,
   sends the amount of a zap from the driver's wallet to the driver's own key. With few drivers there
   is seldom a report to zap, so this is how one sees that both sides work. It takes the way of another
   driver's zap: the address is looked up on the relays, its service gives the invoice, the wallet
@@ -11853,21 +11877,27 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
   counted from the deletion requests. One key counts for 50 reports at most, and a zap of more than
   1,000 sats is left out. Under 21 reports the page says that few drivers report yet, and gives no
   number. A relay sends about 500 events at most for one question, so a bigger week reads too low.
-- Settings > About (NavSTR) starts with the version and the way to a newer one: the button, or
-  the update found with its progress. Then NavSTR's GitHub page and its form for a problem, tips
-  (`NavStr.TIP_PAGE`, and the address to copy), "Built on Vela Maps" (the credit, the website, the
-  donation page of its author), and the map data licenses.
-- The search is a static `SEARCH_INDEX` of label resource to section. A match opens the spoke
-  and scrolls to the row (`Modifier.settingsAnchor(label)` plus `LocalSettingsHighlight`). A new
-  row label goes in the index. A group whose rows can be empty still renders, with an empty-state
-  hint, or its index entry leads to nothing.
+- Settings > Update starts with the version (a tap copies it) and the way to a newer one: the button,
+  or the update found with its progress. Then what is new in this version, the check at launch, Keep
+  Vela updating (15, Keep Vela updating) and who installed the app. A check by hand that found nothing writes
+  `last_update_check_ms`, as the one at launch does.
+- Settings > More > About: NavSTR's GitHub page and its form for a problem, tips (`NavStr.TIP_PAGE`,
+  and the address to copy), "Built on Vela Maps" (the credit, the website, the donation page of its
+  author), and the map data licenses.
+- The search (`settingsSearchIndex`) knows the page titles, every title and label in `SettingsFold`, and
+  the settings listed in `SEARCH_INDEX` that stand on a page by themselves. A match opens the page, and
+  the line that holds the setting (`SettingsFold.holding`), and scrolls to the row
+  (`Modifier.settingsAnchor(label)` plus `LocalSettingsHighlight`). A name is in one line of a page
+  only (`SettingsFoldTest`). A new row gets its name in its line, or in the list. A group whose rows
+  can be empty still renders, with an empty-state hint, or its index entry leads to nothing.
 - A page requests keypad focus only once its entry is RESUMED (`LocalSettingsPageActive`), so a
   page sliding in does not take focus from the one being left.
-- Settings > Places leads with "Place icons on the map" (`MapPoiPrefs.placesSource`, 5.1), then
-  what the map draws for places, then the place-page toggles (10.8).
+- Settings > Search and places has the place-page toggles (10.8), then where the places on the map
+  come from (`MapPoiPrefs.placesSource`, 5.1) and what the map draws for them, then what a search
+  shows, then search by voice.
 - No blocking IPC or IO runs in a composable body. A `PackageManager` query in composition
   re-runs on every recomposition. Load such data with `produceState` plus `withContext(IO)`.
-- Settings backup (its own row on the Settings list, above About: `BackupSettingsScreen`,
+- Settings backup (Settings > More: `BackupSettingsScreen`,
   `SettingsBackupGroup`, `core/data/SettingsBackup`):
   Export writes JSON (`format` `vela-settings`, `version` 1) through the system save dialog, each
   value with its type (`b`, `i`, `l`, `f`, `s`, `ss`) so an Int stays an Int. Always in it: the
@@ -11905,8 +11935,8 @@ one destination per `SettingsSection`. `SettingsHub` holds the category rows and
 
 #### Page transitions and predictive back
 
-- `PageTransitions` (pref `page_transitions` in `vela_settings`, default on, Settings >
-  Appearance) switches off every animation in this list. Back still works, and dragging and
+- `PageTransitions` (pref `page_transitions` in `vela_settings`, default on, Settings > Look and
+  language) switches off every animation in this list. Back still works, and dragging and
   detent settling are unaffected.
 - Settings pages slide in over 250 ms while the outgoing page moves a quarter width. Back
   reverses it, mirrored for RTL. Navigation Compose owns predictive back progress, completion and
@@ -11985,7 +12015,7 @@ car does not gray Vela out while in gear.
   package installer passes. The desktop head unit skips the check. With sandboxed Play
   (GrapheneOS) no sideloaded navigation app is listed, whatever installed it (the page's
   sandboxed note, below, says why).
-- The Android Auto readiness check (the setup groups at the top of Settings > Android Auto and a
+- The Android Auto readiness check (the setup groups at the top of Settings > Car screen and a
   one-time card) is built and off. One switch, `CarReadiness.enabled`, holds it: the
   `carReadiness` dial read with `AppTune.localOn`, so only
   `adb shell setprop debug.vela.tune.carReadiness 1` turns it on and a signed bundle cannot. It
@@ -11994,7 +12024,7 @@ car does not gray Vela out while in gear.
   the page and its settings, `CarPromptCheck` does nothing (no wait, no package reads),
   `CarReadiness.card` answers none, and nothing is written. What is missing before it is turned
   on is in the roadmap.
-- Settings > Android Auto (`AndroidAutoSettingsScreen`) is on the Settings list on every phone.
+- Settings > Car screen (`AndroidAutoSettingsScreen`) is on the Settings list on every phone.
   Its settings are the switches that change only the car screen, under "Car screen": "Lane
   guidance on the car screen" (`CarLanes`), "Road ahead bar on the car screen"
   (`RouteBarPref.carOn`) and "Your speed on the car screen" (`CarSpeed`, shown while Navigation >
@@ -12004,7 +12034,7 @@ car does not gray Vela out while in gear.
   display, upcoming limits, the route line, turn arrows, "Road behind you", the arrow, the road
   label, road numbers and Zoom to the next turn. With the switch on, the readiness check comes
   first and both groups follow it.
-- With the switch on, Settings > Android Auto (`car/CarReadiness`) reads Android Auto
+- With the switch on, Settings > Car screen (`car/CarReadiness`) reads Android Auto
   (`com.google.android.projection.gearhead`) installed and enabled, either install record naming
   Play (`InstallSource.setForCar`), and the phone's Play services (`PlayServices`):
   `com.google.android.gms` with `FLAG_SYSTEM` is a stock phone, without it sandboxed, absent none.
@@ -12040,7 +12070,7 @@ car does not gray Vela out while in gear.
   Play whatever the record, or no Play services. Each text names one app, the first `carApps`
   entry (`CarReadiness.cardName`), passed in as an argument. The not-recorded text (a stock
   phone) names King Installer first and the app second. "Show me"
-  opens Settings > Android Auto. Either button writes `car_prompt_done` in `vela_onboarding`, so
+  opens Settings > Car screen. Either button writes `car_prompt_done` in `vela_onboarding`, so
   it shows once. `CarPromptCheck` decides once per launch, `CARD_DELAY_MS` (8 s) after the map
   opens, and never on a launch that armed another one-time prompt (`Onboarding.promptThisLaunch`:
   the welcome and first-run steps, the donate prompt, What's new, the routing offer), during a
@@ -12370,13 +12400,13 @@ car does not gray Vela out while in gear.
   opening the window shows the whole card. When the session ends the map comes back by itself. The
   map's saveable state is kept for its return (`rememberSaveableStateHolder`); the map view is
   built again, as at a launch. The map keys are off with it (`MapKeys.mapShowing`), so a key reaches
-  the card's button. Settings > Android Auto > "Show the map on the phone too"
+  the card's button. Settings > Car screen > "Show the map on the phone too"
   (`CarPhoneMap.alwaysOn`, `car_phone_map` in `vela_settings`, off by default) keeps the map. The
   drive's keep-screen-on flag goes with the map screen, so with the card up the phone's screen times
   out as usual. The view model and its `NavController` stay, so a drive started on the car is still
   recorded while the card is up (`adoptCarDrive`, above). The phone's map drawing beside the car's costs the car's live map a third or more of its
   frames in a dense city (The map, below).
-- Settings > Navigation "Show speed and speed limit" (`SpeedDisplay`, default on) hides the speed
+- Settings > Driving "Show speed and speed limit" (`SpeedDisplay`, default on) hides the speed
   badge on the phone and the car, and skips the car's limit lookup. The car looks the limit up
   itself (`CarRoadLimit`) during a drive, on the landing and in a free drive (The map, below), since a car session can run with the phone's map never opened, from the
   phone badge's sources in their order (4.7, Work beside the map): the routing file where a
@@ -12384,7 +12414,7 @@ car does not gray Vela out while in gear.
   archives. One lookup at a time, off the main thread, once the car has moved `STEP_M` (18 m);
   a limit is kept across an untagged stretch for `FORGET_M` (300 m), or 150 m for a streamed one
   (`RoadLimit.STREAMED_FORGET_M`), as the phone's badge keeps them. The car's speeding alert
-  reads the same value. Under it, on Settings > Android Auto and shown only while it is on, "Your
+  reads the same value. Under it, on Settings > Car screen and shown only while it is on, "Your
   speed on the car screen" (`CarSpeed`, `car_speed_on`, default off) draws the car's own badge;
   off, the car shows the limit sign alone, in the badge's corner, since a car has a speedometer. The spoken speeding alert is a separate setting. The car's limit sign follows the
   phone's (4.7, the speed box): the "SPEED LIMIT" rectangle in the US, the red-ring disc
@@ -12640,7 +12670,7 @@ The map:
   surface and no style is being planned. Each plan records the map look it was made for and
   whether that look's patched style was listed then (`StylePlan.look`, `patched`), and the watch
   builds the style again when either differs now (`CarStyleWatch.stale`): a look picked in
-  Settings > Appearance while connected, a patched style written once the network is back (SPEC
+  Settings > Look and language while connected, a patched style written once the network is back (SPEC
   6.1, `MapFonts`), or one evicted for a dead font host. That is one build per change, since
   nothing is asked while a build is under way, and a listed file that cannot be read is not
   planned again because the plan records it as listed. The day and night of the loaded style
@@ -13015,7 +13045,7 @@ read is not remote, so grep `CalibrationStore` for a new field's name. The bundl
   while Vela is on screen, and at once on coming back when that long has passed
   (`CalibrationStore.recheckNotices`). A newer file found that way is cached for the next launch,
   which adopts the rest of it; pulling a notice from the file takes it off the screen too.
-- `carApps`: the Android Auto replacements Settings > Android Auto lists and its card names
+- `carApps`: the Android Auto replacements Settings > Car screen lists and its card names
   (10.6), in order: `[{"name": "Gearslip", "url": "https://github.com/twinksoftware/Gearslip",
   "note": "..."}, ...]`, `note` optional. An entry with a blank name, or a `url` that is not https
   with a host, is dropped; at most six are kept (`CarApp.parse`). A `note` that is blank, not
@@ -13320,7 +13350,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `keepUpdating` | 1 | switch | remote+adb | `KeepUpdating.kt` | the "Keep Vela updating" notice and the "The update didn't install" message on a phone with Google's verifier (15, Keep Vela updating); 0 shows neither. The guide and the About row stay |
 | `keepUpdatingNotice` | unset | 1 on, 0 off; unset or below 0 follows the date | remote+adb | `KeepUpdating.kt` | the one-time "Keep Vela updating" notice on a phone with Google's verifier; unset, it shows from `keepUpdatingNoticeFrom` on (15, Keep Vela updating) |
 | `keepUpdatingNoticeFrom` | 20822 (2027-01-04) | 20454 to 22279 (2026-01-01 to 2030-12-31) | remote+adb | `KeepUpdating.kt` | the first day, in days since 1970-01-01 on the phone's calendar, that the "Keep Vela updating" notice shows while `keepUpdatingNotice` is unset (15, Keep Vela updating) |
-| `keepUpdatingShow` | unset | 1 or 2, else none | adb-only | `KeepUpdating.kt` | shows the "Keep Vela updating" notice (1) or the "The update didn't install" message (2) at this launch on any phone, past every other test, and Settings > About's row as on a phone that checks (15, Keep Vela updating) |
+| `keepUpdatingShow` | unset | 1 or 2, else none | adb-only | `KeepUpdating.kt` | shows the "Keep Vela updating" notice (1) or the "The update didn't install" message (2) at this launch on any phone, past every other test, and Settings > Update's row as on a phone that checks (15, Keep Vela updating) |
 | `lanesHeal` | 1 | switch | remote+adb | `RouteHeal.kt` | a reroute's route whose matched stretches went without lane detail is re-checked on the fast cadence and the same course with lanes replaces it (4.6, Rechecks and faster routes); 0 keeps it |
 | `layerDump` | unset | text | adb-only | `MapLayerDump.kt` | each new value logs the map's layer stack once under `VelaLayers` (`scripts/map-layer-order.sh`); set before the map is created, so restart the app |
 | `letterRouteJoin` | 1 | switch | remote+adb | `NavStrings.kt` | English says a route number written as one letter, a space and the number ("E 4", "A 100") as the letter and the number (9.1); 0 says a compass letter as its word and lets an "A" read as the article |
@@ -13377,7 +13407,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `openRouterDown` | 0 | switch | adb-only | `VelaApp.kt` | takes OSRM and Valhalla as down, to try the fallbacks; read at launch |
 | `openRouterOff` | 0 | switch | remote+adb | `OpenServiceDials.kt` | what the adb hook `openRouterDown` does: the open router's route for a trip answers nothing, so the route comes from Google or the downloaded region (other OSRM and all Valhalla requests still go out) |
 | `openSearchWaitMs` | 6000 (`OpenSearchWait.WAIT_MS`) | 1000 to 12000 ms | remote+adb | `OpenSearchWait.kt` | the longest a phone search without Google, a search Google refused, on the phone or the car, or a car search whose Google reply failed, waits for the open search (Photon) before it answers without it (5.6) |
-| `openSoon` | 1 | switch | remote+adb | `PlaceContent.kt` | Settings > Search "Include places opening soon" is offered; 0 hides it and leaves it out of the settings search, and the Open now filter and default go back to open places and Google's open now answer (5.6) |
+| `openSoon` | 1 | switch | remote+adb | `PlaceContent.kt` | Settings > Search and places "Include places opening soon" is offered; 0 hides it and leaves it out of the settings search, and the Open now filter and default go back to open places and Google's open now answer (5.6) |
 | `openSoonFew` | 10 | 0 (never) to 60 | remote+adb | `PlaceContent.kt` | with "Include places opening soon" on, when fewer of Google's plain answer than this pass the Open now filter, Google's open now answer joins it (5.6) |
 | `openSoonMin` | 30 | 5 to 120 | remote+adb | `PlaceContent.kt` | minutes ahead a closed place may open in and still pass the Open now filter with "Include places opening soon" on (5.6) |
 | `openSpreadCellKm` | 10 | 2 to 50 | remote+adb | `MapViewModel.kt` | the grid cell, in km, that Google's open now answer is asked again on around the view; at most a third of the view's longer side (5.6) |
@@ -13563,11 +13593,11 @@ Regressing one of these blocks a release.
   (`GoogleChoice` in `WelcomeScreen.kt`) sets `GoogleFree` before `MapScreen` is composed, so
   no request to Google is made before the answer. "Use Google" is preselected. "Choose what
   Google is used for" under Continue opens `GoogleUsesSection` as a first-run page, with the
-  same switches as Settings > Privacy. The same page asks about plate cameras (`CameraChoices`):
+  same switches as Settings > What Google gets. The same page asks about plate cameras (`CameraChoices`):
   "Route around them" sets `FlockRouteAlert`, "Warn me as I get close" sets the card and the
   spoken warning of `FlockNavAlert`. Both start off and are written on Continue. The card
   starts with the plate camera badge as the map draws it (`PlateCameraBadge`, the map's own
-  `alprCameraBitmap`), and Settings > Navigation shows the plate and speed camera badges
+  `alprCameraBitmap`), and Settings > Driving shows the plate and speed camera badges
   before their rows (`ToggleRow`'s `leading` slot), so the badge is explained where it is
   turned on and never drawn a second way.
 - The same page asks about saved drives (`TripChoices`): "Save my drives on this phone" writes
@@ -13579,8 +13609,8 @@ Regressing one of these blocks a release.
   `TripRetention.KEEP_DAYS` (30) days ago, never the one recording, at launch
   (`MapViewModel.pruneOldTrips`, which opens the prefs itself: it runs from the constructor
   before `settingsPrefs` is assigned, where reading that field crashes the launch) and at each
-  drive's start; turning it on under Settings > Diagnostics prunes at once.
-- Settings > Privacy lists every switch that decides what Google is asked
+  drive's start; turning it on under Settings > More > Logs and tests prunes at once.
+- Settings > What Google gets lists every switch that decides what Google is asked
   (`GoogleUsesSection`, shown while Google is on): the place source, what a place page loads,
   and what a route and a drive ask. Each row is a shared composable in
   `ui/settings/sections/GoogleUses.kt`, drawn again on its own page with its explanation. The
@@ -14139,7 +14169,7 @@ up-front notice also waits for its date; the not-installed message and the About
   nothing. The next process reads and clears it. When the running build's legacy code is lower and
   the phone is applicable, "The update didn't install" offers the guide and Close and stores
   nothing. A block and a cancel look the same. A launch straight into a drive drops it.
-- Settings > About > Keep Vela updating, on every phone: the row opens the guide; the button opens
+- Settings > Update > Keep Vela updating, on every phone: the row opens the guide; the button opens
   `ACTION_APPLICATION_DEVELOPMENT_SETTINGS`, or while Developer options is off
   (`Settings.Global.DEVELOPMENT_SETTINGS_ENABLED`, read again on resume)
   `ACTION_DEVICE_INFO_SETTINGS` with a toast to tap Build number seven times. On a phone that will
@@ -14213,7 +14243,7 @@ is separate and also never committed. The `MAPTILER_KEY` secret reaches `BuildCo
   warning and does nothing more.
   - A new issue gets a comment listing earlier ones that share its wording.
   - A new bug report or feature request whose "Vela version" field names no exact build gets the
-    `incomplete` label and one comment asking for the number in Settings > About, saying it
+    `incomplete` label and one comment asking for the number in Settings > Update, saying it
     closes in 7 days without it. An exact build is `0.<minor>.<run>` with a run of three digits
     or more (`0.5.3244`, `v0.5.3244-canary`) or a version code of 20000 or more (`52442`, run
     `code / 10 - 2000`). "Latest", "canary", a date, `0.5x` and `0.5.24.25` are not. A bug report

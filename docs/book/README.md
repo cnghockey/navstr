@@ -44,7 +44,7 @@ The names the chapters use for Vela's main parts, and where each is explained.
 | `NavEngine` | Runs on each fix: where you are on the route, what to say, whether you left it | [4](04-navigation.md) |
 | `NavSession` | The one drive the phone and the car screen share: reroutes, rechecks, stops | [4](04-navigation.md) |
 | `RouteHeal` | When a recheck's route replaces yours, and the way back to Google's line after a reroute | [4](04-navigation.md) |
-| FreeFused (`PositionFilter`) | The fused position guidance steers by: the GPS fix with the speed and course the GPS measures. Settings > Navigation can turn it off | [4](04-navigation.md) |
+| FreeFused (`PositionFilter`) | The fused position guidance steers by: the GPS fix with the speed and course the GPS measures. Settings > Driving can turn it off | [4](04-navigation.md) |
 | `GuidanceFix` | Shares that filter between the phone's feed and the car screen's | [4](04-navigation.md), [10](10-android-auto.md) |
 | `RouteRejoin` | Off Google's route with no signal: plans on the phone back onto it, about 3 km on | [8](08-offline.md) |
 | `TurnCard`, `CardSteps` | What the turn card leads with, its lanes and "Then", shared by the phone, the glance screen and the car | [11](11-drive-chrome.md), [10](10-android-auto.md) |

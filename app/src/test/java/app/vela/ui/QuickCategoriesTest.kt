@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-/** The order and hidden rules behind the quick-category chips (Settings > Search > Quick search
+/** The order and hidden rules behind the quick-category chips (Settings > Search and places > Quick search
  *  buttons), on keys alone. The fixture is a short default list; the real one has 16. */
 class QuickCategoriesTest {
     private val defaults = listOf("Restaurants", "Coffee", "Gas station", "Parking", "Bars")

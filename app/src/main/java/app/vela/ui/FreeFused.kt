@@ -3,7 +3,7 @@ package app.vela.ui
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
-/** Settings > Navigation "FreeFused": guidance steers by the position Vela fuses from the GPS fix
+/** Settings > Driving "FreeFused": guidance steers by the position Vela fuses from the GPS fix
  *  and its Doppler speed and course (`core/location/PositionFilter`, SPEC 4.6 "Fixes"). Off, it
  *  steers by the fix as it came and the dot is smoothed as when browsing. On by default. The signed
  *  remote settings' `freeFusedOff` dial turns it off for every install without a release. */

@@ -7,6 +7,6 @@ echo "TEST 02: Settings opens focused on the back button"
 
 goto_map
 open_settings || fail "could not reach the Settings button with the arrows"
-assert_on_screen "Appearance"                        # we're in Settings
+assert_on_screen "Look and language"                        # we're in Settings
 assert_focus_ytop_pct 0 15 "Settings back button (top-left)"
 report

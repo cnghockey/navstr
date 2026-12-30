@@ -1,7 +1,7 @@
 package app.vela.core.data
 
 /**
- * "Use Vela without Google" (Settings > Privacy). One switch at the network edge: with it on, no
+ * "Use Vela without Google" (Settings > What Google gets). One switch at the network edge: with it on, no
  * request leaves for a Google host from this module - search goes to the OpenStreetMap geocoder
  * (Photon) and the downloaded place packs, the ambient business fan-out is off, directions are the
  * open router's alone (no traffic, no Google alternates, no Google fallback), and Street View

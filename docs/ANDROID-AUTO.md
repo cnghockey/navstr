@@ -118,7 +118,7 @@ whether a car will list Vela.
 
 ## If it still does not appear
 
-1. **Check how Vela was installed.** Settings > About shows "Installed by" and the package
+1. **Check how Vela was installed.** Settings > Update shows "Installed by" and the package
    that installed Vela. An installer that records the Play Store is what the workarounds above
    rely on, and an in-app update reinstalls through the system installer and undoes it. When
    the install source is the Play Store, Vela holds the update back and offers the APK as a file
@@ -177,14 +177,14 @@ screen shows a "Location all the time" row when it cannot find you.
 
 ## Settings for the car screen
 
-Settings > Android Auto on the phone holds the switches that change only the car screen, under
+Settings > Car screen on the phone holds the switches that change only the car screen, under
 "Car screen":
 
 - "Lane guidance on the car screen" (on by default). Off, the car's turn card leaves out the lane
   arrows. The car's own settings have the same switch.
 - "Road ahead bar on the car screen" (off by default), whether or not the phone shows the bar.
 - "Your speed on the car screen" (off by default), since the car has its own speedometer. It
-  shows while "Show speed and speed limit" is on under Settings > Navigation, which turns the
+  shows while "Show speed and speed limit" is on under Settings > Driving, which turns the
   speed and the limit off on both screens.
 
 "Show the map on the phone too", under "On the phone", keeps the phone's map while the car shows

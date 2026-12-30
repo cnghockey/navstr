@@ -2,59 +2,54 @@
 
 ## What you see
 
-Settings opens over the map as a list of fourteen pages with a search field above it.
+Settings opens over the map. A purple card on top says in a word or two what stands between you and
+Google: "On, through Tor", "On, without Tor" or "No Google". Under it are the pages in four cards,
+each row with how things are set now, such as "21 sats each · 187 sats in your wallet". The round
+button beside the title finds a setting by its name.
 
-- Appearance: the theme, with Material You colors, "AMOLED black for dark" and "Day and night
-  while navigating" under it; the map's own light or dark, map look (the Vela look on Liberty,
-  or OpenFreeMap's Bright, Positron, Fiord or Black as served), map colors, map buttons (round
-  or square); font, interface size, units, clock, language, directions language, Page
-  transitions, and the app name ("Call it just Maps").
-- Map: traffic, transit lines, bike-share stations, terrain, the layers and parking buttons,
-  "Smooth zoom", tilt, "Keep north up", "Turn the map as you drive", 3D buildings, "Fill missing
-  buildings", category shortcuts, house numbers, names on the map (English then romanized,
-  English then local, local only, or local and English), where the map opens, and "Save where I
-  park" ([chapter 1](01-places.md#saved-places-and-lists)).
-- Places: "Place icons on the map" (Vela's data, Google's or both; with "Use Vela without Google"
-  on, Vela's data alone and the other two grayed), which places the map draws, how far out place
-  names show, what a place page loads.
-- Navigation: the screen during a drive (kept on, over the lock screen, woken before turns),
-  route picker, tolls (a transponder, a warning before a route with tolls), turn arrows,
-  road-ahead bar, the written directions on the turn card, the arrow, the road name and the
-  route line's thickness, speed limit (and upcoming speed limit changes) and its warnings (over
-  the limit, a sharp drop ahead), road numbers first, map keys,
-  faster routes taken automatically (the least saving, and whether smaller ones are still
-  offered), what a link from another app does, bridge openings, cameras
-  ([chapter 3](03-cameras.md)) and FreeFused ([chapter 4](04-navigation.md)).
-- Voice: spoken directions, street names, the voice library, speed and volume.
-- Android Auto: "Car screen", the switches that change only the car screen (lane guidance, the
-  road ahead bar, your speed), and "Show the map on the phone too"
-  ([chapter 10](10-android-auto.md)). A setting that changes the phone and the car together stays
-  on its own page. With the readiness check turned on, on a test phone, its setup steps come first
+A page is a few cards of rows. Most rows open in place: the line says how the setting is now, a tap
+shows the choices under it, and a tap on another line closes the first. The long explanation of a
+switch shows two lines, and the rest on a tap.
+
+- What Google gets: Google through Tor, Google directly or no Google, then what it gets and what it
+  doesn't get with that choice. The lines under it: what it may ask, what NavSTR asked today, the
+  Google session, Google Maps links and Clear history
+  ([chapter 7](07-talking-to-google.md)).
+- Zaps: how much you send, who pays, the zap wallet, where yours arrive, and a test.
+- Road reports: the switch, the week of all drivers, your badges.
+- Driving: speed limits and warnings, cameras ([chapter 3](03-cameras.md)), what is on the road
+  ahead, tolls, which route it takes and when it changes it, the turn card, the map during a drive,
+  the phone's screen and buttons, music, and what a link from another app does
+  ([chapter 4](04-navigation.md)).
+- Voice: on, alerts only or off, what it says, which voice and how loud, the voice library, and the
+  finer choices.
+- Car screen: the switches that change only the car screen (lane guidance, the road ahead bar, your
+  speed), and "Show the map on the phone too" ([chapter 10](10-android-auto.md)). A setting that
+  changes the phone and the car together stays on its own page. With the readiness check turned on,
+  on a test phone, its setup steps come first
   ([chapter 10](10-android-auto.md#the-install-gate)).
-- Search: voice search, on-device speech engines, contact search, "Open now on by default",
-  "Include places opening soon", whether a tapped result pin zooms in
-  ([chapter 6](06-search.md)), and Quick search buttons, a
-  page of its own under Search for which category chips show and in what order.
+- Map: live traffic, layers, buildings and house numbers, the map's own light or dark, look and
+  colors, names on the map, how it moves, where it opens, parking
+  ([chapter 1](01-places.md#saved-places-and-lists)), and the buttons on it.
+- Search and places: reviews and photos, where the places on the map come from and which are drawn,
+  what a search shows, Quick search buttons (a page of its own), and search by voice
+  ([chapter 6](06-search.md)).
 - Saved places: export and import of places and lists, saved routes, parking history.
 - Offline maps: area and region downloads, automatic updates, storage
   ([chapter 8](08-offline.md)).
-- Privacy: "Use Vela without Google", every switch for what Google is used for in one list, the
-  Google session, the request counter, Google Maps links, Clear history
-  ([chapter 7](07-talking-to-google.md)).
-- Performance: what loads ahead of time, how the map is drawn.
-- Diagnostics: diagnostics export, saved trips, a location test, the gyroscope-turned arrow, the
-  location and driving simulators.
-- Settings backup: one file with Vela's settings, and optionally your places, to move to another
-  phone.
-- About: version, update channel and checks ([chapter 12](12-releases.md)), map data credits,
-  support, the project on GitHub.
+- Look and language: light and dark, letters and size, the app's language and the directions',
+  units and clock, page transitions, and the app name ("Call it just Maps").
+- Update: this version and the way to a newer one, what is new, how updates come
+  ([chapter 12](12-releases.md)).
+- More: Settings backup (one file with the settings, and optionally your places, to move to another
+  phone), Speed and memory, Logs and tests, and About (GitHub, support, credits, map data).
 
-Typing in the search field replaces the list with up to ten matching rows. Tapping one opens
-its page, scrolls to the row and tints it for a moment.
+Typing in the search field shows up to ten settings with that word in their name. Tapping one opens
+its page and the line that holds it, scrolls to the row and tints it for a moment.
 
 Back from a page returns to the list, then to the map. A back swipe previews the page
 underneath until you release or cancel. Sheets on the map follow a back swipe down with the
-finger. Settings > Appearance > Page transitions turns the motion off and leaves Back working.
+finger. Settings > Look and language > Page transitions turns the motion off and leaves Back working.
 
 On a keypad phone every page opens with its Back button focused, and returning to the list
 focuses the row you came from.
@@ -83,20 +78,28 @@ is the hub, `settings/hub`, and each page is `settings/<section>` from the `Sett
 enum. Navigation matches routes without regard to case, so the map and the Map page have
 different paths.
 
-Opening a page pops back to the hub first, so the stack is never deeper than map, hub, page.
-Voice opened from Offline maps replaces Offline, and the map's no-voice notice pushes the hub
-before Voice. Back from Voice reaches the hub either way. The one exception is Quick search
-buttons, which is pushed on top of Search, so Back from it returns to Search. Its rows are the
-category chips, each with a switch and a handle: drag to reorder, or with keys move a focused row
+A page opened from the list pops back to the hub first, and the map's no-voice notice pushes the
+hub before Voice. A page opened from another page goes on top of it, so Back returns to that page:
+Backup, Speed and memory, Logs and tests and About from More, Quick search buttons from Search and
+places, Zaps from Road reports and the other way round, and Voice from Offline maps. Back acts only
+while its page is the one on the screen, so a double tap does not close two. The rows of Quick
+search buttons are the category chips, each with a switch and a handle: drag to reorder, or with keys move a focused row
 with Up and Down and flip it with OK. "Reset to default" undoes both and is dimmed while nothing is
 changed.
 
+### Lines that open in place
+
+`SettingsFold` lists them: the page, the title, and the names of the settings in the line. `FoldRow`
+draws one, with a sentence from `SettingsState.kt` that says how things are now. One line of a page
+is open at a time (`LocalOpenFold`), and it stays open through a rotation.
+
 ### Search
 
-`SEARCH_INDEX` in `ui/settings/SettingsHub.kt` maps each row label to its page, and a new row
-is added to it by hand. A query is a case-insensitive substring match on those labels. The
-chosen label travels with the destination entry, and the row built with that label
-(`Modifier.settingsAnchor`) scrolls into view.
+The index in `ui/settings/SettingsHub.kt` is built from the page titles, the names in `SettingsFold`,
+and a list of the settings that stand on a page by themselves. A new row in a line gets its name in
+`SettingsFold`, and any other new row in that list. A query is a case-insensitive substring match on
+those names. The chosen name travels with the destination entry. The line that holds it opens
+(`SettingsFold.holding`), and the row built with it (`Modifier.settingsAnchor`) scrolls into view.
 
 ### Settings backup
 
@@ -117,11 +120,12 @@ The app then restarts, since the settings are read once at launch.
 
 ### Light and dark
 
-Settings > Appearance has three choices that decide light or dark.
+Two choices and two switches decide light or dark. The first choice and the switches are under
+Settings > Look and language > Light and dark, the second is under Settings > Map > Colors of the map.
 
 - The theme: follow the system, Light, Dark, AMOLED black, or "Day and night", which is light
   from sunrise to sunset at your location.
-- Map: "Same as the app", Light, Dark, AMOLED black, or "Day and night". The last puts the map
+- The map: "Same as the app", Light, Dark, AMOLED black, or "Day and night". The last puts the map
   on the sun whatever the theme is, so the app can stay dark while the map is light by day.
 - "Day and night while navigating" puts both the app and the map on the sun during a drive or
   in driving mode, whatever the two choices above say. Its switch is hidden when the theme is
@@ -160,7 +164,7 @@ known position, outside Android backup. The choice and the picked view are in `v
 
 ### Language
 
-Settings > Appearance > Language follows the phone, or picks one of 22 languages for Vela alone.
+Settings > Look and language > Language follows the phone, or picks one of 22 languages for Vela alone.
 A new pick takes effect at once. The screen is drawn again in it, and everything Vela writes away
 from the screen switches at the same moment: status lines, the drive's notification and its
 buttons, spoken alerts and the car screen. A drive keeps running through the change. Turns already
@@ -211,8 +215,8 @@ rest of keypad operation.
 
 - A saved map view keeps its center and zoom. A map left turned or tilted opens north-up and
   flat.
-- The search finds only the row labels listed in `SEARCH_INDEX`, which is kept by hand. A row
-  inside a collapsed section, such as Voice speed, is not listed.
+- The search finds only the names listed in `SettingsFold` and `SEARCH_INDEX`, which are kept by
+  hand. Voice speed, inside the advanced voice options, is not listed.
 - Android 13 and 14 show the back preview only with the system's predictive back developer
   option on.
 - When Settings is the first thing in a session to take focus, focus requests do nothing until

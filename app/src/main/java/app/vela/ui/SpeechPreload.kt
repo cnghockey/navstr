@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Settings > Performance > "Load voice search at startup" (pref `speech_preload`, 2026-09-22).
+ * Settings > More > Speed and memory > "Load voice search at startup" (pref `speech_preload`, 2026-09-22).
  * On: the on-device speech model loads at launch (background priority, released after two idle
  * minutes), so a mic tapped straight from the map listens at once. Off: it loads when the search
  * box gains focus. The default follows the phone: on with ~8 GB of RAM or more

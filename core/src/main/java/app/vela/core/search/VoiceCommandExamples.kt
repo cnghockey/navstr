@@ -1,7 +1,7 @@
 package app.vela.core.search
 
 /**
- * Example phrases for the voice command list in Settings > Search and on the listening screen
+ * Example phrases for the voice command list in Settings > Search and places and on the listening screen
  * (discussion #365). Hand-written per language rather than generated from [QueryIntents]'s
  * tables, because gluing a verb to a place word makes broken grammar in most languages.
  * QueryIntentExamplesTest parses every line and checks it lands on its [Kind], so the list

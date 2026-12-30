@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Which quick-category chips show and in what order (Settings > Search > Quick search buttons,
+ * Which quick-category chips show and in what order (Settings > Search and places > Quick search buttons,
  * issue #779). Both are keyed by [QuickCategories.Chip.key], the chip's fixed English query,
  * never by position, so an order saved by one build still reads in the next. An empty [order]
  * is the default order. Same holder shape as [HideAdult], persisted in `vela_settings`.

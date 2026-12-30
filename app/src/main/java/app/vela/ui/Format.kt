@@ -162,7 +162,7 @@ fun formatSpeedLimit(kmh: Double): Pair<Int, String> =
 object Clock24 {
     val on = mutableStateOf(false)
 
-    /** The app's own choice (Settings > Appearance > Clock, discussion #637): "system" follows
+    /** The app's own choice (Settings > Look and language > Clock, discussion #637): "system" follows
      *  the device setting, "12" and "24" override it for Vela alone. */
     val mode = mutableStateOf("system")
 

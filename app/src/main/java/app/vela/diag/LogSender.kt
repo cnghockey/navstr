@@ -13,7 +13,7 @@ import okhttp3.OkHttpClient
 import java.security.SecureRandom
 
 /**
- * Settings > Diagnostics > "Send a log": hands [DiagExporter.json] to the maker of this build, with
+ * Settings > More > Logs and tests > "Send a log": hands [DiagExporter.json] to the maker of this build, with
  * no account and no file to carry over. Only on the user's tap. See [SealedLog] for what a relay
  * can see.
  */

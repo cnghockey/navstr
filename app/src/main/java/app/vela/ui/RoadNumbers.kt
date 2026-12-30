@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Settings > Navigation > Road numbers first (issue #836). Off by default: a numbered road
+ * Settings > Driving > Road numbers first (issue #836). Off by default: a numbered road
  * through a town keeps its street name, as its signs do. On, a road with a route number goes
  * by the number: the pill under the arrow and the car's "Continue on" at once, the turn
  * directions from the next route on, for the roads whose dedication names ("Dwight D.

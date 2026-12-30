@@ -7,7 +7,7 @@ and Update and a fold that shows what changed. Update downloads the file, then A
 dialog takes over. The first launch of the new build shows its release notes once, in a "What's
 new" dialog.
 
-Settings > About has a Check for updates on launch switch (on by default), the Update channel
+Settings > Update has a Check for updates on launch switch (on by default), the Update channel
 choice (Stable, Nightly or Canary), a Check for updates button, a row that reopens What's new, a
 switch that turns that dialog off, and a line saying which app Android recorded as the installer.
 
@@ -288,7 +288,7 @@ Vela cannot read that setting, so it works from what it can see:
   runs. A lower build on a phone that checks gets "The update didn't install" and the guide. A
   canceled install looks the same, so the message says "if Android blocked it".
 
-Settings > About > Keep Vela updating opens the guide (`docs/keep-updating.md`) and Developer
+Settings > Update > Keep Vela updating opens the guide (`docs/keep-updating.md`) and Developer
 options, or the device info page while Developer options is off. On a phone that does not check,
 such as GrapheneOS, the row is grayed and says there is nothing to do. The rules are in
 [SPEC 15, Keep Vela updating](../../SPEC.md#keep-vela-updating).

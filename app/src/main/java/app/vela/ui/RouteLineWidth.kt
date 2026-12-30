@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * How thick the route line is drawn (issue #1125, Settings > Navigation): Normal, Thick or Extra
+ * How thick the route line is drawn (issue #1125, Settings > Driving): Normal, Thick or Extra
  * thick. The pick multiplies every zoom stop of the line's width curve, its outline, the
  * alternates and the turn arrows inside it, on the phone and on the car screen, so the line keeps
  * its look and only gets wider. `VelaMapView` sets the new widths on the loaded style when the

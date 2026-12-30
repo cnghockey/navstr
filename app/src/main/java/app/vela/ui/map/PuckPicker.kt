@@ -41,7 +41,7 @@ import app.vela.ui.dpadHighlight
 
 /**
  * The navigation icon picker that a tap on the arrow opens while navigating (SPEC 3.7, Settings): the icons
- * and car colors of Settings > Navigation > Navigation icon. A pick shows on the map at once;
+ * and car colors of Settings > Driving > Navigation icon. A pick shows on the map at once;
  * Cancel, Back or a tap outside puts back the icon the dialog opened with.
  */
 internal object PuckPicker {

@@ -55,7 +55,7 @@ import kotlinx.coroutines.delay
 
 /**
  * The drive's Report button: a tap opens a grid of large category buttons, each with a picture
- * over its name, and a second tap on one sends the report at the car's position. Shows while Settings > Navigation > "Road reports
+ * over its name, and a second tap on one sends the report at the car's position. Shows while Settings > Driving > "Road reports
  * from drivers" is on.
  */
 @Composable

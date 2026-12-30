@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Settings > Diagnostics > Settings backup (issue #951): Vela's settings to one file and back, so
+ * Settings > More > Logs and tests > Settings backup (issue #951): Vela's settings to one file and back, so
  * a reinstall or a new phone starts with the same setup. What the file holds is [SettingsBackup].
  * Export asks whether to include places (on by default). Import asks first, writes the values,
  * then restarts Vela: settings are read into process-wide holders at launch (`VelaApp`), and a

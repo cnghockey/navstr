@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * How many requests Vela sends to Google, by purpose and by day, counted on the phone and never
- * sent anywhere (2026-09-25). "Vela uses Google sparingly" should be a number: Settings > Privacy
+ * sent anywhere (2026-09-25). "Vela uses Google sparingly" should be a number: Settings > What Google gets
  * shows it and the diagnostics export carries it, so the next cut in Google traffic goes where the
  * volume actually is.
  *

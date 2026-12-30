@@ -13,7 +13,7 @@ import app.vela.R
  * drifted to three different sets). Each chip sends a STABLE English query (Google understands
  * it in any locale, and OfflinePoiStore expands it offline); the label is what localizes.
  *
- * Which chips show and in what order is the user's (Settings > Search > Quick search buttons,
+ * Which chips show and in what order is the user's (Settings > Search and places > Quick search buttons,
  * [QuickChipsPref]). [catalog] is every chip, [arranged] the catalog in the user's order and
  * [all] what the rows show.
  */

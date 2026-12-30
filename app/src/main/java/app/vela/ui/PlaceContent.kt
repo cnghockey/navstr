@@ -186,7 +186,7 @@ object DetailsRetry {
     private const val KEY = "details_retry"
 }
 
-/** Settings > Search "Find other locations automatically" (discussion #656), default ON (the
+/** Settings > Search and places "Find other locations automatically" (discussion #656), default ON (the
  *  owner's call: the other locations are what a name search is for). Off, a name search that
  *  lands on one place offers them on a tap instead of asking Google with every such search. Mirrored into `:core` [app.vela.core.data.OtherLocations]. */
 object OtherLocationsAuto {
@@ -265,7 +265,7 @@ object HomeChip {
     @Volatile var open: (() -> Unit)? = null
 }
 
-/** Settings > Search "Open now on by default" (#1027), default off. On, a search for a kind of
+/** Settings > Search and places "Open now on by default" (#1027), default off. On, a search for a kind of
  *  place ([app.vela.core.search.SearchKind.isKindQuery]) is asked the way the results list's Open
  *  now chip asks it, and the list opens with the chip on. [soon] is "Include places opening soon",
  *  also default off: the chip also keeps a place that opens within [soonMinutes]. */

@@ -96,12 +96,12 @@ mounted and, on a D-pad-first device, focuses and engages it at once. `ChooseOnM
 the pin and banner there in place of the pill and crosshair.
 
 A plus and minus pill sits in the bottom-right stack above the parking button, in D-pad mode or
-with Settings > Navigation > "Prefer buttons over swipes" on. It shows only on the bare map and
+with Settings > Driving > "Prefer buttons over swipes" on. It shows only on the bare map and
 in the area picker (`AreaPickOverlay`).
 
 ### Map keys
 
-Settings > Navigation has a row per map key (`ui/MapKeys.kt`): zoom in and out, pan up, down,
+Settings > Driving has a row per map key (`ui/MapKeys.kt`): zoom in and out, pan up, down,
 left and right, rotate counterclockwise and clockwise, and select. Each takes any one key, and
 "Use the keypad layout" sets them all at once:
 
@@ -121,7 +121,7 @@ a tap is a tap, and the hold sets the point.
 
 While a select key is set, a crosshair marks the point it taps while the map keys are in use: a
 map key press shows it, and it fades `MapKeys.CROSSHAIR_SHOW_MS` (4 s) after the last one. "Show
-the crosshair" (with the map keys in Settings > Navigation, on by default) turns it off for good;
+the crosshair" (with the map keys in Settings > Driving, on by default) turns it off for good;
 select still taps the same point. During a drive it shows, and select works, only once the camera
 has left the car; a pan key detaches it. The point is the middle of the
 part of the map no panel covers (`MapCover`). A sheet or panel that covers the map reports its
@@ -149,7 +149,7 @@ new view. The native moves never report camera idle, so the controller reports i
 | Long press a place's address, phone, website, coordinates or hours to copy it | Hold OK on the row |
 | Drag to reorder stops (`StopsEditorSheet`) | Up and down buttons on each row in D-pad mode |
 | Swipe a list row to delete or edit, drag its handle to reorder (`ListsSheet`) | Right from the row reaches its handle and Left returns. On the handle, Up and Down move the list and OK opens the editor, which has Delete. Down from the row goes to the next row |
-| Drag a chip's handle to reorder (Settings > Search > Quick search buttons) | Right from the row's switch reaches its handle and Left returns. On the handle, Up and Down move the chip and OK flips the switch. Down from the switch goes to the next row's switch |
+| Drag a chip's handle to reorder (Settings > Search and places > Quick search buttons) | Right from the row's switch reaches its handle and Left returns. On the handle, Up and Down move the chip and OK flips the switch. Down from the switch goes to the next row's switch |
 | Long press a list row to select several | Hold OK on the row. While selecting, OK on a row toggles it; the trash and the close button sit in the title row |
 | Swipe a recent search row to remove it | The trailing overflow button has Remove from history, but a key cannot reach it from the row yet (ROADMAP.md) |
 | Street View drag | OK engages look-around: arrows turn the view, plus and minus zoom, OK moves to the nearest link ahead |

@@ -767,7 +767,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
         val destRing = CarMapRenderer.DEST_RING * k
         val made: Map<String, Layer> = mapOf(
             L_OTHERS to line(L_OTHERS, SRC_OTHERS, CarMapRenderer.OTHER_ROUTE_PX).withProperties(PropertyFactory.lineColor(CarMapRenderer.OTHER_GRAY)),
-            L_PREVIEW to line(L_PREVIEW, SRC_PREVIEW, CarMapRenderer.ROUTE_PX).withProperties(PropertyFactory.lineColor(CarMapRenderer.ROUTE_BLUE)),
+            L_PREVIEW to line(L_PREVIEW, SRC_PREVIEW, CarMapRenderer.ROUTE_PX).withProperties(PropertyFactory.lineColor(CarMapRenderer.ROUTE_COLOR)),
             L_DRIVEN to line(L_DRIVEN, SRC_FULL, CarMapRenderer.DRIVEN_PX).withProperties(PropertyFactory.lineColor(CarMapRenderer.DRIVEN_GRAY)),
             L_AHEAD to line(L_AHEAD, SRC_AHEAD, CarMapRenderer.ROUTE_PX).withProperties(PropertyFactory.lineColor(trafficColor())),
             L_AHEAD_B to line(L_AHEAD_B, SRC_AHEAD_B, CarMapRenderer.ROUTE_PX).withProperties(PropertyFactory.lineColor(trafficColor())),

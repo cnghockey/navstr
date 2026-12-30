@@ -132,11 +132,11 @@ object PoiIcons {
     }
 
     // ── Search-result markers (Google's result treatment) ─────────────────────────────────────
-    // Every result is RED but KEEPS its category glyph (a red pin with the fork/mug/bed on it);
+    // Every result is PURPLE but KEEPS its category glyph (a purple pin with the fork/mug/bed on it);
     // food results with a rating instead get a wide "speech bubble" with the rating baked into
     // the bitmap, like Google does for restaurants. Results that lose the collision fight render
-    // as a small red dot (their own layer in VelaMapView) that expands into the pin on zoom-in.
-    private const val RESULT_RED = "#DB4437"
+    // as a small purple dot (their own layer in VelaMapView) that expands into the pin on zoom-in.
+    private const val RESULT_FILL = MapInk.PURPLE
     private const val START_GREEN = "#1E8E3E"
     private const val BITCOIN_ORANGE = "#F7931A"
     const val RESULT_DOT_IMG = "vela-res-dot"
@@ -153,7 +153,7 @@ object PoiIcons {
 
     /** The style-image key for a search result: a rating bubble for rated FOOD places
      *  ("vela-resb-food-45"), a fuel-PRICE bubble for gas stations that carry one
-     *  ("vela-resb-fuel-534"), a red category pin for everything else ("vela-res-shop").
+     *  ("vela-resb-fuel-534"), a purple category pin for everything else ("vela-res-shop").
      *  Bubble keys only need uniqueness - the drawn label is passed to [ensureResultIcon]. */
     fun resultIconKey(name: String?, category: String?, rating: Double?, fuelPrice: String? = null, placeType: String? = null, bitcoin: app.vela.core.model.BitcoinInfo? = null): String {
         val price = fuelShort(fuelPrice)
@@ -213,7 +213,7 @@ object PoiIcons {
             btc && group == "default" -> BITCOIN_GLYPH
             else -> (GROUPS.firstOrNull { it.first == group } ?: GROUPS.last()).second
         }
-        val color = Color.parseColor(if (btc) BITCOIN_ORANGE else RESULT_RED)
+        val color = Color.parseColor(if (btc) BITCOIN_ORANGE else RESULT_FILL)
         val bmp = if (bubble) {
             val label = bubbleLabel ?: (rest.substringAfterLast('-').toIntOrNull() ?: 40).let {
                 String.format(java.util.Locale.getDefault(), "%.1f", it / 10.0)
@@ -235,8 +235,8 @@ object PoiIcons {
     const val DESTINATION_PIN = -1
 
     /** Sentinel [n] for [ensureStopNumberIcon]: the place a tap has OFFERED as a stop mid-drive.
-     *  Same teardrop as a real stop so it reads as the same kind of thing, in the result red with
-     *  a plus rather than the stops' purple and a number - it is not on the trip until the card's
+     *  Same teardrop as a real stop so it reads as the same kind of thing, with
+     *  a plus rather than a number - it is not on the trip until the card's
      *  button says so. */
     const val CANDIDATE_PIN = -2
 
@@ -291,7 +291,7 @@ object PoiIcons {
         canvas.drawPath(
             teardrop,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor(when (n) { CANDIDATE_PIN -> RESULT_RED; START_PIN -> START_GREEN; else -> "#691EC8" })
+                color = Color.parseColor(when (n) { CANDIDATE_PIN -> RESULT_FILL; START_PIN -> START_GREEN; else -> "#691EC8" })
             },
         )
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -321,10 +321,10 @@ object PoiIcons {
         return key
     }
 
-    /** Register the collapsed-result dots (theme-independent): red, and orange for a place that
+    /** Register the collapsed-result dots (theme-independent): purple, and orange for a place that
      *  takes bitcoin. */
     fun addResultDot(style: Style) {
-        resultDot(style, RESULT_DOT_IMG, RESULT_RED)
+        resultDot(style, RESULT_DOT_IMG, RESULT_FILL)
         resultDot(style, BITCOIN_DOT_IMG, BITCOIN_ORANGE)
     }
 
@@ -343,8 +343,8 @@ object PoiIcons {
         return style.addImage(img, bmp)
     }
 
-    /** A GRAY teardrop pin with a RED circle holding the white category glyph — the app's own
-     *  marker language (gray backing, colored dot) with red standing in for the category color,
+    /** A GRAY teardrop pin with a PURPLE circle holding the white category glyph, the app's own
+     *  marker language (gray backing, colored dot) with purple standing in for the category color,
      *  which is how a result reads as a result (user 2026-07-10). Pin TIP at bottom-center, for a
      *  bottom-anchored layer (the tip marks the place, Google-style). The GEOMETRY is [marker]'s
      *  exact proportions scaled to 0.86 — an earlier taller-tailed variant read as a different
@@ -395,7 +395,7 @@ object PoiIcons {
     }
 
     /** Google's restaurant-result marker: a wide speech-bubble with a bottom tail, holding the
-     *  white category glyph in a RED CIRCLE (the same circle language as the pins) beside the
+     *  white category glyph in a PURPLE CIRCLE (the same circle language as the pins) beside the
      *  rating in plain ink - no star glyph, the number in a place bubble reads as a rating on its
      *  own (user 2026-07-10). Theme-surfaced (white in light, gray in dark); tail tip at
      *  bottom-center for a bottom-anchored layer. */
@@ -451,7 +451,7 @@ object PoiIcons {
             strokeWidth = 1.6f
         })
         val cyText = (top + bottom) / 2f
-        // Red circle + white glyph, matching the pins.
+        // The circle + white glyph, matching the pins.
         val circleCx = left + pad + circleR
         canvas.drawCircle(circleCx, cyText, circleR, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = circle })
         val glyphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

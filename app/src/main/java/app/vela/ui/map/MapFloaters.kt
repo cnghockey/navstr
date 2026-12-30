@@ -52,6 +52,9 @@ import app.vela.ui.nav.DrivingChrome
 internal fun BoxScope.MapFloaters(state: MapUiState, vm: MapViewModel, sheet: SheetEdge) {
     // Driving mode's bar and buttons (issue #727); it draws only while the gates let it.
     DrivingChrome(state, vm)
+    // The browse map's panel and the labels over it (SPEC 10.1), the same way.
+    WhereSheet(state, vm)
+    TopLabels()
     if (state.replaying && !state.demoDriving) ReplayControls(state, vm)
     // Only beside its sheet: with the search page up the place stays selected and the sheet is gone.
     if (sheet.shown.value) StreetViewThumb(state, vm, sheet.top)

@@ -417,7 +417,7 @@ internal fun ChoiceCard(selected: Boolean, title: String, gives: String, sends: 
  *  foreground keeps its art inside the adaptive icon's safe zone, so it is drawn 1.5 times the
  *  box and clipped. */
 @Composable
-private fun VelaMark(size: androidx.compose.ui.unit.Dp) {
+internal fun VelaMark(size: androidx.compose.ui.unit.Dp) {
     Box(
         Modifier
             .size(size)

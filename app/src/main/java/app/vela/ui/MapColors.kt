@@ -14,6 +14,9 @@ import androidx.compose.runtime.mutableStateOf
  * can change remotely without an app release - a user's own pick always wins.
  */
 object MapColors {
+    /** NavSTR's own, and the default: gray-lavender land, white roads, so that the purple route and
+     *  the pins are what stands out. */
+    const val CALM = "calm"
     const val MODERN = "modern"
     const val CLASSIC = "classic"
     const val CONTRAST = "contrast"
@@ -35,8 +38,11 @@ object MapColors {
             .edit().putString("map_palette", palette).apply()
     }
 
-    /** The palette to draw with right now. */
-    fun current(): String = picked.value.ifBlank { remoteDefault.value }
+    /** The palette to draw with right now. "modern" in the bundle is Vela's default, not a wish to
+     *  change NavSTR's, so with no pick it means [CALM]. */
+    fun current(): String = picked.value.ifBlank { remoteDefault.value.takeIf { it != MODERN } ?: CALM }
+
+    fun calm(): Boolean = current() == CALM
 
     fun classic(): Boolean = current() == CLASSIC
     fun contrast(): Boolean = current() == CONTRAST

@@ -1,5 +1,7 @@
 package app.vela.ui.map
 
+import androidx.compose.ui.unit.dp
+
 /**
  * The search, results and picker presentation gates, in one place (issue #417 refactor 3, step 3a).
  *
@@ -30,12 +32,22 @@ internal data class SearchGates(
     /** Driving mode's bar and buttons draw (issue #727): the mode is on and nothing else owns the
      *  screen. The locate and parking buttons, the scale bar and the credit yield to them. */
     val drivingChrome: Boolean,
+    /** The bare map with its panel at the bottom ([WherePanel]): the search bar and the chips are
+     *  in it, so neither draws at the top. */
+    val wherePanel: Boolean,
+    /** The search bar over a place, a list or the search page while the panel is where searches
+     *  start: a way back, and no settings button, which is on the map itself. */
+    val barHasBack: Boolean,
 ) {
     companion object {
         /** [drivingChrome] as a state: `DrivingChrome` is composed from `MapFloaters`, which has
          *  no way to the screen's focus facts short of a new parameter on `MapScreen`. Written by
          *  [of] on every pass; a same-value write invalidates nothing. */
         val drivingChromeLive = androidx.compose.runtime.mutableStateOf(false)
+
+        /** [wherePanel] as a state, the same way: the panel, the labels over it and the map
+         *  buttons that stand on it read it. */
+        val whereLive = androidx.compose.runtime.mutableStateOf(false)
 
         /** The search page lists the rows for what is typed (the user's own matches, Google's
          *  places and query rows) only while the box holds text. Starting a drive, picking a stop
@@ -49,6 +61,7 @@ internal data class SearchGates(
             searchExpanded: Boolean,
             searchFocused: Boolean,
             driving: Boolean = app.vela.ui.DrivingMode.on.value,
+            panelFits: Boolean = false,
         ): SearchGates {
             val picking = s.pickingOrigin || s.pickingDest || s.pickingStop
             // Tied to LIVE focus as well as the armed flag: a focused field always shows its overlay
@@ -61,9 +74,12 @@ internal data class SearchGates(
                 !s.directionsOpen && !s.showSteps && s.transitNav == null && !streetViewUp
             // The mode's chrome wants the whole bottom edge, so a place, a list, a pick and a replay
             // all put it away; it is back the moment they close.
-            val drivingChrome = driving && bottomFree && s.selected == null && s.results.isEmpty() && s.pickOnMap == null &&
+            val bareBottom = bottomFree && s.selected == null && s.results.isEmpty() && s.pickOnMap == null &&
                 !s.replaying && !s.arrived && s.pendingImport == null
+            val drivingChrome = driving && bareBottom
             drivingChromeLive.value = drivingChrome
+            val wherePanel = panelFits && !driving && bareBottom
+            whereLive.value = wherePanel
             return SearchGates(
                 searchOpen = searchOpen,
                 pickingResults = pickingResults,
@@ -76,7 +92,13 @@ internal data class SearchGates(
                 fabChromeOk = bottomFree && !drivingChrome,
                 bareMap = s.selected == null && !searchOpen,
                 drivingChrome = drivingChrome,
+                wherePanel = wherePanel,
+                barHasBack = panelFits && (searchOpen || s.selected != null || s.results.isNotEmpty()),
             )
         }
     }
+
+    /** Where the notices start under the status bar: below the search bar and the chips, or below
+     *  the labels over the panel. */
+    val cardsTop get() = if (wherePanel) 68.dp else 132.dp
 }

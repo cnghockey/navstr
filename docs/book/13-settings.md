@@ -221,6 +221,6 @@ rest of keypad operation.
   option on.
 - When Settings is the first thing in a session to take focus, focus requests do nothing until
   a key is pressed. That first press lands on Back.
-- Open search, picking an area or a point on the map, transit guidance, the alternates list, a
+- Open search, picking an area or a point on the map, transit guidance, a
   minimized route picker, and the place sheet and step list during a drive handle Back
   themselves and do not follow the swipe. Back during a drive asks before ending it.

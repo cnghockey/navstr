@@ -32,7 +32,8 @@
     <string name="settings_places_source_open_hint">Les icônes viennent de données ouvertes. Déplacer la carte n\'interroge jamais Google, et cela fonctionne hors ligne.</string>
     <string name="settings_places_source_both_hint">Les données ouvertes, plus ce que Google a en supplément dès que vous arrêtez de déplacer la carte.</string>
     <string name="settings_places_source_more_body">Les données ouvertes sont Overture Maps, un jeu de données de commerces maintenu par Meta, Microsoft et d\'autres, et AllThePlaces, qui rassemble les adresses que les chaînes publient ; OpenStreetMap corrige l\'emplacement exact des commerces. Le projet Vela Maps en fait des tuiles de carte et les sert depuis sa page GitHub : rien de ce que vous regardez ne part chez Meta ou Google.\n\nElles se chargent au fil de la consultation et se téléchargent avec une région pour l\'usage hors ligne. Là où il n\'y a pas encore de données ouvertes, la carte se rabat sur Google.\n\nLa recherche, les fiches de lieux, les horaires, les avis et les photos viennent toujours de Google, quelle que soit l\'option choisie.</string>
-    <string name="settings_map_colors_hint">Moderne reprend la palette actuelle de l\'appli Google. Classique a des routes blanches, des autoroutes jaunes et des verts francs. Contraste est une carte de nuit aux rues chaudes sur un fond ardoise, lisible d\'un coup d\'œil sur un support ; de jour, elle s\'affiche comme Moderne.</string>
+    <string name="map_colors_calm">Calme</string>
+    <string name="settings_map_colors_hint">Calme est la palette de NavSTR : un fond et des routes discrets, pour que votre itinéraire et les repères ressortent. Moderne reprend la palette actuelle de l\'appli Google. Classique a des routes blanches, des autoroutes jaunes et des verts francs. Contraste est une carte de nuit aux rues chaudes sur un fond ardoise, lisible d\'un coup d\'œil sur un support ; de jour, elle s\'affiche comme Moderne.</string>
     <string name="settings_tunnel_beacons">Écouter les balises des tunnels (essai)</string>
     <string name="settings_tunnel_beacons_hint">Certains tunnels routiers ont de petites balises Bluetooth qui peuvent dire à une carte où vous êtes quand le GPS disparaît. Cet essai vérifie si les vôtres en ont. Il écoute pendant un trajet et garde seulement le nombre de balises, jamais l\'endroit. Votre position sur la carte ne change pas encore.</string>
     <string name="tunnel_beacons_heard">Dernier trajet, bonne nouvelle : %1$d balises entendues (tunnels : %2$d).</string>
@@ -165,6 +166,18 @@
     <string name="trip_share_unheard">Pas de connexion : la personne qui a votre lien ne voit encore rien. NavSTR continue d\'essayer.</string>
     <string name="trip_share_message_to">En route vers %1$s, arrivée vers %2$s. Pour suivre mon trajet : %3$s</string>
     <string name="trip_share_message">En route, arrivée vers %1$s. Pour suivre mon trajet : %2$s</string>
+    <string name="where_to">Où allez-vous ?</string>
+    <string name="where_field">Un lieu ou une adresse</string>
+    <string name="where_away">à %1$s</string>
+    <string name="where_add_home">Ajouter Domicile</string>
+    <string name="where_add_work">Ajouter Travail</string>
+    <string name="where_less">Afficher seulement la barre de recherche</string>
+    <string name="where_more">Afficher Domicile, Travail et les recherches rapides</string>
+    <string name="top_tor_on">Tor actif</string>
+    <string name="top_sats">%1$s sats</string>
+    <string name="place_reviews_photos">Avis et photos</string>
+    <string name="place_from_google">De Google</string>
+    <string name="place_from_google_tor">De Google, par Tor</string>
     <string name="set_privacy_card">Votre vie privée</string>
     <string name="set_tor_on">Tor est actif</string>
     <string name="set_tor_starting">Tor se connecte</string>
@@ -209,6 +222,7 @@
     <string name="set_north_up">nord en haut</string>
     <string name="set_turns_with_you">tourne avec vous</string>
     <string name="set_content_all">Photos et avis affichés</string>
+    <string name="set_content_tap">Photos et avis quand vous touchez</string>
     <string name="set_content_photos">Photos affichées, sans avis</string>
     <string name="set_content_reviews">Avis affichés, sans photos</string>
     <string name="set_content_none">Sans photos ni avis</string>
@@ -352,4 +366,25 @@
         <item quantity="many">%d requêtes · comptées sur ce téléphone</item>
         <item quantity="other">%d requêtes · comptées sur ce téléphone</item>
     </plurals>
+
+    <!-- The route cards -->
+    <string name="route_fastest_now">Le plus rapide</string>
+    <string name="route_fastest">Le plus rapide</string>
+    <string name="route_no_cameras">Aucune caméra</string>
+    <string name="route_fewer_cameras">Moins de caméras</string>
+    <string name="route_fewer_tolls">Moins de péages</string>
+    <string name="route_shortest">Le plus court</string>
+    <string name="route_longer">%1$s de plus</string>
+    <plurals name="route_cameras">
+        <item quantity="one">%1$d caméra</item>
+        <item quantity="many">%1$d caméras</item>
+        <item quantity="other">%1$d caméras</item>
+    </plurals>
+    <string name="route_stop_short">Arrêt</string>
+
+    <!-- Settings whose words changed with the new place and route pages -->
+    <string name="settings_reviews_on_tap_hint">Un lieu affiche la ligne « Avis et photos », et ils se chargent quand vous la touchez. Les avis sont la plus grosse requête à Google d\'une page de lieu. Activé par défaut.</string>
+    <string name="settings_photos_on_tap_hint">Les photos attendent le même geste. Google reçoit alors une requête de moins pour chaque lieu ouvert. Activé par défaut.</string>
+    <string name="settings_route_picker">Une carte par itinéraire</string>
+    <string name="settings_route_picker_hint">Chaque carte dit pourquoi choisir cet itinéraire, et un grand bouton démarre le trajet. Désactivé : l\'ancienne liste.</string>
 </resources>

@@ -71,7 +71,8 @@ fun SearchBar(
     /** Bumped whenever [query] was set from outside the keyboard (fill-in arrow, voice): the cursor moves to the end. */
     fillTick: Int = 0,
     onSearch: () -> Unit,
-    onOpenSettings: () -> Unit,
+    /** Null while the settings button is on the map itself (`SearchGates.barHasBack`). */
+    onOpenSettings: (() -> Unit)?,
     onClear: () -> Unit = {},
     onFocusChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
@@ -95,6 +96,7 @@ fun SearchBar(
     // on-device as the "can't get out of search" trap. Hiding it lets BACK reach the app
     // and close the overlay in one press.
     var fieldArmed by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
     // Android 8.x (API 26 and 27) hands focus to the first focusable view when the window opens and
     // whenever focus is cleared, in touch mode too, and on the map this field is the only one: every
     // way out of search refocused it, so search could not be closed (#744, #956). There a tap arms
@@ -104,6 +106,8 @@ fun SearchBar(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val inputMode = LocalInputModeManager.current
+    // Opened from the map's panel, whose field is a button: this one takes the focus at once.
+    LaunchedEffect(Unit) { if (app.vela.ui.map.SearchDoor.takeFocus()) fieldArmed = true }
     LaunchedEffect(fieldArmed) {
         if (fieldArmed) {
             runCatching { fieldFocus.requestFocus() }
@@ -262,8 +266,13 @@ fun SearchBar(
                             // keyboard then turns dpadMode on: unarmed, the field was disabled
                             // under the cursor, focus fell to the back arrow and the rest of
                             // the word was lost.
-                            fieldArmed = it.isFocused
-                            onFocusChange(it.isFocused)
+                            // Only a change counts: a field that has just been drawn reports
+                            // "not focused", and that closed the page it was drawn for.
+                            if (it.isFocused != focused) {
+                                focused = it.isFocused
+                                fieldArmed = it.isFocused
+                                onFocusChange(it.isFocused)
+                            }
                         },
                 )
             }
@@ -336,7 +345,7 @@ fun SearchBar(
                 // as an ellipse and looked like it was spinning off-axis (user report).
                 CircularProgressIndicator(Modifier.padding(horizontal = 6.dp).size(20.dp), strokeWidth = 2.dp)
             }
-            IconButton(onClick = onOpenSettings) {
+            if (onOpenSettings != null) IconButton(onClick = onOpenSettings) {
                 // Explicit soft ink: this row is not a Surface, so an untinted Icon fell
                 // back to LocalContentColor's BLACK and the gear read darker than the mic
                 // beside it (user 2026-07-11). Glyphs wear onSurfaceVariant, text keeps ink.

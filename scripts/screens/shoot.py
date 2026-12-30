@@ -6,7 +6,7 @@ T0 = time.time()
 part = os.environ.get("PART", "all")
 # The walk through the settings is long: "look-b" takes the second half of the pages, "look" the first.
 HALF, part = ("b", part[:-2]) if part.startswith("look") and part.endswith("-b") else ("a", part)
-NIGHT = part in ("night", "look-night", "v2-night")
+NIGHT = part in ("night", "look-night", "v2-night", "d3-night")
 
 def adb(*a, out=False, ok=True):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=90)
@@ -327,6 +327,37 @@ def drive(wait=8):
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
     dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); dev("start"); time.sleep(wait); clear()
 def pull_up(): sh("input swipe 540 2230 540 900 350"); time.sleep(3)
+if part in ("d3", "d3-fr", "d3-night"):
+    # The drive's own screen, piece by piece: the sheet, the list behind it, the report picker, a break, a step looked at, the phone on its side, the end.
+    loc = "fr-CA" if part == "d3-fr" else "en-US"; w = words(loc); tag = part[2:]
+    say = lambda name: esc(w[name])
+    def there(name, wait=0): time.sleep(wait); clear(); shot(name + tag)
+    setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); drive(4); shot("d3-turn" + tag)
+    if tap(say("nav_voice_button"), tries=2): time.sleep(1.5); shot("d3-voice" + tag); time.sleep(6)
+    if tap(say("road_report_button"), tries=2): there("d3-report", 2); sh("input keyevent 4"); time.sleep(1.5)
+    if tap(say("nav_steps_handle_cd"), tries=2): there("d3-list", 3); sh("input swipe 540 1900 540 1000 400"); there("d3-list-2", 2)
+    sh("input keyevent 4"); time.sleep(2)
+    if tap(say("nav_steps_handle_cd"), tries=2) and tap(say("drive_find_stop"), tries=2):
+        there("d3-find", 3)
+        if tap(say("cat_gas"), tries=2): there("d3-find-gas", 20)
+        for _ in range(3):
+            if find(say("nav_steps_handle_cd")): break
+            sh("input keyevent 4"); time.sleep(2)
+        shot("d3-after-find" + tag)
+    if tap(say("nav_steps_handle_cd"), tries=2) and tap(say("nav_pause"), tries=2):
+        there("d3-paused-list", 2); sh("input keyevent 4"); there("d3-paused", 5); tap(say("nav_resume"), tries=2); there("d3-resumed", 3)
+    sh("input swipe 850 330 200 330 250"); there("d3-ahead", 5); sh("input tap 540 330"); time.sleep(5)
+    if tap(say("nav_overview"), tries=2): there("d3-overview", 12); tap(say("mapscreen_recenter"), tries=2); time.sleep(6)
+    sh("wm user-rotation lock 1"); there("d3-land", 8)
+    if tap(say("nav_steps_handle_cd"), tries=2): there("d3-land-list", 4); sh("input keyevent 4"); time.sleep(2)
+    if tap(say("road_report_button"), tries=2): there("d3-land-report", 3); sh("input keyevent 4"); time.sleep(1.5)
+    sh("wm user-rotation lock 0"); time.sleep(5)
+    for i in range(12): time.sleep(5); shot(f"d3-on-{i:02d}{tag}")
+    dev("end"); stop()
+    # A few blocks, to the end of the drive.
+    start(12); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5473,-121.7383"); time.sleep(15); clear(); dev("start")
+    for i in range(22): time.sleep(4); shot(f"d3-end-{i:02d}{tag}")
+    dev("state"); dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 def friend(link, who):
     """Opens the link in Chrome on this machine, until it is ended: the real page (web/trip, told to ask this machine's relay). Each [who] is another
     browser. With --screenshot Chrome ends as soon as the page is drawn, which is before the page has told the phone."""
@@ -356,7 +387,8 @@ if part in ("all", "trip"):
             # A tap on the figures, where the eye is, opens the list.
             print("  the eye:", tap(".*opened in 2 browsers.*")); time.sleep(3); shot("opened-list"); sh("input keyevent 4"); time.sleep(2)
         if tap("Route overview", tries=2): time.sleep(12); shot("trip-overview"); tap("Re-center", tries=2); time.sleep(15); shot("trip-recentered")
-        if tap("Pause the drive", tries=1): time.sleep(8); shot("trip-paused"); tap("Resume the drive", tries=2); time.sleep(3)
+        pull_up()
+        if tap("Pause the drive", tries=2): sh("input keyevent 4"); time.sleep(8); shot("trip-paused"); tap("Resume the drive", tries=2); time.sleep(3)
         pull_up()
         if tap("Stop"): time.sleep(4); shot("trip-stopped")
         pull_up(); tap("Share my trip"); time.sleep(4); sh("input keyevent 4"); time.sleep(22)

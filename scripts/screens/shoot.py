@@ -44,8 +44,10 @@ def clear():
         p = find("Close app") or find("Wait")
         if p: sh(f"input tap {p[0]} {p[1]}")
         time.sleep(2)
+class Long(int): pass
 def prefs(name, **kv):
     row = lambda k, v: (f'<boolean name="{k}" value="{str(v).lower()}" />' if isinstance(v, bool) else
+                        f'<long name="{k}" value="{v}" />' if isinstance(v, Long) else
                         f'<int name="{k}" value="{v}" />' if isinstance(v, int) else f'<string name="{k}">{v}</string>')
     xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n" + "\n".join(row(k, v) for k, v in kv.items()) + "\n</map>\n"
     open("p.xml", "w").write(xml)
@@ -66,7 +68,7 @@ def setup(**kv):
     return bool(pid)
 
 adb("root"); adb("wait-for-device"); time.sleep(3)
-adb("reverse", "tcp:7777", "tcp:7777")
+adb("reverse", "tcp:7777", "tcp:7777"); adb("reverse", "tcp:7778", "tcp:7778")
 for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
 sh(f"settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night {"yes" if NIGHT else "no"}")
 for c in ("enter", f"clock -e hhmm {'2121' if NIGHT else '0921'}", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
@@ -244,6 +246,41 @@ if part in ("all", "receive"):
     n = 0
     for i in range(10): start(4); n += setup(**W, road_zap_receive_address=mine)
     print(f"  the app came back during the write: {n} of 10 times"); stop()
+
+if part in ("all", "card"):
+    # One card for a report: the warning, the question it turns into, and "Gone" on the driver's own report, which one of the two relays misses.
+    import hashlib
+    def flag(name, there): (open("/tmp/" + name, "w").write("1") if there else os.path.exists("/tmp/" + name) and os.remove("/tmp/" + name))
+    def relays():
+        for l in open("relay.txt"):
+            if " sent 1316" in l or " sent 5 " in l: print("   relay", l.strip())
+    def said():
+        for l in sh(f"cat /data/data/{PKG}/files/diag_log.jsonl | grep roadreports").splitlines(): print("   log", l[:230])
+    for loc, tag, ahead, asks, work, gone in (("en-US", "", " ahead", "Still there?", "Road work", "Gone"), ("fr-CA", "-fr", "Devant vous", "Toujours là", "Travaux", "Plus là")):
+        flag("own1", not tag); flag("own2", bool(tag)); flag("busy2", False)
+        setup(**SET, diag_enabled=True, road_reports_clean_before_at=Long(0), road_reports_last_at=Long(int(time.time()) - 5 * 86400)); sh(f"rm -f /data/data/{PKG}/files/diag_log.jsonl")
+        d = f"/data/data/{PKG}/no_backup"; open("k.txt", "w").write(hashlib.sha256(b"navstr me").hexdigest()); adb("push", "k.txt", "/data/local/tmp/k.txt")
+        sh(f"mkdir -p {d}; cp /data/local/tmp/k.txt {d}/road_report_key; u=$(stat -c %u /data/data/{PKG}); chown -R $u:$u {d}; restorecon -R {d}")
+        sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); drive(wait=2); flag("busy2", True)
+        was, closed, answered, t0 = None, False, None, time.time()
+        while time.time() - t0 < 300 and not (answered and time.time() - answered > 75):
+            labels = [m[1] for n, _ in nodes() for m in [re.search(r'(?:text|content-desc)="([^"]+)"', n)] if m]
+            now = next((l for l in labels if ahead in l or asks in l), None)
+            if now != was:
+                print(f"  [{time.time() - t0:4.0f}s] card: {now}", flush=True); was = now
+                if now: shot(f"card-{'ask' if asks in now else 'ahead'}-{re.sub('[^a-z]+', '-', now.lower().replace(ahead.lower(), '').replace(asks.lower(), '')).strip('-')[:14]}{tag}")
+            if now and ahead in now and "Pothole" in now and not closed:
+                closed = True; print("  closed:", tap("Dismiss", tries=1)); time.sleep(1); shot("card-closed")
+            if now and asks in now and work in now and answered is None:
+                print("  gone:", tap(gone, tries=1)); answered = time.time(); time.sleep(2); shot("card-gone" + tag)
+                if tag: break
+                time.sleep(8); flag("busy2", False)
+        if tag:
+            # The app is closed before it could try again: the next start does.
+            time.sleep(6); said(); relays(); stop(); flag("busy2", False); time.sleep(65); print("  started again"); start(25)
+        else: time.sleep(60)
+        said(); relays(); stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 if part in ("all", "helped"):
     setup(**SET); drive()

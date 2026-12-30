@@ -58,7 +58,7 @@ jobs:
         if: steps.old.outputs.run == ''
         run: |
           f=core/src/main/java/app/vela/core/nostr/NostrRelays.kt
-          sed -i -E 's#listOf\("wss://[^)]*\)#listOf("ws://127.0.0.1:7777")#; s#DEFAULT \+ "wss://[^"]*"#DEFAULT#' $f
+          sed -i -E 's#listOf\("wss://[^)]*\)#listOf("ws://127.0.0.1:7777", "ws://127.0.0.1:7778")#; s#DEFAULT \+ "wss://[^"]*"#DEFAULT#' $f
           ! grep -n '"wss://' $f
           grep -n 'val DEFAULT\|val PROFILE' $f
 
@@ -72,7 +72,7 @@ jobs:
 
       - name: Build the app
         if: steps.old.outputs.run == ''
-        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520370 -PappVersionName=0.5.50037 --no-daemon
+        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520380 -PappVersionName=0.5.50038 --no-daemon
 
       - if: steps.old.outputs.run == ''
         run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
@@ -91,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [receive]
+        part: [card]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

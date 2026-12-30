@@ -13583,6 +13583,8 @@ Regressing one of these blocks a release.
   is never required.
 - Dictation is on-device or an installed recognizer app, never a cloud speech API.
 - No GMS: no FCM, Firebase, Play Integrity or fused location. Push, if ever, is UnifiedPush.
+  The emoji start-up step of AndroidX (`EmojiCompatInitializer`) is taken out in the manifest: it
+  borrows a font from Play services, and Android closes a borrower when Play services restart.
 - No static Google API key in any build variant.
 - EU consent: `SOCS` and `CONSENT` are pre-seeded, and a `Set-Cookie` that would downgrade
   `CONSENT` to `PENDING` is dropped.

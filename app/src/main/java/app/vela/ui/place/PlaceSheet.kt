@@ -1050,7 +1050,7 @@ fun PlaceSheet(
             if (!place.permanentlyClosed && !place.temporarilyClosed) holiday?.let { h ->
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = Color(0xFFE0A63C))) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = SheetPalette.sayAmber(dark))) {
                             append(app.vela.ui.nav.bidiIsolate(h.label))
                         }
                         withStyle(SpanStyle(color = dim)) {
@@ -2337,7 +2337,7 @@ private fun PickerDialog(onConfirm: () -> Unit, onDismiss: () -> Unit, content: 
 private fun RouteOption(r: Route, selected: Boolean, fastestEtaSeconds: Double, isFastest: Boolean, dark: Boolean, ink: Color, dim: Color, tollWords: String?, flockCount: Int = 0, onClick: () -> Unit) {
     val etaSeconds = r.durationInTrafficSeconds ?: r.durationSeconds
     val eta = formatDuration(etaSeconds)
-    val etaColor = trafficEtaColor(r) ?: ink
+    val etaColor = trafficEtaColor(r, dark) ?: ink
     // Delta vs the fastest, rounded to the nearest minute. Only ONE route wears the "Fastest" tag
     // (the caller passes isFastest for the top row — the list is sorted by this exact ETA). A
     // near-tie under ~30 s used to round its delta to 0 and ALSO earn the tag, which read as two
@@ -2405,11 +2405,11 @@ private fun RouteOption(r: Route, selected: Boolean, fastestEtaSeconds: Double, 
             if (flockCount > 0) {
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Sym.Videocam, contentDescription = null, tint = SheetPalette.TrafficAmber, modifier = Modifier.size(14.dp))
+                    Icon(Sym.Videocam, contentDescription = null, tint = SheetPalette.sayAmber(dark), modifier = Modifier.size(14.dp))
                     Text(
                         pluralStringResource(R.plurals.dir_cameras_on_route, flockCount, flockCount),
                         style = MaterialTheme.typography.labelSmall,
-                        color = SheetPalette.TrafficAmber,
+                        color = SheetPalette.sayAmber(dark),
                     )
                 }
             }
@@ -2420,12 +2420,12 @@ private fun RouteOption(r: Route, selected: Boolean, fastestEtaSeconds: Double, 
 
 /** ETA color by the route's traffic grade (`Route.trafficGrade`): green when light, amber
  *  when moderate, red when heavy. Null when there's no live-traffic signal (use the ink color).
- *  Free-flow green is Google's dark pastel (#6ED58B), not the deep traffic value. */
-internal fun trafficEtaColor(r: Route): Color? = when (r.trafficGrade) {
+ *  On a dark card the green is Google's pastel (#6ED58B), on a white one the deep value. */
+internal fun trafficEtaColor(r: Route, dark: Boolean): Color? = when (r.trafficGrade) {
     null -> null
     app.vela.core.model.TrafficGrade.HEAVY -> SheetPalette.TrafficRed
-    app.vela.core.model.TrafficGrade.MODERATE -> SheetPalette.TrafficAmber
-    app.vela.core.model.TrafficGrade.LIGHT -> androidx.compose.ui.graphics.Color(0xFF6ED58B)
+    app.vela.core.model.TrafficGrade.MODERATE -> SheetPalette.sayAmber(dark)
+    app.vela.core.model.TrafficGrade.LIGHT -> SheetPalette.sayGreen(dark)
 }
 
 /** The transit results board — Google's first transit view: a list of departure
@@ -4129,15 +4129,17 @@ private fun PlaceTabs(
     androidx.compose.runtime.SideEffect { onTabs(tabs) }
     val selected = tabs.indexOf(selectedKey).takeIf { it >= 0 } ?: 0
 
-    Column(Modifier.padding(top = 12.dp)) {
-        // In engaged reviews mode the panel takes the WHOLE sheet, so no tab bar above it.
-        if (!panelEngaged && tabs.size > 1) {
+    // In engaged reviews mode the panel takes the WHOLE sheet, so no tab bar above it. Without a
+    // bar its own room goes too, and the address stands right under the buttons.
+    val bar = !panelEngaged && tabs.size > 1
+    Column(Modifier.padding(top = if (bar) 12.dp else 0.dp)) {
+        if (bar) {
             PlaceTabRow(
                 tabs, selected, menuTabName, ink, onSelect = onSelect,
                 modifier = Modifier.onGloballyPositioned { onTabRowY(it.positionInWindow().y) },
             )
         }
-        Column(Modifier.padding(top = 10.dp)) {
+        Column(Modifier.padding(top = if (bar) 10.dp else 0.dp)) {
             when (tabs[selected]) {
                 "Overview" -> {
                     overview()

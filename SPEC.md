@@ -8352,7 +8352,9 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
 | Trunk and primary | `#ffffff` | `#444254` |
 | Motorway and its links | `#d5cfe6` | `#544f6c` |
 | Service and track | `#fbfafd` | `#292833` |
-| Trails / bike paths | `#9cc7ae` / `#5b9fa9` | `#2f5e48` / `#2f7079` |
+| Trails / bike paths | `#b4d3c0` / `#a6cbd1` | `#284638` / `#28484e` |
+| Rail (`applyCalmLines`) | `#cbc8d6` | `#3f3d4b` |
+| Rim of a park (`applyCalmLines`) | the park's own | the park's own |
 | Label text / halo | Liberty's | `#c6c4d2` / `#121117` |
 
 The other palettes:
@@ -8404,14 +8406,15 @@ The other palettes:
   boundary layer ids back in the hide list.
 
 **Road edges** (`applyRoadEdges`, Calm and Modern). Google's navigation map draws them.
-By day each casing is a darker shade of its own fill, at night every casing is near-black. This
+By day each casing is a darker shade of its own fill, at night every casing is near-black, but
+for the alleys of the Calm map: they are only their edge until z16, and black lines read as cracks. This
 also splits the two halves of a divided road.
 
 | Casings | Calm day | Calm night | Modern day | Modern night |
 | --- | --- | --- | --- | --- |
 | Minor, secondary, tertiary, trunk, primary, link | `#cfcbdf` | `#0c0b11` | `#94a1af` | `#07090e` |
 | Motorway and its links | `#aca3c8` | `#0c0b11` | `#5e75a0` | `#07090e` |
-| Service and track | `#dad7e7` | `#0c0b11` | `#8593a2` | `#07090e` |
+| Service and track | `#dad7e7` | `#24232e` | `#8593a2` | `#07090e` |
 
 Each edge is at least `ROAD_EDGE_DP` (1 dp) wide from z16, growing in from z13.5
 (`RoadWidths.edgeFloor`).

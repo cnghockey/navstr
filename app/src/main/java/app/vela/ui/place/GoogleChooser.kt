@@ -265,7 +265,7 @@ fun GoogleStyleDirectionsPanel(
                         val eta = r.durationInTrafficSeconds ?: r.durationSeconds
                         Text(
                             buildAnnotatedString {
-                                withStyle(SpanStyle(color = trafficEtaColor(r) ?: ink, fontWeight = FontWeight.Bold, fontSize = 20.sp)) { append(formatDuration(eta)) }
+                                withStyle(SpanStyle(color = trafficEtaColor(r, dark) ?: ink, fontWeight = FontWeight.Bold, fontSize = 20.sp)) { append(formatDuration(eta)) }
                                 withStyle(SpanStyle(color = dim, fontSize = 16.sp)) { append(" (${formatDistance(r.distanceMeters)})") }
                             },
                             modifier = Modifier.weight(1f).alpha(if (updating) OLD_FIGURES_ALPHA else 1f),
@@ -518,7 +518,7 @@ private fun RouteCard(
                     formatDuration(route.etaSeconds),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = trafficEtaColor(route) ?: ink,
+                    color = trafficEtaColor(route, dark) ?: ink,
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -541,7 +541,7 @@ private fun RouteCard(
                     )
                     if (cameras > 0) {
                         append(" · ")
-                        withStyle(SpanStyle(color = SheetPalette.TrafficAmber)) {
+                        withStyle(SpanStyle(color = SheetPalette.sayAmber(dark))) {
                             append(androidx.compose.ui.res.pluralStringResource(R.plurals.route_cameras, cameras, cameras))
                         }
                     }

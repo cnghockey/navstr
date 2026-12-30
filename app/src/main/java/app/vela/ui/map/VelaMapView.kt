@@ -9993,7 +9993,9 @@ private fun applyRoadEdges(style: StyleLayers, dark: Boolean, calm: Boolean) {
     if (!roadEdgesOn()) return
     fun paint(ids: List<String>, color: String) = ids.forEach { style.getLayer(it)?.setProperties(PropertyFactory.lineColor(color)) }
     if (dark) {
-        paint(EDGE_MOTORWAY + EDGE_STREET + EDGE_SERVICE, if (calm) "#0c0b11" else "#07090e")
+        paint(EDGE_MOTORWAY + EDGE_STREET, if (calm) "#0c0b11" else "#07090e")
+        // An alley is only its edge until z16, and near-black lines read as cracks in the calm land.
+        paint(EDGE_SERVICE, if (calm) "#24232e" else "#07090e")
     } else if (calm) {
         paint(EDGE_MOTORWAY, "#aca3c8")   // fill #d5cfe6
         paint(EDGE_STREET, "#cfcbdf")     // fill white
@@ -10003,6 +10005,15 @@ private fun applyRoadEdges(style: StyleLayers, dark: Boolean, calm: Boolean) {
         paint(EDGE_STREET, "#94a1af")     // fill #aab9c9
         paint(EDGE_SERVICE, "#8593a2")    // fill #9bacbc
     }
+}
+
+/** The two lines of Liberty's that no palette reaches: its rail is one light gray, day and night, and
+ *  its parks have a bright green rim. On the calm map they were the brightest lines after the route. */
+private fun applyCalmLines(style: StyleLayers, dark: Boolean) {
+    for (kind in listOf("major_rail", "transit_rail")) for (at in listOf("road", "bridge", "tunnel")) {
+        style.getLayer("${at}_$kind")?.setProperties(PropertyFactory.lineColor(if (dark) "#3f3d4b" else "#cbc8d6"))
+    }
+    style.getLayer("park")?.setProperties(PropertyFactory.fillOutlineColor(if (dark) CALM_DARK.green else CALM_LIGHT.green))
 }
 
 /** The per-theme colors of Vela's own symbol and dot layers, on every look. */
@@ -10078,6 +10089,7 @@ internal fun applyMapTheme(style: StyleLayers, dark: Boolean, amoled: Boolean = 
     applyWaterLabels(style, dark || amoled)
     widenStreets(style)
     if (!classic && !contrast && !amoled) applyRoadEdges(style, dark, calm)
+    if (calm && !amoled) applyCalmLines(style, dark)
     // Country and city names in the reader's language (issue #598). Here rather than in the four
     // palette functions: the text does not change with the colors, and a language change recreates
     // the activity, which reloads the style and runs this again.
@@ -10250,7 +10262,7 @@ internal val CALM_LIGHT = LightPalette(
     street = "#ffffff", service = "#fbfafd", motorway = "#d5cfe6",
     building = "#e3e1ec", buildingLine = "#d3d0e0",
     commercial = "#f3f1f6", plaza = "#e4e2ed", school = "#ebe9f2",
-    trails = "#9cc7ae", bike = "#5b9fa9",
+    trails = "#b4d3c0", bike = "#a6cbd1",
 )
 
 internal fun applyLight(style: StyleLayers, p: LightPalette = MODERN_LIGHT) {
@@ -10390,7 +10402,7 @@ internal val CALM_DARK = DarkPalette(
     minor = "#363542", service = "#292833", major = "#444254", motorway = "#544f6c",
     building = "#22212c", buildingLine = "#312f3e",
     other = "#1f1e28", commercial = "#1b1a23", plaza = "#24232e",
-    label = "#c6c4d2", halo = "#121117", trails = "#2f5e48", bike = "#2f7079",
+    label = "#c6c4d2", halo = "#121117", trails = "#284638", bike = "#28484e",
     hillShadow = "#0a0a0e", hillHighlight = "#3a3850", hillExaggeration = 0.4f,
 )
 

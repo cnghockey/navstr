@@ -51,6 +51,7 @@ import app.vela.R
 import app.vela.ui.dpadHighlight
 import app.vela.ui.dpadFieldEscape
 import app.vela.ui.map.coversMap
+import app.vela.ui.theme.card
 
 // One endpoint row's height; the connector dots between rows key off it too.
 private val ENDPOINT_ROW = 44.dp
@@ -94,13 +95,15 @@ fun RouteTopCard(
     // them, and nothing on it can be edited until they have all answered.
     val link = LinkTrip.view.value
     val resolving = link?.resolving == true
+    val dark = app.vela.ui.theme.isAppInDarkTheme()
     Card(
         // The layers button's column hangs under the card, as it does under the bar (TopButtons).
         modifier.then(app.vela.ui.map.rememberTopEdge(chips = false)).coversMap().fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        // Same tone as the search bar it replaces, so the top chrome reads as one family.
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        // The search bar it replaces, tone and edge, so the top chrome reads as one family.
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.card),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (dark) 0.dp else 6.dp),
+        border = app.vela.ui.map.mapButtonRing(dark),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 2.dp, top = 6.dp, bottom = 6.dp)) {
             IconButton(onClick = onClose, modifier = Modifier.size(40.dp).dpadHighlight(CircleShape)) {
@@ -360,9 +363,9 @@ private fun EndpointRow(
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
-        if (trailing != null) { Spacer(Modifier.weight(1f)); trailing() }
+        trailing?.invoke()
     }
 }
 

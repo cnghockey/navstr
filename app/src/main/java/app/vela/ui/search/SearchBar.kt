@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import app.vela.ui.dpadHighlight
 import app.vela.ui.map.coversMap
+import app.vela.ui.theme.card
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -127,15 +128,15 @@ fun SearchBar(
     // the Settings gear inside it (the gear became unreachable by D-pad; measured on-device).
     // Light theme: a WHITE bar with a real shadow and a hairline border, the way Google's sits
     // on its near-white map. surfaceContainerLow on the light land color was almost the same
-    // tone as the map, so the bar dissolved into it (issue #351). Dark keeps the flat tone: a
-    // shadow reads as a smear on a dark map.
+    // tone as the map, so the bar dissolved into it (issue #351). Dark is flat, for a
+    // shadow reads as a smear on a dark map: a card's gray and the map buttons' ring set it off.
     val dark = app.vela.ui.theme.isAppInDarkTheme()
     Card(
         modifier.coversMap(withOthersOnly = true).fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = if (dark) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainerLowest),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.card),
         elevation = CardDefaults.cardElevation(defaultElevation = if (dark) 0.dp else 6.dp),
-        border = if (dark) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        border = app.vela.ui.map.mapButtonRing(dark),
     ) {
         Row(
             Modifier.fillMaxWidth().height(SEARCH_BAR_HEIGHT).padding(horizontal = 6.dp),

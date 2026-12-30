@@ -34,7 +34,7 @@ internal fun TorCard(driving: Boolean, modifier: Modifier = Modifier) {
     val bg = SheetPalette.bg(dark)
     val trying = TorLink.state.value == TorLink.State.CONNECTING
     val percent = TorLink.percent.value
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = bg, contentColor = ink)) {
+    Card(modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = bg, contentColor = ink)) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
                 when {
@@ -43,12 +43,12 @@ internal fun TorCard(driving: Boolean, modifier: Modifier = Modifier) {
                     percent in 1..99 -> stringResource(R.string.hide_address_connecting_percent, percent)
                     else -> stringResource(R.string.hide_address_connecting)
                 },
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
             )
-            Text(stringResource(R.string.tor_card_body))
+            Text(stringResource(R.string.tor_card_body), style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(if (driving) R.string.tor_card_cost_driving else R.string.tor_card_cost),
-                style = MaterialTheme.typography.bodySmall, color = SheetPalette.dim(dark),
+                style = MaterialTheme.typography.bodyMedium, color = SheetPalette.dim(dark),
             )
             Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 TimedPromptButton(

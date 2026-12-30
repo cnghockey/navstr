@@ -753,8 +753,6 @@
     <string name="settings_puck_size_large">Grande</string>
     <string name="settings_puck_size_xl">Extra grande</string>
     <string name="settings_puck_style">Cores da seta</string>
-    <string name="settings_puck_style_blue">Disco azul, seta branca</string>
-    <string name="settings_puck_style_white">Disco branco, seta azul</string>
     <string name="place_route_offline">rota off-line, sem trânsito em tempo real</string>
     <!-- added 2026-09 -->
     <string name="cat_ev">Recarga elétrica</string>
@@ -995,12 +993,9 @@
     <string name="settings_road_label_inbar">Dentro da barra inferior</string>
     <string name="settings_road_label_hint">Onde aparece o nome da rua em que você segue durante a condução. Acima da barra fica centralizado e legível para nomes longos; abaixo da seta acompanha a seta.</string>
     <string name="settings_prefer_buttons">Preferir botões a gestos</string>
-    <string name="settings_prefer_buttons_hint">Mantém um botão para as coisas que também têm um gesto: botões de aproximar e afastar no mapa e o botão da lista de etapas na barra de navegação. Sempre ativado em celulares sem tela sensível ao toque.</string>
     <string name="settings_faster_auto">Seguir rotas mais rápidas automaticamente</string>
     <string name="settings_faster_auto_hint">Quando surge uma rota mais rápida no meio da viagem, ela é seguida se você não responder em poucos segundos. Desative isto e uma proposta sem resposta é descartada. De qualquer forma, a proposta nunca fica esperando no mapa.</string>
     <string name="settings_pause_in_bar">Botão de pausa na barra de navegação</string>
-    <string name="settings_pause_in_bar_hint">Coloca a pausa ao lado dos dados da viagem, onde ficaria o botão da lista de etapas, e deixa o silenciar junto aos botões do mapa. Desativado junta os dois em um só botão à direita do mapa. Em qualquer caso, deslize para cima ou use a seta para abrir a lista de etapas.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Com \"Preferir botões a gestos\" ativado, a barra mostra a pausa e o botão da lista de etapas lado a lado, e os dados da viagem encolhem para caber.</string>
     <string name="nav_steps_handle_cd">Mostrar etapas</string>
     <string name="settings_route_trail">Rua já percorrida</string>
     <string name="settings_route_trail_hint">Mantém a parte da rota que você já percorreu desenhada em cinza atrás da seta. Desativado a esconde, ficando apenas a rua à frente.</string>
@@ -1027,7 +1022,6 @@
         <item quantity="one">%1$d outra rota</item>
         <item quantity="other">%1$d outras rotas</item>
     </plurals>
-    <string name="nav_hold_controls">Pausar ou silenciar</string>
     <string name="nav_stop_offer_add">Adicionar</string>
     <string name="nav_stop_offer_ahead">a %1$s</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

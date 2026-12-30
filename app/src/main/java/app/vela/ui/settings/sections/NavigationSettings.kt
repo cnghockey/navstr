@@ -427,7 +427,7 @@ private fun DriveMapRows() {
     ) { PuckStyle.setSize(context, it) }
     if (PuckStyle.shape.value == PuckStyle.SHAPE_ARROW) ChoiceRows(
         R.string.settings_puck_style,
-        listOf(PuckStyle.STYLE_BLUE to R.string.settings_puck_style_blue, PuckStyle.STYLE_WHITE to R.string.settings_puck_style_white),
+        listOf(PuckStyle.STYLE_BLUE to R.string.settings_puck_style_open, PuckStyle.STYLE_WHITE to R.string.settings_puck_style_disc),
         PuckStyle.style.value,
     ) { PuckStyle.setStyle(context, it) }
     ToggleRow(
@@ -501,14 +501,13 @@ private fun PhoneRows(prefs: android.content.SharedPreferences, keepAwake: Boole
         label = stringResource(R.string.settings_pause_in_bar),
         checked = PauseInBar.on.value,
         onCheckedChange = { PauseInBar.set(context, it) },
-        // With Prefer buttons on the bar carries the step-list button as well, so say so.
-        hint = stringResource(if (PreferButtons.on.value) R.string.settings_pause_in_bar_hint_buttons else R.string.settings_pause_in_bar_hint),
+        hint = stringResource(R.string.settings_pause_button_hint),
     )
     ToggleRow(
         label = stringResource(R.string.settings_prefer_buttons),
         checked = PreferButtons.on.value,
         onCheckedChange = { PreferButtons.set(context, it) },
-        hint = stringResource(R.string.settings_prefer_buttons_hint),
+        hint = stringResource(R.string.settings_prefer_zoom_buttons_hint),
     )
     ToggleRow(
         label = stringResource(R.string.settings_pip_turn_card),

@@ -13,7 +13,7 @@ body:
     attributes:
       label: NavSTR version
       description: Settings > Update
-      placeholder: "0.5.50027"
+      placeholder: "1.0"
     validations:
       required: true
   - type: input

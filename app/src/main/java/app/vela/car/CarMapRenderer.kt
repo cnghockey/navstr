@@ -2199,8 +2199,8 @@ class CarMapRenderer(
         }
     }
 
-    // The turn arrows (issue #804), as the phone draws them: a white shaft with Google's indigo
-    // edge inside the route line, and a triangle head. Cut by the shared [TurnArrowGeometry] from
+    // The turn arrows (issue #804), as the phone draws them: a white shaft with a dark
+    // purple edge inside the route line, and a triangle head. Cut by the shared [TurnArrowGeometry] from
     // the line drawn here, for the next [CAR_ARROWS] turns up to the next stop, and kept until the
     // route, the step or the leg changes. Settings > Driving "Turn arrows" turns them off here too.
     private class ArrowsKey(val route: Route, val step: Int, val untilM: Double) {
@@ -2211,9 +2211,9 @@ class CarMapRenderer(
     }
     private var arrowsFor: ArrowsKey? = null
     private var arrows: List<app.vela.core.nav.TurnArrowGeometry.Arrow> = emptyList()
-    private val arrowEdge = strokePaint("#1A1470", ARROW_EDGE_PX)
+    private val arrowEdge = strokePaint(app.vela.ui.map.MapInk.ARROW_EDGE, ARROW_EDGE_PX)
     private val arrowBody = strokePaint("#FFFFFF", ARROW_BODY_PX)
-    private val headEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1A1470"); style = Paint.Style.FILL }
+    private val headEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(app.vela.ui.map.MapInk.ARROW_EDGE); style = Paint.Style.FILL }
     private val headBody = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.FILL }
 
     private fun drawTurnArrows(canvas: Canvas, proj: CarProjector, st: NavSession.State) {
@@ -2433,7 +2433,8 @@ class CarMapRenderer(
         val badge = app.vela.ui.CarSpeed.on.value
         val limit = speedLimitKmh?.let { (if (imperial) it / 1.609344 else it).roundToInt() }?.takeIf { it > 0 }
         if (!badge && limit == null) return
-        val rectSign = app.vela.core.nav.RegionRules.rectangleSpeedSign(app.vela.ui.Units.region, imperial)
+        val words = app.vela.core.nav.RegionRules.speedSignWords(app.vela.ui.Units.region, imperial)
+        val rectSign = words != null
         val hw = if (rectSign) 34f * k else 42f * k // the sign's half width and half height
         val hh = if (rectSign) 44f * k else 42f * k
         val cx = vis.right - rad - 27f * k
@@ -2458,12 +2459,12 @@ class CarMapRenderer(
         }
         if (limit == null) return
         limitNum.color = if (v > limit + (if (imperial) 3 else 5)) LIMIT_OVER else LIMIT_INK
-        if (rectSign) {
+        if (words != null) {
             speedRect.set(lx - hw, cy - hh, lx + hw, cy + hh)
             canvas.drawRoundRect(speedRect, 9f * k, 9f * k, limitDisc)
             canvas.drawRoundRect(speedRect, 9f * k, 9f * k, limitEdge)
-            canvas.drawText("SPEED", lx, cy - 24f * k, limitWord)
-            canvas.drawText("LIMIT", lx, cy - 10f * k, limitWord)
+            if (words.size == 1) canvas.drawText(words[0], lx, cy - 16f * k, limitWord)
+            else words.forEachIndexed { i, word -> canvas.drawText(word, lx, cy + (i * 14f - 24f) * k, limitWord) }
             canvas.drawText(limit.toString(), lx, cy + 30f * k, limitNum)
         } else {
             canvas.drawCircle(lx, cy, hw, limitDisc)

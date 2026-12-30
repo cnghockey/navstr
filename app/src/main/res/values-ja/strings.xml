@@ -738,8 +738,6 @@
     <string name="settings_puck_size_large">大</string>
     <string name="settings_puck_size_xl">特大</string>
     <string name="settings_puck_style">矢印の色</string>
-    <string name="settings_puck_style_blue">青い円に白い矢印</string>
-    <string name="settings_puck_style_white">白い円に青い矢印</string>
     <string name="place_route_offline">オフライン経路、リアルタイム交通情報なし</string>
     <!-- added: Japanese translations for previously untranslated keys -->
     <string name="cat_ev">EV充電</string>
@@ -944,7 +942,6 @@
     <string name="settings_road_label_puck">矢印の下</string>
     <string name="settings_road_label_hint">運転中に、走っている道路の名前を表示する位置です。「下部バーの上」は中央に表示され、長い名前でも読みやすくなります。「矢印の下」は矢印に合わせて動きます。</string>
     <string name="settings_prefer_buttons">スワイプよりボタンを優先</string>
-    <string name="settings_prefer_buttons_hint">ジェスチャーでも操作できる項目にボタンを残します（地図の拡大・縮小ボタン、ナビバーのルート詳細ボタン）。タッチスクリーンのない端末では常にオンです。</string>
     <string name="nav_steps_handle_cd">ルート詳細を表示</string>
     <string name="settings_route_trail">走行済みの区間</string>
     <string name="settings_route_trail_hint">すでに走ったルートの部分を、矢印の後ろにグレーで表示したままにします。オフにすると非表示になり、この先の道だけを描画します。</string>
@@ -1085,14 +1082,11 @@
     <string name="settings_faster_auto">より速いルートに自動で切り替える</string>
     <string name="settings_faster_auto_hint">走行中により速いルートが見つかったとき、数秒以内に応答しなければそのルートに切り替えます。オフにすると、応答しなかった提案は取り消されます。どちらの場合も、提案が地図上に残り続けることはありません。</string>
     <string name="settings_pause_in_bar">ナビバーに一時停止ボタンを表示</string>
-    <string name="settings_pause_in_bar_hint">一時停止ボタンを走行情報の横（ルート詳細ボタンの位置）に置き、ミュートは地図のボタンと一緒に残します。オフにすると、両方を地図の右側の 1 つのボタンにまとめます。どちらの場合も、上にスワイプするか矢印を使うとルート詳細を開けます。</string>
-    <string name="settings_pause_in_bar_hint_buttons">「スワイプよりボタンを優先」がオンのときは、バーに一時停止ボタンとルート詳細ボタンが並び、走行情報は縮小して表示されます。</string>
     <string name="settings_route_picker">Google 風のルート選択</string>
     <string name="settings_route_picker_hint">ルートを 1 本ずつ表示し、ほかのルートはタップで切り替えて所要時間を地図上に示し、下部に「開始」を置きます。オフにすると、すべてのルートを一度に並べる Vela の従来のパネルになります。</string>
     <plurals name="exp_chooser_alts">
         <item quantity="other">ほかのルート %1$d 件</item>
     </plurals>
-    <string name="nav_hold_controls">一時停止またはミュート</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <string name="settings_reviews_on_tap">タップしたときだけクチコミを読み込む</string>
     <string name="settings_reviews_on_tap_hint">クチコミを読み込む代わりに「クチコミを表示」ボタンを出します。クチコミは場所ページで最も大きなGoogleへのリクエストです。</string>

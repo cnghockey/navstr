@@ -693,8 +693,6 @@
     <string name="settings_puck_size_large">Grande</string>
     <string name="settings_puck_size_xl">Extra grande</string>
     <string name="settings_puck_style">Colores de la flecha</string>
-    <string name="settings_puck_style_blue">Disco azul, flecha blanca</string>
-    <string name="settings_puck_style_white">Disco blanco, flecha azul</string>
     <string name="place_route_offline">ruta sin conexión, sin tráfico en vivo</string>
     <string name="cat_ev">Carga eléctrica</string>
     <string name="cat_things_to_do">Qué hacer</string>
@@ -898,7 +896,6 @@
     <string name="settings_road_label_puck">Debajo de la flecha</string>
     <string name="settings_road_label_hint">Dónde se muestra el nombre de la calle por la que circulas mientras conduces. Encima de la barra queda centrado y se lee bien con nombres largos; debajo de la flecha acompaña a la flecha.</string>
     <string name="settings_prefer_buttons">Preferir botones antes que gestos</string>
-    <string name="settings_prefer_buttons_hint">Mantiene un botón para lo que también tiene un gesto: los botones de acercar y alejar en el mapa y el botón de la lista de pasos en la barra de navegación. Siempre activado en teléfonos sin pantalla táctil.</string>
     <string name="nav_steps_handle_cd">Mostrar pasos</string>
     <string name="settings_route_trail">Camino recorrido</string>
     <string name="settings_route_trail_hint">Mantiene dibujada en gris, detrás de la flecha, la parte de la ruta que ya has recorrido. Desactivado la oculta, así que solo se dibuja el camino por delante.</string>
@@ -1039,11 +1036,8 @@
     <string name="settings_faster_auto">Tomar rutas más rápidas automáticamente</string>
     <string name="settings_faster_auto_hint">Cuando aparece una ruta más rápida durante el trayecto, se toma si no respondes en unos segundos. Si lo desactivas, una oferta sin respuesta se descarta. En ambos casos, la oferta nunca se queda esperando en el mapa.</string>
     <string name="settings_pause_in_bar">Botón de pausa en la barra de navegación</string>
-    <string name="settings_pause_in_bar_hint">Pone la pausa junto a los datos del trayecto, donde iría el botón de la lista de pasos, y deja el silencio con los botones del mapa. Si está desactivado, ambos van en un solo botón a la derecha del mapa. En cualquier caso, desliza hacia arriba o usa la flecha para abrir la lista de pasos.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Con «Preferir botones antes que gestos» activado, la barra lleva la pausa y el botón de la lista de pasos uno al lado del otro, y los datos del trayecto se reducen para caber.</string>
     <string name="settings_route_picker">Selector de rutas al estilo de Google</string>
     <string name="settings_route_picker_hint">Muestra una ruta cada vez, con las demás a un toque y sus tiempos en el mapa, e Iniciar en la parte inferior. Desactívalo para usar el panel clásico de Vela, que muestra todas las rutas a la vez.</string>
-    <string name="nav_hold_controls">Pausar o silenciar</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <plurals name="exp_chooser_alts">
         <item quantity="one">%1$d ruta alternativa</item>

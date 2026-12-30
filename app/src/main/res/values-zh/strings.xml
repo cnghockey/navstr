@@ -738,8 +738,6 @@
     <string name="settings_puck_size_large">大</string>
     <string name="settings_puck_size_xl">特大</string>
     <string name="settings_puck_style">箭头配色</string>
-    <string name="settings_puck_style_blue">蓝色圆盘，白色箭头</string>
-    <string name="settings_puck_style_white">白色圆盘，蓝色箭头</string>
     <string name="place_route_offline">离线路线，无实时路况</string>
     <string name="cat_ev">充电站</string>
     <string name="cat_things_to_do">景点</string>
@@ -961,7 +959,6 @@
     <string name="settings_road_label_puck">箭头下方</string>
     <string name="settings_road_label_hint">驾驶时当前所在道路名称的显示位置。显示在底栏上方时居中，长名称也清晰易读；显示在箭头下方则跟随箭头移动。</string>
     <string name="settings_prefer_buttons">优先使用按钮而非手势</string>
-    <string name="settings_prefer_buttons_hint">为同时支持手势的操作保留按钮：地图上的放大和缩小按钮，以及导航栏上的步骤列表按钮。无触摸屏的手机始终开启。</string>
     <string name="nav_steps_handle_cd">显示步骤</string>
     <string name="settings_route_trail">身后的道路</string>
     <string name="settings_route_trail_hint">将已驶过的路线部分以灰色绘制在箭头后方。关闭后不再显示，只绘制前方的道路。</string>
@@ -1104,14 +1101,11 @@
     <string name="settings_faster_auto">自动采用更快路线</string>
     <string name="settings_faster_auto_hint">行驶途中出现更快路线时，如果您几秒内没有回应，就会自动采用。关闭后，未回应的提示会被忽略。无论哪种情况，提示都不会一直停留在地图上等待。</string>
     <string name="settings_pause_in_bar">导航栏上的暂停按钮</string>
-    <string name="settings_pause_in_bar_hint">将暂停按钮放在行程数据旁边（即步骤列表按钮的位置），静音按钮保留在地图按钮中。关闭后，两者合并为地图右侧的一个按钮。无论哪种方式，都可上滑或使用箭头打开步骤列表。</string>
-    <string name="settings_pause_in_bar_hint_buttons">开启“优先使用按钮而非手势”时，导航栏会并排显示暂停按钮和步骤列表按钮，行程数据会缩小以适应空间。</string>
     <string name="settings_route_picker">Google 风格的路线选择器</string>
     <string name="settings_route_picker_hint">一次只显示一条路线，其他路线点按即可切换并在地图上标出用时，“开始”位于底部。关闭后使用 Vela 的经典面板，一次列出所有路线。</string>
     <plurals name="exp_chooser_alts">
         <item quantity="other">另有 %1$d 条路线</item>
     </plurals>
-    <string name="nav_hold_controls">暂停或静音</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <string name="settings_reviews_on_tap">仅在点按时加载评价</string>
     <string name="settings_reviews_on_tap_hint">地点页显示“显示评价”按钮，而不是直接加载。评价是地点页面向 Google 发出的最大请求。</string>

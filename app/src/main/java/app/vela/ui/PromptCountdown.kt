@@ -107,9 +107,8 @@ fun rememberPromptCountdown(
 }
 
 /**
- * A button on a prompt that goes away by itself, drawn as Google Maps draws the buttons of its
- * timed prompts: a pill [HEIGHT_DP] tall with its label on up to two lines. [primary] is the
- * action, the app's filled pill in `primary`. Otherwise it is the quiet pill, [ink] at
+ * A button on a prompt that goes away by itself: a pill [HEIGHT_DP] tall with its label on up to two lines. [primary] is the
+ * action, filled in the drive's purple (`driveAct`). Otherwise it is the quiet pill, [ink] at
  * [QUIET_ALPHA] over [card]. With a [countdown] a shade ([timerShade]) runs across the pill from its
  * start edge, and the prompt acts when it reaches the far edge. Only the button whose action
  * happens at zero carries it. [ink] is the card's on-color, and [card] its color. With an [icon]
@@ -126,9 +125,8 @@ fun TimedPromptButton(
     card: Color = MaterialTheme.colorScheme.surface,
     icon: ImageVector? = null,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val bg = if (primary) scheme.primary else ink.copy(alpha = QUIET_ALPHA).compositeOver(card)
-    val fg = if (primary) scheme.onPrimary else ink
+    val bg = if (primary) app.vela.ui.nav.driveAct() else ink.copy(alpha = QUIET_ALPHA).compositeOver(card)
+    val fg = if (primary) app.vela.ui.nav.driveOnAct() else ink
     val shade = remember(bg, fg) { timerShade(bg, fg) }
     val spoken = if (countdown == null) {
         label
@@ -166,7 +164,7 @@ fun TimedPromptButton(
         } else {
             Text(
                 label,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = fg,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

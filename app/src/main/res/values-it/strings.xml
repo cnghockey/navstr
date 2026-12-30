@@ -756,8 +756,6 @@
     <string name="settings_puck_size_large">Grande</string>
     <string name="settings_puck_size_xl">Molto grande</string>
     <string name="settings_puck_style">Colori della freccia</string>
-    <string name="settings_puck_style_blue">Disco blu, freccia bianca</string>
-    <string name="settings_puck_style_white">Disco bianco, freccia blu</string>
     <string name="place_route_offline">percorso offline, senza traffico in tempo reale</string>
     <string name="cat_ev">Ricarica EV</string>
     <string name="cat_things_to_do">Cose da fare</string>
@@ -997,12 +995,9 @@
     <string name="settings_road_label_inbar">Dentro la barra in basso</string>
     <string name="settings_road_label_hint">Dove viene mostrato il nome della strada su cui ti trovi mentre guidi. Sopra la barra lo tiene centrato e leggibile anche con i nomi lunghi; sotto la freccia lo fa seguire la freccia.</string>
     <string name="settings_prefer_buttons">Preferisci i pulsanti ai gesti</string>
-    <string name="settings_prefer_buttons_hint">Mantiene un pulsante per le cose che hanno anche un gesto: i pulsanti di zoom sulla mappa e il pulsante dell\'elenco dei passaggi nella barra di navigazione. Sempre attivo sui telefoni senza touch screen.</string>
     <string name="settings_faster_auto">Prendi in automatico i percorsi più veloci</string>
     <string name="settings_faster_auto_hint">Quando durante la guida compare un percorso più veloce, viene scelto se non rispondi entro pochi secondi. Se disattivi questa opzione, una proposta senza risposta viene invece scartata. In ogni caso la proposta non resta mai in attesa sulla mappa.</string>
     <string name="settings_pause_in_bar">Pulsante pausa nella barra di navigazione</string>
-    <string name="settings_pause_in_bar_hint">Mette la pausa accanto ai dati del viaggio, dove starebbe il pulsante dell\'elenco dei passaggi, e lascia il muto con i pulsanti della mappa. Se disattivato, entrambi stanno in un solo pulsante a destra della mappa. In ogni caso, scorri verso l\'alto o usa la freccia per aprire l\'elenco dei passaggi.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Con \"Preferisci i pulsanti ai gesti\" attivo, la barra mostra affiancati la pausa e il pulsante dell\'elenco dei passaggi, e i dati del viaggio si riducono per starci.</string>
     <string name="nav_steps_handle_cd">Mostra passaggi</string>
     <string name="settings_route_trail">Strada percorsa</string>
     <string name="settings_route_trail_hint">Mantiene disegnata in grigio dietro la freccia la parte di percorso che hai già fatto. Disattivato la nasconde, così viene disegnata solo la strada davanti a te.</string>
@@ -1030,7 +1025,6 @@
         <item quantity="many">%1$d altri percorsi</item>
         <item quantity="other">%1$d altri percorsi</item>
     </plurals>
-    <string name="nav_hold_controls">Pausa o muto</string>
     <string name="nav_stop_offer_add">Aggiungi</string>
     <string name="nav_stop_offer_ahead">tra %1$s</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

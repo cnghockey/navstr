@@ -70,11 +70,12 @@ internal fun ClosedRoadCard(road: ClosedRoad, modifier: Modifier = Modifier, onA
     val clock = rememberPromptCountdown(ANSWER_MS, { onAnswer(null) }, restartKey = road, held = held)
     Card(
         modifier.fillMaxWidth().onFocusChanged { held = it.hasFocus },
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = bg, contentColor = ink),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title(road), fontWeight = FontWeight.SemiBold)
-            Text(notice(context, road.untilMs), style = MaterialTheme.typography.bodySmall, color = SheetPalette.dim(dark))
+            Text(title(road), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(notice(context, road.untilMs), style = MaterialTheme.typography.bodyLarge, color = SheetPalette.dim(dark))
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 TimedCloseButton(label = stringResource(R.string.closed_road_keep), onClick = { onAnswer(false) }, countdown = clock, ink = ink, card = bg)
                 Spacer(Modifier.width(8.dp))

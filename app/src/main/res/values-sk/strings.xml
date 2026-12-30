@@ -1271,8 +1271,6 @@
     <string name="settings_puck_size_large">Veľká</string>
     <string name="settings_puck_size_xl">Extra veľká</string>
     <string name="settings_puck_style">Farby šípky</string>
-    <string name="settings_puck_style_blue">Modrý kruh, biela šípka</string>
-    <string name="settings_puck_style_white">Biely kruh, modrá šípka</string>
     <string name="settings_road_label_hint">Kde sa počas jazdy zobrazuje názov cesty, po ktorej idete. Nad lištou: názov je vycentrovaný a dobre čitateľný aj pri dlhých názvoch. Pod šípkou: názov sa pohybuje so šípkou.</string>
     <string name="settings_pip_turn_card">Karta odbočky v minimape</string>
     <string name="settings_pip_turn_card_hint">Počas navigácie v režime obraz v obraze zobrazí nasledujúcu odbočku ako kartu hore a zostávajúci čas dole. Vypnuté: jedna lišta dole s názvom cesty, vzdialenosťou k odbočke a časom príchodu, ako v minimape Google.</string>
@@ -1282,12 +1280,9 @@
     <string name="settings_zoom_key_none">Nenastavené</string>
     <string name="settings_zoom_key_press">Stlačte kláves, ktorý chcete použiť. Šípky, OK a Späť sú obsadené.</string>
     <string name="settings_zoom_key_clear">Vymazať</string>
-    <string name="settings_prefer_buttons_hint">Ponechá tlačidlá pre funkcie, ktoré majú aj gesto: tlačidlá priblíženia a oddialenia na mape a tlačidlo zoznamu krokov na navigačnej lište. Na telefónoch bez dotykovej obrazovky je vždy zapnuté.</string>
     <string name="settings_faster_auto">Automaticky použiť rýchlejšie trasy</string>
     <string name="settings_faster_auto_hint">Keď sa počas jazdy objaví rýchlejšia trasa a neodpoviete do niekoľkých sekúnd, použije sa. Ak to vypnete, nezodpovedaná ponuka sa zavrie. V oboch prípadoch ponuka nikdy nezostane čakať na mape.</string>
     <string name="settings_pause_in_bar">Tlačidlo pozastavenia na navigačnej lište</string>
-    <string name="settings_pause_in_bar_hint">Umiestni pozastavenie vedľa údajov o ceste, kde by bolo tlačidlo zoznamu krokov, a stlmenie nechá pri tlačidlách mapy. Vypnuté: obe funkcie sú na jednom tlačidle vpravo na mape. Zoznam krokov otvoríte v oboch prípadoch potiahnutím nahor alebo šípkou.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Keď je zapnuté „Uprednostniť tlačidlá pred potiahnutím“, lišta obsahuje tlačidlo pozastavenia a zoznamu krokov vedľa seba a údaje o ceste sa zmenšia.</string>
     <string name="nav_steps_handle_cd">Zobraziť kroky</string>
     <string name="settings_route_trail">Prejdená cesta</string>
     <string name="cat_menu">Kategórie</string>
@@ -1392,7 +1387,6 @@
     </plurals>
     <string name="exp_chooser_alts_same">Približne rovnaký čas</string>
     <string name="exp_chooser_fewest_cams">najmenej kamier</string>
-    <string name="nav_hold_controls">Pozastaviť alebo stlmiť</string>
     <string name="nav_stop_offer_add">Pridať zastávku</string>
     <string name="nav_stop_offer_ahead">\'o %1$s\'</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

@@ -682,8 +682,6 @@
     <string name="settings_puck_size_large">Groß</string>
     <string name="settings_puck_size_xl">Extra groß</string>
     <string name="settings_puck_style">Pfeilfarben</string>
-    <string name="settings_puck_style_blue">Blaue Scheibe, weißer Pfeil</string>
-    <string name="settings_puck_style_white">Weiße Scheibe, blauer Pfeil</string>
     <string name="place_route_offline">Offline-Route, kein Live-Verkehr</string>
     <string name="cat_ev">Ladestationen</string>
     <string name="cat_things_to_do">Aktivitäten</string>
@@ -887,7 +885,6 @@
     <string name="settings_road_label_puck">Unter dem Pfeil</string>
     <string name="settings_road_label_hint">Wo der Name der Straße, auf der Sie fahren, während der Fahrt angezeigt wird. Über der Leiste bleibt er mittig und auch bei langen Namen lesbar; unter dem Pfeil folgt er dem Pfeil.</string>
     <string name="settings_prefer_buttons">Schaltflächen statt Wischgesten bevorzugen</string>
-    <string name="settings_prefer_buttons_hint">Behält eine Schaltfläche für alles, was es auch als Geste gibt: Schaltflächen zum Vergrößern und Verkleinern auf der Karte und die Schaltfläche für die Wegbeschreibung in der Navigationsleiste. Bei Telefonen ohne Touchscreen immer an.</string>
     <string name="nav_steps_handle_cd">Wegbeschreibung anzeigen</string>
     <string name="settings_route_trail">Strecke hinter Ihnen</string>
     <string name="settings_route_trail_hint">Zeichnet den bereits gefahrenen Teil der Route grau hinter dem Pfeil. Aus blendet ihn aus, sodass nur die Strecke voraus gezeichnet wird.</string>
@@ -1028,11 +1025,8 @@
     <string name="settings_faster_auto">Schnellere Routen automatisch nehmen</string>
     <string name="settings_faster_auto_hint">Wenn unterwegs eine schnellere Route auftaucht, wird sie genommen, sofern Sie nicht innerhalb weniger Sekunden reagieren. Ist dies aus, wird ein unbeantwortetes Angebot stattdessen verworfen. So oder so bleibt das Angebot nie wartend auf der Karte.</string>
     <string name="settings_pause_in_bar">Pause-Schaltfläche in der Navigationsleiste</string>
-    <string name="settings_pause_in_bar_hint">Setzt Pause neben die Fahrtangaben, wo sonst die Schaltfläche für die Wegbeschreibung wäre, und lässt Stumm bei den Kartenschaltflächen. Wenn aus, liegen beide auf einer Schaltfläche rechts auf der Karte. In beiden Fällen öffnen Sie die Wegbeschreibung, indem Sie nach oben wischen oder den Pfeil nutzen.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Mit „Schaltflächen statt Wischgesten bevorzugen“ zeigt die Leiste Pause und die Schaltfläche für die Wegbeschreibung nebeneinander, und die Fahrtangaben werden passend verkleinert.</string>
     <string name="settings_route_picker">Routenauswahl im Google-Stil</string>
     <string name="settings_route_picker_hint">Zeigt jeweils eine Route, die anderen einen Tipp entfernt und ihre Zeiten auf der Karte, und „Starten“ unten. Schalten Sie dies aus für Velas klassisches Feld, das alle Routen auf einmal auflistet.</string>
-    <string name="nav_hold_controls">Pausieren oder stummschalten</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <plurals name="exp_chooser_alts">
         <item quantity="one">%1$d weitere Route</item>

@@ -1267,8 +1267,6 @@
     <string name="settings_puck_size_large">ใหญ่</string>
     <string name="settings_puck_size_xl">ใหญ่พิเศษ</string>
     <string name="settings_puck_style">สีลูกศร</string>
-    <string name="settings_puck_style_blue">วงกลมสีน้ำเงิน ลูกศรสีขาว</string>
-    <string name="settings_puck_style_white">วงกลมสีขาว ลูกศรสีน้ำเงิน</string>
     <string name="settings_road_label_hint">ตำแหน่งที่แสดงชื่อถนนที่คุณอยู่ขณะขับรถ เหนือแถบจะอยู่ตรงกลางและอ่านง่ายสำหรับชื่อยาว ใต้ลูกศรจะเคลื่อนตามลูกศร</string>
     <string name="settings_pip_turn_card">การ์ดจุดเลี้ยวในแผนที่ขนาดเล็ก</string>
     <string name="settings_pip_turn_card_hint">ระหว่างการนำทางแบบภาพซ้อนภาพ จะแสดงจุดเลี้ยวถัดไปเป็นการ์ดด้านบน และเวลาที่เหลือด้านล่าง ปิด: แสดงแถบเดียวด้านล่างพร้อมชื่อถนน ระยะถึงจุดเลี้ยว และเวลาถึง เหมือนแผนที่ขนาดเล็กของ Google</string>
@@ -1278,12 +1276,9 @@
     <string name="settings_zoom_key_none">ยังไม่ได้ตั้ง</string>
     <string name="settings_zoom_key_press">กดปุ่มที่ต้องการใช้ ปุ่มลูกศร ตกลง และกลับถูกใช้อยู่แล้ว</string>
     <string name="settings_zoom_key_clear">ล้าง</string>
-    <string name="settings_prefer_buttons_hint">มีปุ่มให้สำหรับสิ่งที่ทำได้ด้วยท่าทางด้วย: ปุ่มซูมเข้าและออกบนแผนที่ และปุ่มรายการขั้นตอนบนแถบนำทาง เปิดเสมอสำหรับโทรศัพท์ที่ไม่มีหน้าจอสัมผัส</string>
     <string name="settings_faster_auto">ใช้เส้นทางที่เร็วกว่าโดยอัตโนมัติ</string>
     <string name="settings_faster_auto_hint">เมื่อมีเส้นทางที่เร็วกว่าระหว่างขับ จะเปลี่ยนไปใช้หากคุณไม่ตอบภายในไม่กี่วินาที หากปิดตัวเลือกนี้ ข้อเสนอที่ไม่ได้ตอบจะถูกปิดไป ไม่ว่าแบบใด ข้อเสนอจะไม่ค้างรออยู่บนแผนที่</string>
     <string name="settings_pause_in_bar">ปุ่มหยุดชั่วคราวบนแถบนำทาง</string>
-    <string name="settings_pause_in_bar_hint">วางปุ่มหยุดชั่วคราวไว้ข้างตัวเลขการเดินทาง ในตำแหน่งของปุ่มรายการขั้นตอน และวางปุ่มปิดเสียงไว้กับปุ่มบนแผนที่ ปิด: รวมทั้งสองไว้ในปุ่มเดียวทางขวาของแผนที่ ไม่ว่าแบบใด ปัดขึ้นหรือใช้ลูกศรเพื่อเปิดรายการขั้นตอน</string>
-    <string name="settings_pause_in_bar_hint_buttons">เมื่อเปิด \"ใช้ปุ่มแทนการปัด\" แถบจะมีปุ่มหยุดชั่วคราวและปุ่มรายการขั้นตอนเคียงกัน และตัวเลขการเดินทางจะย่อลงให้พอดี</string>
     <string name="nav_steps_handle_cd">แสดงขั้นตอน</string>
     <string name="settings_route_trail">ถนนด้านหลังคุณ</string>
     <string name="cat_menu">หมวดหมู่</string>
@@ -1385,7 +1380,6 @@
     </plurals>
     <string name="exp_chooser_alts_same">ใช้เวลาใกล้เคียงกัน</string>
     <string name="exp_chooser_fewest_cams">กล้องน้อยที่สุด</string>
-    <string name="nav_hold_controls">หยุดชั่วคราวหรือปิดเสียง</string>
     <string name="nav_stop_offer_add">เพิ่มจุดแวะ</string>
     <string name="nav_stop_offer_ahead">%1$s ข้างหน้า</string>
     <!-- 1: how much the stop adds to the drive, already formatted ("4 min") -->

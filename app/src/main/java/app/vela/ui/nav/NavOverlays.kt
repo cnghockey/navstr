@@ -1,6 +1,5 @@
 package app.vela.ui.nav
 
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -38,7 +37,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -49,13 +47,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
@@ -121,16 +117,14 @@ import app.vela.ui.dpadFieldEscape
 import app.vela.ui.dpadAutoFocus
 import app.vela.ui.dpadHighlight
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 
 /**
- * Top banner during navigation, styled like Google's: a large directional turn
- * arrow for [type], the distance to the maneuver, the instruction with any
- * **highway/exit shields** pulled out of the text, a **lane-guidance** strip
- * (from [laneHint]), and a compact "then <icon>" preview of the maneuver after
- * this one ([nextText]/[nextType]).
+ * The turn card at the top of a drive: a large arrow for [type], the distance to the turn in the
+ * largest type of the screen, then the road or the sign's towns, with any **highway/exit shields**
+ * pulled out of the text, a **lane-guidance** strip (from [laneHint]), and at its foot the
+ * maneuver after this one ([nextText]/[nextType]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -179,45 +173,33 @@ fun ManeuverBanner(
     // Swiping the banner left/right walks the upcoming steps (Google-style): the
     // card grays out, shows that step, and the map's preview marker + camera move
     // there (driven by previewStepIndex). Tapping it resumes live guidance.
-    // Google's banner is a DARK FREEWAY GREEN (#00654F, pixel-sampled off the
-    // app): white ink, Roboto (the app font - no brand font on the banner).
-    // Vela's own theme draws Google's card: the day green, the night teal while the map is dark,
-    // and a swiped-ahead step in Google's preview gray, all with white ink. With the wallpaper's
-    // colors on, the card takes them: the live card the scheme's primary container and a
-    // swiped-ahead step its surface variant, each with its own ink. The "Then" tab under the live
-    // card is a shade darker than the card either way.
+    // The card is the route's purple, a deeper one while the map is dark, and a swiped-ahead step
+    // is gray, all with white ink. With the wallpaper's colors on, the card takes them: the live
+    // card the scheme's primary container and a swiped-ahead step its surface variant, each with
+    // its own ink. The "Then" foot is a shade darker than the card either way.
     val night = app.vela.ui.theme.isMapDark()
     val material = app.vela.ui.theme.wallpaperColorsInUse()
     val scheme = MaterialTheme.colorScheme
     val container = when {
         material -> if (previewing) scheme.surfaceVariant else scheme.primaryContainer
-        previewing -> NavPreviewGray
-        night -> NavBannerTeal
-        else -> NavBannerGreen
+        previewing -> DriveInk.Preview
+        night -> DriveInk.CardNight
+        else -> DriveInk.Card
     }
     val content = if (material) (if (previewing) scheme.onSurfaceVariant else scheme.onPrimaryContainer)
     else androidx.compose.ui.graphics.Color.White
-    val thenContainer = when {
-        material -> androidx.compose.ui.graphics.lerp(container, androidx.compose.ui.graphics.Color.Black, 0.15f)
-        night -> NavThenTeal
-        else -> NavThenGreen
-    }
+    val thenContainer = androidx.compose.ui.graphics.lerp(container, Color.Black, if (material) 0.15f else 0.22f)
     val previewSaid = stringResource(R.string.nav_preview_tap_resume)
     // The card tracks your finger as you drag (translationX = offsetX); on release
     // past a threshold it slides the rest of the way out, swaps to the next/prev
     // step, then the new card slides in from the opposite edge — like flicking a
     // pager. Below threshold it springs back.
-    // The "Then" tab hangs off the card's lower left: the card's corner is square where they meet.
     // Off the route the old route's next step and lanes are stale: neither shows while it asks
     // for a new one, nor with no signal to ask with.
     // The rules are TurnCard's, which a trip's card lines and their replay use too.
     val offLine = app.vela.core.nav.TurnCard.offLine(offRoute, backToRoute != null, previewing)
-    // A swiped-ahead step shows no "Then" tab, as Google's does not.
+    // A swiped-ahead step shows no "Then" foot.
     val thenShown = app.vela.core.nav.TurnCard.thenShown(nextText, nextType, nextDistanceMeters, distanceMeters, laneShowM, previewing, offLine)
-    // A long next step can make the tab as wide as the card: then the right corner squares off too.
-    var cardW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    var tabW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val tabSpans = thenShown && tabW > 0 && tabW >= cardW - 2
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     // `pointerInput(Unit)` builds the gesture detector ONCE, capturing these lambdas
@@ -230,7 +212,7 @@ fun ManeuverBanner(
     // the 54dp glyph + full paddings buried the map on sub-500dp-tall displays, so the banner
     // shrinks its chrome there. Ordinary phones and tall head units never trip the gate.
     val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 500
-    // LARGE TEXT: in portrait the card and its "Then" tab stay within BANNER_MAX_FRACTION of the
+    // LARGE TEXT: in portrait the card and its "Then" foot stay within BANNER_MAX_FRACTION of the
     // screen. Past it the card's text steps down, never below the default size, and tries one step
     // back up at each new maneuver (never within one, so it cannot flip between two sizes).
     val baseDensity = LocalDensity.current
@@ -247,8 +229,8 @@ fun ManeuverBanner(
     androidx.compose.runtime.CompositionLocalProvider(
         LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * fit.floatValue),
     ) {
-    // Main card + detached "then" strip share the caller's slot, so measured
-    // offsets below (compass, chips) stay right.
+    // The card and its "Then" foot share the caller's slot, so measured offsets below (compass,
+    // chips) stay right.
     Column(
         modifier.onSizeChanged { s ->
             if (s.height > capPx && fit.floatValue > fitFloor + 0.001f) {
@@ -260,7 +242,6 @@ fun ManeuverBanner(
     Card(
         Modifier
             .fillMaxWidth()
-            .onSizeChanged { cardW = it.width }
             .graphicsLayer { translationX = offsetX.value }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
@@ -303,7 +284,7 @@ fun ManeuverBanner(
                 // The gray says it is a preview, as on Google's card; a screen reader hears it.
                 if (previewing) Modifier.semantics { stateDescription = previewSaid }.clickable(onClick = onExitPreview) else Modifier.focusable(),
             ),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = if (tabSpans) 0.dp else 24.dp, bottomStart = if (thenShown) 0.dp else 24.dp),
+        shape = if (thenShown) RoundedCornerShape(topStart = CARD_R, topEnd = CARD_R) else RoundedCornerShape(CARD_R),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
     ) {
@@ -318,9 +299,10 @@ fun ManeuverBanner(
         val headline = strings.spokenSign(full)
         val rest = if (headline.length < full.length) full.substring(headline.length).trim(':', ' ') else ""
         val signs = app.vela.core.nav.TurnCard.signs(text, ref, type, currentRef, rerouting)
-        // Glance layout, placed as Google's card places it: the arrow, then the distance on top,
-        // the exit tab and shields on their own row (with the sign's streets beside them), and ONE
-        // large line for where you are going: the road entered, or the sign's towns. The verb is
+        // Glance layout: the arrow, then the distance on top in the largest type (how far is what
+        // is looked up again and again), the exit tab and shields on their own row (with the sign's
+        // streets beside them), and ONE large line for where you are going: the road entered, or the
+        // sign's towns. The verb is
         // not shown (the arrow and the exit tab say it); a roundabout keeps its exit phrase.
         // Depart ("Head north"), the arrival, rerouting and a step the language cannot take apart
         // keep the sentence layout.
@@ -340,11 +322,9 @@ fun ManeuverBanner(
         // otherwise the arrows sit there for miles telling you to pick a lane for an exit way
         // ahead. In step preview (swiping ahead) always, since you're inspecting a step.
         val laneOn = app.vela.core.nav.TurnCard.lanesShown(distanceMeters, laneShowM, previewing, offLine, lanes, laneHint)
-        // At a glance the arrow is as large as Google's and sits nearer the card's edge, so the
-        // text starts where Google's does.
         val padStart = when {
             compact -> 12.dp
-            glance -> 6.dp
+            glance -> 10.dp
             else -> 18.dp
         }
         Column {
@@ -388,13 +368,13 @@ fun ManeuverBanner(
                         modifier = Modifier.size(
                             when {
                                 compact -> 36.dp
-                                glance -> 72.dp // Google's arrow, beside two lines of text
+                                glance -> 72.dp // beside two lines of text
                                 else -> 54.dp
                             },
                         ),
                     )
                 }
-                Spacer(Modifier.width(if (compact) 10.dp else if (glance) 6.dp else 16.dp))
+                Spacer(Modifier.width(if (compact) 10.dp else if (glance) 8.dp else 16.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // One line that shrinks to fit beside the shield: wrapped at large text it
@@ -405,17 +385,14 @@ fun ManeuverBanner(
                             rerouting -> stringResource(R.string.nav_rerouting)
                             else -> formatDistance(distanceMeters)
                         }
-                        // At a glance the distance sits above the road, a size under it and in
-                        // the regular weight, as on Google's card.
                         val distStyle = when {
-                            glance && compact -> MaterialTheme.typography.titleMedium
-                            glance -> MaterialTheme.typography.titleLarge.copy(fontSize = 26.sp)
                             compact -> MaterialTheme.typography.titleLarge
+                            glance -> MaterialTheme.typography.headlineMedium.copy(fontSize = 38.sp, lineHeight = 42.sp, letterSpacing = (-0.8).sp)
                             else -> MaterialTheme.typography.headlineMedium
                         }
                         FitText(
                             distText,
-                            style = distStyle.copy(fontWeight = if (glance) FontWeight.Normal else FontWeight.Bold),
+                            style = distStyle.copy(fontWeight = FontWeight.Bold),
                             color = LocalContentColor.current,
                             modifier = Modifier.weight(1f),
                             resetKey = distText.length,
@@ -462,10 +439,10 @@ fun ManeuverBanner(
                             overflow = TextOverflow.Ellipsis,
                         )
                         // Empty when the sign named only the route the chips already show.
-                        // Google's sizes: the road in medium, a sign's towns in the regular weight.
+                        // The road in semibold, a sign's towns a weight under it.
                         if (parts.main.isNotEmpty()) {
-                            val mainStyle = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp))
-                                .copy(fontWeight = if (parts.towns) FontWeight.Normal else FontWeight.Medium)
+                            val mainStyle = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge.copy(fontSize = 25.sp, lineHeight = 30.sp))
+                                .copy(fontWeight = if (parts.towns) FontWeight.Medium else FontWeight.SemiBold)
                             if (parts.towns && " / " in parts.main) {
                                 // A sign's towns keep to one line, as Google's card does: as many as fit,
                                 // the first at least (it may wrap). The voice still reads the whole sign.
@@ -527,13 +504,14 @@ fun ManeuverBanner(
                 }
             }
         }
-        // Lanes on a darker strip across the card's foot, centered, as on Google's card: the real
+        // Lanes on a darker strip across the card's foot, centered: the real
         // per-lane diagram from OSRM (a cell per lane, the arrows for THIS turn lit) when we have
         // it, else the count-based hint from Google's markup.
         if (laneOn) {
             Box(
                 // The per-lane diagram brings its own margins, Google's: the strip is 56 dp.
-                Modifier.fillMaxWidth().background(if (previewing && !material) NavPreviewStrip else Color.Black.copy(alpha = 0.22f))
+                // Lighter than the "Then" foot under it, so the two read as two.
+                Modifier.fillMaxWidth().background(if (previewing && !material) DriveInk.PreviewStrip else Color.Black.copy(alpha = if (material) 0.22f else 0.12f))
                     .padding(vertical = if (lanes.isNotEmpty()) 0.dp else 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -546,23 +524,21 @@ fun ManeuverBanner(
         }
         }
     }
-        // Detached Google-style "then" strip: its own smaller, darker tab under the main
-        // card - just "then <arrow> <full instruction>", no shield chip, no distance.
-        // Same compound + approach gates as the old inline row.
+        // The foot of the card, as wide as it and a shade darker: "Then <arrow> <the next step>", no
+        // shield chip, no distance.
         if (thenShown && nextText != null && nextType != null) {
-            // Google's "Then" tab: hangs off the card's lower left, a shade darker than the card.
             Card(
-                // As wide as its text needs, up to the whole card.
-                Modifier.fillMaxWidth().wrapContentWidth(Alignment.Start).onSizeChanged { tabW = it.width },
-                shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
+                Modifier.fillMaxWidth().graphicsLayer { translationX = offsetX.value },
+                shape = RoundedCornerShape(bottomStart = CARD_R, bottomEnd = CARD_R),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
                 colors = CardDefaults.cardColors(containerColor = thenContainer, contentColor = content),
             ) {
                 Row(
-                    Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 8.dp),
+                    Modifier.padding(start = 20.dp, end = 18.dp, top = 8.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.nav_compound_then).replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.nav_compound_then).replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(10.dp))
                     Icon(
                         if (isRoundabout(nextType)) rememberRoundaboutGlyph(nextRoundabout) else maneuverIcon(nextType),
                         contentDescription = if (showInstructionText) null else nextText,
@@ -570,9 +546,8 @@ fun ManeuverBanner(
                     )
                     if (showInstructionText) {
                         Spacer(Modifier.width(8.dp))
-                        // Vela says what the next step is; Google's tab shows the arrow alone. The short
-                        // form ("Exit 72B toward CA 113 N"), in two lines so a long street name wraps
-                        // instead of running off the tab (issue #799).
+                        // The short form ("Exit 72B toward CA 113 N"), in two lines so a long street name
+                        // wraps instead of running off the card (issue #799).
                         Text(app.vela.core.nav.TurnCard.thenRow(nextText), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -582,6 +557,7 @@ fun ManeuverBanner(
     }
 }
 
+private val CARD_R = 26.dp
 /** The turn card's most height in portrait, as a fraction of the screen (large text). */
 private const val BANNER_MAX_FRACTION = 0.33f
 /** One step of the card's text toward fitting, and back up at a new maneuver. */
@@ -599,18 +575,6 @@ internal const val LANE_SHOW_M = app.vela.core.nav.TurnCard.LANE_SHOW_M
  *  their order and stay together inside a line in a right-to-left language. */
 internal fun bidiIsolate(text: String): String = "\u2068" + text + "\u2069"
 
-/** Google's nav-banner freeway green, pixel-sampled off the Maps app (#00654F). */
-internal val NavBannerGreen = androidx.compose.ui.graphics.Color(0xFF00654F)
-
-/** Google's night teal for the live card, and the darker "Then" tab under each card: the night tab
- *  is sampled off Google Maps; the day tab is the day green darkened by the same ratio. */
-internal val NavBannerTeal = androidx.compose.ui.graphics.Color(0xFF015F61)
-internal val NavThenTeal = androidx.compose.ui.graphics.Color(0xFF005153)
-internal val NavThenGreen = androidx.compose.ui.graphics.Color(0xFF005643)
-
-/** Google's card for a swiped-ahead step and the lane strip under it, sampled off Google Maps. */
-internal val NavPreviewGray = androidx.compose.ui.graphics.Color(0xFF5F6368)
-internal val NavPreviewStrip = androidx.compose.ui.graphics.Color(0xFF474747)
 // The nav bottom bar as a drag handle (see NavControls): how far it must be lifted to commit to
 // the step sheet, how far it may lift at all, and the upward fling speed that commits regardless.
 private const val NAV_BAR_LIFT_COMMIT_DP = 56
@@ -686,7 +650,7 @@ internal fun TurnBanWarning(color: Color, modifier: Modifier = Modifier) {
 @Composable
 internal fun SignChip(sign: Sign, onBanner: Boolean = false, exitLeft: Boolean = false) {
     // On the turn card the tab and the shield's direction take the card's own ink: white on the
-    // live green card, dark on a previewed step's light card in the light theme.
+    // live purple card, dark on a previewed step's light card in the light theme.
     val bannerInk = LocalContentColor.current
     if (sign.isExit) {
         // Google's exit tab: the number in an outlined box with an arrow to the exit's side
@@ -1061,24 +1025,24 @@ fun NavSearchChips(
                     Modifier.padding(top = 12.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val tile = RoundedCornerShape(12.dp)
+                    val tile = RoundedCornerShape(24.dp)
                     app.vela.ui.QuickCategories.forDrive().chunked(3).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { chip ->
                                 Column(
                                     Modifier.weight(1f)
-                                        .border(BorderStroke(1.dp, SheetPalette.dim(dark).copy(alpha = 0.45f)), tile)
                                         .clip(tile)
+                                        .background(SheetPalette.row(dark, amoled))
                                         .dpadHighlight(tile)
                                         .clickable { onPick(chip.query) }
-                                        .padding(vertical = 14.dp, horizontal = 4.dp),
+                                        .padding(vertical = 18.dp, horizontal = 4.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Icon(chip.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         stringResource(chip.label), style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        color = SheetPalette.ink(dark), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
@@ -1109,7 +1073,8 @@ fun NavSearchChips(
     }
 }
 
-/** Bottom bar during navigation: remaining time/distance + an End button. */
+/** The drive's sheet: a question about a report and the player when there is one ([DriveSheetTop]),
+ *  then End, the trip's figures and the button that opens the list. */
 @Composable
 fun NavControls(
     remainingDistanceMeters: Double,
@@ -1119,7 +1084,6 @@ fun NavControls(
     onStop: () -> Unit,
     onSteps: () -> Unit,
     traffic: app.vela.core.model.TrafficGrade? = null,
-    showListButton: Boolean = true, // false = the chevron handle alone (a focusable button itself)
     // A drag that commits reports how far the bar's top edge had risen (px), so the step sheet
     // can take over from exactly there instead of sliding in from the screen bottom.
     onStepsFromDrag: ((liftPx: Float) -> Unit)? = null,
@@ -1130,19 +1094,19 @@ fun NavControls(
     // How far the drag may open the well: the same cap the sheet's list gets (null = half the
     // screen), so the bar never stands taller than the sheet that replaces it.
     maxLift: androidx.compose.ui.unit.Dp? = null,
-    // The road you are on, shown in the handle row instead of the floating pill (issue #553).
+    // The road you are on, shown over the figures instead of the floating pill (issue #553).
     roadName: String? = null,
-    // Pause in the bar's right slot; null leaves the slot as it was.
+    // Pause beside the list's button; null keeps it in the list ([DriveActions]).
     onPause: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val dark = isAppInDarkTheme()
     val amoled = isAppInAmoled()
-    // Google's gesture: the ETA bar is the handle for the step list. Drag it UP and the card GROWS
+    // The bar is the handle for the step list. Drag it UP and the card GROWS
     // with the finger, its bottom edge anchored and its top rising like a sheet, the step rows
     // showing in the space that opens under the figures; past NAV_BAR_LIFT_COMMIT_DP (or an
     // upward fling) it commits and StepsSheet takes over from the lifted edge with the same
-    // header and rows; below that it springs back. The list button stays as the tap and D-pad
+    // header and rows; below that it springs back. The list's button is the tap and D-pad
     // path (docs/dpad.md), so keypad phones lose nothing.
     val lift = remember { Animatable(0f) }
     val liftScope = rememberCoroutineScope()
@@ -1152,16 +1116,13 @@ fun NavControls(
     // The preview's natural height (set in the well's layout pass): the drag never opens the
     // well past the rows it has, or the card would stand taller than the sheet that replaces it.
     val previewNaturalPx = remember { floatArrayOf(0f) }
-    // The media strip rides above the bar, inside the measured modifier: everything stacked
-    // over the bar and the camera's framing keep clear of it too.
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    RoadReportAskCard()
-    MediaStrip()
+    // The question and the player are parts of the sheet, inside the measured modifier: everything
+    // stacked over it and the camera's framing keep clear of them too.
     Card(
-        Modifier
+        modifier
             .coversMap() // docs/dpad.md, map keys
             .fillMaxWidth()
-            // dpad-ok: OK on NavBarTop's handle opens the step list, the same as this drag.
+            // dpad-ok: OK on NavBarTop's list button opens the step list, the same as this drag.
             .pointerInput(Unit) {
                 val commitPx = with(density) { NAV_BAR_LIFT_COMMIT_DP.dp.toPx() }
                 val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
@@ -1190,22 +1151,17 @@ fun NavControls(
                     onDragCancel = { liftScope.launch { lift.animateTo(0f) } },
                 )
             },
-        // Match the banner's treatment: generous radius + shadow, a floating pill not a bar.
-        // Google's bar is OLED BLACK in both themes (the bottom bar in the screenshots);
-        // white figures sit on it, so it saves power and matches the map chrome.
         shape = navBarShape(),
         border = if (amoled) BorderStroke(1.dp, SheetPalette.BorderAmoled) else null,
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         colors = CardDefaults.cardColors(
             containerColor = navBarLook().bg,
             contentColor = navBarLook().ink,
         ),
     ) {
-        // LAYOUT (issue #273): End on the LEFT as an icon, the trip figures CENTERD, Steps on the
-        // right. Previously the figures sat left with two controls crowded right, one an icon and
-        // one a labeled button - two different shapes doing the same job at the same size. As
-        // icons they read as a matched pair with the numbers between them, which is also the one
-        // arrangement where the two 54dp targets cannot be hit by mistake for each other.
+        DriveSheetTop()
+        // End on the LEFT, the trip's figures in the middle, the list on the right (issue #273): a
+        // matched pair with the numbers between them, which cannot be hit by mistake for each other.
         NavBarTop(
             remainingDistanceMeters = remainingDistanceMeters,
             remainingSeconds = remainingSeconds,
@@ -1214,8 +1170,7 @@ fun NavControls(
             onStop = onStop,
             onSteps = onSteps,
             traffic = traffic,
-            showListButton = showListButton,
-            handleUp = true,
+            opens = true,
             roadName = roadName,
             onPause = onPause,
         )
@@ -1238,62 +1193,60 @@ fun NavControls(
         }
         if (navBarFlush()) Spacer(Modifier.navigationBarsPadding())
     }
-    }
 }
 
-/** A button on the nav bar, Google's dress and size: a thin ring on the bar's black, a white
- *  glyph. [filled] = the state it controls is on (the drive is paused). */
+/** A round button of the drive's sheet: a quiet disc, 60 dp for a thumb at speed. [filled] = the
+ *  state it controls is on (the drive is paused). */
 @Composable
-fun NavBarButton(onClick: () -> Unit, filled: Boolean = false, end: Boolean = false, content: @Composable () -> Unit) {
-    androidx.compose.material3.OutlinedIconButton(
+fun NavBarButton(onClick: () -> Unit, filled: Boolean = false, content: @Composable () -> Unit) {
+    androidx.compose.material3.FilledIconButton(
         onClick = onClick,
         modifier = Modifier.size(60.dp).dpadHighlight(androidx.compose.foundation.shape.CircleShape),
-        border = BorderStroke(1.5.dp, navBarLook().ink.copy(alpha = if (filled) 0f else 0.5f)),
-        colors = androidx.compose.material3.IconButtonDefaults.outlinedIconButtonColors(
-            containerColor = if (filled) MaterialTheme.colorScheme.primary else Color.Transparent,
-            contentColor = if (filled) MaterialTheme.colorScheme.onPrimary else navBarLook().ink,
+        colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
+            containerColor = if (filled) driveAct() else driveQuiet(),
+            contentColor = if (filled) driveOnAct() else navBarLook().ink,
         ),
     ) { content() }
 }
 
-/** A button floating over the nav map: a black circle with a white glyph, which reads on any
- *  map; with wallpaper colors turned on (Settings > Look and language) it takes the theme's instead. */
+/** A button floating over the map in a drive, dressed as the ones of the browse map
+ *  ([app.vela.ui.map.mapButtonColor]). [act] is the one filled in purple, and larger: Report. */
 @Composable
-fun NavFab(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val themed = app.vela.ui.theme.wallpaperColorsInUse()
+fun NavFab(onClick: () -> Unit, modifier: Modifier = Modifier, act: Boolean = false, content: @Composable () -> Unit) {
+    val dark = isAppInDarkTheme()
+    val ring = if (act) null else app.vela.ui.map.mapButtonRing(dark)
+    val shape = androidx.compose.foundation.shape.CircleShape
     androidx.compose.material3.FloatingActionButton(
-        onClick = onClick, modifier = modifier, shape = androidx.compose.foundation.shape.CircleShape,
-        // Off wallpaper colors the buttons wear what the bar wears: white in the light theme, near black in the dark ones.
-        containerColor = if (themed) MaterialTheme.colorScheme.primaryContainer else navBarLook().bg,
-        contentColor = if (themed) MaterialTheme.colorScheme.onPrimaryContainer else navBarLook().ink,
+        onClick = onClick, shape = shape,
+        modifier = (if (act) modifier.size(64.dp) else modifier).then(if (ring != null) Modifier.border(ring, shape) else Modifier),
+        containerColor = if (act) driveAct() else app.vela.ui.map.mapButtonColor(dark),
+        contentColor = if (act) driveOnAct() else mapButtonInk(),
     ) { content() }
 }
 
-/** Google's Re-center: a labeled pill at the bottom left while the camera is away from the car. */
+@Composable
+private fun mapButtonInk(): Color =
+    if (app.vela.ui.theme.wallpaperColorsInUse()) MaterialTheme.colorScheme.onPrimaryContainer else SheetPalette.ink(isAppInDarkTheme())
+
+/** Re-center: a labeled pill at the bottom left while the camera is away from the car. */
 @Composable
 fun NavRecenterPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val themed = app.vela.ui.theme.wallpaperColorsInUse()
+    // Filled: while the camera is away, going back to the car is what the driver wants.
     androidx.compose.material3.ExtendedFloatingActionButton(
         onClick = onClick,
         modifier = modifier.dpadHighlight(androidx.compose.foundation.shape.CircleShape),
         shape = androidx.compose.foundation.shape.CircleShape,
-        // Off wallpaper colors the buttons wear what the bar wears: white in the light theme, near black in the dark ones.
-        containerColor = if (themed) MaterialTheme.colorScheme.primaryContainer else navBarLook().bg,
-        contentColor = if (themed) MaterialTheme.colorScheme.onPrimaryContainer else navBarLook().ink,
+        containerColor = driveAct(),
+        contentColor = driveOnAct(),
     ) {
         Icon(SymOutlined.Navigation, contentDescription = null, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.mapscreen_recenter), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.mapscreen_recenter), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
-/** The nav bar's surface, shared with the step sheet it opens into: near black in every theme. */
-val NavBarColor = androidx.compose.ui.graphics.Color(0xFF101214)
-
-/** What the drive's bottom bar wears: the theme's own surface and inks under wallpaper colors,
- *  white with dark inks in the light theme, near-black with light inks in the dark ones. It was
- *  near-black in every theme for a while (Google's bar), which sat badly under a light app
- *  (issue #679). [onDark] says which set of fixed inks sits on it. */
+/** What the drive's sheet and its cards wear: the app's sheet ([SheetPalette]), or the theme's own
+ *  surface and inks under wallpaper colors. [onDark] says which set of fixed inks sits on it. */
 class NavBarLook(val bg: Color, val ink: Color, val dim: Color, val onDark: Boolean)
 
 @Composable
@@ -1301,20 +1254,19 @@ fun navBarLook(): NavBarLook =
     if (app.vela.ui.theme.wallpaperColorsInUse()) NavBarLook(
         MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface,
         MaterialTheme.colorScheme.onSurfaceVariant, isAppInDarkTheme(),
-    ) else if (!isAppInDarkTheme()) NavBarLook(SheetPalette.bg(false, false), SheetPalette.InkLight, SheetPalette.DimLight, false)
-    else NavBarLook(NavBarColor, SheetPalette.InkDark, SheetPalette.DimDark, true)
+    ) else isAppInDarkTheme().let { NavBarLook(SheetPalette.bg(it, isAppInAmoled()), SheetPalette.ink(it), SheetPalette.dim(it), it) }
 
-/** Portrait: the bar sits flush on the screen's bottom edge, like Google's. Landscape: a card. */
+/** Portrait: the bar sits flush on the screen's bottom edge. Landscape: a card. */
 @Composable
 fun navBarFlush(): Boolean = true
 
 @Composable
 fun navBarShape(): androidx.compose.ui.graphics.Shape =
-    RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 
-/** The bar's top: the chevron handle and the End | figures | list row. Drawn by [NavControls] and,
- *  with [handleUp] false, as the header of the expanded [StepsSheet] during nav, so the two are
- *  pixel-identical where they meet. */
+/** The sheet's own row: End | figures | the list. Drawn by [NavControls] and, with [opens] false, in
+ *  the header of the expanded [StepsSheet] during nav, so the two are pixel-identical where they
+ *  meet. */
 @Composable
 fun NavBarTop(
     remainingDistanceMeters: Double,
@@ -1324,84 +1276,37 @@ fun NavBarTop(
     onStop: () -> Unit,
     onSteps: () -> Unit,
     traffic: app.vela.core.model.TrafficGrade?,
-    showListButton: Boolean,
-    handleUp: Boolean,
+    opens: Boolean, // the list's button: true opens it, false closes it
     roadName: String? = null,
-    // Pause in the bar's right slot (user 2026-09-18). Null keeps the slot empty, which is what a
-    // touch phone had there: a 54 dp spacer holding the figures centered against End. The list
-    // button still wins the slot when it is asked for.
+    // Pause beside the list's button ("Pause button on the navigation bar"); null = it is in the list.
     onPause: (() -> Unit)? = null,
 ) {
-    val dark = isAppInDarkTheme()
-    // The bar surface is OLED black (see NavControls), so the handle chevron and
-    // the in-bar road name always use the dark inks - never the light sheet ink.
     val look = navBarLook()
     val barInk = look.ink
     val barDim = look.dim
-    // No-traffic-signal ETA: Google's bar reads white-on-black here, not the
-    // sheet ink - the bar is a black pill in both themes (see NavControls).
     val etaColor = when (traffic) {
         null -> look.ink
-        app.vela.core.model.TrafficGrade.HEAVY -> SheetPalette.TrafficRed
-        app.vela.core.model.TrafficGrade.MODERATE -> SheetPalette.TrafficAmber
-        // Good-traffic green on the black pill: Google's vivid green, not the deep
-        // light-theme value. A themed light bar takes the deep one.
-        app.vela.core.model.TrafficGrade.LIGHT -> if (look.onDark) androidx.compose.ui.graphics.Color(0xFF4CAF50) else androidx.compose.ui.graphics.Color(0xFF188038)
+        app.vela.core.model.TrafficGrade.HEAVY -> SheetPalette.sayRed(look.onDark)
+        app.vela.core.model.TrafficGrade.MODERATE -> SheetPalette.sayAmber(look.onDark)
+        app.vela.core.model.TrafficGrade.LIGHT -> SheetPalette.sayGreen(look.onDark)
     }
     Column {
-        // The handle: a grab bar that says "this lifts" (or "this closes", pointing down on the
-        // expanded sheet), and a real button (tap, focus ring, OK) so the gesture is never the
-        // only way in. Sits in the card's top padding.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp)
-                // A fixed 20 dp cut the road name's descenders (issue #617): the row grows to the
-                // text when a name is shown.
-                .then(if (roadName.isNullOrBlank()) Modifier.height(20.dp) else Modifier.heightIn(min = 20.dp))
-                .dpadHighlight(RoundedCornerShape(10.dp))
-                .clickable(onClick = onSteps),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (roadName.isNullOrBlank()) {
-                // A flat grab bar, as on Google's: plainer to see on the black than the thin chevron.
-                val handleCd = stringResource(if (handleUp) R.string.nav_steps_handle_cd else R.string.steps_close_cd)
-                Box(
-                    Modifier.size(width = 40.dp, height = 5.dp)
-                        .background(barInk.copy(alpha = 0.6f), RoundedCornerShape(3.dp))
-                        .semantics { contentDescription = handleCd },
-                )
-            } else {
-                // The road you are on takes the handle row (issue #553); a small chevron stays
-                // beside it so the row still reads as "this lifts".
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 56.dp)) {
-                    Icon(
-                        if (handleUp) Sym.KeyboardArrowUp else Sym.KeyboardArrowDown,
-                        contentDescription = stringResource(if (handleUp) R.string.nav_steps_handle_cd else R.string.steps_close_cd),
-                        tint = barDim,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        roadName,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = barInk,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        // The road you are on (issue #553), over the figures.
+        if (roadName.isNullOrBlank()) Spacer(Modifier.height(14.dp)) else Text(
+            roadName,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = barInk,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(start = 56.dp, end = 56.dp, top = 10.dp, bottom = 4.dp),
+        )
         Row(
-            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 0.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // End keeps a DESTRUCTIVE color rather than the tonal fill Steps uses: it is the one
-            // control here that throws the drive away, and an unlabeled X must not look like just
-            // another button. The label survives as its accessibility name.
-            NavBarButton(onClick = onStop, end = true) {
+            NavBarButton(onClick = onStop) {
                 Icon(Sym.Close, contentDescription = stringResource(R.string.nav_end), modifier = Modifier.size(30.dp))
             }
             Spacer(Modifier.width(8.dp))
@@ -1422,19 +1327,17 @@ fun NavBarTop(
                 ) + if (shared) " " + tripBadgeWords() else ""
             }
             Column(
-                // While the trip is shared the figures are one wide target for the badge in them: the
-                // list that opens says what it counts, and has Stop.
-                Modifier.weight(1f).then(
-                    if (shared) Modifier.dpadHighlight(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).clickable(onClick = onSteps) else Modifier,
-                ).then(
+                // One wide target that opens the list too, easier to hit than its button. While the
+                // trip is shared the badge is in it, and the list says what it counts, and has Stop.
+                Modifier.weight(1f).dpadHighlight(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).clickable(onClick = onSteps).then(
                     if (figuresCd != null) Modifier.clearAndSetSemantics { contentDescription = figuresCd } else Modifier,
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Both lines SHRINK to fit rather than wrap or ellipsize: the 54dp buttons (and
+                // Both lines SHRINK to fit rather than wrap or ellipsize: the buttons (and
                 // any Interface-size scale) squeezed the column and "1 hr 25 min" wrapped rough,
                 // while ellipsis on the second line cut off the arrival TIME (user 2026-07-11).
-                FitDuration(formatDuration(shownSeconds), style = MaterialTheme.typography.headlineSmall, color = etaColor)
+                FitDuration(formatDuration(shownSeconds), style = MaterialTheme.typography.headlineMedium, color = etaColor)
                 // While PAUSED nothing updates the nav state, so nothing would recompose this and
                 // the arrival clock would sit frozen at whatever minute the stop began - the one
                 // figure that should keep moving while you stand still, because it is what the stop
@@ -1454,7 +1357,7 @@ fun NavBarTop(
                             },
                         // A size up and nearly white: this line is read at a glance too.
                         style = MaterialTheme.typography.bodyLarge,
-                        color = if (paused) MaterialTheme.colorScheme.primary else if (look.onDark) androidx.compose.ui.graphics.Color(0xFFDADCE0) else barDim,
+                        color = if (paused) MaterialTheme.colorScheme.primary else barDim,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (shared) TripBadge()
@@ -1476,29 +1379,23 @@ fun NavBarTop(
                 }
             }
             Spacer(Modifier.width(8.dp))
-            // Bigger driving targets (user 2026-07-11, car-screen use): 54dp buttons, 26dp glyphs.
-            // Both can want this slot: the step-list button is asked for by "Prefer buttons over
-            // swipes", and pause is the default. Someone who asked for buttons gets both rather
-            // than a silent choice between them; the figures column shrinks to fit (FitText).
-            if (showListButton) {
-                NavBarButton(onClick = onSteps) {
-                    Icon(Sym.List, contentDescription = stringResource(R.string.nav_steps), modifier = Modifier.size(26.dp))
-                }
-            }
-            if (showListButton && onPause != null) Spacer(Modifier.width(6.dp))
+            // Paused, it fills: the control that put the drive on hold should look held.
             if (onPause != null) {
-                // Paused, it fills like End does: the bar already says "Paused" beside the figures,
-                // and the control that put the drive on hold should look held.
                 NavBarButton(onClick = onPause, filled = paused) {
                     Icon(
                         if (paused) Sym.PlayArrow else Sym.Pause,
                         contentDescription = stringResource(if (paused) R.string.nav_resume else R.string.nav_pause),
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier.size(28.dp),
                     )
                 }
+                Spacer(Modifier.width(6.dp))
             }
-            if (!showListButton && onPause == null) {
-                Spacer(Modifier.size(54.dp)) // keeps the figures centered against the End button
+            NavBarButton(onClick = onSteps) {
+                Icon(
+                    if (opens) Sym.KeyboardArrowUp else Sym.KeyboardArrowDown,
+                    contentDescription = stringResource(if (opens) R.string.nav_steps_handle_cd else R.string.steps_close_cd),
+                    modifier = Modifier.size(32.dp),
+                )
             }
         }
     }
@@ -1539,44 +1436,32 @@ fun ArrivalSummary(
             )
         }
     }
+    val look = navBarLook()
     Card(
         modifier.coversMap().fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
+        shape = RoundedCornerShape(32.dp),
+        border = if (isAppInAmoled()) BorderStroke(1.dp, SheetPalette.BorderAmoled) else null,
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = look.bg, contentColor = look.ink),
     ) {
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Sym.CheckCircle, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
+                DriveDisc(Sym.CheckCircle, size = 56.dp)
+                Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(stringResource(R.string.nav_arrived), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.nav_arrived), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     if (destinationLabel.isNotBlank()) {
-                        Text(destinationLabel, style = MaterialTheme.typography.bodyLarge)
+                        Text(destinationLabel, style = MaterialTheme.typography.titleMedium)
                     }
                     if (destinationAddress.isNotBlank() && !destinationAddress.equals(destinationLabel, ignoreCase = true)) {
-                        Text(destinationAddress, style = MaterialTheme.typography.bodyMedium)
+                        Text(destinationAddress, style = MaterialTheme.typography.bodyMedium, color = look.dim)
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                Column {
-                    Text(stringResource(R.string.nav_trip_time), style = MaterialTheme.typography.labelMedium)
-                    Text(
-                        formatDuration(tripSeconds),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-                Column {
-                    Text(stringResource(R.string.nav_distance), style = MaterialTheme.typography.labelMedium)
-                    Text(
-                        formatDistance(tripDistanceMeters),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ArrivalFigure(stringResource(R.string.nav_trip_time), formatDuration(tripSeconds), Modifier.weight(1f))
+                ArrivalFigure(stringResource(R.string.nav_distance), formatDistance(tripDistanceMeters), Modifier.weight(1f))
             }
             // Where the drive ended is where the car is: one tap saves it, the same as the map's
             // parking button. Not offered after a walk or a ride, or with that button hidden.
@@ -1585,39 +1470,36 @@ fun ArrivalSummary(
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val noFix = stringResource(R.string.map_parking_no_fix)
                 Spacer(Modifier.height(16.dp))
-                androidx.compose.material3.OutlinedButton(
+                DrivePill(
+                    stringResource(if (parked) R.string.map_parking_saved else R.string.map_parking_save),
                     onClick = {
+                        if (parked) return@DrivePill
                         if (app.vela.ui.ParkingActions.saveHere?.invoke() == true) parked = true
                         else android.widget.Toast.makeText(context, noFix, android.widget.Toast.LENGTH_SHORT).show()
                     },
-                    enabled = !parked,
-                    modifier = Modifier.fillMaxWidth().dpadHighlight(androidx.compose.material3.ButtonDefaults.outlinedShape),
-                ) {
-                    Icon(Sym.LocalParking, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                    Text(stringResource(if (parked) R.string.map_parking_saved else R.string.map_parking_save))
-                }
+                    modifier = Modifier.fillMaxWidth(), icon = if (parked) Sym.Check else Sym.LocalParking, tall = false,
+                )
             }
             if (onSaveDriven != null) {
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.driven_route_title), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(6.dp))
-                androidx.compose.material3.OutlinedButton(
-                    onClick = { naming = true },
-                    modifier = Modifier.fillMaxWidth().dpadHighlight(androidx.compose.material3.ButtonDefaults.outlinedShape),
-                ) {
-                    Text(stringResource(R.string.driven_route_save))
-                }
+                DrivePill(stringResource(R.string.driven_route_save), onClick = { naming = true }, modifier = Modifier.fillMaxWidth(), tall = false)
             }
             Spacer(Modifier.height(16.dp))
             // Key-first devices: the card opens on Done, so OK ends the trip.
             val doneFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-            Button(
-                onClick = onDone,
-                modifier = Modifier.fillMaxWidth().dpadAutoFocus(doneFocus).dpadHighlight(androidx.compose.material3.ButtonDefaults.shape),
-            ) {
-                Text(stringResource(R.string.nav_done))
-            }
+            DrivePill(stringResource(R.string.nav_done), onClick = onDone, modifier = Modifier.fillMaxWidth().dpadAutoFocus(doneFocus), act = true)
         }
+    }
+}
+
+/** One figure of the trip that just ended: the number large, what it is over it. */
+@Composable
+private fun ArrivalFigure(what: String, figure: String, modifier: Modifier) {
+    Column(modifier.background(driveQuiet(), RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(what, style = MaterialTheme.typography.bodyMedium, color = navBarLook().dim)
+        Text(figure, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -1647,6 +1529,7 @@ fun NavStopOffer(
 ) {
     // Focus anywhere on the card stops the clock until it leaves, as on the faster-route card.
     var held by remember(offerKey) { mutableStateOf(false) }
+    val look = navBarLook()
     Surface(
         // Kept above a 3-button navigation bar, which otherwise covers the card's lower half and
         // its close button.
@@ -1655,32 +1538,33 @@ fun NavStopOffer(
             .coversMap()
             .fillMaxWidth()
             .onFocusChanged { held = it.hasFocus },
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
-        shadowElevation = 6.dp,
+        shape = RoundedCornerShape(28.dp),
+        color = look.bg,
+        contentColor = look.ink,
+        shadowElevation = 8.dp,
     ) {
-        Column(Modifier.padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
             Text(
                 name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             if (meta.isNotBlank()) {
                 Text(
                     meta,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = look.dim,
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
-            // Google Maps' timed prompt under the name: the dismiss as an X pill carrying the clock,
+            // The timed prompt under the name: the dismiss as an X pill carrying the clock,
             // then the action pills at the same width. Restarts on a new offer only: a recomposition while the same offer is up (a
             // speedo tick, the detour figure landing) must not give the driver back their ten seconds.
             val clock = app.vela.ui.rememberPromptCountdown(autoDismissMs, onDismiss, restartKey = offerKey, held = held)
-            val card = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
+            val card = look.bg
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 app.vela.ui.TimedCloseButton(
                     label = stringResource(R.string.mapscreen_dismiss),
@@ -1713,121 +1597,9 @@ fun NavStopOffer(
 }
 
 /**
- * The drive's two "hold something" controls behind ONE button (user 2026-09-18).
- *
- * Pause and mute used to sit as a two-target pill in the nav stack, which is 112 dp of a small
- * phone's right edge for two things you touch rarely. Now there is one 56 dp button: on a running
- * drive the FIRST tap slides the three voice choices out beside it for [OPEN_MS], on, alerts only
- * and off with the current one filled, and a second tap on the same button pauses (pausing on the
- * first tap made holding the drive the only way to reach the voice); while paused, one tap resumes.
- * A LONG PRESS steps the voice through the three, for people who know where it is. The button
- * carries both states - the glyph is pause or resume, the accent fill says the drive is held, and a
- * muted drive wears a small crossed speaker (a bell in "Alerts only") - because one control
- * standing for two states has to show both.
- *
- * Long press is touch-only by nature; the slide-out is the key path to the voice, which is what
- * keeps this D-pad legal.
- */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-fun NavHoldControls(
-    paused: Boolean,
-    muted: Boolean,
-    onPause: () -> Unit,
-    onVoice: (muted: Boolean, alertsOnly: Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var open by remember { mutableStateOf(false) }
-    var openedAt by remember { mutableStateOf(0L) }
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    LaunchedEffect(open, openedAt) {
-        if (open) {
-            kotlinx.coroutines.delay(OPEN_MS)
-            open = false
-        }
-    }
-    // A pick by keypad removes the focused choice with the slide-out, so focus comes back to the
-    // button instead of jumping to the turn card.
-    val buttonFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        VoiceSlideOut(
-            open = open,
-            muted = muted,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            onVoice = onVoice,
-        ) { open = false; runCatching { buttonFocus.requestFocus() } }
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = if (paused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-            contentColor = if (paused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-            shadowElevation = 6.dp,
-        ) {
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .focusRequester(buttonFocus)
-                    .dpadHighlight(RoundedCornerShape(16.dp))
-                    .combinedClickable(
-                        // The FIRST tap only opens the pop-out (user 2026-09-18). Pausing on that
-                        // tap meant the one way to reach mute was to hold the drive first, which
-                        // is not what the reach was for; the second tap on the same target, which
-                        // has not moved, pauses. Anyone who knows the long press never sees this.
-                        onClick = {
-                            // Paused, the glyph already says what a tap does, so resuming is never
-                            // the two-tap case.
-                            if (open || paused) onPause() else open = true
-                            openedAt = System.currentTimeMillis()
-                        },
-                        onLongClick = {
-                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                            // Steps on, alerts only, off, for people who know where it is.
-                            val alertsOnly = app.vela.ui.VoiceAlertsOnly.on.value
-                            if (!muted) onVoice(true, true) else if (alertsOnly) onVoice(true, false) else onVoice(false, false)
-                            open = false
-                        },
-                        onClickLabel = stringResource(
-                            when {
-                                paused -> R.string.nav_resume
-                                open -> R.string.nav_pause
-                                else -> R.string.nav_hold_controls
-                            }
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    if (paused) Sym.PlayArrow else Sym.Pause,
-                    contentDescription = stringResource(R.string.nav_hold_controls),
-                )
-                if (muted) {
-                    // The second state, as a badge rather than a second button: a held drive and a
-                    // silent one are different things and the button has to say which it is.
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(6.dp)
-                            .size(18.dp),
-                    ) {
-                        Icon(
-                            if (app.vela.ui.VoiceAlertsOnly.on.value) Sym.NotificationsActive else Sym.VolumeOff,
-                            contentDescription = null,
-                            modifier = Modifier.padding(3.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * The drive's speaker button with Pause in the bar: the glyph is the current voice mode, and a
- * tap slides the three choices out beside it for [OPEN_MS] (issue 735). It wears what the other
- * floating buttons wear, and so does its slide-out.
+ * The drive's speaker button: the glyph is the current voice mode, and a tap slides the three
+ * choices out beside it for [OPEN_MS] (issue 735). It wears what the other floating buttons wear,
+ * and so does its slide-out.
  */
 @Composable
 fun NavVoiceButton(
@@ -1843,7 +1615,6 @@ fun NavVoiceButton(
             open = false
         }
     }
-    val themed = app.vela.ui.theme.wallpaperColorsInUse()
     val alertsOnly = app.vela.ui.VoiceAlertsOnly.on.value
     // A pick by keypad removes the focused choice with the slide-out, so focus comes back to the
     // button instead of jumping to the turn card.
@@ -1852,8 +1623,8 @@ fun NavVoiceButton(
         VoiceSlideOut(
             open = open,
             muted = muted,
-            color = if (themed) MaterialTheme.colorScheme.primaryContainer else navBarLook().bg,
-            contentColor = if (themed) MaterialTheme.colorScheme.onPrimaryContainer else navBarLook().ink,
+            color = app.vela.ui.map.mapButtonColor(isAppInDarkTheme()),
+            contentColor = mapButtonInk(),
             onVoice = onVoice,
         ) { open = false; runCatching { buttonFocus.requestFocus() } }
         NavFab(
@@ -1891,7 +1662,7 @@ private fun VoiceSlideOut(
             androidx.compose.animation.fadeOut(),
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
             color = color,
             contentColor = contentColor,
             shadowElevation = 6.dp,
@@ -1932,15 +1703,16 @@ private fun HoldChoice(
     filled: Boolean,
     onClick: () -> Unit,
 ) {
-    val tint = if (filled) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current
+    val tint = if (filled) driveOnAct() else LocalContentColor.current
     Column(
         Modifier
             .height(56.dp)
             .widthIn(min = 56.dp)
-            .background(if (filled) MaterialTheme.colorScheme.primary else Color.Transparent)
-            .dpadHighlight(RoundedCornerShape(16.dp))
+            .clip(CircleShape)
+            .background(if (filled) driveAct() else Color.Transparent)
+            .dpadHighlight(CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

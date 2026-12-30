@@ -753,8 +753,6 @@
     <string name="settings_puck_size_large">Groot</string>
     <string name="settings_puck_size_xl">Extra groot</string>
     <string name="settings_puck_style">Pijlkleuren</string>
-    <string name="settings_puck_style_blue">Blauwe schijf, witte pijl</string>
-    <string name="settings_puck_style_white">Witte schijf, blauwe pijl</string>
     <string name="place_route_offline">offline route, geen live verkeer</string>
     <string name="cat_ev">Laadpalen</string>
     <string name="cat_things_to_do">Activiteiten</string>
@@ -996,12 +994,9 @@
     <string name="settings_road_label_inbar">In de onderbalk</string>
     <string name="settings_road_label_hint">Waar de naam van de weg waarop je rijdt tijdens het rijden wordt getoond. Boven de balk blijft hij gecentreerd en leesbaar bij lange namen; onder de pijl beweegt hij met de pijl mee.</string>
     <string name="settings_prefer_buttons">Liever knoppen dan vegen</string>
-    <string name="settings_prefer_buttons_hint">Houdt een knop voor dingen die ook een gebaar hebben: knoppen om in en uit te zoomen op de kaart, en de knop voor de stappenlijst op de navigatiebalk. Altijd aan voor telefoons zonder aanraakscherm.</string>
     <string name="settings_faster_auto">Snellere routes automatisch nemen</string>
     <string name="settings_faster_auto_hint">Als er onderweg een snellere route opduikt, wordt die genomen als je niet binnen een paar seconden reageert. Zet dit uit en een onbeantwoord aanbod verdwijnt in plaats daarvan. Hoe dan ook blijft het aanbod nooit wachtend op de kaart staan.</string>
     <string name="settings_pause_in_bar">Pauzeknop op de navigatiebalk</string>
-    <string name="settings_pause_in_bar_hint">Zet pauze naast de ritgegevens, waar de knop voor de stappenlijst zou staan, en laat dempen bij de kaartknoppen. Uit zet beide op één knop rechts op de kaart. Veeg in beide gevallen omhoog of gebruik de pijl om de stappenlijst te openen.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Met \"Liever knoppen dan bergen\" AAN staan de knoppen voor pauze en de stappenlijst naast elkaar op de balk, en worden de ritgegevens kleiner om ze passend te maken.</string>
     <string name="nav_steps_handle_cd">Stappen tonen</string>
     <string name="settings_route_trail">Traject achter je</string>
     <string name="settings_route_trail_hint">Houdt het deel van de route dat je al hebt gereden in grijs achter de pijl getekend. Uit verbergt het, zodat alleen het komende traject wordt getekend.</string>
@@ -1026,7 +1021,6 @@
         <item quantity="one">%1$d andere route</item>
         <item quantity="other">%1$d andere routes</item>
     </plurals>
-    <string name="nav_hold_controls">Pauzeren of dempen</string>
     <string name="nav_stop_offer_add">Toevoegen</string>
     <string name="nav_stop_offer_ahead">over %1$s</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

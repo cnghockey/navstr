@@ -120,7 +120,7 @@ internal fun turnCardBitmap(
     c.drawPath(
         outline,
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (dark) 0xFFE8F0FE.toInt() else 0xFFFFFFFF.toInt()
+            color = if (dark) 0xFFEBDFFB.toInt() else 0xFFFFFFFF.toInt()
             setShadowLayer(TURN_CARD_SHADOW_DP * d, 0f, TURN_CARD_SHADOW_DY_DP * d, TURN_CARD_SHADOW_ALPHA shl 24)
         },
     )
@@ -129,7 +129,7 @@ internal fun turnCardBitmap(
     val tileLeft = turnTileLeft(side, rtl)
     val pillX = if (tileLeft) frame.left + tileW else frame.left + m
     val pill = RectF(pillX, frame.top + m, pillX + pillW, frame.top + m + pillH)
-    c.drawRoundRect(pill, minOf(r, pillH / 2), minOf(r, pillH / 2), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1A66D9.toInt() })
+    c.drawRoundRect(pill, minOf(r, pillH / 2), minOf(r, pillH / 2), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.parseColor(MapInk.PURPLE) })
     c.save()
     c.translate(pill.left + TURN_CARD_PAD_DP * s + (textW - text.width) / 2f, pill.top + (pillH - text.height) / 2f)
     text.draw(c)

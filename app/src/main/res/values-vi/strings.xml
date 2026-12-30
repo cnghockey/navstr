@@ -1468,8 +1468,6 @@
     <string name="settings_puck_size_large">Lớn</string>
     <string name="settings_puck_size_xl">Rất lớn</string>
     <string name="settings_puck_style">Màu mũi tên</string>
-    <string name="settings_puck_style_blue">Đĩa xanh, mũi tên trắng</string>
-    <string name="settings_puck_style_white">Đĩa trắng, mũi tên xanh</string>
     <string name="settings_road_label_hint">Nơi hiện tên con đường bạn đang đi khi lái xe. Phía trên thanh giữ nó ở giữa và dễ đọc với tên dài; dưới mũi tên thì đi theo mũi tên.</string>
     <string name="settings_pip_turn_card">Thẻ chỗ rẽ trong bản đồ nhỏ</string>
     <string name="settings_pip_turn_card_hint">Khi dẫn đường ở chế độ hình trong hình, hiện chỗ rẽ kế tiếp thành một thẻ ở phía trên và thời gian còn lại ở phía dưới. Tắt: một thanh dọc theo phía dưới với tên đường, khoảng cách đến chỗ rẽ và giờ đến, giống bản đồ nhỏ của Google.</string>
@@ -1490,7 +1488,6 @@
     <string name="settings_map_keys_hint">Các phím điều khiển bản đồ từ bất cứ đâu trên đó. Bố cục bàn phím số: 1 thu nhỏ, 3 phóng to, 2 kéo lên, 8 kéo xuống, 4 kéo sang trái, 6 kéo sang phải, 7 xoay theo chiều kim đồng hồ, 9 xoay ngược chiều kim đồng hồ, và 5 chọn thứ nằm dưới tâm ngắm ở giữa bản đồ. Giữ 5 để thả ghim. Trong ô nhập văn bản các phím vẫn gõ chữ.</string>
     <string name="settings_zoom_key_press">Hãy nhấn phím muốn dùng. Các phím mũi tên, OK và Quay lại đã bị chiếm.</string>
     <string name="settings_zoom_key_clear">Xóa</string>
-    <string name="settings_prefer_buttons_hint">Giữ một nút cho những việc cũng có cử chỉ: nút phóng to/thu nhỏ trên bản đồ, và nút danh sách các bước trên thanh dẫn đường. Luôn bật với điện thoại không có màn hình cảm ứng.</string>
     <string name="settings_faster_auto">Tự đi theo lộ trình nhanh hơn</string>
     <string name="settings_faster_auto_hint">Khi có lộ trình nhanh hơn giữa chuyến đi, nó được chọn nếu bạn không trả lời trong vài giây. Tắt mục này thì đề nghị không được trả lời sẽ bị bỏ qua. Dù thế nào, đề nghị cũng không nằm chờ mãi trên bản đồ.</string>
     <string name="settings_faster_auto_min">Chỉ khi tiết kiệm ít nhất</string>
@@ -1498,8 +1495,6 @@
     <string name="settings_faster_offer_smaller">Vẫn đề xuất mức tiết kiệm nhỏ hơn</string>
     <string name="settings_faster_auto_min_hint">Lộ trình nhanh hơn nhưng tiết kiệm ít hơn vẫn được đề xuất, và Đổi vẫn chọn nó. Nếu không trả lời, nó sẽ bị bỏ qua.</string>
     <string name="settings_pause_in_bar">Nút tạm dừng trên thanh dẫn đường</string>
-    <string name="settings_pause_in_bar_hint">Đặt nút tạm dừng cạnh số liệu chuyến đi, nơi nút danh sách các bước sẽ nằm, và để nút tắt tiếng cùng các nút bản đồ. Tắt thì gộp cả hai vào một nút ở bên phải bản đồ. Vuốt lên hoặc dùng mũi tên để mở danh sách các bước trong cả hai trường hợp.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Khi bật \"Ưu tiên nút hơn thao tác vuốt\", thanh mang nút tạm dừng và nút danh sách các bước cạnh nhau, và số liệu chuyến đi thu nhỏ cho vừa.</string>
     <string name="nav_steps_handle_cd">Hiện các bước</string>
     <string name="settings_route_trail">Đoạn đường phía sau bạn</string>
     <string name="cat_menu">Danh mục</string>
@@ -1635,7 +1630,6 @@
     <string name="toll_warn_avoid">Tránh trạm thu phí chuyến này</string>
     <string name="toll_warn_continue">Tiếp tục</string>
     <string name="toll_warn_dont_ask">Đừng hỏi lại</string>
-    <string name="nav_hold_controls">Tạm dừng hoặc tắt tiếng</string>
     <string name="nav_stop_offer_add">Thêm điểm dừng</string>
     <string name="nav_stop_offer_ahead">%1$s phía trước</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

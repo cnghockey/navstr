@@ -738,8 +738,6 @@
     <string name="settings_puck_size_large">大</string>
     <string name="settings_puck_size_xl">特大</string>
     <string name="settings_puck_style">箭頭配色</string>
-    <string name="settings_puck_style_blue">藍色圓盤，白色箭頭</string>
-    <string name="settings_puck_style_white">白色圓盤，藍色箭頭</string>
     <string name="place_route_offline">離線路線，無即時路況</string>
     <!-- added: zh-rTW translations -->
     <string name="cat_ev">電動車充電</string>
@@ -944,7 +942,6 @@
     <string name="settings_road_label_puck">箭頭下方</string>
     <string name="settings_road_label_hint">行車時要在哪裡顯示你所在道路的名稱。顯示在列上方會置中，長名稱也看得清楚；顯示在箭頭下方則會跟著箭頭移動。</string>
     <string name="settings_prefer_buttons">偏好使用按鈕而非手勢</string>
-    <string name="settings_prefer_buttons_hint">為同時有手勢的功能保留按鈕：地圖上的放大與縮小按鈕，以及導航列上的步驟清單按鈕。沒有觸控螢幕的手機一律開啟。</string>
     <string name="nav_steps_handle_cd">顯示步驟</string>
     <string name="settings_route_trail">身後的道路</string>
     <string name="settings_route_trail_hint">已經行駛過的路線會以灰色繪製在箭頭後方。關閉後會隱藏，只繪製前方的道路。</string>
@@ -1085,14 +1082,11 @@
     <string name="settings_faster_auto">自動改走更快的路線</string>
     <string name="settings_faster_auto_hint">行車途中出現更快的路線時，如果你幾秒內沒有回應，就會自動改走。關閉後，沒有回應的提示會直接略過。無論哪一種，提示都不會一直停留在地圖上等待。</string>
     <string name="settings_pause_in_bar">導航列上的暫停按鈕</string>
-    <string name="settings_pause_in_bar_hint">把暫停按鈕放在行程數據旁（原本步驟清單按鈕的位置），靜音則留在地圖按鈕中。關閉時，兩者會合併成地圖右側的一個按鈕。無論哪一種，都可以向上滑動或使用箭頭開啟步驟清單。</string>
-    <string name="settings_pause_in_bar_hint_buttons">開啟「偏好使用按鈕而非手勢」時，導航列會並排顯示暫停和步驟清單按鈕，行程數據會縮小以容納。</string>
     <string name="settings_route_picker">Google 風格的路線選擇器</string>
     <string name="settings_route_picker_hint">一次只顯示一條路線，其他路線點一下即可切換，並在地圖上標出所需時間，「開始」位於底部。關閉後改用 Vela 的經典面板，一次列出所有路線。</string>
     <plurals name="exp_chooser_alts">
         <item quantity="other">另有 %1$d 條路線</item>
     </plurals>
-    <string name="nav_hold_controls">暫停或靜音</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <string name="settings_reviews_on_tap">僅在點按時載入評論</string>
     <string name="settings_reviews_on_tap_hint">地點頁會顯示「顯示評論」按鈕，而不是直接載入。評論是地點頁面向 Google 發出的最大請求。</string>

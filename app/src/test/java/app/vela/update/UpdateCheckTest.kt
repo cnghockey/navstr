@@ -138,4 +138,49 @@ class UpdateCheckTest {
         pages["https://api.github.com/repos/Someone/nightlies/releases/latest"] = release("v0.5.3410", "commit: $nightlySha", repo = "nightlies")
         assertEquals(5410, check().pick(SelfUpdater.CHANNEL_NIGHTLY, 5400)!!.versionCode)
     }
+
+    private fun titled(run: Int, title: String, notes: String) = JSONObject(release("v0.5.$run", notes)).put("name", title).toString()
+
+    /** What GitHub holds once 1.0, 1.1, 1.1.1 and 1.2 are out. */
+    private fun fourReleases() {
+        pages["$main/releases/latest"] = titled(50044, "NavSTR 1.2 (offline search)", "Two")
+        pages["$main/git/matching-refs/tags/v0."] = refs("v0.5.3222", "v0.5.50040", "v0.5.50041", "v0.5.50042", "v0.5.50043", "v0.5.50044")
+        pages["$main/releases/tags/v0.5.50044"] = titled(50044, "NavSTR 1.2 (offline search)", "Two")
+        pages["$main/releases/tags/v0.5.50043"] = titled(50043, "NavSTR 1.1.1", "A fix")
+        pages["$main/releases/tags/v0.5.50042"] = titled(50042, "NavSTR 1.1: better roads", "One")
+        pages["$main/releases/tags/v0.5.50041"] = titled(50041, "NavSTR 1.0 (the drive)", "Zero")
+    }
+
+    @Test fun `a phone on 0-5-50040 goes straight to the newest, and never needs 1-0 on the way`() {
+        fourReleases()
+        val picked = check().pick(SelfUpdater.CHANNEL_STABLE, legacyCode(520402))!!
+        assertEquals("1.2", picked.versionName)
+        assertEquals(52044, picked.versionCode)
+        assertEquals("1.2\n\nTwo\n\n1.1.1\n\nA fix\n\n1.1\n\nOne\n\n1.0\n\nZero", picked.notes)
+        // What that phone's own updater reads: the tag alone.
+        assertTrue(Regex("""^v0\.\d+\.(\d+)$""").matches(JSONObject(pages.getValue("$main/releases/latest")).getString("tag_name")))
+    }
+
+    @Test fun `1-0 goes to 1-2 by way of nothing, and the newest offers nothing`() {
+        fourReleases()
+        assertEquals("1.2\n\nTwo\n\n1.1.1\n\nA fix\n\n1.1\n\nOne", check().pick(SelfUpdater.CHANNEL_STABLE, legacyCode(520412))!!.notes)
+        assertNull(check().pick(SelfUpdater.CHANNEL_STABLE, legacyCode(520442)))
+    }
+
+    @Test fun `the version people read is the title's, else the tag's`() {
+        assertEquals("1.0", releaseVersion("NavSTR 1.0 (the drive)", "v0.5.50041"))
+        assertEquals("1.1.1", releaseVersion("NavSTR 1.1.1", "v0.5.50043"))
+        assertEquals("0.5.50040", releaseVersion("NavSTR 0.5.50040 (the map under your thumb)", "v0.5.50040"))
+        for (odd in listOf("", "Vela 0.5.3222", "NavSTR", "NavSTR 1", "NavSTR 1.0.2.3", "About NavSTR 1.0")) assertEquals("0.5.50041", releaseVersion(odd, "v0.5.50041"))
+    }
+
+    @Test fun `a build finds its own release by its number`() {
+        assertEquals("v0.5.50041", releaseTag("1.0", 520412))
+        assertEquals("v0.5.50043", releaseTag("1.1.1", 520430))
+        assertEquals("v0.5.50040", releaseTag("0.5.50040", 520402))
+        assertEquals("a dev build has no release", "v1.0", releaseTag("1.0", 1))
+        assertEquals(41, buildNumber(520412))
+        assertEquals(5244, buildNumber(52442))
+        assertEquals(1, buildNumber(1))
+    }
 }

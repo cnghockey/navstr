@@ -690,8 +690,6 @@
     <string name="settings_puck_size_large">Большой</string>
     <string name="settings_puck_size_xl">Очень большой</string>
     <string name="settings_puck_style">Цвета стрелки</string>
-    <string name="settings_puck_style_blue">Синий круг, белая стрелка</string>
-    <string name="settings_puck_style_white">Белый круг, синяя стрелка</string>
     <string name="place_route_offline">офлайн-маршрут, без пробок</string>
     <string name="cat_ev">Электрозаправки</string>
     <string name="cat_things_to_do">Развлечения</string>
@@ -895,7 +893,6 @@
     <string name="settings_road_label_puck">Под стрелкой</string>
     <string name="settings_road_label_hint">Где во время поездки показывать название дороги, по которой вы едете. Над панелью оно стоит по центру и читается даже в длинных названиях, под стрелкой следует за ней.</string>
     <string name="settings_prefer_buttons">Кнопки вместо жестов</string>
-    <string name="settings_prefer_buttons_hint">Оставляет кнопку там, где есть и жест: кнопки приближения и отдаления на карте и кнопку списка шагов на панели навигации. На телефонах без сенсорного экрана всегда включено.</string>
     <string name="nav_steps_handle_cd">Показать шаги</string>
     <string name="settings_route_trail">Пройденный путь</string>
     <string name="settings_route_trail_hint">Оставляет уже пройденную часть маршрута нарисованной серым позади стрелки. Выкл. скрывает её, и рисуется только дорога впереди.</string>
@@ -1053,8 +1050,6 @@
     <string name="settings_faster_auto">Выбирать более быстрые маршруты автоматически</string>
     <string name="settings_faster_auto_hint">Если в пути появляется более быстрый маршрут, он выбирается, когда вы не отвечаете в течение нескольких секунд. Если выключить, предложение без ответа просто закрывается. В любом случае оно не висит на карте в ожидании.</string>
     <string name="settings_pause_in_bar">Кнопка паузы на панели навигации</string>
-    <string name="settings_pause_in_bar_hint">Ставит паузу рядом с данными поездки, на место кнопки списка шагов, а кнопку звука оставляет с кнопками карты. Если выключено, обе функции собраны в одной кнопке справа на карте. Список шагов в любом случае открывается свайпом вверх или стрелкой.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Если включено «Кнопки вместо жестов», на панели рядом стоят пауза и кнопка списка шагов, а данные поездки сжимаются, чтобы поместиться.</string>
     <string name="settings_route_picker">Выбор маршрута как в Google</string>
     <string name="settings_route_picker_hint">Показывает по одному маршруту: остальные открываются нажатием, их время видно на карте, а кнопка «Начать» внизу. Выключите, чтобы вернуть классическую панель Vela со всеми маршрутами сразу.</string>
     <plurals name="exp_chooser_alts">
@@ -1063,7 +1058,6 @@
         <item quantity="many">Ещё %1$d маршрутов</item>
         <item quantity="other">Ещё %1$d маршрута</item>
     </plurals>
-    <string name="nav_hold_controls">Пауза или без звука</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <string name="settings_reviews_on_tap">Загружать отзывы только по нажатию</string>
     <string name="settings_reviews_on_tap_hint">Вместо загрузки отзывов на странице места появится кнопка Показать отзывы. Отзывы это самый большой запрос к Google на странице места.</string>

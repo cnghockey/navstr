@@ -83,7 +83,10 @@ class WorldRulesTest {
         assertTrue(RegionRules.rectangleSpeedSign("PR", imperial = true))
         assertFalse(RegionRules.rectangleSpeedSign("GB", imperial = true))
         assertFalse(RegionRules.rectangleSpeedSign("IE", imperial = false))
-        assertFalse(RegionRules.rectangleSpeedSign("CA", imperial = false))
+        assertTrue("Canada's sign is a rectangle too", RegionRules.rectangleSpeedSign("CA", imperial = false))
+        assertEquals(listOf("MAXIMUM"), RegionRules.speedSignWords("ca", imperial = false))
+        assertEquals(listOf("SPEED", "LIMIT"), RegionRules.speedSignWords("US", imperial = true))
+        assertNull(RegionRules.speedSignWords("FR", imperial = false))
         // A region the phone does not give keeps the old rule: the rectangle with miles.
         assertTrue(RegionRules.rectangleSpeedSign(null, imperial = true))
         assertFalse(RegionRules.rectangleSpeedSign(null, imperial = false))

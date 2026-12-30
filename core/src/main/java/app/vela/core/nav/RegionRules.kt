@@ -13,7 +13,7 @@ object RegionRules {
     /** Regions whose speed-limit sign is the white rectangle with "SPEED LIMIT" over the number:
      *  the US and its territories. The UK signs miles in a red ring, as the rest of the world
      *  signs kilometers. */
-    val SPEED_LIMIT_RECTANGLE: Set<String> = setOf("US", "PR", "GU", "VI", "AS", "MP", "UM")
+    val SPEED_LIMIT_RECTANGLE: Set<String> = setOf("US", "PR", "GU", "VI", "AS", "MP", "UM", "CA")
 
     fun milesByDefault(region: String?): Boolean = region?.uppercase() in MILES
 
@@ -31,7 +31,7 @@ object RegionRules {
         phone?.uppercase() == "GB" && app.vela.core.config.CalibrationStore.latest.tune("ukEnglish", 1.0) >= 0.5
 
     /**
-     * Whether the speed box draws the limit as the American rectangle ([SPEED_LIMIT_RECTANGLE]),
+     * Whether the speed box draws the limit as North America's rectangle ([SPEED_LIMIT_RECTANGLE]),
      * else the red ring. With no region, or with the switch `speedSignByRegion` off, the units
      * decide, as they did before: the rectangle with miles.
      */
@@ -39,5 +39,13 @@ object RegionRules {
         val r = region?.uppercase()?.takeIf { it.length == 2 }
         if (r == null || app.vela.core.config.CalibrationStore.latest.tune("speedSignByRegion", 1.0) < 0.5) return imperial
         return r in SPEED_LIMIT_RECTANGLE
+    }
+
+    /** What the sign says over the number, a line each: "SPEED LIMIT", or Canada's "MAXIMUM", the
+     *  same word in French. Null for the red ring, which says nothing. */
+    fun speedSignWords(region: String?, imperial: Boolean): List<String>? = when {
+        !rectangleSpeedSign(region, imperial) -> null
+        region?.uppercase() == "CA" -> listOf("MAXIMUM")
+        else -> listOf("SPEED", "LIMIT")
     }
 }

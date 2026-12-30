@@ -46,7 +46,7 @@ A map app knows where you live, where you work and when you are out. For a bitco
 - **Your road reports don't point home.** They are public, so none is sent near your Home or Work. The middle of that quiet circle is the other street, not your house.
 - **No account, and no server of ours.** We can't lose, sell or hand over your trips. We never had them.
 - **A new visitor every week.** Google ties requests together with a cookie. NavSTR throws it away each week. You can make that each day, or each time you open the app.
-- **One switch cuts Google off completely.** "Use NavSTR without Google" gives you open data only. Downloaded maps work with no signal at all.
+- **One tap cuts Google off completely.** Settings > What Google gets > "No Google" gives you open data only. Downloaded maps work with no signal at all.
 - **License plate cameras are on the map.** NavSTR counts them on each route and can take a way around them.
 - **No Google on the phone needed.** GrapheneOS, LineageOS, a normal phone: all fine.
 
@@ -58,7 +58,7 @@ We prefer that you read it here.
 - **An address you type in the search box goes to Google.** Set your Home by standing there, or with a pin on the map.
 - **Without the roads of your region on the phone,** Google still gets only the other street, but an open router gets your real door for the last streets. Say yes to the download.
 - **Public transit and shared bikes** need your real stop, so an open trip planner (Transitous) gets the real place.
-- **The traffic layer, close-up satellite pictures and Street View** show Google which area you look at. So does the map itself in places where we have no open data on shops.
+- **The traffic layer, close-up satellite pictures and Street View** show Google which area you look at. So does the map itself if you switch its place icons from open data to Google.
 - **Tor is only for Google.** The map servers, open routers, road agencies and Nostr relays see your IP, like any website. Your internet provider sees that you use Tor, not what for.
 - **A road report is public:** the kind, the exact place, the time, and a key that your phone made. NavSTR asks the network to delete it once it expires. A relay can refuse.
 

@@ -158,6 +158,7 @@ private fun ColorRows() {
     if (MapLook.style.value.painted) ChipChoices(
         title = stringResource(R.string.settings_map_colors),
         choices = listOf(
+            MapColors.CALM to stringResource(R.string.map_colors_calm),
             MapColors.MODERN to stringResource(R.string.settings_map_colors_modern),
             MapColors.CLASSIC to stringResource(R.string.settings_map_colors_classic),
             MapColors.CONTRAST to stringResource(R.string.settings_map_colors_contrast),

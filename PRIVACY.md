@@ -16,7 +16,7 @@ logged-out browser's. They are not tied to an account.
   repository and streamed from its releases, or read from a downloaded region. Settings >
   Places > "Place icons on the map" is set to **Vela data** out of the box. **Both** adds one
   Google request each time the map settles, and **Google** asks on every pan. Where Vela has
-  no place data for the view, every setting asks Google as **Google** does.
+  no place data for the view, the map draws its own icons, and **Both** asks as **Google** does.
 - **Vela asks Google directly from your phone** for searching (autocomplete as you type, and
   the search when you submit), for opening a place (hours, reviews, photos, busy times), for the
   address of a pin you drop, and for driving routes and their traffic. Google sees your IP
@@ -43,8 +43,8 @@ logged-out browser's. They are not tied to an account.
 | **Vela's own place data** (GitHub releases) | browsing the map with "Vela data", and a search answered without Google where no region is downloaded | your IP, and which byte ranges of a file you read, which implies your rough map area |
 | **google.com** (autocomplete) | as you type in the search box, each time you pause, from the second character (the remote settings can move this to the fifth, never earlier); a house address with no such house near the map is asked for again on up to two streets of that name near it, with their town | your IP, the text so far, the map view (center and span), and a cookie that lasts only while Vela runs. When the map shows somewhere 50 km or more from you, a second request centered on your position |
 | **google.com** (search) | every search you submit; a tap on a place on the map; a house address you type, when none of the autocomplete's suggestions is that address near the map, at the same pause as the autocomplete; a search along a route; importing a Google Takeout list | your IP, the query (for a tap, the place's name), the map view (for a tap, the tapped spot). When you search from inside the view, a second request over about 2.5 km around your position so nearby places rank first. A search along a route asks around the route's middle, or on a route over 25 km up to ten views 20 km apart along it. A Takeout import searches each place's name near where its Google id puts it, one place at a time. The same short-lived cookie |
-| **google.com** (places on the map) | with "Place icons on the map" on **Both** (one request after you stop panning) or **Google** (as you pan), and on **Vela data** where Vela has no place data for the view | your IP, the map area |
-| **google.com** (place details, photos, reviews) | opening a place | your IP, the place's name and address or Google's id for it, and the Google session cookie (below). Photos and reviewers' pictures load from Google's image hosts (`googleusercontent.com`, `ggpht.com`) |
+| **google.com** (places on the map) | with "Place icons on the map" on **Both** (one request after you stop panning) or **Google** (as you pan) | your IP, the map area |
+| **google.com** (place details, photos, reviews) | opening a place (details), a tap on "Reviews and photos" (the other two, by default) | your IP, the place's name and address or Google's id for it, and the Google session cookie (below). Photos and reviewers' pictures load from Google's image hosts (`googleusercontent.com`, `ggpht.com`) |
 | **google.com** (shared lists, My Maps) | opening a shared Google Maps list link, or a Google My Maps link | your IP, the list's or the map's id, and the same short-lived cookie. A My Maps map's marker icons load from Google's icon server (`mt.googleapis.com`), or from the addresses the map's author gave them |
 | **google.com** (a point's address) | long-pressing to drop a pin, tapping a house number, a building or an unnamed icon, picking a point with "Choose on map", and opening a link that is only a coordinate, when the phone has not looked up the same spot (within about 10 m) in the last 30 days. "Look up dropped pins on Google" (Settings > What Google gets) or "Use Vela without Google" turns it off, and the address then comes from the phone or Nominatim | your IP, that one coordinate (as the point and as the center of a map view about 1.5 km tall), and the same short-lived cookie |
 | **google.com** (directions) | planning a driving route, a walking route once, and a cycling route when the bike-lanes setting is off or its routers have no answer | your IP, and the coordinates of the start, the end and any stops. When the end is a place found on Google, its name, address and Google id too. The start is your position when you route from "Your location". Google's answer is the route you drive. A drive is asked twice, the second time with tolls avoided, to show a no-toll route beside a toll one; Settings > Driving > "No-toll route option" turns the second off |
@@ -135,7 +135,7 @@ too, run Vela over a VPN or Tor.
 | Tied to your Google account | Yes, always signed in | Yes unless incognito | Never. There is no login |
 | A persistent device identifier | Yes (device and ad IDs via Play Services) | Browser cookies | No account, no app key. A logged-out session cookie that Vela replaces weekly by default, and an IP like any website visitor |
 | Your precise GPS position | Continuously while open, plus Location History if enabled | While the tab is open | Never while browsing. Searches send the map area and can ask about a small area around you. A route from your location sends that point. During a drive, reroutes and the optional traffic re-check send your current position |
-| Every pan and zoom of the map | Yes, their servers render the map | Yes | No, with "Place icons on the map" on Vela data (the default), where Vela has place data. On Both, one places request with the map area after you stop panning |
+| Every pan and zoom of the map | Yes, their servers render the map | Yes | No, with "Place icons on the map" on Vela data (the default). On Both, one places request with the map area after you stop panning |
 | Your searches | Yes, saved to your account history | Yes | The text reaches Google anonymously, as you type and when you search |
 | Place pages you open | Yes | Yes | The lookup reaches Google anonymously, under the session cookie above |
 | Turn-by-turn routes | Yes, full trip telemetry | Yes | Google is asked for the route between two points, and again during the drive for reroutes and the optional traffic re-check. Your GPS trail as a whole never leaves the phone |
@@ -148,9 +148,10 @@ too, run Vela over a VPN or Tor.
 Some of Google's data is only served to a real browser engine. For these Vela loads a
 `google.com/maps` page in a hidden, logged-out WebView and reads the result:
 
-- **Reviews:** a place's first reviews, loaded when you scroll to them, and the full-screen
-  reviews page when you open it. Settings > Search and places > "Show reviews" turns reviews off, and
-  "Load reviews only when I tap" waits for a button.
+- **Reviews:** a place's first reviews, loaded when you tap "Reviews and photos" on its page, and the
+  full-screen reviews page when you open it. Settings > Search and places > "Show reviews" turns
+  reviews off. With "Load reviews only when I tap" off (it is on by default), they load when you
+  scroll to them.
 - **Photos, as a fallback:** the first photos and each "More photos" page are plain requests.
   The gallery page, which also carries the Menu tab, is loaded only when those come back empty
   or cannot page further.

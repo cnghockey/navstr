@@ -9,4 +9,3 @@ val NavStrPurpleLight = Color(0xFFCFB3FF)
 /** Bitcoin's orange, for sats and nothing else. */
 val NavStrOrange = Color(0xFFF7931A)
 val VelaAmber = Color(0xFFF2A65A)   // route / traffic accents
-val VelaRouteBlue = Color(0xFF1F6FEB)

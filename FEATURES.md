@@ -29,11 +29,15 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   "Smooth zoom" off goes back to the older gestures.
 - "Keep north up" stops the map turning: no two-finger rotation, and the map stays north-up while
   you drive, with or without a route, on the phone and in Android Auto.
+- The search is at the bottom, under your thumb: "Where to?", Home and Work as two big buttons, then
+  Bitcoin, Gas, Food and Coffee. Pull the panel down and only the search field stays. At the top, small
+  labels say "Tor on" and how many sats the app's wallet holds. In landscape, on a keypad phone and in
+  a short window the search bar stays at the top.
 - A layers button opens a panel of picture tiles: the map type (the Vela, Bright, Positron, Fiord
   and Black looks, or satellite), the map details (traffic, transit lines, terrain, 3D buildings)
   and where the place icons come from, the chosen ones ringed, with the Google-free switch under
-  them. "Show layers button" hides it. It and the compass sit under the category chips, and move
-  up under the search bar when the chips go. The live traffic overlay shows while browsing; during
+  them. "Show layers button" hides it. It stands over the panel at the bottom. With the search bar at
+  the top it and the compass sit under the category chips, and move up when the chips go. The live traffic overlay shows while browsing; during
   a drive the route line carries the traffic and the overlay is hidden.
 - Satellite view is Esri World Imagery, with its capture year in the credit. Where Esri's imagery
   stops short, as it often does at zoom 17 to 19 outside towns, Google's imagery takes over as
@@ -45,7 +49,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - Traffic lights, stop signs, railway crossings and speed humps show at close zoom.
 - "House numbers" sets how far out numbers show. "Fill missing buildings" draws buildings the map
   lacks.
-- A blue dot with a heading cone, or a wide circle when the fix is approximate.
+- A purple dot with a heading cone, or a wide circle when the fix is approximate.
 - When the phone runs hot during a drive, the map draws at 30 frames a second to leave room for
   the voice.
 - Driving with no route, the map turns heading-up and shows your speed and the limit. "Turn the
@@ -64,8 +68,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 
 ## Places
 
-- A place page with name, category, rating, review count, price level, address, phone, website and
-  distance. A long press on the address, phone, website, coordinates or hours copies it.
+- A place page that starts with the answer: the name, the rating, "Open until 6 PM", then one big
+  Directions button with the distance on it. Under the buttons it says when the place takes bitcoin.
+  Then category, review count, price level, address, phone and website. A long press on the address, phone, website, coordinates or hours copies it.
 - Open or closed status, the week's hours, holiday hours, and department hours in a large store.
 - Tabs for Overview, Reviews, Photos, Menu, Updates (the owner's posts) and About (description and
   attributes).
@@ -89,8 +94,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   UK station's last report is.
 - Street View in the app: look around, walk between panoramas, view older captures. A window
   above the place card shows the view, or a 360° button to open it when there is no picture.
-- "Show reviews" and "Load photos" turn those off. "Load reviews only when I tap" and "Load photos
-  only when I tap" defer them.
+- Reviews and photos wait behind one line, "Reviews and photos", so opening a place asks Google for
+  less. "Load reviews only when I tap" and "Load photos only when I tap", both on
+  by default, are the switches. "Show reviews" and "Load photos" turn them off for good.
 - "Wait for popular times" and "Load all photos and reviews" trade more Google requests for fuller
   pages.
 - "Hide adult categories" drops bars, clubs and casinos. "Hide website & external links" removes
@@ -160,8 +166,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   the legal way round when that costs under 1.5 km. A dearer one is kept with "This turn may not
   be allowed. Check the signs." on the turn card, and a reroute never sends you back to it.
 - Up to four routes with time, distance and traffic. Tap one on the map to switch.
-- "Google-style route picker" (the default) shows one route at a time. Off, a classic panel lists
-  them all.
+- "A card for each route" (the default): a card says why you would take that route, "Fastest now",
+  "No cameras on it", "No tolls" or "Shortest", with its time, distance, roads, toll and cameras. One
+  big button starts the drive. Off, a classic panel lists them.
 - Add stops by search, from your lists, on the map or by long-press, and drag to reorder. A stop added from the
   "Stops" sheet comes back to it, so you can drag it into place and add the next. A stop added
   during a drive goes last; open the sheet to move it.
@@ -169,8 +176,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   you planned it.
 - Avoid tolls, highways, ferries or cameras. Set Leave now, Depart at or Arrive by.
 - When the fastest drive may use a toll road, the chooser also lists the same trip without tolls,
-  each with its time and distance. A line under the route's time shows the other choice, such as
-  "No tolls: 6 h 48 min (16 min longer)", and a tap takes it. "No-toll route option" turns it off.
+  each on its card with its time, distance and toll. "No-toll route option" turns it off.
 - Routes show as soon as their times are known. While new ones replace them, the old figures dim and
   the chooser says so. A place no road leads to gives "No route found".
 - A route on Ontario's Highway 407 ETR shows a toll range for a car, from the kilometers driven and the
@@ -537,8 +543,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Map" sets the map light, dark, AMOLED black or "Day and night" apart from the app, so a dark app can sit
   over a map that follows the sun. "Map look" picks the basemap style: the Vela look on
   OpenFreeMap Liberty, or OpenFreeMap's Bright, Positron, Fiord or Black (its Dark style) as
-  served, on the same tiles. "Map colors" is Modern, Classic or Contrast (a night palette with
-  warm streets on slate; Modern by day), for the Vela look.
+  served, on the same tiles. "Map colors" is Calm (the default: quiet grays, so the purple route and the
+  pins stand out), Modern, Classic or Contrast (a night palette with warm streets on slate; Modern by
+  day), for the Vela look.
 - "Material You colors" tints buttons and accents from your wallpaper. With "AMOLED black" the
   backgrounds stay black.
 - "Font" offers Figtree, Google Sans Flex, Vazirmatn, the system font or your own font file.

@@ -34,7 +34,8 @@
     <string name="settings_places_source_open_hint">Icons come from open data. Panning never contacts Google, and it works offline.</string>
     <string name="settings_places_source_both_hint">Open data, plus anything extra Google has once you stop panning.</string>
     <string name="settings_places_source_more_body">The open data is Overture Maps, a dataset of businesses maintained by Meta, Microsoft and others, plus AllThePlaces, which collects chains from their own store locators, with OpenStreetMap correcting where each shop actually sits. The Vela Maps project bakes the three into map tiles and serves them from its GitHub page, so nothing about where you look goes to Meta or Google.\n\nIt streams in as you browse and downloads with a region for offline use. Where there is no open data for an area yet, the map falls back to Google.\n\nSearch, place details, hours, reviews and photos always come from Google, whichever option you pick.</string>
-    <string name="settings_map_colors_hint">Modern matches the Google app\'s current palette. Classic has white roads, yellow motorways and true greens. Contrast is a night map with warm streets on slate land, for a glance from a mount; by day it draws as Modern.</string>
+    <string name="map_colors_calm">Calm</string>
+    <string name="settings_map_colors_hint">Calm is NavSTR\'s own: quiet land and roads, so your route and the pins stand out. Modern matches the Google app\'s current palette. Classic has white roads, yellow motorways and true greens. Contrast is a night map with warm streets on slate land, for a glance from a mount; by day it draws as Modern.</string>
     <string name="settings_tunnel_beacons">Listen for tunnel beacons (test)</string>
     <string name="settings_tunnel_beacons_hint">Some road tunnels have small Bluetooth beacons that can tell a map where you are when GPS is gone. This test finds out if yours do. It listens during a drive and keeps only how many it heard, never where. Your position on the map does not change yet.</string>
     <string name="tunnel_beacons_heard">Last drive, good news: %1$d beacons heard (tunnels: %2$d).</string> <!-- format: %1$d beacons, %2$d tunnels -->
@@ -167,6 +168,19 @@
     <string name="trip_share_unheard">No connection: the person with your link sees nothing yet. NavSTR keeps trying.</string>
     <string name="trip_share_message_to">On my way to %1$s, there at about %2$s. Follow my trip: %3$s</string> <!-- a message to a friend; format: a place, a clock time, a link -->
     <string name="trip_share_message">On my way, there at about %1$s. Follow my trip: %2$s</string> <!-- a message to a friend; format: a clock time, a link -->
+    <string name="where_to">Where to?</string> <!-- the title of the map's panel -->
+    <string name="where_field">A place or an address</string>
+    <string name="where_away">%1$s away</string> <!-- under Home and Work; format: a distance, "7.2 km" -->
+    <string name="where_add_home">Add Home</string>
+    <string name="where_add_work">Add Work</string>
+    <string name="where_less">Show only the search bar</string>
+    <string name="where_more">Show Home, Work and the quick searches</string>
+    <string name="top_tor_on">Tor on</string>
+    <string name="top_sats">%1$s sats</string>
+    <string name="cat_restaurants">Food</string>
+    <string name="place_reviews_photos">Reviews and photos</string>
+    <string name="place_from_google">From Google</string>
+    <string name="place_from_google_tor">From Google, through Tor</string>
     <string name="set_privacy_card">Your privacy</string>
     <string name="set_tor_on">Tor is on</string>
     <string name="set_tor_starting">Tor is connecting</string>
@@ -211,6 +225,7 @@
     <string name="set_north_up">north up</string>
     <string name="set_turns_with_you">turns as you drive</string>
     <string name="set_content_all">Photos and reviews on</string>
+    <string name="set_content_tap">Photos and reviews on a tap</string>
     <string name="set_content_photos">Photos on, no reviews</string>
     <string name="set_content_reviews">Reviews on, no photos</string>
     <string name="set_content_none">No photos, no reviews</string>
@@ -350,4 +365,24 @@
         <item quantity="one">%d request · counted on this phone</item>
         <item quantity="other">%d requests · counted on this phone</item>
     </plurals>
+
+    <!-- The route cards -->
+    <string name="route_fastest_now">Fastest now</string>
+    <string name="route_fastest">Fastest</string>
+    <string name="route_no_cameras">No cameras on it</string>
+    <string name="route_fewer_cameras">Fewer cameras</string>
+    <string name="route_fewer_tolls">Fewer tolls</string>
+    <string name="route_shortest">Shortest</string>
+    <string name="route_longer">%1$s longer</string>
+    <plurals name="route_cameras">
+        <item quantity="one">%1$d camera</item>
+        <item quantity="other">%1$d cameras</item>
+    </plurals>
+    <string name="route_stop_short">Stop</string>
+
+    <!-- Settings whose words changed with the new place and route pages -->
+    <string name="settings_reviews_on_tap_hint">A place shows the line “Reviews and photos”, and they load when you tap it. Reviews are the largest Google request on a place page. On by default.</string>
+    <string name="settings_photos_on_tap_hint">Photos wait for the same tap. Google then gets one request less for each place you open. On by default.</string>
+    <string name="settings_route_picker">A card for each route</string>
+    <string name="settings_route_picker_hint">Each card says why to take that route, and one big button starts the drive. Off: the older list.</string>
 </resources>

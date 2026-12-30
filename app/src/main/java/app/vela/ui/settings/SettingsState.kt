@@ -90,7 +90,8 @@ internal fun mapLine(): String = line(
 internal fun placesLine(): String = stringResource(
     when {
         GoogleFree.on.value -> R.string.set_content_no_google
-        LoadPhotos.on.value && ShowReviews.on.value -> R.string.set_content_all
+        LoadPhotos.on.value && ShowReviews.on.value ->
+            if (PhotosOnTap.on.value && ReviewsOnTap.on.value) R.string.set_content_tap else R.string.set_content_all
         LoadPhotos.on.value -> R.string.set_content_photos
         ShowReviews.on.value -> R.string.set_content_reviews
         else -> R.string.set_content_none

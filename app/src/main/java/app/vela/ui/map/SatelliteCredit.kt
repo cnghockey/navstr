@@ -33,7 +33,8 @@ internal fun BoxScope.SatelliteCredit(state: MapUiState, metersPerPixel: State<D
             .navigationBarsPadding()
             // Centered in the map STRIP while the landscape panel owns the left.
             .padding(start = start)
-            .padding(bottom = bottom),
+            .padding(bottom = bottom)
+            .whereLift(),
     ) {
         val zoomNow = remember(metersPerPixel.value, state.center) {
             val lat = state.center?.lat ?: 0.0

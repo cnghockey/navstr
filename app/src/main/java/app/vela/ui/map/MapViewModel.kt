@@ -2397,10 +2397,16 @@ class MapViewModel @Inject constructor(
      *  with no Home saved the same note on where to set one. */
     private fun routeHome() {
         val home = _state.value.home ?: run { showStatus(appContext.getString(R.string.intent_home_unset)); return }
-        selectPlace(Place(id = home.id, name = appContext.getString(R.string.shortcut_home), location = home.location, address = home.address), lookup = false)
+        routeTo(home, R.string.shortcut_home)
+    }
+    private fun routeTo(sp: SavedPlace, name: Int) {
+        selectPlace(Place(id = sp.id, name = appContext.getString(name), location = sp.location, address = sp.address), lookup = false)
         routeToSelected()
     }
-    init { app.vela.ui.HomeChip.open = ::routeHome }
+    init {
+        app.vela.ui.HomeChip.open = ::routeHome
+        app.vela.ui.HomeChip.work = { _state.value.work?.let { routeTo(it, R.string.shortcut_work) } }
+    }
 
     fun clearShortcut(kind: ShortcutKind) {
         shortcutStore.set(kind, null)

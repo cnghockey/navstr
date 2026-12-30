@@ -334,7 +334,7 @@ fun TripEditorSheet(
                                     Modifier.size(12.dp).clip(CircleShape)
                                         .background(if (row.point.place == null) MaterialTheme.colorScheme.primary else dim),
                                 )
-                                last -> Icon(Sym.Place, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFEA4335), modifier = Modifier.size(20.dp))
+                                last -> Icon(Sym.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                 else -> Box(
                                     Modifier.size(20.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                                     contentAlignment = Alignment.Center,

@@ -1036,6 +1036,9 @@ requests per load, measured on a Pixel 9.
 
 #### What a place tap loads
 
+With both on-tap settings on, as they are by default (3.7, Settings), the photo and review rows of
+this table wait for a tap on "Reviews and photos", so opening a place asks for its details alone.
+
 | Part | First source | Then |
 | --- | --- | --- |
 | Photos | one `hspqX` request for 50 (`MapDataSource.placePhotoPage`, `PHOTO_COUNT`), each photo dated | retried while empty. After the last empty answer the sheet keeps the search's hero photo and "More photos" walks the page |
@@ -1265,11 +1268,21 @@ the page fills it after load, and a small stub sits beside it.
 
 #### Place sheet
 
-- The header holds the name and the X. Save and Share are pills in the action row with
-  Directions, Start and Call, Google's layout (issue #830): Save opens the save menu (the quick
-  save, Save to list, the note, the icon, the name, Set as home, Set as work; a drawn shape adds
-  edit and delete), Share the share menu (open on the web, open in another app, copy the name
-  or the link, send a pin, the coordinates or the address).
+- The answer comes first: the name and the X, then one line with the category, the price and the
+  rating, then the hours as a status ("Open until 6 PM"), then one Directions button across the
+  sheet with the distance on it ("Directions · 600 m"). The distance is a straight line worked out on
+  the phone; the time needs a request to Google, so it comes with the routes. With no Directions
+  button (a place with no location) the distance stands on the first line.
+- Under it a row of small pills: Start, Order or Reserve, Call, Save, Share, Website, Street View.
+  Save opens the save menu (the quick save, Save to list, the note, the icon, the name, Set as
+  home, Set as work; a drawn shape adds edit and delete), Share the share menu (open on the web,
+  open in another app, copy the name or the link, send a pin, the coordinates or the address). The
+  row folds away on a minimized sheet, and Directions stays.
+- The first line under the pills says how the place takes bitcoin, when it does (5.9).
+- "Reviews and photos", with "From Google" or "From Google, through Tor" under it, follows the
+  address. One tap asks for both and opens the Reviews tab. Until then the page has no photo strip,
+  no Reviews tab and no Photos tab. With one of the two settings off, that half loads by itself and
+  the line names the other half. "Show reviews" or "Load photos" off takes that half out.
 - Tabs sit under the action pills and open on Overview (info rows, popular times, a review
   summary card, About, related places). A long press on an info row (the address, the phone
   number, the website, a dropped pin's coordinates, the hours) copies it, with a tick and a
@@ -1297,8 +1310,8 @@ the page fills it after load, and a small stub sits beside it.
 | Setting | Holder, pref, default | Effect |
 | --- | --- | --- |
 | Performance > Load all photos and reviews | `FullPlaceLoad`, `place_full_load`, off | every tap runs the full photo walk and scrapes up to 50 reviews at once |
-| Places > Load reviews only when I tap | `ReviewsOnTap`, `reviews_on_tap`, off | a Show reviews button replaces the scroll trigger (`reviewsAwaitingTapFor`, `loadReviewsNow`); the rating card's Show reviews on the overview counts as that tap and opens the tab loading (issue #845); overrides `FullPlaceLoad` for reviews |
-| Places > Load photos only when I tap | `PhotosOnTap`, `photos_on_tap`, off | the photo request waits for a Show photos button (`photosAwaitingTapFor`, `loadPhotosNow`) |
+| Places > Load reviews only when I tap | `ReviewsOnTap`, `reviews_on_tap`, on | the "Reviews and photos" line on the place page replaces the scroll trigger (`reviewsAwaitingTapFor`, `loadReviewsNow`); overrides `FullPlaceLoad` for reviews |
+| Places > Load photos only when I tap | `PhotosOnTap`, `photos_on_tap`, on | the photo request waits for the same line (`photosAwaitingTapFor`, `loadPhotosNow`), and a results list has no photo strips |
 | Places > Wait for popular times | `DetailsRetry`, `details_retry`, on | off makes `placeTries()` 1 |
 | Privacy > Live traffic only when I tap | `RouteTrafficOnTap`, `route_traffic_on_tap`, off | clears `RoutingPrefs.googleTraffic` for each new trip, so directions, reroutes and rechecks skip Google and the transit chip is not prefetched. The chooser's Show traffic (`requestRouteTraffic`) sets it for that trip and refetches |
 | Navigation > Start drives north-up | `NavNorthUp`, `nav_north_up`, off | sets `navNorthUp` at every drive start. The compass still toggles it per drive, and a tap while the camera is detached also re-centers |
@@ -2497,12 +2510,9 @@ through what the plan avoided. They apply to DRIVE.
   avoids tolls in its own reroutes and rechecks (`RoutingPrefs.tripAvoidsTolls`), as "Avoid tolls
   this trip" does, so a recheck never offers the tolled route back as faster. With Avoid tolls on, a
   route that kept to it says "No tolls" too (`tollNote`).
-- The toll choice stands under the open route's time in the Google-style chooser (`TollSwitchLine`,
-  `TollCompare.other`): "No tolls: 6 h 48 min (16 min longer)" on the route that may have tolls,
-  "With tolls: 6 h 32 min · Toll about US$32.94" on the other. A tap opens that one. An avoiding
-  route that a toll file still counts a charge on is "Fewer tolls". The open route's
-  summary in the chooser carries its toll note too ("Fastest · via I-80 · May have tolls"), as
-  Google's card does. The
+- In the chooser the two are cards side by side (10.2, Route picker): the fastest one with its toll
+  ("Toll about US$32.94", or "May have tolls"), the avoiding one with "No tolls" beside its time.
+  An avoiding route that a toll file still counts a charge on is "Fewer tolls". The
   switch is in Settings > Driving and in the list of Google uses under Settings > What Google gets
   (`NoTollRouteRow`, 12).
 - Toll prices (`Tolls`, `routeTollText`): a route on a road in the toll file shows "Toll about $A
@@ -3041,7 +3051,7 @@ and may drop it after an hour.
 - Near Home or Work (`HomeShield.silent`) the page is told that the place is held back. The line
   goes without its ends there, and a trip that ends there has no name, no end and no distance left:
   that distance, from the last place shown, would lead to the door.
-- While it is on, the route is `TripSharing.LINE` green in place of blue: on the phone, on the
+- While it is on, the route is `TripSharing.LINE` green in place of purple: on the phone, on the
   car's screen, in the dots of a walk and in the notification's bar. Traffic keeps its colors, a
   pause its lavender. The drive's bar has a badge after the arrival time (`TripBadge`), in a pause
   too: an eye and how many browsers opened the link, on the same green. The figures around it take
@@ -5865,23 +5875,27 @@ lowest label (`MapLayerOrder.route`, 6.3 Draw order).
 
 #### Colors
 
-- The line is free-flow blue except where a traffic span colors it, as Google draws it and as the
-  car map does. The delay of the trip ahead (`TripTraffic`, 4.2, Traffic grade) colors the time
+- The line is NavSTR's purple except where a traffic span colors it, on the phone and on the car
+  map. The purples are in one table (`MapInk`): `#691EC8` for the line and the
+  driver's dot by day, the result pins and the picked time bubble; `#9250F0` (`PURPLE_LIT`) for the
+  line and the dot by night, the car's line and the drive notification, which have one color for day
+  and night. The outline
+  is `#3B0F73` by day and `#1E0B3D` by night. Amber, red and a shared trip's green keep their
+  colors. The delay of the trip ahead (`TripTraffic`, 4.2, Traffic grade) colors the time
   left in the bar, never the line, so a trip with no slow stretch reported is never amber end to
   end.
 - A piece takes its base color from the route, not from whether the piece has a span
   (`routeGradient(routeInt =)`), so a paused drive's one color, or a shared trip's green, reaches
   every piece.
-- A paused drive draws the ahead line in `ROUTE_PAUSED_COLOR` (`#9C8AD6`), no spans, one color
+- A paused drive draws the ahead line in `ROUTE_PAUSED_COLOR` (`#B9A6E0`), no spans, one color
   end to end. A slate gray vanishes into the dark map's road fill.
 - The route preview draws each traffic stretch as its own line (`ROUTE_TRAFFIC_LAYER`, one
   feature per span, colored by level, from the driven fraction on). A gradient texel on a 30 km
   trip is about 120 m, too coarse for a short jam.
-- Alternates draw below the selected route, nearly as wide (6.3), as a faded blue fill on
+- Alternates draw below the selected route, nearly as wide (6.3), as a pale fill on
   `ALT_ROUTE_LAYER` inside a darker outline on `ALT_ROUTE_EDGE_LAYER` (`line-gap-width`):
-  `#7FA9F0` in `#3566C4` on the light map, `#7C9FE0` in `#0E2247` on AMOLED, `#DCE7FF` in
-  `#2F7BF0` on the dark map, where a mid blue is the roads' own family. A plain gray reads as
-  one more road on a dense grid.
+  `#D3C2EE` in `#8A63C6` on a light map, `#6C55A0` in `#CFB3FF` on a dark one. A plain gray reads
+  as one more road on a dense grid.
 
 ### 4.9 Road furniture, cameras and alerts
 
@@ -8169,7 +8183,7 @@ user is, and it works offline and with Google off.
   result or an open place within 75 m of an entry with the same name (`PlaceNames.sameBusiness`)
   says that it takes bitcoin. An ATM never marks the shop it stands in. The list is not fetched
   for this.
-- **What it says** (`BitcoinLine`): over Lightning, on-chain only, or with an extra app
+- **What it says** (`BitcoinLine`, the first line under the place page's buttons): over Lightning, on-chain only, or with an extra app
   (`required_app_url`), then when somebody last checked. Less than half of the entries were checked
   in the last 12 months, so an older one says "ask first". The answer never hides an old entry.
 - The markers of these places are bitcoin orange, their collapsed dots too, in every search.
@@ -8258,15 +8272,18 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
 | --- | --- |
 | AMOLED | `applyAmoled`, which runs `applyDark` and then overrides colors |
 | Dark, Classic | `applyClassicDark` |
+| Dark, Calm | `applyDark` with `CALM_DARK` |
 | Dark, Modern | `applyDark` with `MODERN_DARK` |
 | Dark, Contrast | `applyDark` with `CONTRAST_DARK` |
 | Light, Classic | `applyClassicLight` |
-| Light, Modern or Contrast | `applyLight` |
+| Light, Calm | `applyLight` with `CALM_LIGHT` |
+| Light, Modern or Contrast | `applyLight` with `MODERN_LIGHT` |
 
-- `MapColors` picks Modern, Classic or Contrast: pref `map_palette`, and with no pick
-  calibration's `defaultMapPalette` (`modern`). AMOLED ignores the pick. The two Modern-shaped
-  night palettes are `DarkPalette` values (`MODERN_DARK`, `CONTRAST_DARK`) that `applyDark`
-  paints; Contrast by day draws as Modern.
+- `MapColors` picks Calm, Modern, Classic or Contrast: pref `map_palette`. With no pick it is Calm,
+  NavSTR's own, unless calibration's `defaultMapPalette` names another (`modern`, the bundled
+  value and Vela's default, counts as no wish). AMOLED ignores the pick. The night palettes other
+  than Classic are `DarkPalette` values that `applyDark` paints, the day ones `LightPalette` values
+  that `applyLight` paints; Contrast by day draws as Modern.
 - The map's light or dark is its own setting: `AppTheme.mapMode` (`MapThemeMode` FOLLOW / LIGHT /
   DARK / AUTO / AMOLED, pref `theme_map_mode`, Settings > Map > Colors of the map). `isMapDark()` resolves the nav
   day/night override first, then the map mode, then the app theme (`mapDarkOwn`). AUTO ("Day and
@@ -8295,9 +8312,10 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
   #B0B0BD, at 6:1 or more on a card. The error roles keep Material's red. The accent is the logo's purple
   (`NavStrPurple`, #691EC8 on light, `NavStrPurpleLight`, #CFB3FF on dark), for what can be tapped, and
   the drive notification, the numbered stop pins and the trip shortcuts repeat it
-  (`NavGlyphs.PURPLE`, `PoiIcons`). Orange (`NavStrOrange`) stands for sats only. The turn card, the
-  route line and the map's own colors are not part of it. The sheets over the map take the same cards
-  and text (`SheetPalette`).
+  (`NavGlyphs.PURPLE`, `PoiIcons`). Orange (`NavStrOrange`) stands for sats only. The route line and
+  the pins take the same purple (4.8, Colors), the map's land and roads the Calm palette below. The
+  turn card is not part of it yet. The sheets over the map take the same cards and text
+  (`SheetPalette`).
 - `VelaTheme` puts the AMOLED surfaces on whichever dark scheme is in use
   (`ColorScheme.onTrueBlack`): Vela's own, or the wallpaper's with "Material You colors" on,
   whose accents are kept.
@@ -8313,11 +8331,31 @@ shares (`widenStreets`, the road edges, label colors, the hide list, borders).
 - The functions take a `StyleLayers`, so the Android Auto snapshotter (`SnapshotterHost`) gets the
   phone's theme (`StyleHost`).
 
-Modern is sampled from the Google app. Classic is the earlier look: white roads and yellow
+Calm is NavSTR's own and the default: gray-lavender land, white roads by day and gray ones by night,
+water and parks at a quarter of Modern's color, so that the purple route and the pins are what
+stands out. Modern is sampled from the Google app. Classic is the earlier look: white roads and yellow
 motorways by day, neutral slate by night. Contrast is a night palette for a glance from a mount:
 slate land, slate-blue buildings a few steps lighter, warm tan streets, a light motorway and
-white labels, set against a street-map night style on the Davis fixture at z12.5 and z15.5. In the table "land" is that palette's land color and
+white labels, set against a street-map night style on the Davis fixture at z12.5 and z15.5. In the tables "land" is that palette's land color and
 "at 0.9" is a fill opacity.
+
+| Element | Calm light | Calm dark |
+| --- | --- | --- |
+| Land | `#efeef5` | `#17161e` |
+| Water | `#c5d9ed` | `#0e1a2a` |
+| Park, grass, wood, wetland | `#d9e9dc` | `#1a2822` |
+| Pitches | `#c9dfce` | `#20332a` |
+| Plaza and parking / commercial | `#e4e2ed` / `#f3f1f6` | `#24232e` / `#1b1a23` |
+| Campuses / other landuse | `#ebe9f2` / land | other landuse / `#1f1e28` at 0.5 |
+| Buildings / outline | `#e3e1ec` / `#d3d0e0` | `#22212c` / `#312f3e` |
+| Streets, up to tertiary and links | `#ffffff` | `#363542` |
+| Trunk and primary | `#ffffff` | `#444254` |
+| Motorway and its links | `#d5cfe6` | `#544f6c` |
+| Service and track | `#fbfafd` | `#292833` |
+| Trails / bike paths | `#9cc7ae` / `#5b9fa9` | `#2f5e48` / `#2f7079` |
+| Label text / halo | Liberty's | `#c6c4d2` / `#121117` |
+
+The other palettes:
 
 | Element | Modern light | Modern dark | AMOLED | Classic light | Classic dark | Contrast dark |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -8357,7 +8395,7 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
   legible over the route line. Other labels in the dark palettes get a 1.1 halo.
 - Vela's own label layers (`vela-ambient`, `vela-places-*`, `vela-transit-stops`, `vela-markers`)
   take halo `#FFFFFF` by day, `#11161C` at night and `#000000` in AMOLED. Result labels are
-  `#3C4043` by day and `#E8EAED` at night. Dot rings take the Modern land color.
+  `#3C4043` by day and `#E8EAED` at night. Dot rings take the land color of the palette in use (`landColor`).
 - Bike paths are OSM `highway=cycleway`, split out of the trails layer, which keeps foot paths.
   On-street painted lanes are not in the tile schema and are not drawn.
 - Borders: `boundary_2` (countries) is solid, `#9AA0A6` by day and `#8C95A3` at night.
@@ -8365,15 +8403,15 @@ white labels, set against a street-map night style on the Davis fixture at z12.5
   `#B4B8BC` by day and `#6F7887` at night. County and city limits are not drawn. Never put the
   boundary layer ids back in the hide list.
 
-**Road edges** (`applyRoadEdges`, Modern light and dark only). Google's navigation map draws them.
+**Road edges** (`applyRoadEdges`, Calm and Modern). Google's navigation map draws them.
 By day each casing is a darker shade of its own fill, at night every casing is near-black. This
 also splits the two halves of a divided road.
 
-| Casings | Fill | Day | Night |
-| --- | --- | --- | --- |
-| Minor, secondary, tertiary, trunk, primary, link | `#aab9c9` | `#94a1af` | `#07090e` |
-| Motorway and its links | `#8aa4c0` | `#5e75a0` | `#07090e` |
-| Service and track | `#9bacbc` | `#8593a2` | `#07090e` |
+| Casings | Calm day | Calm night | Modern day | Modern night |
+| --- | --- | --- | --- | --- |
+| Minor, secondary, tertiary, trunk, primary, link | `#cfcbdf` | `#0c0b11` | `#94a1af` | `#07090e` |
+| Motorway and its links | `#aca3c8` | `#0c0b11` | `#5e75a0` | `#07090e` |
+| Service and track | `#dad7e7` | `#0c0b11` | `#8593a2` | `#07090e` |
 
 Each edge is at least `ROAD_EDGE_DP` (1 dp) wide from z16, growing in from z13.5
 (`RoadWidths.edgeFloor`).
@@ -8719,8 +8757,8 @@ A version query on `BAKED_URL` moves the map cache off old tiles after a rebake.
   `applyRouteLineWidth`), keyed on the setting and the style alone; layers made later read the
   pick themselves. A line's width is paint. The arrowheads' icon size is layout and changes
   only with the pick.
-- Each route piece has an outline layer `<piece>-ol` on the piece's own source: `#0e326a` by day,
-  `#061a45` at night, `ROUTE_OUTLINE_DP` (1.25 dp) a side from z14, down to 0.5 dp at z11. All
+- Each route piece has an outline layer `<piece>-ol` on the piece's own source: `#3B0F73` by day,
+  `#1E0B3D` at night, `ROUTE_OUTLINE_DP` (1.25 dp) a side from z14, down to 0.5 dp at z11. All
   outlines sit below the lowest piece, so an outline's round cap never crosses a fill. Alternates
   sit below the outlines.
 - `Style.routeSet` copies each piece's visibility and opacity to its outline. The outline's
@@ -11302,6 +11340,23 @@ reuses it.
 
 #### Browse map
 
+- The panel (`WherePanel`, `WhereSheet`): on an upright touch screen at least 600 dp tall the search
+  is at the bottom, under the thumb. The panel holds "Where to?", the search field with the lists
+  button and the microphone, two big buttons for Home and Work with how far each is in a straight
+  line, and the category chips. The sheet drag of 10.1 folds it to the field alone and opens it
+  again; a pan of the map folds it, the locate button opens it, and an app start finds it open.
+  `SearchGates.wherePanel` says when it draws: the bare map only, not in driving mode. In landscape,
+  on a keypad phone (`rememberDpadFirstDevice`) and in a short window the search bar and the chips
+  stay at the top.
+- The field is a button. It opens the search page, whose own field at the top takes the focus
+  (`SearchDoor`). Over a place, a list or the search page that bar has a way back in place of the
+  settings button (`SearchGates.barHasBack`).
+- The labels (`TopLabels`), at the top while the panel is up: at the start the NavSTR mark, with "Tor
+  on" or "No Google" when one of the two is on, which opens Settings > What Google gets; at the end
+  the sats in the app's wallet, when there is one, which opens its page, and the settings button.
+- The locate, parking and zoom buttons, the layers button, "Search this area", the scale and the
+  credits stand on the panel and ride with it (`Modifier.whereLift`, read in layout). The camera
+  keeps a fixed 200 dp for it (`PANEL_INSET`), so a fold moves no map.
 - Landscape browse chrome is one line. The condition (`landscapeOneLine`) does not include
   `!searchOpen`: focusing the bar flips `searchOpen`, and moving the bar to another subtree would
   remount and blur it, which flips `searchOpen` back.
@@ -11316,9 +11371,9 @@ reuses it.
 - In landscape the place card may fill the height, the search bar hides while the place panel or
   the results list is up, and "Search this area" centers in the map beside the panel.
 - The locate, parking and layers buttons share `mapButtonColor`, `mapButtonInk` and
-  `mapButtonRing`: a gray circle (`#3C4043`) with a white glyph and a faint ring in the dark
+  `mapButtonRing`: a gray circle (`#2F2F39`) with a white glyph and a faint ring in the dark
   themes, white with a gray ring in light, `primaryContainer` and no ring under wallpaper colors.
-  The locate glyph is blue. A saved parking spot tints the glyph, not the button. Their centers all sit 44 dp from the screen's end
+  The locate glyph takes the accent. A saved parking spot tints the glyph, not the button. Their centers all sit 44 dp from the screen's end
   (a 56 dp button at 16 dp; the 42 dp layers button at 23 dp, the 48 dp parking button at 20
   dp, the compass at 44 dp less half the stock image), so the four line up when they stack
   in landscape. The compass view is 48 dp whatever image it shows, so the drive compass, whose
@@ -11328,7 +11383,9 @@ reuses it.
   the compass's bottom, the compass moves `COMPASS_BESIDE_ZOOM_DP` (64 dp) in, beside them. A
   landscape phone always meets this. The worst case decides, so the compass stays put when the
   results bar comes and goes.
-- The layers button and the browse compass start 12 dp under the lowest thing at the top
+- With the panel up the layers button stands at the end of the bottom row of map buttons, and the
+  compass takes its place at the top. Else the layers button and the browse compass start 12 dp
+  under the lowest thing at the top
   (`TopButtons`): the category chips' visible bottom while they show, the directions endpoints
   card in portrait (in landscape it is in the left column), else the search bar
   (`SEARCH_BAR_HEIGHT`, 52 dp). A chip row is as tall as its 48 dp touch target, and the gap
@@ -11637,14 +11694,26 @@ driving mode it is hidden with it.
 - `RoutePicker.googleStyle` (pref `route_picker_google`, Settings > Driving) is on by default.
   A choice made under the old key `exp_google_chooser` carries over. The calibration field
   `classicRoutePicker` sets the default for anyone who never touched the switch.
-- On: `GoogleStyleDirectionsPanel` (`ui/place/GoogleChooser.kt`). The mode is the title, the mode
-  tabs carry each mode's time, one summary shows the selected route with the alternates behind an
-  "other routes" line and as time bubbles on the map, and a bottom bar has Start and Add stops
-  (Share is the header's round button alone, issue #814). It has three states: minimized,
-  summary and list. Tapping a step in the list drops
-  the picker to the summary, so the map shows the step, and `startNav` clears the previewed
-  step.
-- Off: the classic `DirectionsPanel`, which lists every route. Transit always uses it.
+- On: `GoogleStyleDirectionsPanel` (`ui/place/GoogleChooser.kt`). One bar holds the four modes with
+  their times (`ModeTabs`). Under it every route has a card (`RouteCard`): its time in the traffic
+  color, why to take it, then the distance, the roads, the toll and the cameras. The picked card
+  is edged in the accent with a check. One big Start stands at the bottom, with the options and
+  Share as round buttons. The endpoints card at the top holds the way back, "+ Stop" and the swap.
+- The reason on a card (`routeWhy`): "Fastest now" for the fastest route, or "Fastest" when its time
+  does not come from the traffic of this moment. A slower route says the first of these that is
+  true: "No cameras on it" while the fastest has some, "Fewer cameras", "No tolls" or "Fewer
+  tolls" while the fastest may have some, "Shortest" when it is the shortest of all and at least 5 percent shorter
+  than the fastest. Else it says "About the same time" under a minute of difference, or how much
+  longer it takes. A camera reason needs the count of every route, which comes with "Avoid
+  surveillance cameras" on. A route that is alone says "Only one route".
+- It has three states: minimized (the time and Start), cards and list. The cards take at most 32
+  percent of the screen's height, then they scroll. Pulled up to the list, only the picked route
+  keeps its card. Tapping a step in the list drops the picker to the cards, so the map shows the
+  step, and `startNav` clears the previewed step.
+- While new routes are on their way the cards dim and take no tap, Start waits, and the picked card
+  says so in the place of its second line.
+- Off: the classic `DirectionsPanel`, which lists every route. Transit always uses it, with the same
+  bar of modes.
 - The other modes' times on the tabs are fetched in the background when directions open
   (`MapViewModel.prefetchModeEtas`): drive from Google's reply alone (`MapDataSource.driveEta`:
   the fastest of Google's routes in traffic, through the stops when Google's line passes them;
@@ -12326,14 +12395,14 @@ car does not gray Vela out while in gear.
   same speed-scaled gate). After a roundabout the "then" is the step past its own exit step, at the
   summed distance (`CardSteps`). The card's color is `ManeuverMapper.TURN_CARD` (#008A8B, which the host
   draws as Google's #006D6F).
-- The preview draws the selected route in blue over the other listed routes in gray
+- The preview draws the selected route in purple over the other listed routes in gray
   (`showPreview(route, others)`), with a red dot at the destination, and frames all of them.
   Previews, results and the drive's overview fit `fitArea()` (the visible area less
   `MAP_STRIP_DP`, 76 dp, on the right and at the top) at `CarFraming.fitZoom` with
   `FIT_MARGIN` 0.8, centered there, and frame again when its size changes. `follow()` restores
   the zoom from before the first framing (`zoomBeforeFrame`; not kept for the drive's overview). With more than one route,
   each carries its time in a bubble at the phone picker's point (`RouteBubblePoints`), the
-  selected one filled blue; a bubble under the host's cards is left out. Row times are whole
+  selected one filled purple; a bubble under the host's cards is left out. Row times are whole
   minutes, rounded (`formatDuration`'s rounding), because the host truncates a `DurationSpan`. The drive draws the same
   dot, and the line ahead in the phone's paused lavender while the drive is paused.
 - Map action strips: recenter, zoom in, zoom out on the landing map; overview (re-frame the
@@ -12345,7 +12414,7 @@ car does not gray Vela out while in gear.
   whose own X already ends the drive (`onStopNavigation`). A faster-route offer of a minute or more
   goes first, as "Faster -N min", beside the voice button and not in its place, so the car can
   always mute (#927). The route line on the car is the phone's
-  blue (`#1f6feb`) at 20 px, alternates 14 px. The driven part follows the phone's "Road behind
+  purple (`#9250F0`) at 20 px, alternates 14 px. The driven part follows the phone's "Road behind
   you" (`RouteTrail`, 4.8): off, the default, nothing is drawn behind the arrow, as on the phone
   and Google's car map; on, it is 18 px gray. The phone's Route line thickness (`RouteLineWidth`,
   6.3) multiplies these and the turn arrows' sizes, on the snapshot's paints and the live map's

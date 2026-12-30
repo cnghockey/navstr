@@ -521,8 +521,9 @@ The switches that put a piece back on its page:
 - Per phone: Settings > More > Speed and memory > "Load all photos and reviews" walks the whole gallery and
   reads up to 50 reviews on every tap.
 
-Settings > Search and places has the switches that send less: "Load reviews only when I tap", "Load photos
-only when I tap", "Show reviews" and "Load photos", and "Wait for popular times", which when
+Settings > Search and places has the switches that send less: "Load reviews only when I tap" and "Load
+photos only when I tap", both on by default (one line on the place page, "Reviews and photos", then
+asks for the two), "Show reviews" and "Load photos", and "Wait for popular times", which when
 off gives every piece a single try. The method table is in
 [SPEC 3.7](../../SPEC.md#37-hidden-webview-scrapes). `VelaPlaceLoad` logcat lines say which
 path each piece took.

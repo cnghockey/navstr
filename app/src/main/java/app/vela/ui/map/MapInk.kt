@@ -20,6 +20,9 @@ internal object MapInk {
      *  pale edge. */
     fun others(dark: Boolean) = if (dark) "#6C55A0|#CFB3FF" else "#D3C2EE|#8A63C6"
 
+    /** The edge of the white arrows drawn in the route line at a turn, on any route color. */
+    const val ARROW_EDGE = "#2A0A55"
+
     /** The road ahead while the drive is paused: pale, so it reads as on hold. */
     const val PAUSED = "#B9A6E0"
 }

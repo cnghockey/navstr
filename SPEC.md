@@ -5391,7 +5391,8 @@ unit without Android Auto. `DrivingMode.on` (`ui/DrivingMode.kt`) is memory only
 - The limit sign beside the speed, on the phone, the car and the route bar, follows the phone's
   region (`RegionRules.rectangleSpeedSign`, read from the system locale at launch as `Units.region`):
   the white "SPEED LIMIT" rectangle in the US and its territories, the red ring everywhere else,
-  the UK's miles included. With no region the units decide, the rectangle with miles (switch
+  the UK's miles included. Canada's is a rectangle too, with "MAXIMUM" over the number, the word on
+  its signs in both languages (`RegionRules.speedSignWords`, 1.0). With no region the units decide, the rectangle with miles (switch
   `speedSignByRegion`, off restores that). "Use miles" defaults on where roads are signed in miles
   (`RegionRules.MILES`: US, GB, LR, MM), and on a UK phone a short distance is in yards (4.6, Guidance).
   None of these knows the country of the road being driven: Vela has no country for a route.
@@ -5911,7 +5912,7 @@ lowest label (`MapLayerOrder.route`, 6.3 Draw order).
   With Zoom to the next turn the camera goes as far out as z12, where they do not draw.
 - A level crossing or hump within 25 m of a light or stop sign is drawn offset down and left
   (`CONTROL_NUDGE_PROP`). Camera badges nudge up and right.
-- During a drive the light or stop sign that the next turn's blue callout shows is left out of the
+- During a drive the light or stop sign that the next turn's purple callout shows is left out of the
   layer until the turn changes (4.9, Street callouts).
 - OSM maps signals more consistently than stop signs (Delaware's bake: 2,331 signals, 2,144
   stops), so a residential area can show lights and no signs.
@@ -6106,7 +6107,7 @@ Cross-street labels are points Vela places, not line-center labels on the basema
   stop sign or camera is skipped (`crossLabelPoint(avoid=)`), and the cross-street layers sit
   below the camera badges, the controls' collision claim and the POI layer, so they yield.
 - The street the next turn enters (turn, slight, sharp and roundabout-exit maneuvers that name
-  a road or ref) gets a blue callout on `NAV_TURN_LAYER` (`#1A66D9`) with its tail on the corner
+  a road or ref) gets a purple callout on `NAV_TURN_LAYER` (`MapInk.PURPLE`) with its tail on the corner
   (`turnCalloutFor`). For a left the bubble reaches right of its tail, for a right it reaches
   left (`TurnCallout.side`, a bubble image with its tail at one end), so it stands over the
   cross street the car does not take: centered on the corner it covered the turn arrow's head.
@@ -6122,7 +6123,7 @@ Cross-street labels are points Vela places, not line-center labels on the basema
   needs, so it does not flap, and a left turn near the right edge keeps its whole street name. A roundabout's exit, bubble centered over its tail, steps into the new street
   until 30 m clear (`TURN_CALLOUT_STEPS_M`, up to 60 m). That street leaves the white
   cross-street callouts.
-- A turn shows its light or stop sign in its blue callout (`TurnCallout.control`,
+- A turn shows its light or stop sign in its purple callout (`TurnCallout.control`,
   `turnControl`): the first the route marks at the turn (`Maneuver.lightAtTurn`, then
   `stopAtTurn`, the voice's order) that the map also draws within `TURN_CALLOUT_CONTROL_M` (30 m,
   the radius that makes a light the turn's own) of the corner. A mark with nothing of its kind
@@ -6132,12 +6133,12 @@ Cross-street labels are points Vela places, not line-center labels on the basema
   (4.6, Guidance), so the sign does too. The `lightInBubble` dial at 0 turns it off: the bubble is
   the plain one, the map keeps the sign, and the bubble moves off it as off any other furniture.
 - That bubble is laid out as Google Maps lays out its own (`turnCardBitmap`): a white callout holds
-  the sign in a square tile at the tail's end, over the corner it marks, and the blue pill with the
+  the sign in a square tile at the tail's end, over the corner it marks, and the purple pill with the
   name beside it. A bubble reaching right has its tail and tile on the left, one reaching left on
   the right (`turnTileLeft`), whatever the language. Measured on Google's night drive frames (1080
   px wide, density 2.625), against its 86 px pill: the sign 14 px from the frame's edge and 8 px
   from the pill, and 7 px of frame around the pill. Vela keeps its own pill (`TURN_CARD_PILL_DP`,
-  19 dp, the plain bubble's blue body, 50 px at density 2.625) and takes those ratios: 3 dp from
+  19 dp, the plain bubble's purple body, 50 px at density 2.625) and takes those ratios: 3 dp from
   the frame's edge, 2 dp from the pill, 2 dp of frame. The sign is the map's own artwork
   (`drawTrafficLight`, `drawStopSign`) with Google's rings, which the map's icons do not have:
   Google's light has a white ring about 5 px wide around its 57 px housing (0.09 of it) inside a
@@ -10792,7 +10793,8 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   since a pin would give its exact spot (`RoadReportAlerts.onMap`), and one the law silences has none
   either. The car screen draws the same pins from the same list, on its live map
   (`vela-car-roadreports`) and on its snapshots (`CarMapRenderer.drawReports`).
-- A driver's report on the way has one card (`RoadReportAskCard`), above the drive's bar. It comes
+- A driver's report on the way is one part of the drive's sheet (`RoadReportAsk`), over the trip's
+  row; "the card" below. It comes
   up with the spoken warning, says "Road work ahead", and stays until the car is
   `RoadReportAlerts.ASK_FROM_M` (30 m) past the spot. There the same card asks "Still there?" and
   gets its two buttons, for `ASK_SHOW_MS` (15 s). Until 0.5.50037 the warning was a card of its own
@@ -11439,39 +11441,37 @@ driving mode it is hidden with it.
 
 #### Drive chrome
 
-- The nav bar is flush with the screen's bottom edge, top corners rounded. `navBarLook()` sets
-  its colors: white with dark inks in the light theme, `NavBarColor` (`#101214`) with light inks
-  in the dark themes, the theme's `surfaceContainerHigh` with its own inks under wallpaper
-  colors. The step sheet it opens into follows through `LocalStepsOnDark`.
-- The bar holds End, the trip figures and a right slot. End and Pause are 60 dp ringed
-  `NavBarButton`s. `FitDuration` sets the time's digits semibold and its units regular and
+- The drive's look is NavSTR's own (1.0): one purple card at the top, one sheet at the bottom, one
+  purple button at the right. Its parts and colors are in `ui/nav/DriveLook.kt`.
+- The sheet (`NavControls`) is flush with the screen's bottom edge, its top corners 32 dp, in the
+  other sheets' colors (`navBarLook()`, `SheetPalette`), or the theme's `surfaceContainerHigh` with
+  its own inks under wallpaper colors. Everything that asks or plays during a drive is a part of it
+  and not a card over it: a driver's report (4.6), then the media controls, each with a line under
+  it, then the trip's row (`DriveSheetTop`, `NavBarTop`).
+- The trip's row holds End, the figures and a chevron, the two buttons 60 dp discs. The chevron opens
+  the step list, on every phone and always; a tap on the figures and a swipe up open it too. There is
+  no grab bar. The road's name, when it is set to be inside the bar, is over the figures.
+- `FitDuration` sets the time's digits semibold and its units regular and
   shrinks to fit, with distance and arrival beneath. Each shrinking line starts its fit over when
   its shape changes (`fitShape`: the digits read as 0, so a unit or a word changes it), not on
   each tick of its figures, which drew it full size and cut off for a frame each time. The time
-  takes the grade of the trip ahead
-  (4.2, Traffic grade; `MapUiState.etaTraffic`, `TripTraffic`): `TrafficRed`, `TrafficAmber`, or green
-  (`#4CAF50` on a dark bar, `#188038` on a light one), and the bar's ink with no grade. The
-  handle is a flat grab bar that also opens the step list on a tap.
-- The floating buttons (`NavFab`: overview, mute, search) and `NavRecenterPill` wear the bar's
-  colors, or `primaryContainer` when `wallpaperColorsInUse()` is true. That requires the Material
-  You setting on and a phone scheme that passed the sanity check. Where the scheme fell back to
-  Vela's own, a wallpaper-colored button would come out purple.
-- Pause sits in the bar's right slot when `PauseInBar` is on (pref `nav_pause_in_bar`, default
-  on) and the device is not keypad-first. The right-edge stack then has the speaker button
-  (`NavVoiceButton`): the glyph is the voice mode, and a tap slides the three choices out beside
-  it for 6 s, the current one filled.
-- The step-list button takes the slot when `PreferButtons` is on (pref `prefer_buttons`, default
-  off) or the device is keypad-first. With both wanted the bar carries both and the figures
-  shrink. With neither, the slot is a 54 dp spacer that keeps the figures centered against End.
-- With pause out of the bar, the stack has `NavHoldControls`: one 56 dp button for pause and
-  mute. On a running drive the first tap slides the three voice choices out beside it for
-  `OPEN_MS` (6 s), on, alerts only and off with the current one filled, and a second tap pauses.
-  While paused, one tap resumes. A long press steps the voice (on, alerts only, off). The
-  slide-out is the key path to the voice. The glyph shows pause or resume, the accent fill a held
-  drive, a crossed speaker a muted one, a bell "Alerts only" (4.9).
+  takes the grade of the trip ahead (4.2, Traffic grade; `MapUiState.etaTraffic`, `TripTraffic`):
+  `SheetPalette.sayRed`, `sayAmber` or `sayGreen`, each readable on the sheet by day and by night, and
+  the sheet's ink with no grade.
+- The right edge has three buttons, top to bottom: the voice, the route overview, and Report, which is
+  the purple one, larger (64 dp) and nearest the thumb. The other two wear the browse map's dress
+  (`mapButtonColor`, `mapButtonRing`). Search along the route is not on the map: "Find a stop" is at
+  the top of the step list (`DriveActions`).
+- Pause is beside "Find a stop" at the top of the step list. With `PauseInBar` on (pref
+  `nav_pause_in_bar`, off since 1.0) it is in the trip's row beside the chevron. While the drive is
+  paused the row has the button that goes on, whatever the setting.
+- The voice button (`NavVoiceButton`): the glyph is the voice mode, and a tap slides the three
+  choices out beside it for 6 s, the current one filled.
+- `PreferButtons` (pref `prefer_buttons`, off) adds the zoom buttons. The step list's button no
+  longer depends on it.
 - Media controls (`MediaStrip`, issue #986): Settings > Driving > "Media controls during a
-  drive" (`NowPlaying`, pref `media_controls`, off by default) puts a card 8 dp over the bar and 8
-  dp in from its sides, in the bar's colors: the cover (44 dp: the session's art, album art or
+  drive" (`NowPlaying`, pref `media_controls`, off by default) puts a row in the sheet, over the
+  trip's row with a line between them: the cover (44 dp: the session's art, album art or
   display icon, else a note glyph), the title and the artist, then speed, previous, play or pause
   and next. It is inside `NavControls`' measured box, so the drive buttons, the speed box and the
   camera's framing keep clear of it as they do of the bar. It reads the media sessions Android
@@ -11501,10 +11501,10 @@ driving mode it is hidden with it.
   and turning the switch on asks to bind it again (`requestRebind`). With the switch on and no
   access, Settings says so and has a button to Android's notification access page. The car
   screen has no strip.
-- The "Then" tab hangs off the live turn card's lower left, a shade darker than the card, and
-  names the next step in its short form (`NavStrings.cue`, 9.1), in up to two lines. A swiped-ahead step has none, as on Google's card. The card's lower-left corner is square while the tab shows, and the lower-right too when
-  the tab is as wide as the card. Both widths are measured.
-- In portrait the turn card and its "Then" tab stay within `BANNER_MAX_FRACTION` (a third) of the
+- "Then" is the live turn card's foot, across its whole width and a shade darker, and
+  names the next step in its short form (`NavStrings.cue`, 9.1), in up to two lines. A swiped-ahead
+  step has none, as on Google's card.
+- In portrait the turn card and its "Then" foot stay within `BANNER_MAX_FRACTION` (a third) of the
   screen height. Past it the card's font scale steps down, by `BANNER_FIT_STEP` (0.9) or down to
   `BANNER_FIT_MIN_STEP` (0.7) for a card far over, never below the default text size, and tries
   one step back up at each new maneuver, never within one, so it cannot flip between two sizes.
@@ -11514,11 +11514,11 @@ driving mode it is hidden with it.
 - Glance layout (`TurnCardText.of`, `core/nav`): when the step can be taken apart, the card is
   placed as Google's card is (compared step by step on a Davis to Sacramento route, 2026-11-25):
   a 72 dp glyph near the card's edge (6 dp start padding and gap), then a column of the distance
-  (`titleLarge` at 26 sp, regular weight) with the current road's shield beside it (not on a
+  (38 sp, bold) with the current road's shield beside it (not on a
   swiped-ahead step, whose card is about a turn down the road: `currentShield`), the chips
-  row, and one large line (28 sp; a road in medium weight, a sign's towns regular,
-  `TurnCardText.towns`; `titleLarge` when compact; at most 2 lines) for where you are going: the
-  sizes of Google's text, measured on a 4a. Each name's closing street word is drawn at 0.6 em
+  row, and one large line (25 sp; a road in medium weight, a sign's towns regular,
+  `TurnCardText.towns`; `titleLarge` when compact; at most 2 lines) for where you are going. The
+  distance leads since 1.0: it is what changes and what a glance is for. Each name's closing street word is drawn at 0.6 em
   (`RoadNameShort.trailingType`: "Russell Blvd"), tied to the name's last word by a no-break space
   so a wrap never leaves it alone. For a turn whose text contains
   `Maneuver.road` whole-word, that line is the road, with the words after it small below (at
@@ -11542,21 +11542,21 @@ driving mode it is hidden with it.
   list. Beside a route shield the direction is the language's word (`NavStrings.shieldDirection`:
   "NORTH" in English, the letter where a language has none). On the card both take the card's
   text color, the direction word too (it is 70 percent in the step list).
-- The live card is Google's green (`NavBannerGreen`, #00654F), or its night teal
-  (`NavBannerTeal`, #015F61) while the map is dark (`isMapDark`), and its "Then" tab is #005643 by
-  day and #005153 at night (the night tab sampled off Google Maps, the day one the day green
-  darkened by the same ratio). A swiped-ahead step is Google's preview gray (`NavPreviewGray`,
-  #5F6368) with no "Preview" line, as on Google's card; a screen reader hears "Preview, tap to
-  resume" as the card's state. All of them carry white text in Vela's own light, dark and AMOLED
-  themes. With Material You colors in use (`wallpaperColorsInUse`) the card takes the
-  wallpaper's: the live card `primaryContainer` with its ink, a swiped-ahead step
-  `surfaceVariant` with its ink, the "Then" tab the card's color 15 percent toward black, the
+- The live card is the logo's purple (`DriveInk.Card`, #691EC8), the route line's color, or a deeper
+  one (`DriveInk.CardNight`, #4A1491) while the map is dark (`isMapDark`), and its "Then" foot is the
+  card's color 22 percent toward black. A swiped-ahead step is gray (`DriveInk.Preview`, #5B5B66), so
+  it never passes for the live turn, with no "Preview" line; a screen reader hears "Preview, tap to
+  resume" as the card's state. All of them carry white text in the app's own light, dark and AMOLED
+  themes. The filled buttons of a drive are #6A31BF by night (`DriveInk.ActNight`), since the app's
+  pale lavender glares in a dark car. With Material You colors in use (`wallpaperColorsInUse`) the card
+  takes the wallpaper's: the live card `primaryContainer` with its ink, a swiped-ahead step
+  `surfaceVariant` with its ink, the "Then" foot the card's color 15 percent toward black, the
   lane strip black at 22 percent over either, and the unlit lane arrows halfway between the ink
   and the strip.
 - A drive's first step shows Google's straight arrow with a dashed tail (`HeadToward` in
   `StepsSheet.kt`).
-  The lane strip under a preview is #474747 (`NavPreviewStrip`), under the live card black at 22
-  percent, and the card's unlit lane arrows are #909090.
+  The lane strip under a preview is #45454F (`DriveInk.PreviewStrip`), under the live card black at 12
+  percent, so that it and the "Then" foot under it are two things.
 - Lanes (`LaneDiagram`, or `LaneGuide` for the count-based hint) sit on a strip across the card's
   foot, centered, as on Google's card; in both layouts.
   The arrows are Google's, measured off its card (`laneGlyphs`), in units of a glyph 97 tall: one
@@ -11654,14 +11654,14 @@ driving mode it is hidden with it.
   bitmaps (`trafficLightBitmap`, `stopSignBitmap`) on the track, `MINI` (16 dp) tall; cameras,
   crossings and humps are `BADGE` (26 dp) discs beside it with their glyphs (issue #828). A
   speed limit drop (`Mark.LIMIT_DROP`, the top merge priority) is the new limit's sign at badge
-  size: a black-edged rectangle in the US, a red-ring disc elsewhere (4.7, the speed box), the
+  size: a black-edged rectangle in the US and Canada, a red-ring disc elsewhere (4.7, the speed box), the
   number sized in dp.
 - Search along the route is a page (`NavSearchChips`): the whole screen in portrait, the left
   column over a dimmed map in landscape, where a tap on the dimmed part closes it. It has a
   search field, `QuickCategories.forDrive()` as tiles three to a row with fuel and charging
   first, and the six most recent searches. It is drawn last in `MapScreen`.
-- The step list in a drive opens on the stops row and Drive options (4.4, Drive options), then
-  the current step. The block is a child of `StepsSheet` and of the bar's drag preview
+- The step list in a drive opens on "Find a stop" and Pause (`DriveActions`), the stops row and Drive
+  options (4.4, Drive options), then the current step. The block is a child of `StepsSheet` and of the bar's drag preview
   (`NavStepsPreview`, drawn with `interactive` false), so the handover from the bar moves
   nothing. It is one row, "Drive options" with a chevron, that a tap or OK opens in place and
   closes again (`DriveOptionsOpen`); it starts each drive closed and stays as left for the rest of
@@ -12491,7 +12491,7 @@ car does not gray Vela out while in gear.
   reads the same value. Under it, on Settings > Car screen and shown only while it is on, "Your
   speed on the car screen" (`CarSpeed`, `car_speed_on`, default off) draws the car's own badge;
   off, the car shows the limit sign alone, in the badge's corner, since a car has a speedometer. The spoken speeding alert is a separate setting. The car's limit sign follows the
-  phone's (4.7, the speed box): the "SPEED LIMIT" rectangle in the US, the red-ring disc
+  phone's (4.7, the speed box): the "SPEED LIMIT" rectangle in the US, "MAXIMUM" in Canada, the red-ring disc
   elsewhere, and a red number past 3 mph or 5 km/h over.
 - The guidance voice is band-limited by the protocol: the Android Auto guidance stream is 16 kHz
   mono.
@@ -14084,6 +14084,13 @@ and in `location-guard.yml`.
 - versionName is `0.5.<run>` (`0.4.<run>` until 2026-10-08; the minor is a name, and the run
   number orders releases across minors) and versionCode `(2000 + run) * 10` plus a chip digit. The run
   number must stay in `ci.yml`: another workflow would restart the count.
+- NavSTR's own releases have two numbers since 1.0. The version is what people read: `1.0`, `1.1` for
+  new features, `1.1.1` for a small fix. It is the app's versionName and the release's title,
+  "NavSTR 1.1 (a word or two)" (`releaseVersion`). The run (50000 and up, past Vela's) orders builds:
+  it is in the version code as above and in the tag, which stays `v0.5.<run>` for good. That tag is
+  all the updater of a phone on 0.5.50040 or older reads, so a phone that skipped any number of
+  versions still finds the newest. A build finds its own notes by its run (`releaseTag`), and
+  Settings > Update shows the run less 50000 as the build ("NavSTR 1.0 (build 41)", `buildNumber`).
 - Never name a release `v0.5.0`. The updater takes the run number from the tag, reads code 2000
   and never offers it. Keep local development builds below versionCode 1000.
 - Release notes are the commit subjects since the previous nightly's commit, and for a stable

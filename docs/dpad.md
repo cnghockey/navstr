@@ -141,7 +141,7 @@ new view. The native moves never report camera idle, so the controller reports i
 | --- | --- |
 | Sheet drag (place, results, classic directions) | OK on the handle steps or toggles the sheet |
 | Maneuver banner swipe | Left and right on the focused banner step through upcoming turns. OK returns to live guidance |
-| Drag the navigation bar up for the step list | OK on the handle above the figures. Also a list button when "Prefer buttons over swipes" is on or the device is D-pad-first |
+| Drag the navigation bar up for the step list | OK on the figures, or on the list button at their right |
 | Long press to mute (`NavHoldControls`) | The first OK slides the three voice choices out beside the button (on, alerts only, off); Left and Right move across them, OK picks one and focus returns to the button. A second OK on the button pauses |
 | Tap the speaker button (`NavVoiceButton`, Pause in the bar) | OK slides the same three choices out; Left, Right and OK as above |
 | Photo viewer swipe | Left and right |

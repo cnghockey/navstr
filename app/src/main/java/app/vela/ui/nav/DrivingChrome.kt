@@ -155,11 +155,11 @@ internal fun BoxScope.DrivingChrome(state: MapUiState, vm: MapViewModel) {
             },
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NavBarButton(onClick = vm::leaveDrivingMode, end = true) {
+            NavBarButton(onClick = vm::leaveDrivingMode) {
                 Icon(Sym.Close, contentDescription = stringResource(R.string.driving_mode_leave), modifier = Modifier.size(30.dp))
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {

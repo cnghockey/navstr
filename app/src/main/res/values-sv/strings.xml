@@ -682,8 +682,6 @@
     <string name="settings_puck_size_large">Stor</string>
     <string name="settings_puck_size_xl">Extra stor</string>
     <string name="settings_puck_style">Pilens färger</string>
-    <string name="settings_puck_style_blue">Blå skiva, vit pil</string>
-    <string name="settings_puck_style_white">Vit skiva, blå pil</string>
     <string name="place_route_offline">offline-rutt, ingen livetrafik</string>
     <string name="cat_ev">Laddstationer</string>
     <string name="cat_things_to_do">Sevärdheter</string>
@@ -887,7 +885,6 @@
     <string name="settings_road_label_puck">Under pilen</string>
     <string name="settings_road_label_hint">Var namnet på vägen du kör på visas under körning. Ovanför fältet håller det centrerat och läsbart för långa namn; under pilen följer det med pilen runt.</string>
     <string name="settings_prefer_buttons">Föredra knappar framför svep</string>
-    <string name="settings_prefer_buttons_hint">Behåller en knapp för sådant som också har en gest: knappar för att zooma in och ut på kartan, och knappen för steglistan i navigeringsfältet. Alltid på för telefoner utan pekskärm.</string>
     <string name="nav_steps_handle_cd">Visa steg</string>
     <string name="settings_route_trail">Vägen bakom dig</string>
     <string name="settings_route_trail_hint">Behåller den del av rutten du redan kört ritad i grått bakom pilen. Av döljer den, så att bara vägen framåt ritas.</string>
@@ -1041,15 +1038,12 @@
     <string name="settings_faster_auto">Ta snabbare rutter automatiskt</string>
     <string name="settings_faster_auto_hint">När en snabbare rutt dyker upp under körning väljs den om du inte svarar inom några sekunder. Stäng av detta så avfärdas ett obesvarat erbjudande i stället. Hur som helst ligger erbjudandet aldrig kvar och väntar på kartan.</string>
     <string name="settings_pause_in_bar">Pausknapp i navigeringsfältet</string>
-    <string name="settings_pause_in_bar_hint">Lägger paus bredvid resans siffror, där knappen för steglistan annars sitter, och låter ljud av ligga kvar bland kartknapparna. Av lägger båda på en knapp till höger på kartan. Svep uppåt eller använd pilen för att öppna steglistan i båda fallen.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Med ”Föredra knappar framför svep” på har fältet paus och knappen för steglistan sida vid sida, och resans siffror krymper för att få plats.</string>
     <string name="settings_route_picker">Ruttväljare i Google-stil</string>
     <string name="settings_route_picker_hint">Visar en rutt i taget, med de andra ett tryck bort och deras tider på kartan, och Starta längst ned. Stäng av det för Velas klassiska panel, som listar alla rutter på en gång.</string>
     <plurals name="exp_chooser_alts">
         <item quantity="one">%1$d annan rutt</item>
         <item quantity="other">%1$d andra rutter</item>
     </plurals>
-    <string name="nav_hold_controls">Pausa eller stäng av ljud</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <string name="settings_reviews_on_tap">Läs in recensioner bara när jag trycker</string>
     <string name="settings_reviews_on_tap_hint">En plats visar knappen Visa recensioner i stället för att läsa in dem. Recensioner är den största Google-förfrågan på en platssida.</string>

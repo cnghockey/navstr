@@ -1237,8 +1237,6 @@
     <string name="settings_puck_size_large">Büyük</string>
     <string name="settings_puck_size_xl">Çok büyük</string>
     <string name="settings_puck_style">Ok renkleri</string>
-    <string name="settings_puck_style_blue">Mavi daire, beyaz ok</string>
-    <string name="settings_puck_style_white">Beyaz daire, mavi ok</string>
     <string name="settings_road_label_hint">Sürüş sırasında bulunduğunuz yolun adının gösterileceği yer. Çubuğun üstünde, uzun adlar ortalanıp okunaklı kalır; okun altında ise oku takip eder.</string>
     <string name="settings_pip_turn_card">Mini haritada dönüş kartı</string>
     <string name="settings_pip_turn_card_hint">Resim içinde resim navigasyonda sonraki dönüşü üstte kart olarak, kalan süreyi altta gösterir. Kapalıysa Google\'ın mini haritası gibi altta yol, dönüş mesafesi ve varış zamanını içeren tek çubuk gösterir.</string>
@@ -1248,12 +1246,9 @@
     <string name="settings_zoom_key_none">Ayarlanmadı</string>
     <string name="settings_zoom_key_press">Kullanılacak tuşa basın. Yön tuşları, Tamam ve Geri kullanımda.</string>
     <string name="settings_zoom_key_clear">Temizle</string>
-    <string name="settings_prefer_buttons_hint">Hareketle de yapılabilen işlemler için düğme gösterir: haritada yakınlaştırma ve uzaklaştırma, navigasyon çubuğunda adım listesi. Dokunmatik ekranı olmayan telefonlarda daima açıktır.</string>
     <string name="settings_faster_auto">Daha hızlı rotalara otomatik geç</string>
     <string name="settings_faster_auto_hint">Sürüş sırasında daha hızlı rota bulunursa birkaç saniye içinde yanıt vermezseniz o rotaya geçilir. Kapalıysa yanıtsız öneri kapatılır. Her iki durumda da öneri haritada beklemez.</string>
     <string name="settings_pause_in_bar">Navigasyon çubuğunda duraklat düğmesi</string>
-    <string name="settings_pause_in_bar_hint">Adım listesi düğmesinin yerine yolculuk bilgilerinin yanına duraklat düğmesi koyar; ses düğmesi harita düğmeleriyle kalır. Kapalıysa ikisi haritanın sağındaki tek düğmede birleşir. Her iki durumda da listeyi açmak için yukarı kaydırın veya oku kullanın.</string>
-    <string name="settings_pause_in_bar_hint_buttons">“Kaydırmalar yerine düğmeleri tercih et” açıkken çubukta duraklat ve adım listesi düğmeleri yan yana gösterilir; sığmaları için yolculuk bilgileri küçülür.</string>
     <string name="nav_steps_handle_cd">Adımları göster</string>
     <string name="settings_route_trail">Geride kalan yol</string>
     <string name="cat_menu">Kategoriler</string>
@@ -1356,7 +1351,6 @@
     </plurals>
     <string name="exp_chooser_alts_same">Yaklaşık aynı süre</string>
     <string name="exp_chooser_fewest_cams">en az kamera</string>
-    <string name="nav_hold_controls">Duraklat veya sesi kapat</string>
     <string name="nav_stop_offer_add">Durak ekle</string>
     <string name="nav_stop_offer_ahead">İleride %1$s</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

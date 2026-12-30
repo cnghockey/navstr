@@ -39,6 +39,7 @@ object SheetPalette {
     // a dark sheet; on white they wash out.
     fun sayGreen(dark: Boolean) = if (dark) Color(0xFF6ED58B) else TrafficGreen
     fun sayAmber(dark: Boolean) = if (dark) TrafficAmber else Color(0xFF9A5200)
+    fun sayRed(dark: Boolean) = if (dark) Color(0xFFFF8A80) else Color(0xFFC5221F)
 
     fun bg(dark: Boolean, amoled: Boolean = false) = when {
         amoled && dark -> Amoled

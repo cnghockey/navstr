@@ -145,6 +145,13 @@ either direction is an upgrade to the installer.
 - Never name a release `v0.5.0`. The updater takes the run number from the tag, reads code 2000
   and never offers it.
 
+NavSTR's releases are named apart from that count since 1.0. People read a version, `1.1` for new
+features and `1.1.1` for a small fix: the app's versionName and the release's title ("NavSTR 1.1 (a word
+or two)"). The run still orders the builds, from 50001 up, in the version code and in the tag. The tag
+stays `v0.5.<run>` for good, because it is all that the updater of a phone on 0.5.50040 or older can
+read. With a `v1.1` tag marked Latest, a phone that had skipped 1.0 would never have been told of
+another update. Settings > Update shows "NavSTR 1.0 (build 41)", where 41 is run 50041.
+
 The updater compares on the older scale `2000 + run`. `legacyCode` (`update/ApkChoice.kt`) divides
 a code of 20000 or more by ten, which drops the chip digit: 38222 and 38220 both read 3822.
 

@@ -830,8 +830,6 @@
     <string name="settings_puck_size_large">Velika</string>
     <string name="settings_puck_size_xl">Zelo velika</string>
     <string name="settings_puck_style">Barve puščice</string>
-    <string name="settings_puck_style_blue">Modri krog, bela puščica</string>
-    <string name="settings_puck_style_white">Beli krog, modra puščica</string>
     <string name="settings_pip_turn_card">Kartica za zavoj v plavajočem oknu</string>
     <string name="settings_prefer_buttons">Prednost tipk pred potegi</string>
     <string name="settings_zoom_key_in">Tipka za povečavo</string>
@@ -1250,10 +1248,7 @@
     <string name="mapscreen_shortcut_add">Dodaj</string>
     <string name="settings_road_label_hint">Določa, kje je med vožnjo prikazano ime ceste. Nad vrstico ostane na sredini in je berljivo tudi pri dolgih imenih; pod navigacijskim avatarjem se premika skupaj z njim.</string>
     <string name="settings_pip_turn_card_hint">Med navigacijo v načinu slika-v-sliki prikaže naslednji zavoj kot kartico na vrhu, preostali čas pa spodaj. Izklopljeno: ena vrstica na dnu prikazuje cesto, razdaljo do zavoja in čas prihoda, kot mini zemljevid Google Zemljevidov.</string>
-    <string name="settings_prefer_buttons_hint">Ohrani tipke za dejanja, ki jih lahko izvedete tudi z gesto: tipki za povečavo zemljevida in tipka za seznam navodil v navigacijski vrstici. V napravah brez zaslona na dotik je možnost vedno vklopljena.</string>
     <string name="settings_faster_auto_hint">Če se med vožnjo pojavi hitrejša pot, jo Vela izbere, če se v nekaj sekundah ne odzovete. Če to možnost izklopite, se neodgovorjena ponudba zavrne. Ponudba v nobenem primeru ne ostane na zemljevidu.</string>
-    <string name="settings_pause_in_bar_hint">Tipka za premor se premakne ob podatke o poti, kjer je sicer tipka za seznam navodil, tipka za utišanje pa ostane med tipkami zemljevida. Če je izklopljeno, sta oba na eni tipki desno od zemljevida. Seznam navodil lahko v obeh primerih odprete s potegom navzgor ali puščico.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Če je vklopljena možnost »Prednost tipk pred potegi«, sta v vrstici drug ob drugem gumba za premor in seznam navodil, podatki o poti pa se skrčijo.</string>
     <string name="nav_steps_handle_cd">Prikaži navodila</string>
     <string name="cat_menu">Kategorije</string>
     <string name="settings_category_chips_hint">Bližnjice »Restavracije«, »Kava«, »Črpalke« … pod iskalno vrstico. Ena tipka jih združi v meni. Katere so prikazane in v kakšnem vrstnem redu, nastavite v razdelku Iskanje.</string>
@@ -1322,7 +1317,6 @@
     <string name="routing_offer_body">Prenese ceste, mesta in zemljevid za to regijo, približno %1$s. Spremembe poti bodo hitrejše, navodila pa bodo delovala tudi brez signala. Prenose najdete v Nastavitve &gt; Zemljevidi brez povezave.</string>
     <string name="exp_chooser_alts_same">Približno enak čas</string>
     <string name="exp_chooser_fewest_cams">najmanj radarjev</string>
-    <string name="nav_hold_controls">Premor ali utišanje</string>
     <string name="nav_stop_offer_add">Dodaj postanek</string>
     <string name="nav_stop_offer_ahead">%1$s naprej</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

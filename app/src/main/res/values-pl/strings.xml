@@ -764,8 +764,6 @@
     <string name="settings_puck_size_large">Duży</string>
     <string name="settings_puck_size_xl">Bardzo duży</string>
     <string name="settings_puck_style">Kolory strzałki</string>
-    <string name="settings_puck_style_blue">Niebieskie kółko, biała strzałka</string>
-    <string name="settings_puck_style_white">Białe kółko, niebieska strzałka</string>
     <string name="place_route_offline">trasa offline, bez ruchu na żywo</string>
     <string name="cat_ev">Ładowarki EV</string>
     <string name="cat_things_to_do">Atrakcje</string>
@@ -1006,12 +1004,9 @@
     <string name="settings_road_label_inbar">W dolnym pasku</string>
     <string name="settings_road_label_hint">Miejsce w którym podczas jazdy wyświetlana jest nazwa drogi na której się znajdujesz. Umieszczenie jej nad paskiem pozwala zachować wyśrodkowanie i czytelność nawet w przypadku długich nazw; umieszczenie pod strzałką sprawia że nazwa podąża za ruchem strzałki.</string>
     <string name="settings_prefer_buttons">Przyciski zamiast gestów</string>
-    <string name="settings_prefer_buttons_hint">Zachowuje przycisk tam gdzie jest też gest: przyciski przybliżania i oddalania na mapie oraz przycisk listy etapów na pasku nawigacji. Zawsze włączone na telefonach bez ekranu dotykowego.</string>
     <string name="settings_faster_auto">Automatycznie wybieraj szybsze trasy</string>
     <string name="settings_faster_auto_hint">Jeśli w trakcie jazdy pojawi się szybsza trasa, zostanie ona wybrana automatycznie jeśli nie zareagujesz w ciągu kilku sekund. Jeśli wyłączysz tę opcję to brak reakcji spowoduje odrzucenie propozycji. W obu przypadkach propozycja nie pozostaje widoczna na mapie.</string>
     <string name="settings_pause_in_bar">Przycisk pauzy na pasku nawigacji</string>
-    <string name="settings_pause_in_bar_hint">Umieszcza pauzę obok danych podróży, w miejscu przycisku listy etapów, a wyciszanie zostawia przy przyciskach mapy. Wyłączone łączy oba w jednym przycisku po prawej stronie mapy. W obu przypadkach listę etapów otwiera przesunięcie w górę lub strzałka.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Gdy opcja \"Przyciski zamiast gestów\" jest włączona, pasek ma pauzę i przycisk listy etapów obok siebie, a dane podróży zmniejszają się, by się zmieścić.</string>
     <string name="nav_steps_handle_cd">Pokaż etapy</string>
     <string name="settings_route_trail">Droga za tobą</string>
     <string name="settings_route_trail_hint">Zachowuje przejechaną część trasy narysowaną na szaro za strzałką. Wył. ukrywa ją, więc rysowana jest tylko droga przed tobą.</string>
@@ -1038,7 +1033,6 @@
         <item quantity="many">%1$d innych tras</item>
         <item quantity="other">%1$d innej trasy</item>
     </plurals>
-    <string name="nav_hold_controls">Wstrzymaj lub wycisz</string>
     <string name="nav_stop_offer_add">Dodaj</string>
     <string name="nav_stop_offer_ahead">za %1$s</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

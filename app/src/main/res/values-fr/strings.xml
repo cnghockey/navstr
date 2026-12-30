@@ -695,8 +695,8 @@
     <string name="settings_puck_size_large">Grande</string>
     <string name="settings_puck_size_xl">Très grande</string>
     <string name="settings_puck_style">Couleurs de la flèche</string>
-    <string name="settings_puck_style_blue">Disque bleu, flèche blanche</string>
-    <string name="settings_puck_style_white">Disque blanc, flèche bleue</string>
+    <string name="settings_puck_style_open">Flèche violette</string>
+    <string name="settings_puck_style_disc">Flèche violette sur un disque blanc</string>
     <string name="place_route_offline">itinéraire hors ligne, sans trafic en direct</string>
     <string name="cat_ev">Bornes de recharge</string>
     <string name="cat_things_to_do">Activités</string>
@@ -899,7 +899,7 @@
     <string name="settings_road_label_puck">Sous la flèche</string>
     <string name="settings_road_label_hint">Où s\'affiche le nom de la route sur laquelle vous roulez pendant la conduite. Au-dessus de la barre, il reste centré et lisible pour les noms longs ; sous la flèche, il suit la flèche.</string>
     <string name="settings_prefer_buttons">Préférer les boutons aux gestes</string>
-    <string name="settings_prefer_buttons_hint">Garde un bouton pour ce qui a aussi un geste : les boutons de zoom avant et arrière sur la carte, et le bouton de liste des étapes dans la barre de navigation. Toujours activé sur les téléphones sans écran tactile.</string>
+    <string name="settings_prefer_zoom_buttons_hint">Ajoute des boutons pour zoomer sur la carte. Toujours activé sur les téléphones sans écran tactile.</string>
     <string name="nav_steps_handle_cd">Afficher les étapes</string>
     <string name="settings_route_trail">Route parcourue</string>
     <string name="settings_route_trail_hint">Garde la partie de l\'itinéraire déjà parcourue tracée en gris derrière la flèche. Désactivé la masque : seule la route à venir est tracée.</string>
@@ -1001,6 +1001,8 @@
     <string name="place_more_reviews">Plus d\'avis</string>
     <string name="place_reviews_limited">Google affiche une liste d\'avis plus courte en ce moment.</string>
     <string name="nav_pause">Mettre le trajet en pause</string>
+    <string name="drive_pause">Pause</string>
+    <string name="drive_find_stop">Trouver un arrêt</string>
     <string name="nav_resume">Reprendre le trajet</string>
     <string name="nav_paused">En pause</string>
     <string name="search_fill_cd">Insérer dans la recherche</string>
@@ -1042,11 +1044,9 @@
     <string name="settings_faster_auto">Prendre automatiquement les itinéraires plus rapides</string>
     <string name="settings_faster_auto_hint">Quand un itinéraire plus rapide apparaît en cours de trajet, il est pris si vous ne répondez pas en quelques secondes. Désactivez cette option pour qu\'une proposition sans réponse soit plutôt ignorée. Dans les deux cas, la proposition ne reste jamais en attente sur la carte.</string>
     <string name="settings_pause_in_bar">Bouton pause dans la barre de navigation</string>
-    <string name="settings_pause_in_bar_hint">Place la pause à côté des infos du trajet, là où serait le bouton de la liste des étapes, et laisse le bouton muet avec les boutons de la carte. Désactivé, les deux sont réunis sur un bouton à droite de la carte. Dans tous les cas, balayez vers le haut ou utilisez la flèche pour ouvrir la liste des étapes.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Avec « Préférer les boutons aux gestes » activé, la barre affiche la pause et le bouton de la liste des étapes côte à côte, et les infos du trajet rétrécissent pour tenir.</string>
+    <string name="settings_pause_button_hint">Désactivé : la pause est en haut de la liste ouverte depuis la barre. Activé : elle est aussi dans la barre.</string>
     <string name="settings_route_picker">Sélecteur d\'itinéraires façon Google</string>
     <string name="settings_route_picker_hint">Affiche un itinéraire à la fois, les autres à portée d\'un geste avec leurs durées sur la carte, et Démarrer en bas. Désactivez-le pour retrouver le panneau classique de Vela, qui liste tous les itinéraires à la fois.</string>
-    <string name="nav_hold_controls">Mettre en pause ou couper le son</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
     <plurals name="exp_chooser_alts">
         <item quantity="one">%1$d autre itinéraire</item>

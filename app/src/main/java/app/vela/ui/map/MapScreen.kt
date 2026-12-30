@@ -481,13 +481,9 @@ fun MapScreen(
     // on-screen zoom buttons. mapDpad is the key→camera seam into VelaMapView.
     val dpadMode = rememberDpadMode()
     val dpadFirst = rememberDpadFirstDevice()
-    // What the nav bar's right slot carries. The step-list button shows whenever it was asked for
-    // (Prefer buttons, or a keypad-first phone). Pause takes the slot too when "Pause in the bar"
-    // is on, so someone with Prefer buttons gets BOTH and the figures shrink to fit (FitText); a
-    // silent choice between them meant the pause default never reached the people who asked for
-    // buttons. A keypad-first phone keeps pause in the right-edge stack, where the key path is.
-    val navListButton = app.vela.ui.PreferButtons.on.value || dpadFirst
-    val navPauseInBar = app.vela.ui.PauseInBar.on.value && !dpadFirst
+    // Pause is in the drive's list, or in its bar beside the list's button. A paused drive always has
+    // the button that goes on in the bar.
+    val navPauseInBar = app.vela.ui.PauseInBar.on.value || state.navPaused
     val mapDpad = remember { MapDpadController() }
     val mapEngagedState = remember { mutableStateOf(false) }
     var mapEngaged by mapEngagedState // arrows pan only while engaged (docs/dpad.md)
@@ -672,12 +668,14 @@ fun MapScreen(
     var stepsEnterFromPx by remember { mutableStateOf(0f) }
     var stepsCloseTick by remember { mutableStateOf(0) }
     // The list may grow until the sheet's top sits just under the turn banner: the screen
-    // minus the banner's measured bottom, the bar's margins and the header row (~110dp).
+    // minus the banner's measured bottom, the bar's margins, the header row (~110dp) and what
+    // stands over it (a question, the player).
     val stepsListMax = with(LocalDensity.current) {
         val bannerBottom = if (navBannerBottomPx > 0) navBannerBottomPx.toDp() else 140.dp
         // A landscape phone has no 200 dp to give: there the floor let the list run up over the banner.
         val cfg = LocalConfiguration.current
-        (cfg.screenHeightDp.dp - bannerBottom - 150.dp).coerceAtLeast(if (cfg.screenWidthDp > cfg.screenHeightDp) 64.dp else 200.dp)
+        val over = app.vela.ui.nav.DriveSheet.topPx.intValue.toDp()
+        (cfg.screenHeightDp.dp - bannerBottom - 150.dp - over).coerceAtLeast(if (cfg.screenWidthDp > cfg.screenHeightDp) 64.dp else if (over > 0.dp) 120.dp else 200.dp)
     }
     val navBarClearance = with(LocalDensity.current) {
         // bar height + its 16dp bottom padding + a 16dp gap — reproduces the old 132dp at default font scale
@@ -1557,20 +1555,17 @@ fun MapScreen(
         // (The faster-route offer renders in the stacked notification column below, so it can
         // never sit under the turn card or on top of another card.)
 
-        // Right-edge nav FAB stack: volume + search live ON THE MAP (the bottom bar was
-        // cramming four controls - user 2026-07-14; Google floats these there too), with the
-        // re-center button joining the stack when panned away / previewing a step. Hidden
+        // Right-edge nav FAB stack: the voice, the whole route, and Report, the lowest and the
+        // largest. A stop on the way and the pause are at the top of the list (DriveActions). Hidden
         // while the along-route results own the bottom slot, and while the step list is open
         // (the sheet reaches the turn banner; they would sit on top of it).
         if (state.navigating && state.results.isEmpty() && !state.showSteps && !state.editingStops) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                // END, not centered: the hold control grows to the LEFT when its mute button slides
-                // out, and a centered column re-centers every sibling on the new width - so opening
-                // it slid the recenter, overview and search buttons sideways (user 2026-09-18).
-                // Pinned to the right edge they stay where they are; every other child is 56 dp
-                // wide, so nothing else changes. (Keeping the pop-out INSIDE the column's bounds
-                // matters as well: Compose does not hit-test a child drawn outside its parent.)
+                // END, not centered: the voice button grows to the LEFT when its choices slide out,
+                // and a centered column re-centers every sibling on the new width (user 2026-09-18).
+                // (Keeping the pop-out INSIDE the column's bounds matters as well: Compose does not
+                // hit-test a child drawn outside its parent.)
                 horizontalAlignment = Alignment.End,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -1580,8 +1575,8 @@ fun MapScreen(
                     .popIn()
                     .onGloballyPositioned { navFabTopPx.intValue = it.boundsInWindow().top.toInt() },
             ) {
-                // Report what is on the road (police, a crash, works...), on Nostr: top of the stack.
-                if (app.vela.ui.RoadReport.on.value) app.vela.ui.nav.RoadReportButton(onPick = vm::reportRoad)
+                // The glyph is the state; a tap opens the three voice choices (issue 735).
+                app.vela.ui.nav.NavVoiceButton(muted = state.voiceMuted, onVoice = vm::setVoiceMode)
                 // Whole-route overview (Google's fly-over): camera only, the drive keeps
                 // navigating; Re-center (above, it appears the moment this detaches the
                 // camera) glides straight back into the follow.
@@ -1597,34 +1592,8 @@ fun MapScreen(
                     if (state.inNavOverview) Icon(Sym.ZoomInMap, contentDescription = stringResource(R.string.mapscreen_recenter))
                     else Icon(Sym.ZoomOutMap, contentDescription = stringResource(R.string.nav_overview))
                 }
-                // With pause in the bar, this slot is plain mute: one button, one meaning, no
-                // pop-out to reach past. Otherwise the two hold controls share one button here
-                // (tap opens, second tap pauses, long press mutes).
-                if (navPauseInBar) {
-                    // The glyph is the state; a tap opens the three voice choices (issue 735).
-                    app.vela.ui.nav.NavVoiceButton(muted = state.voiceMuted, onVoice = vm::setVoiceMode)
-                } else {
-                    app.vela.ui.nav.NavHoldControls(
-                        paused = state.navPaused,
-                        muted = state.voiceMuted,
-                        onPause = vm::toggleNavPause,
-                        onVoice = vm::setVoiceMode,
-                    )
-                }
-                app.vela.ui.nav.NavFab(
-                    onClick = {
-                        // Three things have to line up for this panel to appear, and when it does
-                        // not the driver just sees a button that does nothing (user 2026-09-18).
-                        android.util.Log.d(
-                            "VelaNavSearch",
-                            "search FAB: opening=${!navSearchOpen} navigating=${state.navigating} " +
-                                "results=${state.results.size} steps=${state.showSteps} stops=${state.editingStops}",
-                        )
-                        navSearchOpen = !navSearchOpen
-                        if (!navSearchOpen) focusManager.clearFocus()
-                    },
-                    modifier = Modifier.dpadHighlight(CircleShape),
-                ) { Icon(Sym.Search, contentDescription = stringResource(R.string.place_search_along_route)) }
+                // Report what is on the road (police, a crash, works...), on Nostr.
+                if (app.vela.ui.RoadReport.on.value) app.vela.ui.nav.RoadReportButton(onPick = vm::reportRoad)
             }
         }
 
@@ -1773,14 +1742,19 @@ fun MapScreen(
                     val labels = vm.navRemainingStopLabels()
                     ({
                         androidx.compose.foundation.layout.Column {
+                            app.vela.ui.nav.DriveActions(
+                                onFindStop = { vm.closeSteps(); navSearchOpen = true },
+                                onPause = if (navPauseInBar) null else vm::toggleNavPause,
+                            )
                             app.vela.ui.nav.NavStopsRow(labels, onEdit = vm::openStopsEditor, onRemoveNext = vm::removeNextStop)
                             app.vela.ui.nav.TripShareRow(onShare = vm::shareTrip)
                         }
                     })
                 } else null,
                 // During nav the sheet wears the bar's own top, so bar -> sheet -> bar is one
-                // surface changing height; the chevron points down and closes.
+                // surface changing height; its button points down and closes.
                 header = if (state.navigating) { close ->
+                    app.vela.ui.nav.DriveSheetTop()
                     app.vela.ui.nav.NavBarTop(
                         remainingDistanceMeters = state.nav.remainingDistance,
                         remainingSeconds = state.nav.remainingDuration,
@@ -1789,8 +1763,7 @@ fun MapScreen(
                         onStop = requestEndNav,
                         onSteps = close,
                         traffic = state.etaTraffic,
-                        showListButton = false,
-                        handleUp = false,
+                        opens = false,
                         roadName = barRoadName(state),
                         // The sheet wears the bar's own top, so the control has to stay in the
                         // same place when the list is open.
@@ -1922,13 +1895,13 @@ fun MapScreen(
                                 if (r == null || stops.isEmpty()) emptyList() else app.vela.core.nav.RouteStops.legStarts(r, stops)
                             },
                             stopsRow = {
+                                app.vela.ui.nav.DriveActions(onFindStop = {}, onPause = if (navPauseInBar) null else ({}))
                                 app.vela.ui.nav.NavStopsRow(stopLabels, onEdit = vm::openStopsEditor, onRemoveNext = vm::removeNextStop)
                                 app.vela.ui.nav.TripShareRow(onShare = null)
                             },
                         )
                     },
                     traffic = state.etaTraffic,
-                    showListButton = navListButton,
                     onPause = if (navPauseInBar) vm::toggleNavPause else null,
                     // Measured AFTER the padding → the bar surface itself; navBarClearance adds the
                     // padding + gap back. Everything stacked above the bar keys off this.
@@ -4211,15 +4184,15 @@ private fun BoxScope.PipNavOverlay(state: MapUiState, pipUi: Boolean) {
         val secs = state.nav.remainingDuration
         androidx.compose.material3.Surface(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = app.vela.ui.nav.driveCard(),
+            contentColor = app.vela.ui.nav.driveOnCard(),
         ) {
             Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 val glyph = pipGlyph(lead, next)
                 if (glyph != null) {
                     Box(
                         Modifier.fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f))
+                            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.12f))
                             .padding(horizontal = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -4286,7 +4259,7 @@ private fun pipShown(s: String, state: MapUiState): String = app.vela.ui.nav.Dri
  *  top, the trip's time left and arrival along the bottom. */
 @Composable
 private fun BoxScope.PipTurnCardOverlay(state: MapUiState) {
-        // Google's earlier shape: the turn card's own green with the glyph, the
+        // Google's earlier shape: the turn card's own purple with the glyph, the
         // distance as the headline and the turn text under it, across the top of the window.
         // The old dark strip put everything on one small line and read as a caption
         // (user 2026-09-13: hard to parse next to Google's). Off the route, why in place of the
@@ -4299,8 +4272,8 @@ private fun BoxScope.PipTurnCardOverlay(state: MapUiState) {
             // Flush with the window's edges, no margin or rounding (user 2026-10-03): a rounded card
             // inset 4 dp wasted the mini window's width; the window clips its own corners.
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = app.vela.ui.nav.driveCard(),
+            contentColor = app.vela.ui.nav.driveOnCard(),
         ) {
             Row(
                 Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -4340,12 +4313,12 @@ private fun BoxScope.PipTurnCardOverlay(state: MapUiState) {
         // 2026-09-25): time left and arrival, the same numbers the nav bar shows. Distance is
         // left out: at the mini window's width it only ever showed as a trailing "...".
         // Same container as the turn card above it, and centered (user 2026-09-28: the gray
-        // strip read as a different kind of thing under the green card). The arrival clock is
+        // strip read as a different kind of thing under the turn card). The arrival clock is
         // formatArrivalClock, which follows the phone's 12/24-hour setting (Clock24).
         androidx.compose.material3.Surface(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = app.vela.ui.nav.driveCard(),
+            contentColor = app.vela.ui.nav.driveOnCard(),
         ) {
             val secs = state.nav.remainingDuration
             Row(
@@ -5721,9 +5694,10 @@ private fun InfoCard(
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { StatusHold.held.value = false } }
     Card(
         modifier.clearOfSideNavBar().fillMaxWidth().onFocusChanged { held = it.hasFocus },
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = SheetPalette.bg(dark)),
     ) {
-        // Google Maps' prompt buttons (TimedPromptButton), with the dismiss as an X pill
+        // The prompt buttons (TimedPromptButton), with the dismiss as an X pill
         // (TimedCloseButton) that carries the clock when the card goes by itself. A card with an
         // action has the X and the action pill under the text; one without has the X beside it.
         val clock = autoMs?.let { app.vela.ui.rememberPromptCountdown(it, onAction, restartKey = body, held = held) }
@@ -5743,8 +5717,8 @@ private fun InfoCard(
                 Spacer(Modifier.width(12.dp))
                 Text(body, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = SheetPalette.ink(dark))
             } else Column(m) {
-                Text(title, fontWeight = FontWeight.SemiBold, color = SheetPalette.ink(dark))
-                Text(body, style = MaterialTheme.typography.bodySmall, color = SheetPalette.dim(dark))
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = SheetPalette.ink(dark))
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = SheetPalette.dim(dark))
             }
         }
         if (pillLabel != null && onPill != null) {
@@ -6045,26 +6019,26 @@ private fun FasterRouteCard(
     // seconds, and focus landing anywhere on the card, which is what reaching for it looks like on
     // a key-driven phone, freezes the countdown until it leaves again.
     var held by remember(offerKey) { mutableStateOf(false) }
-    // Google Maps draws its timed prompts on its plain surface color. The same dress as the
-    // heads-up card it shares the drive with: a tinted card sat a shade off the turn card in dark.
+    // The same dress as the heads-up card it shares the drive with.
     val dark = isAppInDarkTheme()
     Card(
         modifier.clearOfSideNavBar()
             .fillMaxWidth()
             .onFocusChanged { held = it.hasFocus },
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = SheetPalette.bg(dark),
             contentColor = SheetPalette.ink(dark),
         ),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(stringResource(R.string.mapscreen_faster_route_title), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.mapscreen_faster_route_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
                 stringResource(R.string.mapscreen_faster_route_saves, formatDuration(savingSeconds)),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyLarge,
                 color = SheetPalette.dim(dark),
             )
-            // Google Maps' timed prompt: the dismiss as an X pill, then Switch across the rest of the
+            // The timed prompt: the dismiss as an X pill, then Switch across the rest of the
             // row, and the clock on the one that acts at zero (TimedPromptButton). The quiet pill is drawn from
             // the card's own colors: under Material You a primary-container pill can land on the
             // same pastel as the card (the old "No" all but vanished, user 2026-07-14).
@@ -6922,14 +6896,14 @@ private fun SpeedWidget(
     val limitDisp = limitKmh?.let { formatSpeedLimit(it).first }
     val tol = if (imperial) 3f else 5f
     val over = limitDisp != null && speedDisp > limitDisp + tol
-    val overColor = Color(0xFFE8514A)
+    val overColor = Color(0xFFE8514A) // on the white sign and on both grounds
     val signInk = Color(0xFF202124)
 
     // ONE rounded rectangle in both states (user 2026-07-14): without a posted limit it's a
     // snug box around just the speed, and when a limit is known the box simply WIDENS as the
     // sign joins it - the same surface growing, never a second widget or a shape change.
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(22.dp),
         border = if (amoled) BorderStroke(1.dp, SheetPalette.BorderAmoled) else null,
         color = SheetPalette.bg(dark, amoled),
         contentColor = SheetPalette.ink(dark),
@@ -6938,43 +6912,44 @@ private fun SpeedWidget(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            modifier = Modifier.padding(start = if (limitDisp != null) 6.dp else 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
         ) {
             if (limitDisp != null) {
-                // The American rectangle in the US, the red ring elsewhere, the UK's miles included.
-                if (app.vela.core.nav.RegionRules.rectangleSpeedSign(app.vela.ui.Units.region, imperial)) {
+                // The road's own sign: the American and the Canadian rectangle, the red ring
+                // elsewhere, the UK's miles included.
+                val words = app.vela.core.nav.RegionRules.speedSignWords(app.vela.ui.Units.region, imperial)
+                if (words != null) {
                     Surface(
-                        shape = RoundedCornerShape(7.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = Color.White,
-                        border = BorderStroke(1.5.dp, signInk),
+                        border = BorderStroke(2.dp, signInk),
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                            modifier = Modifier.widthIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 5.dp),
                         ) {
-                            Text("SPEED", color = Color(0xFF3C4043), fontSize = 7.sp, fontWeight = FontWeight.SemiBold, lineHeight = 8.sp)
-                            Text("LIMIT", color = Color(0xFF3C4043), fontSize = 7.sp, fontWeight = FontWeight.SemiBold, lineHeight = 8.sp)
-                            Text("$limitDisp", color = if (over) overColor else signInk, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 21.sp)
+                            for (w in words) Text(w, color = signInk, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, lineHeight = 9.sp)
+                            Text("$limitDisp", color = if (over) overColor else signInk, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                         }
                     }
                 } else {
                     Surface(
                         shape = CircleShape,
                         color = Color.White,
-                        border = BorderStroke(3.5.dp, Color(0xFFD32F2F)),
-                        modifier = Modifier.size(42.dp),
+                        border = BorderStroke(4.5.dp, Color(0xFFD32F2F)),
+                        modifier = Modifier.size(54.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Text("$limitDisp", color = if (over) overColor else signInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text("$limitDisp", color = if (over) overColor else signInk, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
             UpcomingSpeedBadge(upcomingLimitKmh, upcomingDistM, limitDisp, app.vela.core.nav.RegionRules.rectangleSpeedSign(app.vela.ui.Units.region, imperial), dark)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$value", fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp, color = if (over) overColor else SheetPalette.ink(dark))
-                Text(unit, fontSize = 9.sp, color = SheetPalette.dim(dark), lineHeight = 10.sp)
+                Text("$value", fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp, color = if (over) overColor else SheetPalette.ink(dark))
+                Text(unit, fontSize = 13.sp, color = SheetPalette.dim(dark), lineHeight = 15.sp)
             }
         }
     }
@@ -7022,7 +6997,7 @@ private fun UpcomingSpeedBadge(
                 }
             }
         }
-        Text(upcomingDistText, fontSize = 9.sp, color = SheetPalette.dim(dark), lineHeight = 10.sp)
+        Text(upcomingDistText, fontSize = 11.sp, color = SheetPalette.dim(dark), lineHeight = 13.sp)
     }
 }
 

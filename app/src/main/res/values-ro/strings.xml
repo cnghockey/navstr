@@ -1231,8 +1231,6 @@
     <string name="settings_puck_size_large">Mare</string>
     <string name="settings_puck_size_xl">Foarte mare</string>
     <string name="settings_puck_style">Culorile săgeților</string>
-    <string name="settings_puck_style_blue">Disc albastru, săgeată albă</string>
-    <string name="settings_puck_style_white">Disc alb, săgeată albastră</string>
     <string name="settings_road_label_hint">Afișează numele străzii pe care te afli în timp ce conduci. Poziția deasupra barei menține numele centrat și lizibil în cazul denumirilor lungi; poziția de sub săgeată îl deplasează odată cu mișcarea săgeții.</string>
     <string name="settings_pip_turn_card">Marcaj de cotitură pe mini-hartă</string>
     <string name="settings_pip_turn_card_hint">În timpul navigării, în modul „imagine în imagine”, afișează următoarea cotitură pe o fereastră din partea de sus, iar timpul rămas în partea de jos. Oprit: o singură bandă în partea de jos cu drumul, distanța până la viraj și ora de sosire, ca pe mini-harta Google.</string>
@@ -1242,12 +1240,9 @@
     <string name="settings_zoom_key_none">Nesetat</string>
     <string name="settings_zoom_key_press">Apasă tasta pe care dorești să o utilizezi. Săgețile, OK și Înapoi sunt deja ocupate.</string>
     <string name="settings_zoom_key_clear">Elimină</string>
-    <string name="settings_prefer_buttons_hint">Menține activ un buton pentru elementele care pot fi controlate și prin gesturi: butoanele de mărire și micșorare de pe hartă și butonul listei de pași din bara de navigare. Rămâne activ în permanență pe telefoanele fără ecran tactil.</string>
     <string name="settings_faster_auto">Alege automat traseele mai rapide</string>
     <string name="settings_faster_auto_hint">Când apare un traseu mai rapid în timpul călătoriei, acesta este selectat dacă nu răspunzi în câteva secunde. Dacă dezactivezi această opțiune, oferta la care nu ai răspuns va fi ignorată. În orice caz, oferta nu rămâne niciodată afișată pe hartă în așteptare.</string>
     <string name="settings_pause_in_bar">Butonul „Pauză” în bara de navigare</string>
-    <string name="settings_pause_in_bar_hint">Opțiunea „Pauză” este afișată lângă cifrele referitoare la călătorie, acolo unde ar fi butonul pentru lista pașilor, iar opțiunea „Mute” rămâne lângă butoanele hărții. Opțiunea „Oprit” le plasează pe amândouă pe un singur buton, în partea dreaptă a hărții. Poți glisa în sus sau folosi săgeata pentru a deschide lista pașilor, indiferent de metodă.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Când opțiunea „Preferă butoanele în locul glisărilor” este activată, bara afișează butonul de pauză și butonul listei de pași unul lângă celălalt, iar cifrele referitoare la traseu se micșorează pentru a se potrivi pe ecran.</string>
     <string name="nav_steps_handle_cd">Afișează pașii</string>
     <string name="settings_route_trail">Drumul din spatele tău</string>
     <string name="cat_menu">Categorii</string>
@@ -1344,7 +1339,6 @@
     </plurals>
     <string name="exp_chooser_alts_same">Cam în aceeași perioadă</string>
     <string name="exp_chooser_fewest_cams">mai puține camere</string>
-    <string name="nav_hold_controls">Întrerupe sau dezactivează sunetul</string>
     <string name="nav_stop_offer_add">Adaugă oprire</string>
     <string name="nav_stop_offer_ahead">%1$s în față</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

@@ -33,6 +33,26 @@ object ApkChoice {
  *  dev build, kept under 1000). */
 fun legacyCode(versionCode: Int): Int = if (versionCode >= 20000) versionCode / 10 else versionCode
 
+/** The build's own number, which Settings > Update shows beside the version and which the release's
+ *  tag ends in: 41 for version code 520412, from run 50041. A dev build's code is its number. */
+fun buildNumber(versionCode: Int): Int = legacyCode(versionCode).let { if (it > NAVSTR_RUNS) it - NAVSTR_RUNS else it }
+
+/** NavSTR's runs start at 50000, past every one of Vela's, on [legacyCode]'s `2000 + run` scale. */
+private const val NAVSTR_RUNS = 52_000
+
+/**
+ * The tag of the release this build came from. From NavSTR 1.0 the name says nothing about the tag:
+ * a tag is `v0.5.<run>` for good, since that is all the updater of a phone on an older version
+ * reads, and the version is the release's title ([releaseVersion]).
+ */
+fun releaseTag(versionName: String, versionCode: Int): String =
+    if (versionName.startsWith("0.") || versionCode < 20000) "v$versionName" else "v0.5.${legacyCode(versionCode) - 2000}"
+
+/** The version people read, from a release's title: "NavSTR 1.1 (a word or two)" is 1.1. Else its
+ *  [tag]'s, as every release before 1.0. */
+fun releaseVersion(title: String, tag: String): String =
+    Regex("""^NavSTR (\d+\.\d+(?:\.\d+)?)(?![\d.])""").find(title)?.groupValues?.get(1) ?: tag.removePrefix("v")
+
 /**
  * The app's release tags out of a tag-refs listing, as run number to tag, newest run first. The
  * tag is kept as GitHub names it, so a release is fetched by its real tag and a new version line

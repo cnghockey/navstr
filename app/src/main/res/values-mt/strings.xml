@@ -719,7 +719,6 @@
     <string name="settings_nav_day_night">Lejl u nhar waqt li tinnaviga</string>
     <string name="nav_steps_handle_cd">Uri l-passi</string>
     <string name="nav_speeding_alert">Għaddej iktar malajar mil-limitu</string>
-    <string name="nav_hold_controls">Ippawża jew sikket</string>
     <string name="nav_stop_offer_add">Żid waqfa</string>
     <string name="nav_stop_offer_ahead">%1$s \'l quddiem</string>
     <string name="nav_stop_offer_detour">+%1$s</string>
@@ -733,7 +732,6 @@
     <string name="voice_capture_example_route">\"Birżebbuġa sal-Mellieħa\"</string>
     <string name="voice_capture_example_nearest">\"L-eqreb stazzjon tal-gass\"</string>
     <string name="voice_capture_example_eta">“Meta se nasal” waqt li tkun qed issuq</string>
-    <string name="settings_pause_in_bar_hint_buttons">Jekk għandek “Ippreferi buttuni minflok ma tmexxi subgħajk\" mixgħula, il-menu jinkludi l-buttuni biex tippawża u turi l-lista tal-passi ħdejn xulxin, u l-vjaġġ jiċkien biex joqgħod kollox.</string>
     <string name="settings_zoom_to_turn_floor">Kabbar il-mappa</string>
     <string name="settings_zoom_to_turn_floor_town">sad-daqs ta’ Raħal</string>
     <string name="settings_zoom_to_turn_floor_region">sad-daqs ta’ Reġjun</string>

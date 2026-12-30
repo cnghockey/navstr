@@ -34,8 +34,8 @@ class SelfUpdater @Inject constructor(
     private val http: OkHttpClient,
 ) {
     data class UpdateInfo(
-        val versionName: String,   // "0.2.213"
-        val versionCode: Int,      // 2213
+        val versionName: String,   // "1.1"
+        val versionCode: Int,      // 52042, for run 50042
         val apkUrl: String,
         val sizeBytes: Long,
         val notes: String,

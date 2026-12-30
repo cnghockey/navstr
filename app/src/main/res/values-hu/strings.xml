@@ -961,16 +961,11 @@
     <string name="settings_puck_size_large">Nagy</string>
     <string name="settings_puck_size_xl">Extra nagy</string>
     <string name="settings_puck_style">Nyíl színei</string>
-    <string name="settings_puck_style_blue">Kék korong, fehér nyíl</string>
-    <string name="settings_puck_style_white">Fehér korong, kék nyíl</string>
     <string name="settings_road_label_hint">Hol jelenjen meg vezetés közben annak az útnak a neve, amelyen haladsz. A sáv fölött középen marad, és hosszú neveknél is olvasható; a nyíl alatt együtt mozog a nyíllal.</string>
     <string name="settings_prefer_buttons">Gombok a húzások helyett</string>
-    <string name="settings_prefer_buttons_hint">Meghagy egy gombot azokhoz a műveletekhez, amelyekhez gesztus is tartozik: nagyítás és kicsinyítés gombok a térképen, valamint a lépéslista gomb a navigációs sávon. Érintőképernyő nélküli telefonokon mindig bekapcsolva.</string>
     <string name="settings_faster_auto">Gyorsabb útvonalak automatikus választása</string>
     <string name="settings_faster_auto_hint">Ha vezetés közben gyorsabb útvonal adódik, a Vela átvált rá, ha néhány másodpercen belül nem válaszolsz. Ha ezt kikapcsolod, a megválaszolatlan ajánlat inkább eltűnik. Az ajánlat egyik esetben sem marad várakozva a térképen.</string>
     <string name="settings_pause_in_bar">Szünet gomb a navigációs sávon</string>
-    <string name="settings_pause_in_bar_hint">A szünet gombot az út adatai mellé teszi, ahol a lépéslista gomb lenne, a némítást pedig a térképgomboknál hagyja. Kikapcsolva mindkettő egy gombon van a térkép jobb szélén. A lépéslistát mindkét esetben felfelé húzással vagy a nyíllal nyithatod meg.</string>
-    <string name="settings_pause_in_bar_hint_buttons">Ha a \"Gombok a húzások helyett\" be van kapcsolva, a sávon egymás mellett van a szünet és a lépéslista gomb, az út adatai pedig összébb húzódnak.</string>
     <string name="nav_steps_handle_cd">Lépések megjelenítése</string>
     <string name="settings_route_trail">Megtett útszakasz</string>
     <string name="settings_route_trail_hint">Szürkével kirajzolva hagyja az útvonal már megtett részét a nyíl mögött. Kikapcsolva elrejti, így csak az előtted lévő út látszik.</string>
@@ -995,7 +990,6 @@
         <item quantity="one">%1$d másik útvonal</item>
         <item quantity="other">%1$d másik útvonal</item>
     </plurals>
-    <string name="nav_hold_controls">Szünet vagy némítás</string>
     <string name="nav_stop_offer_add">Megálló</string>
     <string name="nav_stop_offer_ahead">%1$s múlva</string>
     <string name="nav_stop_offer_detour">+%1$s</string>

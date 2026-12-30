@@ -240,7 +240,7 @@ shows on the map beside the destinations card, a nearby list and the route previ
 Saved are full-screen lists that hide the map. The speed badge sits beside it when "Your
 speed on the car screen" is on, unless Settings > Driving "Show speed and speed limit" is off.
 The sign takes the phone's shape: the US "SPEED LIMIT" rectangle when the phone is set to the US,
-the red ring elsewhere, and a red number past 3 mph or 5 km/h over. `CarRoadLimit` looks the limit
+Canada's "MAXIMUM" there, the red ring elsewhere, and a red number past 3 mph or 5 km/h over. `CarRoadLimit` looks the limit
 up once the car has moved 18 m, one lookup at a time, and keeps it across an untagged stretch of
 up to 300 m. All of them are sized by the car's density ([Framing and following](#framing-and-following)).
 

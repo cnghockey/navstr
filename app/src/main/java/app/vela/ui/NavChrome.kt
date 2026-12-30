@@ -108,9 +108,6 @@ object PuckStyle {
     private const val KEY_CAR_COLOR = "puck_car_color"
 }
 
-/** "Prefer buttons over swipes": keeps a discrete button wherever a gesture has one (today: the
- *  step-list button on the nav bar beside the swipe-up handle). Off by default; keypad-first
- *  devices behave as if it were on. */
 /**
  * The picture-in-picture layout (user 2026-10-02). On (the default): the turn card across the top
  * with the time left along the bottom, which says more. Off: one bar along the bottom, Google's
@@ -132,6 +129,8 @@ object PipTurnCard {
     private const val KEY = "pip_turn_card"
 }
 
+/** "Prefer buttons over swipes": zoom in and out buttons on the map, beside the pinch. Off by
+ *  default; keypad-first devices behave as if it were on. */
 object PreferButtons {
     val on = mutableStateOf(false)
 
@@ -149,26 +148,15 @@ object PreferButtons {
 }
 
 /**
- * Where the PAUSE control sits during a drive (user 2026-09-18).
- *
- * On (the default) it takes the nav bar's right slot, which on a touch phone is an empty 54 dp
- * spacer holding the figures centered against End, and the right-edge stack keeps a plain mute
- * button. That puts the drive's two "hold something" controls where each is actually reached for:
- * pause beside End and the trip figures, mute up with the other map controls, neither of them
- * behind a pop-out.
- *
- * Off restores the combined button in the stack (tap opens, second tap pauses, long press mutes).
- *
- * The bar's right slot is also where the step-list button goes when it is asked for, and that
- * button wins: `PreferButtons` and a keypad-first device asked for a discrete target, so taking it
- * away to make room for this one is the wrong trade. The chevron handle opens the step list on its
- * own in both layouts, so nothing becomes unreachable either way.
+ * Where the pause sits during a drive. Off (the default) it is at the top of the drive's list, with
+ * "Find a stop" (`DriveActions`): it is used on a few drives, and the bar keeps two buttons. On, it
+ * is in the bar too, beside the list's button, and the trip's figures shrink to fit.
  */
 object PauseInBar {
-    val on = mutableStateOf(true)
+    val on = mutableStateOf(false)
 
     fun init(context: Context) {
-        on.value = prefs(context).getBoolean(KEY, true)
+        on.value = prefs(context).getBoolean(KEY, false)
     }
 
     fun set(context: Context, value: Boolean) {

@@ -5,10 +5,11 @@
 This chapter covers what is drawn on and around the map during a drive. What the drive says, and
 when it reroutes, is [chapter 4](04-navigation.md).
 
-- Around the map: a turn banner on top, a bottom bar with End, the trip figures and Pause, the
-  step list behind it, round buttons on the right edge, the compass, a speed box, the current
+- Around the map: a purple turn card on top, a sheet at the bottom with End, the trip's figures and
+  the button of the step list, three round buttons on the right edge with Report in purple nearest the
+  thumb, the compass, a speed box, the current
   road's name, and an optional road-ahead bar on the left edge.
-- On the map: the route line, the arrow, white callouts for the cross streets ahead, a blue one
+- On the map: the route line, the arrow, white callouts for the cross streets ahead, a purple one
   on the street you turn onto, a green one with your exit number, the lights and stop signs
   on your route, and the route number of the road you are on as a shield on the line.
 - Outside the app: a picture-in-picture mini map, the notification, and on Android 16 a live
@@ -41,15 +42,16 @@ drive), [SPEC 6.4](../../SPEC.md#64-the-building-overlay-gate) (the building che
 `ManeuverBanner` (`ui/nav/NavOverlays.kt`) shows the maneuver's glyph, its distance and the
 instruction, and pulls up to three shields out of the step: the exit tab, the maneuver's route
 number and route numbers in the text. Lane arrows appear within `max(800 m, speed x 30 s)` of
-the turn, so a highway exit shows its lanes about a kilometer out. The "Then" tab needs the same
+the turn, so a highway exit shows its lanes about a kilometer out. The "Then" foot needs the same
 distance, and also a next step within 500 m of this one, as Google's compound turns do. Neither
 shows off the route, and a swiped-ahead step has no "Then". Off route the headline reads
 "Rerouting". In landscape the banner and the bar are a column on the left, or on the right in a
 right-to-left language.
 
-The card leads with where you are going and is laid out the way Google's is, at Google's text
-sizes: green by day and teal at night, and a swiped-ahead step on Google's gray with no "Then"
-tab, no "Preview" line and no shield for the road the car is on. With Material You colors on, the card takes the wallpaper's colors. It has a large arrow on the left, then the distance, the exit tab
+The card is the route line's purple, a deeper one at night, as wide as the screen but for its margin.
+A swiped-ahead step is gray, with no "Then" foot, no "Preview" line and no shield for the road the car
+is on. With Material You colors on, the card takes the wallpaper's colors. It has a large arrow on the
+left, then the distance in the largest type, since it is what changes, the exit tab
 and shields on a row of their own, and the place in large type. A turn shows the road ("W Covell Blvd", the "Blvd" smaller) and one small line for
 what follows it ("toward Downtown"). "Turn right onto" is not shown; the arrow says it. An exit
 or a ramp shows the exit tab ("4A" in an outlined box with an arrow to the exit's side) and the
@@ -85,14 +87,14 @@ with a dashed tail.
 On a short screen (under 500 dp tall, as in landscape) the card is compact: a smaller arrow, the
 large line in a smaller type, and lane arrows 24 dp tall against 37 dp on the full card.
 
-The "Then" tab names the next step in its short form (`NavStrings.cue`), as Android Auto does:
+The "Then" foot, a darker strip across the card, names the next step in its short form (`NavStrings.cue`), as Android Auto does:
 "Ramp toward I 80 E" for "Take the ramp on the right toward I 80 East: Sacramento". The arrow
-beside it shows the side. A roundabout's own exit step repeats the roundabout, so the tab after a
+beside it shows the side. A roundabout's own exit step repeats the roundabout, so the foot after a
 roundabout names the step past it, and swiping ahead or back skips it; the glance screen and the
 car do the same (`CardSteps`).
 
 Settings > Driving > Written directions on the turn card, when off, leaves the card its arrow,
-the distance, the shields and the lanes, and the "Then" tab its arrow. It sits with the road name,
+the distance, the shields and the lanes, and the "Then" foot its arrow. It sits with the road name,
 the route line and the arrow settings. Spoken directions are set under Voice and do not change. A
 screen reader still hears each step from its arrow.
 
@@ -106,17 +108,22 @@ down, never below the default size, and tries one step back up at the next maneu
 stays on one line and shrinks to fit, the instruction stops at three lines, and the route shields
 grow with the text so a three-digit number fits its badge.
 
-### The bottom bar and the step list
+### The sheet at the bottom and the step list
 
-The bar is white in the light theme, near black in the dark ones, and the theme's surface with
-Material You colors on (`navBarLook()`). Its right slot holds Pause by default ("Pause button on
-the navigation bar"), or the step-list button with "Prefer buttons over swipes" on or on a keypad
-phone. With both wanted, the trip figures shrink to fit.
+One sheet holds everything the drive shows or asks at the bottom: a driver's report with its
+question, the media controls when they are on, and the trip's row. They used to be cards stacked over
+a bar. The sheet has the other sheets' colors (`navBarLook()`), and what is filled in it is purple, a
+deep one at night, because a pale button glares in a dark car.
+
+The trip's row has End, the figures and a chevron that opens the step list. The chevron is always
+there, so nobody has to know the swipe. Pause is at the top of the list beside "Find a stop"; "Pause
+button on the navigation bar" (Settings > Driving, off) puts it beside the chevron. A paused drive
+always has the button that goes on in the row.
 
 The time left is green, amber or red by the traffic on the trip still ahead of you, graded as
 the route list grades a route ([chapter 5](05-routing.md)): amber needs the live time over 1.15
 times the typical one and at least 2 minutes added, red over 1.4 times and at least 5 minutes.
-With no live traffic, or after two minutes without signal, it is white. The figures come from
+With no live traffic, or after two minutes without signal, it has the sheet's plain ink. The figures come from
 the last traffic recheck, a route from where you are, for 3 minutes after it came (rechecks come
 every 2 minutes or so); without one, from the route's own, its added time cut to the share of
 the trip left, and never amber or red with no slow stretch ahead of you. The route's own figures
@@ -125,8 +132,8 @@ once a slow stretch was behind you. The car's time left
 takes the same grade from the same function (`TripTraffic`). The `eta:` trip note says which
 figures it used.
 
-A swipe or a tap on the grab bar opens the step list on the stops row, the Drive options under
-it, then the current step, with the driven steps grayed above it and a divider at each stop.
+The chevron, a tap on the figures or a swipe up opens the step list on "Find a stop" and Pause, the
+stops row and the Drive options under them, then the current step, with the driven steps grayed above it and a divider at each stop.
 
 The Drive options are what Google's swipe-up menu offers during a drive, since the search bar's
 Settings gear and the layers button are hidden then. They are one row with a chevron, so the
@@ -160,8 +167,8 @@ the top of the step list has the trip in full ([chapter 4](04-navigation.md)).
 
 ### Media controls
 
-"Media controls during a drive" (Settings > Driving, off by default) puts a card above the bar
-with what another app is playing: the cover, the title and the artist, and its buttons. It is the
+"Media controls during a drive" (Settings > Driving, off by default) puts a row in the sheet, over
+the trip's, with what another app is playing: the cover, the title and the artist, and its buttons. It is the
 player the phone's own media controls show, read the same way, from the app's media session, so
 it needs no code for any one app. Android hands those sessions only to an app with notification
 access, so turning the switch on opens that page in Android's settings. Vela registers a
@@ -177,18 +184,18 @@ podcast, or anything else of 15 minutes or more, has 30 seconds back and forward
 previous and next, and "30-second jumps", under the switch, gives them to every track. It needs a player that takes a jump to a position; a live stream takes
 none, and then previous and next stay.
 
-The card sits inside the bar's measured box, so the drive buttons, the speed box and the camera
+The row sits inside the sheet's measured box, so the drive buttons, the speed box and the camera
 treat it as part of the bar. With the switch off, the listener asks Android to unbind it, so Vela
 is not kept running for it. The rules are in SPEC 10.2, Drive chrome.
 
 ### The buttons and the road name
 
-The right edge has 56 dp buttons for the route overview, mute and search along the route, in the
-bar's colors, or the wallpaper palette when it is really in use (`wallpaperColorsInUse()`). With
-Pause out of the bar, mute and pause share one button (`NavHoldControls`): a tap slides the three
-voice choices out for 6 seconds, a second tap pauses, and a long press steps the voice. Search
-opens a page with a search
-field, category tiles led by fuel and charging, and recent searches.
+The right edge has three buttons: the voice, the route overview and Report. Report is purple, larger
+and the lowest, since it is the one a driver reaches for. The other two look like the browse map's
+buttons. A tap on the voice slides its three choices out for 6 seconds. Search along the route is
+"Find a stop", at the top of the step list: a page with a search
+field, category tiles led by fuel and charging, and recent searches. Three buttons fit over the sheet
+with a question in it on a small phone; five did not.
 
 The compass shows for the whole drive, and a tap switches between heading-up and north-up.
 "Keep north up" (Settings > Map) holds every drive north-up and flat, so the compass has nothing
@@ -281,7 +288,7 @@ the turn and exit callouts stay. On a tilted view every symbol is placed again o
 view turns or zooms, and on a Pixel 4a spinning and zooming during a drive ran 40 fps with them
 and 46 without. The dial `navBubblesDetached` keeps them.
 
-The street the next turn enters gets a blue callout with its tail on the corner. The bubble reaches
+The street the next turn enters gets a purple callout with its tail on the corner. The bubble reaches
 away from the turn, right of the corner for a left and left of it for a right, so it never sits on
 the turn arrow.
 
@@ -293,7 +300,7 @@ directions", so with it off, or in a language with no light phrase, the bubble i
 `lightInBubble` dial at 0 puts the plain bubble back for everyone.
 
 That bubble copies Google's layout: a white callout carries the tail, the sign stands in a square
-white tile at the tail's end, right over the corner it marks, and the blue pill with the name sits
+white tile at the tail's end, right over the corner it marks, and the purple pill with the name sits
 beside it. The proportions are Google's, measured on its own drive frames and applied to Vela's 19
 dp pill: the light's housing or the stop sign's red field 16 dp (0.84 of the pill), 3 dp from the
 callout's edge and 2 dp from the pill, with 2 dp of white around the pill. The whole callout, name
@@ -301,8 +308,8 @@ included, is then drawn 1.3 times that size (`turnCardScale`), so the light's ho
 dp, as tall as Google's. The sign is the map's
 own art with Google's rings added: a white ring 0.09 of the housing or field, inside a near-black
 line around the light and a thin dark red one around the stop sign, so it reads against the white
-and the blue. The rings make the whole sign about 20 dp. The pill and the name are the plain
-bubble's. The callout is white on a light map and pale blue on a dark one, rimmed by a faint dark
+and the purple. The rings make the whole sign about 20 dp. The pill and the name are the plain
+bubble's. The callout is white on a light map and pale lavender on a dark one, rimmed by a faint dark
 shadow, darkest under it, as Google's is. Because the tile must sit at a fixed end and stay the
 same size however long the name is, the whole bubble is drawn as one image for the turn, and again
 if it has to reach the other way at the screen's edge. Android lays out the name, so a long name
@@ -335,7 +342,7 @@ traffic, light, sign, crossing, hump or camera (`RouteBar.Model.shown`).
   stop sign's octagon, 16 dp tall. Cameras, level crossings and speed humps are badges beside
   it, so a badge never covers congestion.
 - With "Warn before the speed limit drops" on, a sharp drop in the limit is the new limit's sign
-  beside the track: a black-edged rectangle in the US, a red-ring disc elsewhere, the UK's
+  beside the track: a black-edged rectangle in the US and Canada, a red-ring disc elsewhere, the UK's
   miles included, as on the speed box ([chapter 4](04-navigation.md)).
 - A mark must lie within 40 m of the line, and a plate camera must face the route
   ([chapter 3](03-cameras.md)).

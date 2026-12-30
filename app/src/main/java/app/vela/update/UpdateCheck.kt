@@ -40,7 +40,7 @@ internal class UpdateCheck(
         val run = Regex("""^v0\.\d+\.(\d+)$""").find(tag)?.groupValues?.get(1)?.toIntOrNull() ?: return null
         val apk = pickApk(o.optJSONArray("assets") ?: return null) ?: return null
         return SelfUpdater.UpdateInfo(
-            tag.removePrefix("v"), 2000 + run, apk.getString("browser_download_url"), apk.optLong("size"),
+            releaseVersion(o.optString("name"), tag), 2000 + run, apk.getString("browser_download_url"), apk.optLong("size"),
             notesOf(o), ApkCheck.digestOf(apk.optString("digest")), commitOf(o),
         )
     }

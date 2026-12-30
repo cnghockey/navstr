@@ -58,7 +58,7 @@ internal fun UpdateSettingsScreen(vm: MapViewModel, onBack: () -> Unit) {
             // A tap copies it: a bug report needs the exact version (issue #58). The top focusable
             // row: Back routes its DOWN here, UP from here goes back to Back.
             CopyLine(
-                stringResource(R.string.settings_version_line, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                stringResource(R.string.settings_version_line, BuildConfig.VERSION_NAME, app.vela.update.buildNumber(BuildConfig.VERSION_CODE)),
                 stringResource(R.string.settings_version_copied),
                 topRow.settingsAnchor(stringResource(R.string.settings_version)),
             )

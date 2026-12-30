@@ -75,7 +75,6 @@
     <string name="nav_flock_camera_ahead">دوربین ثبت پلاک در پیش است</string>
     <string name="nav_flock_cameras_ahead">دوربین‌های ثبت پلاک در پیش هستند</string>
     <string name="nav_gps_lost">در حال جست‌وجوی GPS…</string>
-    <string name="nav_hold_controls">توقف موقت یا بی‌صدا</string>
     <string name="nav_maneuver_continue">ادامه دهید</string>
     <string name="nav_overview">نمای کلی مسیر</string>
     <string name="nav_pause">توقف موقت</string>
@@ -336,14 +335,11 @@
     <string name="settings_offline_map_area">این محدوده (نقشه کامل)</string>
     <string name="settings_page_transitions">انتقال بین صفحه‌ها</string>
     <string name="settings_pause_in_bar">دکمه مکث در نوار مسیریابی</string>
-    <string name="settings_pause_in_bar_hint">دکمه مکث را کنار اطلاعات سفر قرار می‌دهد و بی‌صدا کردن را کنار دکمه‌های نقشه نگه می‌دارد.</string>
-    <string name="settings_pause_in_bar_hint_buttons">با فعال بودن ترجیح دکمه‌ها، مکث و فهرست گام‌ها کنار هم قرار می‌گیرند و اطلاعات سفر کوچک‌تر می‌شوند.</string>
     <string name="settings_photos_on_tap">دریافت عکس‌ها فقط با لمس</string>
     <string name="settings_photos_on_tap_hint">به‌جای بارگیری خودکار عکس‌ها، دکمه نمایش عکس‌ها نشان داده می‌شود.</string>
     <string name="settings_pip_turn_card">کارت گردش در نقشه شناور</string>
     <string name="settings_pip_turn_card_hint">هنگام مسیریابی در حالت تصویر در تصویر، گردش بعدی را بالای صفحه و زمان باقی‌مانده را پایین آن نشان می‌دهد.</string>
     <string name="settings_prefer_buttons">ترجیح دکمه به کشیدن</string>
-    <string name="settings_prefer_buttons_hint">برای کارهایی که حرکت لمسی هم دارند دکمه نگه می‌دارد. در تلفن‌های بدون صفحه لمسی همیشه فعال است.</string>
     <string name="settings_privacy">حریم خصوصی</string>
     <string name="settings_project">پروژه</string>
     <string name="settings_project_github_button">Vela در GitHub</string>
@@ -360,8 +356,6 @@
     <string name="settings_puck_size_normal">عادی</string>
     <string name="settings_puck_size_xl">بسیار بزرگ</string>
     <string name="settings_puck_style">رنگ پیکان</string>
-    <string name="settings_puck_style_blue">دایره آبی، پیکان سفید</string>
-    <string name="settings_puck_style_white">دایره سفید، پیکان آبی</string>
     <string name="settings_quick_chips">دکمه‌های جست‌وجوی سریع</string>
     <string name="settings_quick_chips_reset">بازنشانی پیش‌فرض</string>
     <string name="settings_quick_chips_sub">موارد قابل نمایش و ترتیب آن‌ها</string>

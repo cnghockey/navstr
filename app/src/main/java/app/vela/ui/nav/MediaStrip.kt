@@ -1,6 +1,5 @@
 package app.vela.ui.nav
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,17 +37,14 @@ import androidx.compose.ui.unit.dp
 import app.vela.R
 import app.vela.core.media.MediaControls
 import app.vela.media.NowPlaying
-import app.vela.ui.SheetPalette
 import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.Sym
-import app.vela.ui.map.coversMap
-import app.vela.ui.theme.isAppInAmoled
 
 /**
- * What another app is playing, above the drive's bar (SPEC 10.2, Drive chrome): the cover, the
+ * What another app is playing, in the drive's sheet over the figures (SPEC 10.2, Drive chrome): the cover, the
  * title and the artist, which open the player, then speed, previous, play or pause and next, each
  * only when the player takes it, or 30 seconds back and forward in place of previous and next (a podcast). Shows while Settings > Driving > "Media controls during a
- * drive" is on and a player has a session ([NowPlaying]); it wears the bar's colors.
+ * drive" is on and a player has a session ([NowPlaying]).
  */
 @Composable
 internal fun MediaStrip() {
@@ -59,14 +53,8 @@ internal fun MediaStrip() {
     val t = track ?: return
     val context = LocalContext.current
     val look = navBarLook()
-    Card(
-        Modifier.padding(horizontal = 8.dp).coversMap().fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        border = if (isAppInAmoled()) BorderStroke(1.dp, SheetPalette.BorderAmoled) else null,
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = look.bg, contentColor = look.ink),
-    ) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             val openLabel = stringResource(R.string.media_open)
             Row(
                 Modifier
@@ -115,6 +103,7 @@ internal fun MediaStrip() {
             if (jumps) MediaButton(Sym.Forward30, stringResource(R.string.media_forward_30)) { NowPlaying.jump(MediaControls.JUMP_MS) }
             else if (t.buttons.next) MediaButton(Sym.SkipNext, stringResource(R.string.media_next), NowPlaying::skipNext)
         }
+        DriveSheetLine()
     }
 }
 

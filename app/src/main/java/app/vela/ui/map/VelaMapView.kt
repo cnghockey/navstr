@@ -1004,7 +1004,7 @@ fun VelaMapView(
     osmBusinesses: Boolean = false, // draw OSM's businesses under the open places layer too (deduped by name)
     hideCivic: Boolean = false, // "Parks, schools and civic places" off: the open layer drops those groups
     navExitCallout: Pair<LatLng, String>? = null, // the exit you are taking: green bubble with its number
-    navTurnCallout: TurnCallout? = null, // the street the next turn enters: blue bubble at the corner
+    navTurnCallout: TurnCallout? = null, // the street the next turn enters: purple bubble at the corner
     navShields: List<app.vela.core.nav.RouteShields.Shield> = emptyList(), // the driven road's number, on the route line
     inNavOverview: Boolean = false, // the view model's word on whether the route overview is up
     navTapPlaces: Boolean = false, // drive nav: show the divert-worthy places and let a tap offer one as a stop
@@ -1108,7 +1108,7 @@ fun VelaMapView(
     // 48 dp across, so a fit keeps twice the center distance clear.
     val mapButtonsPx = with(density) { (MAP_BUTTON_CENTER_DP * 2).roundToPx() }
     val compassStock = remember { arrayOfNulls<android.graphics.drawable.Drawable>(1) }
-    val compassIsNav = remember { booleanArrayOf(false) }
+    val compassNow = remember { intArrayOf(0) } // 0 the map's own, 1 the drive's by day, 2 by night
     val poiTap = rememberUpdatedState(onPoiTap)
     val openPlaceTap = rememberUpdatedState(onOpenPlaceTap)
     val mapTap = rememberUpdatedState(onMapTap)
@@ -5624,11 +5624,11 @@ fun VelaMapView(
         val browseStep = if (compassBesideZoom) with(density) { COMPASS_BESIDE_ZOOM_DP.roundToPx() } else 0
         map.uiSettings.setCompassMargins(0, compassTopPx, (if (navMode) compassRightPx else browseRight.coerceAtLeast(0) + browseStep) + sideNavRightPx, 0)
         // In a drive the compass wears the nav buttons' dress; browsing keeps the map's own.
-        val wantNavCompass = navMode
-        if (compassIsNav[0] != wantNavCompass) {
-            compassIsNav[0] = wantNavCompass
+        val wantCompass = if (!navMode) 0 else if (darkTheme) 2 else 1
+        if (compassNow[0] != wantCompass) {
+            compassNow[0] = wantCompass
             runCatching {
-                if (wantNavCompass) map.uiSettings.setCompassImage(android.graphics.drawable.BitmapDrawable(context.resources, navCompassBitmap(context.resources.displayMetrics.density)))
+                if (wantCompass > 0) map.uiSettings.setCompassImage(android.graphics.drawable.BitmapDrawable(context.resources, navCompassBitmap(context.resources.displayMetrics.density, wantCompass == 2)))
                 else compassStock[0]?.let { map.uiSettings.setCompassImage(it) }
             }
         }
@@ -7805,7 +7805,7 @@ private fun addRouteBubbleImage(st: Style, id: String, fill: Int, edge: Int, d: 
 
 /** The callout chip with its tail under the middle, or, with [tail] -1 or 1, under its left or right
  *  end ([NAV_TURN_TAIL_DP] in from the edge), for a bubble that reaches right or left of its tail. */
-private fun navBubbleBitmap(dark: Boolean, d: Float, green: Boolean = false, blue: Boolean = false, tail: Int = 0): android.graphics.Bitmap {
+private fun navBubbleBitmap(dark: Boolean, d: Float, green: Boolean = false, turn: Boolean = false, tail: Int = 0): android.graphics.Bitmap {
     val w = (46 * d).toInt()
     val body = 26 * d
     val h = (body + 7 * d).toInt() // + tail
@@ -7831,9 +7831,9 @@ private fun navBubbleBitmap(dark: Boolean, d: Float, green: Boolean = false, blu
         color = when {
             // The exit callout wears the green of the signs on the road.
             green -> 0xFF14713C.toInt()
-            // The turn callout wears the route's blue.
-            blue -> 0xFF1A66D9.toInt()
-            dark -> 0xFF3D4B63.toInt()
+            // The turn callout wears the route's purple.
+            turn -> android.graphics.Color.parseColor(MapInk.PURPLE)
+            dark -> 0xFF34343F.toInt()
             else -> 0xFFFFFFFF.toInt()
         }
     }
@@ -7842,8 +7842,8 @@ private fun navBubbleBitmap(dark: Boolean, d: Float, green: Boolean = false, blu
         strokeWidth = 1.1f * d
         color = when {
             green -> 0xFFE8F5EC.toInt()
-            blue -> 0xFFE8F0FE.toInt()
-            dark -> 0xFF6B7C96.toInt()
+            turn -> 0xFFEBDFFB.toInt()
+            dark -> 0xFF6E6E7C.toInt()
             else -> 0xFFAEB7C2.toInt()
         }
     }
@@ -8442,10 +8442,10 @@ private fun ensureNavRoadLabels(style: Style, on: Boolean, dark: Boolean, densit
             ),
         )
     }
-    // The blue twin, for the street the next turn enters (user 2026-10-02), and its two side-tailed
+    // The purple twin, for the street the next turn enters (user 2026-10-02), and its two side-tailed
     // forms (TurnCallout.side), which stretch only on the far side of the tail.
     style.addImage(
-        NAV_TURN_BUBBLE_IMG, navBubbleBitmap(dark, d, blue = true),
+        NAV_TURN_BUBBLE_IMG, navBubbleBitmap(dark, d, turn = true),
         listOf(
             org.maplibre.android.maps.ImageStretches(r + d, cx - 7 * d),
             org.maplibre.android.maps.ImageStretches(cx + 7 * d, w - r - d),
@@ -8455,13 +8455,13 @@ private fun ensureNavRoadLabels(style: Style, on: Boolean, dark: Boolean, densit
     )
     val tailX = NAV_TURN_TAIL_DP * d
     style.addImage(
-        NAV_TURN_BUBBLE_R_IMG, navBubbleBitmap(dark, d, blue = true, tail = -1),
+        NAV_TURN_BUBBLE_R_IMG, navBubbleBitmap(dark, d, turn = true, tail = -1),
         listOf(org.maplibre.android.maps.ImageStretches(tailX + 11 * d, w - r - d)),
         listOf(org.maplibre.android.maps.ImageStretches(r + d, body - r - d)),
         org.maplibre.android.maps.ImageContent(6 * d, 3 * d, w - 6 * d, body - 3 * d),
     )
     style.addImage(
-        NAV_TURN_BUBBLE_L_IMG, navBubbleBitmap(dark, d, blue = true, tail = 1),
+        NAV_TURN_BUBBLE_L_IMG, navBubbleBitmap(dark, d, turn = true, tail = 1),
         listOf(org.maplibre.android.maps.ImageStretches(r + d, w - tailX - 11 * d)),
         listOf(org.maplibre.android.maps.ImageStretches(r + d, body - r - d)),
         org.maplibre.android.maps.ImageContent(6 * d, 3 * d, w - 6 * d, body - 3 * d),
@@ -8660,7 +8660,7 @@ private const val TURN_ARROW_HEAD_IMG = "vela-turn-arrow-head-fill"
 // a fixed 10 to 24 dp curve ran wider than the stripe from about z15 to z17.
 private const val TURN_ARROW_CASING_OF_ROUTE = 0.72
 private const val TURN_ARROW_BODY_OF_ROUTE = 0.54
-private const val TURN_ARROW_EDGE = "#1A1470" // Google's dark indigo edge, on any route color
+private const val TURN_ARROW_EDGE = MapInk.ARROW_EDGE
 // The head at icon size 1, in dp, against a [TURN_ARROW_REF_DP] shaft (its dark edge's width): a
 // plain triangle 1.45 shafts wide with a 74 degree tip and rounded corners, no swept-back barbs.
 private const val TURN_ARROW_REF_DP = 10f
@@ -12131,9 +12131,9 @@ private fun arrowBitmap(): Bitmap {
     return bmp
 }
 
-/** Navigation puck: a WHITE chevron inside a filled BRIGHT-NAVY circle with a soft drop shadow
- *  and NO white ring (user 2026-07-11: bigger, drop the ring, brighter navy blue). Points up
- *  (north) so `iconRotate(bearing)` aims it down the heading. */
+/** The driver's own arrow in a drive: purple with a white outline, on a thin white disc with a soft
+ *  shadow, one look by day and by night. Points up (north) so `iconRotate(bearing)` aims it down the
+ *  heading. */
 internal fun navPuckBitmap(
     scale: Float = app.vela.ui.PuckStyle.phoneScale(),
     whiteDisc: Boolean = app.vela.ui.PuckStyle.whiteDisc(),
@@ -12149,6 +12149,7 @@ internal fun navPuckBitmap(
     // Drawn in the original 176-space and scaled whole, so the disc/arrow/shadow proportions the
     // user tuned in July stay byte-identical - only the rendered size grows.
     canvas.scale(size / 176f, size / 176f)
+    val purple = android.graphics.Color.parseColor(MapInk.PURPLE)
     when (shape) {
         app.vela.ui.PuckStyle.SHAPE_CAR -> { drawCarPuck(canvas, app.vela.ui.PuckStyle.carColor.value); return bmp }
         app.vela.ui.PuckStyle.SHAPE_UFO -> { drawUfoPuck(canvas); return bmp }
@@ -12165,37 +12166,41 @@ internal fun navPuckBitmap(
             maskFilter = android.graphics.BlurMaskFilter(10f, android.graphics.BlurMaskFilter.Blur.NORMAL)
         },
     )
-    // The bright-navy disc - no white ring this time (user call). #1a46e5 = a vivid, deep blue.
-    // The "white disc" style (issue #344) inverts it: white disc, blue chevron, plus a hairline
-    // gray ring so the disc still has an edge over a light map.
-    val blue = android.graphics.Color.parseColor("#1a46e5")
+    // Open: a thin white disc the route shows through, under a purple arrow with a white outline.
+    // The "white disc" style (issue #344) is solid, for eyes that want the most contrast.
+    canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (whiteDisc) android.graphics.Color.WHITE else 0x70FFFFFF })
     canvas.drawCircle(
-        cx, cy, r,
-        Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (whiteDisc) android.graphics.Color.WHITE else blue },
+        cx, cy, r - 1f,
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (whiteDisc) android.graphics.Color.parseColor("#B9BDC2") else android.graphics.Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+        },
     )
-    if (whiteDisc) {
-        canvas.drawCircle(
-            cx, cy, r - 1f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.parseColor("#B9BDC2")
-                style = Paint.Style.STROKE
-                strokeWidth = 2f
-            },
-        )
-    }
-    // Chevron/arrow, centered, pointing up - scaled up with the bigger disc.
+    // The arrow, centered, pointing up.
     val arrow = Path().apply {
-        moveTo(cx, cy - 32f)          // tip
-        lineTo(cx + 27f, cy + 26f)    // bottom-right
-        lineTo(cx, cy + 12f)          // notch
-        lineTo(cx - 27f, cy + 26f)    // bottom-left
+        moveTo(cx, cy - 48f)          // tip
+        lineTo(cx + 38f, cy + 38f)    // bottom-right
+        lineTo(cx, cy + 20f)          // notch
+        lineTo(cx - 38f, cy + 38f)    // bottom-left
         close()
     }
+    if (!whiteDisc) canvas.drawPath(
+        arrow,
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 13f
+            strokeJoin = Paint.Join.ROUND
+        },
+    )
     canvas.drawPath(
         arrow,
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (whiteDisc) blue else android.graphics.Color.WHITE
-            style = Paint.Style.FILL
+            color = purple
+            style = Paint.Style.FILL_AND_STROKE
+            strokeWidth = 3f
+            strokeJoin = Paint.Join.ROUND
         },
     )
     return bmp
@@ -12751,19 +12756,25 @@ private fun hideRouteCopiesB(style: Style) {
     }
 }
 
-/** The compass as a nav button: the column's black circle, a red needle to north, white to south. */
-private fun navCompassBitmap(density: Float): Bitmap {
+/** The compass as one of the drive's buttons: their white disc, or gray by night, with a red needle
+ *  to north and a gray one to south. */
+private fun navCompassBitmap(density: Float, dark: Boolean): Bitmap {
+    val face = if (dark) 0xFF2F2F39.toInt() else 0xFFFFFFFF.toInt()
     val px = (56 * density).toInt()
     val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
     val c = Canvas(b)
     val r = px / 2f
-    c.drawCircle(r, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF101214.toInt() })
+    val line = density
+    c.drawCircle(r, r, r - line, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = face })
+    c.drawCircle(r, r, r - line, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = line; color = if (dark) 0xFF4A4A56.toInt() else 0xFFD9D9E2.toInt()
+    })
     val half = px * 0.11f; val len = px * 0.27f
     fun tri(tipY: Float, col: Int) = c.drawPath(
         android.graphics.Path().apply { moveTo(r, tipY); lineTo(r - half, r); lineTo(r + half, r); close() },
         Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col },
     )
-    tri(r - len, 0xFFEA4335.toInt()); tri(r + len, 0xFFFFFFFF.toInt())
-    c.drawCircle(r, r, px * 0.035f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF101214.toInt() })
+    tri(r - len, 0xFFEA4335.toInt()); tri(r + len, if (dark) 0xFFD5D5DE.toInt() else 0xFF8A8A96.toInt())
+    c.drawCircle(r, r, px * 0.035f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = face })
     return b
 }

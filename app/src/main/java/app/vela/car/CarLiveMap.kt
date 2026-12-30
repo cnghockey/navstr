@@ -697,7 +697,7 @@ internal class CarLiveLayers(private val style: Style, private val r: CarMapRend
         const val IMG_HEAD_EDGE = P + "arrow-head-edge-img"
         const val IMG_LIGHT = P + "light-img"
         const val IMG_STOP = P + "stop-img"
-        const val ARROW_EDGE = "#1A1470"
+        const val ARROW_EDGE = app.vela.ui.map.MapInk.ARROW_EDGE
         const val TEXELS = 256
         const val HEAD_PAD = 2
 

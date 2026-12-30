@@ -268,7 +268,10 @@ if part in ("v2", "v2-fr", "v2-night"):
     def field(): return tap(say("where_field"))
     at = lambda i, n, la, ln, a: '{"id":"pin:%s","name":"%s","lat":%s,"lng":%s,"address":"%s","bare":true}' % (i, n, la, ln, a)
     def saved():
+        # As in setup(): the listener's process must not hold the old, empty ones.
+        sh(f"cmd notification disallow_listener {PKG}/app.vela.media.MediaListener")
         stop(); prefs("vela_shortcuts", HOME=at("h", "Home", 38.5561, -121.7302, "Pole Line Road, Davis"), WORK=at("w", "Work", 38.5803, -121.4990, "J Street, Sacramento"))
+        sh(f"cmd notification allow_listener {PKG}/app.vela.media.MediaListener")
     sh(f"cmd locale set-app-locales {PKG} --locales {loc}")
     if part != "v2-fr":
         # As a phone with Tor and the wallet on starts. Home and Work are not set yet.
@@ -280,7 +283,7 @@ if part in ("v2", "v2-fr", "v2-night"):
     sh("input swipe 540 1000 700 700 500"); there("v2-map-panned", 3)
     if field(): there("v2-search", 3); sh("input text 'goodside%scoffee'"); there("v2-typed", 10); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); there("v2-back", 2)
     # The bitcoin list first, so that the place can say it.
-    dev("sim", "38.5785,-121.4900"); time.sleep(10)
+    stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); clear()
     if tap("Bitcoin"):
         t = time.time()
         while time.time() - t < 120 and not find("Goodside Coffee"): time.sleep(2)
@@ -316,7 +319,7 @@ if part in ("v2", "v2-fr", "v2-night"):
     if part == "v2":
         print("  turned:", sh("wm user-rotation lock 1").strip(), sh("dumpsys window displays | grep -m1 -o 'mCurrentRotation=[A-Z_0-9]*'").strip()); time.sleep(4)
         if tap(say("place_mode_drive") + ".*", tries=2): there("v2-land-routes", 10)
-        stop(); start(15); dev("sim", "38.5449,-121.7405"); there("v2-land-map", 12)
+        sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); there("v2-land-map", 6)
         sh("wm user-rotation lock 0")
     stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 

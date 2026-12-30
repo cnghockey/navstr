@@ -331,32 +331,40 @@ if part in ("d3", "d3-fr", "d3-night"):
     # The drive's own screen, piece by piece: the sheet, the list behind it, the report picker, a break, a step looked at, the phone on its side, the end.
     loc = "fr-CA" if part == "d3-fr" else "en-US"; w = words(loc); tag = part[2:]
     say = lambda name: esc(w[name])
-    def there(name, wait=0): time.sleep(wait); clear(); shot(name + tag)
+    def there(name, wait=0): time.sleep(wait); shot(name + tag)
+    # The phone's listing of the screen often fails while the map moves, so the two buttons of the sheet have their place too.
+    def press(name, at, tries=2):
+        p = find(say(name)) or find(say(name)) if tries else None
+        if not p: print("  by its place:", name); p = at
+        sh(f"input tap {p[0]} {p[1]}"); return p
+    LIST, GO, LAND_LIST, LAND_GO = (959, 2220), (784, 2220), (1103, 897), (930, 897)
     setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); drive(4); shot("d3-turn" + tag)
-    if tap(say("nav_voice_button"), tries=2): time.sleep(1.5); shot("d3-voice" + tag); time.sleep(6)
-    if tap(say("road_report_button"), tries=2): there("d3-report", 2); sh("input keyevent 4"); time.sleep(1.5)
-    if tap(say("nav_steps_handle_cd"), tries=2): there("d3-list", 3); sh("input swipe 540 1900 540 1000 400"); there("d3-list-2", 2)
+    if tap(say("nav_voice_button")): time.sleep(1.5); shot("d3-voice" + tag); time.sleep(6)
+    if tap(say("road_report_button")): there("d3-report", 2); sh("input keyevent 4"); time.sleep(1.5)
+    press("nav_steps_handle_cd", LIST); there("d3-list", 3); sh("input swipe 540 1900 540 1000 400"); there("d3-list-2", 2)
     sh("input keyevent 4"); time.sleep(2)
-    if tap(say("nav_steps_handle_cd"), tries=2) and tap(say("drive_find_stop"), tries=2):
+    press("nav_steps_handle_cd", LIST); time.sleep(2)
+    if tap(say("drive_find_stop")):
         there("d3-find", 3)
         if tap(say("cat_gas"), tries=2): there("d3-find-gas", 20)
         for _ in range(3):
             if find(say("nav_steps_handle_cd")): break
             sh("input keyevent 4"); time.sleep(2)
         shot("d3-after-find" + tag)
-    if tap(say("nav_steps_handle_cd"), tries=2) and tap(say("nav_pause"), tries=2):
-        there("d3-paused-list", 2); sh("input keyevent 4"); there("d3-paused", 5); tap(say("nav_resume"), tries=2); there("d3-resumed", 3)
+    press("nav_steps_handle_cd", LIST); time.sleep(2)
+    if tap(say("nav_pause")):
+        there("d3-paused-list", 2); sh("input keyevent 4"); there("d3-paused", 5); press("nav_resume", GO); there("d3-resumed", 4)
     sh("input swipe 850 330 200 330 250"); there("d3-ahead", 5); sh("input tap 540 330"); time.sleep(5)
-    if tap(say("nav_overview"), tries=2): there("d3-overview", 12); tap(say("mapscreen_recenter"), tries=2); time.sleep(6)
+    for i in range(14): time.sleep(5); shot(f"d3-on-{i:02d}{tag}")
     sh("wm user-rotation lock 1"); there("d3-land", 8)
-    if tap(say("nav_steps_handle_cd"), tries=2): there("d3-land-list", 4); sh("input keyevent 4"); time.sleep(2)
-    if tap(say("road_report_button"), tries=2): there("d3-land-report", 3); sh("input keyevent 4"); time.sleep(1.5)
+    for i in range(8): time.sleep(4); shot(f"d3-land-{i}{tag}")
+    press("nav_steps_handle_cd", LAND_LIST, tries=0); there("d3-land-list", 4); sh("input keyevent 4"); time.sleep(2)
+    for i in range(8, 14): time.sleep(4); shot(f"d3-land-{i:02d}{tag}")
     sh("wm user-rotation lock 0"); time.sleep(5)
-    for i in range(12): time.sleep(5); shot(f"d3-on-{i:02d}{tag}")
     dev("end"); stop()
     # A few blocks, to the end of the drive.
-    start(12); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5473,-121.7383"); time.sleep(15); clear(); dev("start")
-    for i in range(22): time.sleep(4); shot(f"d3-end-{i:02d}{tag}")
+    start(12); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5462,-121.7395"); time.sleep(15); clear(); dev("start")
+    for i in range(24): time.sleep(5); shot(f"d3-end-{i:02d}{tag}")
     dev("state"); dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 def friend(link, who):
     """Opens the link in Chrome on this machine, until it is ended: the real page (web/trip, told to ask this machine's relay). Each [who] is another

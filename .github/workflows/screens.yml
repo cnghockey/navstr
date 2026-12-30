@@ -72,7 +72,7 @@ jobs:
 
       - name: Build the app
         if: steps.old.outputs.run == ''
-        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520390 -PappVersionName=0.5.50039 --no-daemon
+        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520400 -PappVersionName=0.5.50040 --no-daemon
 
       - if: steps.old.outputs.run == ''
         run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
@@ -91,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [map]
+        part: [v2, v2-night, v2-fr, drive]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

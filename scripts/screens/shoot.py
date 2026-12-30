@@ -260,8 +260,11 @@ if part in ("v2", "v2-fr", "v2-night"):
     loc = "fr-CA" if part == "v2-fr" else "en-US"; w = words(loc); tag = part[2:]
     texts = lambda: [re.search(r'(?:text|content-desc)="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', n)][:70]
     say = lambda name: esc(w[name])
+    later = "Not now|Pas maintenant"
     def there(name, wait=0):
-        time.sleep(wait); clear(); shot(name + tag); print("   ", name, texts(), flush=True)
+        time.sleep(wait); clear()
+        if find(later): shot(name + "-asked" + tag); tap(later); time.sleep(2)
+        shot(name + tag); print("   ", name, texts(), flush=True)
     def field(): return tap(say("where_field"))
     at = lambda i, n, la, ln, a: '{"id":"pin:%s","name":"%s","lat":%s,"lng":%s,"address":"%s","bare":true}' % (i, n, la, ln, a)
     def saved():
@@ -290,22 +293,31 @@ if part in ("v2", "v2-fr", "v2-night"):
     sh("input swipe 540 700 540 2100 400"); time.sleep(2); sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2)
     # A list of results.
     stop(); start(15); dev("sim", "38.5785,-121.4900"); time.sleep(12); clear()
-    if tap(say("cat_restaurants")): there("v2-list", 25)
+    if tap(say("cat_restaurants") + "|Restaurants"): there("v2-list", 25)
     # The routes: from Davis to Sacramento, three ways.
     stop(); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(8); clear()
     if tap(say("shortcut_work")): there("v2-routes-work", 25)
     stop(); start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5766,-121.4932"); there("v2-routes", 30)
     cards = [b for n, b in nodes() if 'clickable="true"' in n and b[2] - b[0] > 900 and 110 < b[3] - b[1] < 330 and b[1] > 1100]
     print("  cards:", cards)
-    if len(cards) > 1: sh(f"input tap 500 {(cards[1][1] + cards[1][3]) // 2}"); there("v2-routes-second", 6)
-    if tap(say("exp_chooser_options"), tries=2): there("v2-routes-options", 3); sh("input swipe 540 1900 540 1200 400"); there("v2-routes-steps", 2); sh("input swipe 540 1000 540 2100 400"); time.sleep(2); sh("input swipe 540 1000 540 2100 400"); there("v2-routes-after", 2)
+    if len(cards) > 2: sh(f"input tap 500 {(cards[-1][1] + cards[-1][3]) // 2}"); there("v2-routes-second", 6) # the first is the bar of modes
+    if tap(say("exp_chooser_options"), tries=2): there("v2-routes-options", 3); sh("input swipe 540 1900 540 1200 400"); there("v2-routes-steps", 2)
+    # Down until only the time and Start are left, by the bar of modes: a swipe above it would move the map.
+    modes = say("place_mode_drive") + ".*"
+    for _ in range(3):
+        p = find(modes)
+        if not p: break
+        sh(f"input swipe {p[0]} {p[1]} {p[0]} 2250 400"); time.sleep(2)
+    there("v2-routes-after", 1)
+    p = find(say("place_start"))
+    if p: sh(f"input swipe 300 {p[1]} 300 {p[1] - 700} 400"); time.sleep(2)
     if tap(say("place_mode_transit") + ".*", tries=2): there("v2-transit", 25)
     if tap(say("place_mode_walk") + ".*", tries=2): there("v2-walk", 15)
     if part == "v2":
-        sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(4)
+        print("  turned:", sh("wm user-rotation lock 1").strip(), sh("dumpsys window displays | grep -m1 -o 'mCurrentRotation=[A-Z_0-9]*'").strip()); time.sleep(4)
         if tap(say("place_mode_drive") + ".*", tries=2): there("v2-land-routes", 10)
         stop(); start(15); dev("sim", "38.5449,-121.7405"); there("v2-land-map", 12)
-        sh("settings put system user_rotation 0")
+        sh("wm user-rotation lock 0")
     stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 def drive(wait=8):

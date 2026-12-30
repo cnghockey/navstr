@@ -19,15 +19,16 @@ import java.security.SecureRandom
 /**
  * Road reports from drivers, on Nostr in the format Roadstr and Roadbeacon share
  * ([app.vela.core.data.RoadReports]). [on] lets a drive read the reports along the route and
- * shows the Report button. [ask] is the "Still there?" card for a report the car just passed;
- * the drive sets [onVote] to what a tap on it does.
+ * shows the Report button. [ask] is the card for one report: a warning until the car has passed
+ * it, then "Still there?". The drive sets [onVote] and [onClose] to what a tap on it does.
  */
 object RoadReport {
     val on = mutableStateOf(true)
 
-    /** The report the driver is asked about, until [untilMs]; it was made at [createdAt] (seconds),
-     *  and by this phone when it is their [own]: then no zap goes with the answer. */
-    data class Ask(val reportId: String, val type: RoadReportType, val createdAt: Long, val untilMs: Long, val own: Boolean)
+    /** The report the card is about, made at [createdAt] (seconds) by the key [by], which is this
+     *  phone's when it is their [own]: then no zap goes with the answer. [untilMs] is null while
+     *  the report is ahead, else the time at which the question leaves. */
+    data class Ask(val reportId: String, val type: RoadReportType, val createdAt: Long, val by: String, val own: Boolean, val untilMs: Long?)
 
     val ask = mutableStateOf<Ask?>(null)
 
@@ -35,6 +36,7 @@ object RoadReport {
     val onMap = mutableStateOf<List<app.vela.core.data.RoadReport>>(emptyList())
 
     @Volatile var onVote: ((Boolean) -> Unit)? = null
+    @Volatile var onClose: (() -> Unit)? = null
 
     fun init(context: Context) {
         on.value = prefs(context).getBoolean(KEY_ON, true)
@@ -156,6 +158,13 @@ object RoadReportClean {
         p.edit().putLong(KEY_LAST, createdAt).putLong(KEY_NEXT, minOf(p.getLong(KEY_NEXT, due), due)).commit()
     }
 
+    /** The driver said that a report of their own is gone: look at [at] (seconds) if a relay still
+     *  holds it. It is asked for again until none does, also after the app was closed. */
+    fun due(context: Context, at: Long) {
+        val p = prefs(context)
+        p.edit().putLong(KEY_NEXT, minOf(p.getLong(KEY_NEXT, at), at)).commit()
+    }
+
     /**
      * Blocking: ask for the reports that are due to be deleted, when any may be. Null when
      * nothing was due or no relay answered. The first call on a phone that has reported before
@@ -189,8 +198,9 @@ object RoadReportClean {
     fun lastSent(context: Context): Long = prefs(context).getLong(KEY_LAST, 0)
 
     private fun prefs(c: Context) = c.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)
-    // The word "at" keeps these times out of the settings line of a log.
-    private const val KEY_NEXT = "road_reports_clean_at"
+    // The word "at" keeps these times out of the settings line of a log. The 2: until 0.5.50037 a
+    // relay that missed a "Gone" kept the report for its whole lifetime, so every phone looks once.
+    private const val KEY_NEXT = "road_reports_clean2_at"
     private const val KEY_BEFORE = "road_reports_clean_before_at"
     private const val KEY_LAST = "road_reports_last_at"
 }

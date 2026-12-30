@@ -24,8 +24,15 @@ class RoadReportCleanupTest {
     fun aReportOtherDriversKeepConfirmingIsKept() {
         val confirmed = RoadVote("v", "driver", "old", true, now - 600)
         assertEquals(RoadReportCleanup.Plan(emptyList(), now - 600 + hour), plan(listOf(report("old", 2 * hour)), listOf(confirmed)))
-        val gone = RoadVote("w", "driver", "hole", false, now - 600)
-        assertEquals(listOf("hole"), plan(listOf(report("hole", hour, RoadReportType.POTHOLE)), listOf(gone)).delete)
+    }
+
+    @Test
+    fun theDriversOwnGoneDeletesAtOnceAndAnotherDriversDoesNot() {
+        val hole = report("hole", hour, RoadReportType.POTHOLE)
+        fun gone(by: String) = RoadVote("w", by, "hole", false, now - 600)
+        assertEquals(listOf("hole"), plan(listOf(hole), listOf(gone("me"))).delete)
+        assertEquals(RoadReportCleanup.Plan(emptyList(), hole.createdAt + RoadReportType.POTHOLE.lifetimeS), plan(listOf(hole), listOf(gone("driver"))))
+        assertEquals("seen again later", emptyList<String>(), plan(listOf(hole), listOf(gone("me"), RoadVote("x", "me", "hole", true, now - 60))).delete)
     }
 
     @Test

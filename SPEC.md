@@ -10734,9 +10734,9 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   card waits while the card has focus (`StatusHold`), then leaves it to the card's clock, and
   clears it one duration later only if the card is no longer drawn.
 - What is on the road has a picture as well as a name, so it is read at a glance (NavSTR). A
-  category of road report has the same one (`RoadReport.icon`) on the Report button's grid, on the
-  card for a report ahead and on "Still there?", and an agency's notice has the one of a driver's
-  report of the same thing (`RoadEventAlert.icon`). Such a card has the picture and the message in
+  category of road report has the same one (`RoadReport.icon`) on the Report button's grid and on the
+  card for a report on the way, and an agency's notice has the one of a driver's
+  report of the same thing (`RoadEventAlert.icon`). The notice's card has the picture and the message in
   large type in place of "Heads up" (`MapUiState.iconForStatus`). In a danger zone (France) the
   picture is the plain warning sign, never the police shield or the camera.
 - During a drive the map shows each driver's report on the route as a purple pin with that picture,
@@ -10747,7 +10747,17 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   since a pin would give its exact spot (`RoadReportAlerts.onMap`), and one the law silences has none
   either. The car screen draws the same pins from the same list, on its live map
   (`vela-car-roadreports`) and on its snapshots (`CarMapRenderer.drawReports`).
-- "Still there?" (`RoadReportAskCard`) names what was reported and, under it, how long ago: "Satoshi
+- A driver's report on the way has one card (`RoadReportAskCard`), above the drive's bar. It comes
+  up with the spoken warning, says "Road work ahead", and stays until the car is
+  `RoadReportAlerts.ASK_FROM_M` (30 m) past the spot. There the same card asks "Still there?" and
+  gets its two buttons, for `ASK_SHOW_MS` (15 s). Until 0.5.50037 the warning was a card of its own
+  for 6 seconds, with nothing but an X, and looked like a message with no answer. The X on the
+  warning closes the warning only: the question still comes, since only the car that passed knows.
+  A question that is up is not covered by the next warning, which is spoken and gets the card after
+  it. A new route keeps the card, and says nothing twice about a report within
+  `RoadReportAlerts.MAX_LEAD_M` (`RoadReportAlerts.kept`). A danger zone (France) has no question, so it
+  keeps the short notice.
+- The card names what was reported and, under it, how long ago: "Satoshi
   saw it 10 minutes ago". Satoshi is the name of every driver who reports, since the card never
   knows who it was. With zaps ready its first button is "Yes, zap 21 sats", in the amount of
   `RoadZap.sats`, the one `NavController.zapRoadReport` pays; else it is "Still there".
@@ -10756,6 +10766,14 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   Before 0.5.50035 it was never asked, so road work that was long over was announced to everybody for
   its 15 days, unless another driver said "Gone". "Gone" on one's own report sends the vote, which
   ends it in every app that counts votes, and a request to delete it (NIP-09).
+- A relay can miss an answer: a busy one refuses connections. The same vote goes out again, a
+  minute apart, until every relay has it or `CLEAN_TRIES` is reached (`NavController.voteRoadReport`).
+  When no relay took it the driver is told that it was not sent, and it is not sent later. An own
+  report that is gone is looked for a minute later and each time the app opens, until no relay holds
+  it (`RoadReportClean.due`, `RoadReportCleanup.plan`). Until 0.5.50037 a relay that missed both kept
+  it for its whole lifetime.
+- The log that a driver sends says which report was announced and asked about, the answer, and how
+  many relays took it: "answered gone: construction, own, on 3 of 4 relays". It never says where.
 - A simulated or replayed drive sends no report, vote or zap and says so
   (`NavController.simulatedSendsNothing`): the car isn't there, and reports are public. Before
   0.5.50035 it sent all three.

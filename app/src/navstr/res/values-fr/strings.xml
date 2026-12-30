@@ -18,6 +18,7 @@
     <string name="settings_data_privacy_hint">NavSTR interroge Google directement depuis ce téléphone : pas de serveur à nous, pas de compte. Avec Tor, Google voit ce que vous demandez, mais pas votre IP.</string>
     <string name="settings_reports">Signalements et zaps</string>
     <string name="settings_reports_intro">Les conducteurs se disent ce qu\'il y a sur la route. Aucune entreprise entre eux, et aucun compte. Celui qui l\'a vu s\'appelle toujours Satoshi : nous sommes tous Satoshi. Un zap est un merci de quelques sats. Les signalements marchent aussi sans.</string>
+    <string name="road_report_ahead">Devant vous : %1$s</string>
     <string name="road_report_seen">Satoshi l\'a vu il y a %1$s</string>
     <string name="settings_reports_zaps_sub">Les zaps, le portefeuille et votre adresse Lightning</string>
     <string name="settings_places_source_open">Données ouvertes</string>

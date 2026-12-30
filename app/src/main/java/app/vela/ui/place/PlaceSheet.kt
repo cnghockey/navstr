@@ -949,7 +949,7 @@ fun PlaceSheet(
                     val stars = place.rating
                     if (stars != null && !resolving) Row(ratingReveal, verticalAlignment = Alignment.CenterVertically) {
                         if (what.isNotEmpty()) Text("  ·  ", style = MaterialTheme.typography.bodyLarge, color = dim)
-                        Text(String.format(Locale.US, "%.1f", stars), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = ink)
+                        Text(app.vela.ui.tenths(stars), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = ink)
                         Icon(Sym.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 3.dp).size(18.dp))
                         place.reviewCount?.let { Text("($it)", style = MaterialTheme.typography.bodyLarge, color = dim, maxLines = 1) }
                     }
@@ -1175,7 +1175,7 @@ fun PlaceSheet(
                         Column(Modifier.weight(1f)) {
                             Text(other.name, style = MaterialTheme.typography.bodyLarge, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val sub = listOfNotNull(
-                                other.rating?.let { String.format(Locale.US, "%.1f★", it) + (other.reviewCount?.let { n -> " ($n)" } ?: "") },
+                                other.rating?.let { app.vela.ui.tenths(it) + "★" + (other.reviewCount?.let { n -> " ($n)" } ?: "") },
                                 other.category,
                             ).joinToString("  ·  ")
                             if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1205,7 +1205,7 @@ fun PlaceSheet(
                             Text(s.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             s.rating?.let {
                                 Spacer(Modifier.height(4.dp))
-                                Text(String.format(Locale.US, "%.1f★", it), style = MaterialTheme.typography.bodySmall, color = dim)
+                                Text(app.vela.ui.tenths(it) + "★", style = MaterialTheme.typography.bodySmall, color = dim)
                             }
                         }
                     }
@@ -4361,7 +4361,7 @@ private fun ReviewsTab(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
             ) {
                 Text(
-                    String.format(Locale.US, "%.1f", r),
+                    app.vela.ui.tenths(r),
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     color = ink,
@@ -5260,7 +5260,7 @@ private fun ReviewSummaryCard(place: Place, ink: Color, dim: Color, onOpen: () -
             verticalArrangement = Arrangement.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterVertically)) {
-                Text(String.format(Locale.US, "%.1f", place.rating ?: 0.0), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium, color = ink)
+                Text(app.vela.ui.tenths(place.rating ?: 0.0), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium, color = ink)
                 Spacer(Modifier.width(10.dp))
                 Column {
                     app.vela.ui.RatingStars(place.rating ?: 0.0)

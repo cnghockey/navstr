@@ -117,6 +117,10 @@ interface NavStrings {
      *  overrides with its own marker, same English-first pattern as [repeatShort]). */
     fun signDestination(instruction: String): String? = null
 
+    /** [signDestination] for the turn card alone. A language can give its marker here and leave the
+     *  route's own steps, which are joined and told apart by [signDestination], as they are. */
+    fun cardDestination(instruction: String): String? = signDestination(instruction)
+
     /** The direction beside a route shield ("N" in "I 5 N"), as the turn card writes it next to
      *  the shield: Google's card spells it out ("NORTH"). Default = the letter, for a language
      *  that has not given its words. */
@@ -755,6 +759,16 @@ object FrNavStrings : NavStrings {
             "uturn" -> "Faites demi-tour$sur"
             else -> if (m.isNotBlank()) ("Tournez $m").trim() + sur else "Continuez$sur"
         }
+    }
+
+    // "Prenez la bretelle à gauche vers I 80" is the I 80 shield beside the arrow; the sentence said
+    // it twice and made the card a line taller than the English one.
+    override fun cardDestination(instruction: String): String? =
+        instruction.indexOf(" vers ").takeIf { it >= 0 }?.let { instruction.substring(it + " vers ".length).trim().ifEmpty { null } }
+
+    // As Quebec's signs write them.
+    override fun shieldDirection(letter: String): String = when (letter.uppercase()) {
+        "N" -> "NORD"; "S" -> "SUD"; "E" -> "EST"; "W", "O" -> "OUEST"; else -> letter
     }
 
     // France is metric; the imperial branch is kept for parity. French uses a decimal COMMA ("1,2 km").

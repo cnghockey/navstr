@@ -79,8 +79,8 @@ the lane the voice names. Every lane of the road is drawn; a row too wide for th
 smaller, so the picture still starts at the road's edge, where the voice counts from.
 A screen reader hears the whole instruction from the arrow. A roundabout keeps "take the 2nd
 exit onto" above the road. The road is found by its own text in any language; the sign
-destinations need the language's "toward" marker (`TurnCardText`, `NavStrings.signDestination`),
-which English and Romanian have. Other languages, the first and last steps, and a step neither
+destinations need the language's "toward" marker (`TurnCardText`, `NavStrings.cardDestination`),
+which English, French and Romanian have. Other languages, the first and last steps, and a step neither
 rule fits keep the distance row and the sentence. The first step shows Google's straight arrow
 with a dashed tail.
 
@@ -211,7 +211,8 @@ from the next turn (below).
 the bar, inside the bar, or nowhere. Under the arrow it stays clear of the speed readout, so a
 long name beside a wide readout sits to its right instead of behind it. Away from the car (a
 pan, a pinch, a step preview) the name
-hides and a Re-center pill takes the speed box's place. It shows the road's own name where it
+hides and a Re-center pill takes the speed box's place. It also hides while the drive is paused or
+off the route. It shows the road's own name where it
 has one, as the street signs do: "W Covell Blvd", with the route number on the turn card's chip.
 An Interstate, a named freeway ("Capital City Freeway" reads "US 50"), or a road whose name is
 only its number in words, shows the number. An expressway or a parkway keeps its name, because

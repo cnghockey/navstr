@@ -469,7 +469,7 @@ fun ManeuverBanner(
                         )
                     } else if (!rerouting && showInstructionText) {
                         Text(
-                            headline,
+                            app.vela.core.util.RoadNameShort.unbroken(headline),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium,
                             maxLines = BANNER_HEADLINE_LINES,
@@ -549,7 +549,7 @@ fun ManeuverBanner(
                         Spacer(Modifier.width(8.dp))
                         // The short form ("Exit 72B toward CA 113 N"), in two lines so a long street name
                         // wraps instead of running off the card (issue #799).
-                        Text(app.vela.core.nav.TurnCard.thenRow(nextText), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(app.vela.core.util.RoadNameShort.unbroken(app.vela.core.nav.TurnCard.thenRow(nextText)), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1028,10 +1028,10 @@ fun NavSearchChips(
                 ) {
                     val tile = RoundedCornerShape(24.dp)
                     app.vela.ui.QuickCategories.forDrive().chunked(3).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { chip ->
                                 Column(
-                                    Modifier.weight(1f)
+                                    Modifier.weight(1f).fillMaxHeight()
                                         .clip(tile)
                                         .background(SheetPalette.row(dark, amoled))
                                         .dpadHighlight(tile)
@@ -1043,7 +1043,8 @@ fun NavSearchChips(
                                     Spacer(Modifier.height(6.dp))
                                     Text(
                                         stringResource(chip.label), style = MaterialTheme.typography.labelLarge,
-                                        color = SheetPalette.ink(dark), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        color = SheetPalette.ink(dark), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     )
                                 }
                             }

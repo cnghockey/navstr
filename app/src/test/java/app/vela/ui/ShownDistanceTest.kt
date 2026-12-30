@@ -33,4 +33,11 @@ class ShownDistanceTest {
         assertEquals("1.2 km", formatDistance(1240.0))
         assertEquals("1.0 km", formatDistance(1000.0))
     }
+
+    @Test fun `a language with a decimal comma gets one`() {
+        assertEquals("24,9", tenths(24.93, java.util.Locale.CANADA_FRENCH))
+        assertEquals("24,9", tenths(24.93, java.util.Locale("fr")))
+        assertEquals("24.9", tenths(24.93, java.util.Locale.US))
+        assertEquals("24.9", tenths(24.93, java.util.Locale("ar", "EG")))
+    }
 }

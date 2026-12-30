@@ -73,6 +73,12 @@ class RoadNameShortTest {
         assertEquals("Isle of Palms Ct", RoadNameShort.shorten("Isle of Palms Court"))
     }
 
+    @Test fun aRouteNumberStaysWithItsLetters() {
+        assertEquals("Take the ramp on the left toward I\u00A080", RoadNameShort.unbroken("Take the ramp on the left toward I 80"))
+        assertEquals("Exit 72B toward CA\u00A0113 N", RoadNameShort.unbroken("Exit 72B toward CA 113 N"))
+        assertEquals("Turn right onto 1st Street", RoadNameShort.unbroken("Turn right onto 1st Street"))
+    }
+
     @Test fun onlyTheStreetWordThatClosesTheNameIsShortened() {
         assertEquals("Supreme Court Dr", RoadNameShort.shorten("Supreme Court Drive"))
         assertEquals("Lake Boulevard Ext", RoadNameShort.shorten("Lake Boulevard Ext"))

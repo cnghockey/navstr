@@ -302,7 +302,7 @@
     <string name="set_gets_trips">The trips you ask for</string>
     <string name="set_gets_trips_how">That is how you get its traffic</string>
     <string name="set_gets_ip">Your IP</string>
-    <string name="set_gets_ip_how">Tor hides it</string>
+    <string name="set_gets_ip_how">Turn on Tor to hide it</string>
     <string name="set_gets_nothing">Nothing</string>
     <string name="set_gets_nothing_how">Open maps answer in its place</string>
     <string name="set_never">It doesn\'t get</string>

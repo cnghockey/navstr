@@ -97,11 +97,9 @@ fun SettingsScreen(vm: MapViewModel, navController: androidx.navigation.NavHostC
                 // Only while this page is the one on the screen: a second tap must not close the next.
                 val back: () -> Unit = { if (navController.currentDestination?.route == section.route) navController.popBackStack() }
                 val context = androidx.compose.ui.platform.LocalContext.current
-                // Found by the settings search, or by a button on the map: that line is open. The voice
-                // library is open too while the phone has none of its voices.
+                // Found by the settings search, or by a button on the map: that line is open.
                 val openFold = rememberSaveable {
-                    val library = openVoiceLibrary || section == SettingsSection.VOICE && highlight == null && state.installedVoiceIds.isEmpty()
-                    mutableStateOf((if (library) SettingsFold.VOICE_LIBRARY else SettingsFold.holding(context, section, highlight))?.name)
+                    mutableStateOf((if (openVoiceLibrary) SettingsFold.VOICE_LIBRARY else SettingsFold.holding(context, section, highlight))?.name)
                 }
                 val lifecycleState by entry.lifecycle.currentStateAsState()
                 androidx.compose.runtime.CompositionLocalProvider(

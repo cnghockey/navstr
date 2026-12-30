@@ -133,10 +133,9 @@ internal fun updateLine(state: MapUiState): String {
     return stringResource(if (knownNewest(prefs, System.currentTimeMillis())) R.string.set_update_newest else R.string.set_update_have, have)
 }
 
-/** Only a check of the last day that found nothing makes this version the newest. A newer one the
- *  driver put aside ("Not now") makes it not. */
+/** Only a check of the last day that found nothing newer makes this version the newest. */
 internal fun knownNewest(prefs: SharedPreferences, now: Long): Boolean =
-    now - prefs.getLong("last_update_check_ms", 0L) in 0..26 * 60 * 60_000L && prefs.getInt("update_dismissed_code", 0) <= BuildConfig.VERSION_CODE
+    now - prefs.getLong("update_none_ms", 0L) in 0..26 * 60 * 60_000L
 
 // ---- The lines that open in place ----
 

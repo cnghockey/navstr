@@ -11823,14 +11823,15 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
   Offline maps; Look and language, Update and More. A row says how the thing is set now, never what
   the page is for: the sentences are in `SettingsState.kt`, each read from the same holders as the
   settings. While `MapUiState.updateInfo` holds an update, a card under the first names it and opens
-  Update. "You have the newest" is said only when the last check is under 26 hours old, found nothing,
-  and no newer version was put aside with "Not now" (`knownNewest`).
+  Update. "You have the newest" is said only when a check of the last 26 hours found nothing newer
+  (`update_none_ms`, which a found update removes; `knownNewest`).
 - A line that opens in place is a `SettingsFold` (page, title, the labels of the settings in it), drawn
   by `FoldRow`. One is open at a time per page (`LocalOpenFold`, a saved name). A page starts with all
-  of them closed, except the one a search result is in, and the voice library while the phone has no
-  voice of the app's own or the map's no-voice notice was tapped. When a line opens it is brought into
+  of them closed, except the one a search result is in, and the voice library when the map's no-voice
+  notice was tapped. When a line opens it is brought into
   view, since the one that closed above it took its height away. The motion follows `PageTransitions`.
-- `ToggleRow` cuts its hint to two lines and shows the rest on a tap. With keys (`rememberDpadMode`)
+- `ToggleRow` shows the first sentence of its hint (`firstSentence`, by the app's language), three lines
+  at most, with "More" after it, and the rest on a tap. With keys (`rememberDpadMode`)
   the hint is whole, for a keypad cannot tap on text.
 - What Google gets (`PRIVACY`): three ways to use Google, through Tor, directly or not at all
   (`HideAddress` and `GoogleFree`), then "It gets" and "It doesn't get" for the way that is picked. Your
@@ -11879,8 +11880,7 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
   number. A relay sends about 500 events at most for one question, so a bigger week reads too low.
 - Settings > Update starts with the version (a tap copies it) and the way to a newer one: the button,
   or the update found with its progress. Then what is new in this version, the check at launch, Keep
-  Vela updating (15, Keep Vela updating) and who installed the app. A check by hand that found nothing writes
-  `last_update_check_ms`, as the one at launch does.
+  Vela updating (15, Keep Vela updating) and who installed the app.
 - Settings > More > About: NavSTR's GitHub page and its form for a problem, tips (`NavStr.TIP_PAGE`,
   and the address to copy), "Built on Vela Maps" (the credit, the website, the donation page of its
   author), and the map data licenses.
@@ -13583,6 +13583,8 @@ Regressing one of these blocks a release.
   is never required.
 - Dictation is on-device or an installed recognizer app, never a cloud speech API.
 - No GMS: no FCM, Firebase, Play Integrity or fused location. Push, if ever, is UnifiedPush.
+  The emoji start-up step of AndroidX (`EmojiCompatInitializer`) is taken out in the manifest: it
+  borrows a font from Play services, and Android closes a borrower when Play services restart.
 - No static Google API key in any build variant.
 - EU consent: `SOCS` and `CONSENT` are pre-seeded, and a `Set-Cookie` that would downgrade
   `CONSENT` to `PENDING` is dropped.

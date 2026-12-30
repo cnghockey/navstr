@@ -1,7 +1,6 @@
 package app.vela.ui.settings
 
 import android.content.SharedPreferences
-import app.vela.BuildConfig
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,20 +25,14 @@ class SettingsFoldTest {
     @Test fun `the newest version is claimed only after a check of the last day that found nothing`() {
         val now = 1_800_000_000_000L
         val hour = 3_600_000L
-        assertFalse("never checked", knownNewest(prefs(checked = 0L), now))
-        assertTrue("checked an hour ago", knownNewest(prefs(checked = now - hour), now))
-        assertFalse("checked two days ago", knownNewest(prefs(checked = now - 48 * hour), now))
-        assertFalse("the clock went back", knownNewest(prefs(checked = now + hour), now))
-        assertFalse("a newer one was put aside", knownNewest(prefs(checked = now - hour, putAside = BuildConfig.VERSION_CODE + 1), now))
-        assertTrue("this one was put aside, then installed", knownNewest(prefs(checked = now - hour, putAside = BuildConfig.VERSION_CODE), now))
+        assertFalse("never checked, or a newer one is known", knownNewest(prefs(0L), now))
+        assertTrue("checked an hour ago", knownNewest(prefs(now - hour), now))
+        assertFalse("checked two days ago", knownNewest(prefs(now - 48 * hour), now))
+        assertFalse("the clock went back", knownNewest(prefs(now + hour), now))
     }
 
-    private fun prefs(checked: Long, putAside: Int = 0): SharedPreferences =
+    private fun prefs(foundNothingAt: Long): SharedPreferences =
         Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences::class.java)) { _, method, args ->
-            when (method.name) {
-                "getLong" -> { assertEquals("last_update_check_ms", args[0]); checked }
-                "getInt" -> { assertEquals("update_dismissed_code", args[0]); putAside }
-                else -> error(method.name)
-            }
+            if (method.name == "getLong" && args[0] == "update_none_ms") foundNothingAt else error(method.name)
         } as SharedPreferences
 }

@@ -2151,10 +2151,18 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch {
             val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, app.vela.update.SelfUpdater.CHANNEL)
             if (selfUpdater.lastFailed) prefs.edit().remove("last_update_check_ms").apply() // ask again at the next launch
+            noteUpdateAnswer(prefs, info)
             if (info == null) return@launch
             if (info.versionCode <= prefs.getInt("update_dismissed_code", 0)) return@launch
             _state.update { it.copy(updateInfo = info) }
         }
+    }
+
+    /** When GitHub last said that nothing is newer, for "you have the newest" in Settings. Gone once
+     *  something is; no answer changes nothing. */
+    private fun noteUpdateAnswer(prefs: android.content.SharedPreferences, newer: app.vela.update.SelfUpdater.UpdateInfo?) {
+        if (newer != null) prefs.edit().remove("update_none_ms").apply()
+        else if (!selfUpdater.lastFailed) prefs.edit().putLong("update_none_ms", System.currentTimeMillis()).apply()
     }
 
     /** Settings "Check for updates" button — unthrottled, reports back via [onResult]
@@ -2163,9 +2171,7 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch {
             val info = selfUpdater.check(app.vela.BuildConfig.VERSION_CODE, app.vela.update.SelfUpdater.CHANNEL)
             if (info != null) _state.update { it.copy(updateInfo = info) }
-            // Settings says "you have the newest" from this time on ([app.vela.ui.settings.knownNewest]).
-            else if (!selfUpdater.lastFailed) appContext.getSharedPreferences("vela_settings", Context.MODE_PRIVATE)
-                .edit().putLong("last_update_check_ms", System.currentTimeMillis()).apply()
+            noteUpdateAnswer(appContext.getSharedPreferences("vela_settings", Context.MODE_PRIVATE), info)
             onResult(if (info == null && selfUpdater.lastFailed) null else info != null)
         }
     }

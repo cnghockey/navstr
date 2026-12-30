@@ -51,12 +51,17 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.vela.R
 import app.vela.ui.VelaSwitch
@@ -66,6 +71,8 @@ import app.vela.ui.dpadRowSibling
 import app.vela.ui.icons.Sym
 import app.vela.ui.rememberDpadMode
 import app.vela.ui.theme.card
+import java.text.BreakIterator
+import java.util.Locale
 import androidx.compose.foundation.shape.RoundedCornerShape as DpadShape
 
 // The parts every Settings page is made of: cards on the page, rows in a card with a thin line
@@ -255,12 +262,19 @@ internal fun GroupDivider() {
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest))
 }
 
-/** The lines of a [ToggleRow]'s hint before a tap on it. */
-private const val HINT_LINES = 2
+/** The most lines of a [ToggleRow]'s hint before a tap on it. */
+private const val HINT_LINES = 3
+
+/** The first sentence of a hint, in the language of the app: a hint cut in the middle of one says nothing. */
+internal fun firstSentence(text: String, locale: Locale = Locale.getDefault()): String {
+    val ends = BreakIterator.getSentenceInstance(locale).apply { setText(text) }
+    val end = ends.next()
+    return if (end == BreakIterator.DONE) text else text.substring(0, end).trim()
+}
 
 /**
- * A "label + switch" settings row with its [hint] under the label. A long hint shows two lines and
- * the rest on a tap; with keys it shows whole, for a keypad has no way to tap on text. One focus
+ * A "label + switch" settings row with its [hint] under the label. A long hint shows its first
+ * sentence and "More", and the rest on a tap; with keys it shows whole, for a keypad has no way to tap on text. One focus
  * stop: the ring lives on the [VelaSwitch] track (docs/dpad.md - a menu toggle row rings the
  * switch, not the row). [switchModifier] exists so a page can attach its top-row focus bridge to
  * its first switch.
@@ -288,15 +302,25 @@ internal fun ToggleRow(
                 var whole by remember { mutableStateOf(false) }
                 var cut by remember { mutableStateOf(false) }
                 val all = whole || rememberDpadMode()
+                val first = remember(hint) { firstSentence(hint) }
+                val more = stringResource(R.string.place_review_more)
+                val rest = first.length < hint.trimEnd().length
                 Text(
-                    hint,
+                    if (all || !rest) AnnotatedString(hint) else buildAnnotatedString {
+                        append(first)
+                        append(" ")
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)) { append(more) }
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (all) Int.MAX_VALUE else HINT_LINES,
                     overflow = TextOverflow.Ellipsis,
                     onTextLayout = { if (!all) cut = it.hasVisualOverflow },
                     // dpad-ok: with keys the hint is whole already, and the switch is the row's one stop.
-                    modifier = Modifier.padding(top = 2.dp).pointerInput(cut || whole) { if (cut || whole) detectTapGestures { whole = !whole } },
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .semantics { contentDescription = hint } // A screen reader says all of it.
+                        .pointerInput(rest || cut) { if (rest || cut) detectTapGestures { whole = !whole } },
                 )
             }
         }

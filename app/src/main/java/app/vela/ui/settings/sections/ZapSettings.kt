@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,10 @@ internal fun ZapSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenRepor
     val own = RoadZap.ownWallet.value
     SettingsScaffold(stringResource(R.string.set_zaps), onBack) { topRow ->
         PageIntro(stringResource(R.string.set_zaps_intro))
+        // Zaps that wait at the mint come in when the page opens, whichever line is open.
+        var received by remember { mutableStateOf(0L) }
+        LaunchedEffect(ZapWallet.on.value) { if (ZapWallet.on.value) received += ZapWallet.sync() }
+        if (received > 0) SettingsGroup { Hint(stringResource(R.string.zap_wallet_received, received)) }
         if (!RoadReport.on.value) SettingsGroup {
             Hint(stringResource(R.string.set_zaps_need_reports))
             SettingRow(SymOutlined.Warning, stringResource(R.string.set_zaps_open_reports), stringResource(R.string.set_reports_off), topRow, onClick = onOpenReports)

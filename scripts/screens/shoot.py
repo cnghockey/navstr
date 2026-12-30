@@ -4,6 +4,8 @@ PKG, OUT = "app.vela.dev", "screens-out"
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 part = os.environ.get("PART", "all")
+# The walk through the settings is long: "look-b" takes the second half of the pages, "look" the first.
+HALF, part = ("b", part[:-2]) if part.startswith("look") and part.endswith("-b") else ("a", part)
 NIGHT = part in ("night", "look-night")
 
 def adb(*a, out=False, ok=True):
@@ -23,8 +25,9 @@ def dev(cmd, arg=None):
     print("  dev", cmd, "->", (m[1] if m else t)[:160], flush=True)
     return m[1] if m else ""
 def nodes():
-    sh("uiautomator dump /sdcard/u.xml")
-    x = sh("cat /sdcard/u.xml")
+    # A dump that fails must not leave the list of an earlier screen behind.
+    sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml")
+    x = sh("cat /sdcard/u.xml") if "u.xml" in sh("ls /sdcard/u.xml 2>/dev/null; true") else ""
     return [(m[0], [int(v) for v in re.findall(r"\d+", re.search(r'bounds="([^"]*)"', m[0])[1])]) for m in re.finditer(r"<node[^>]*>", x)]
 def find(label):
     for n, b in nodes():
@@ -57,6 +60,9 @@ def prefs(name, **kv):
 def start(wait=12):
     sh(f"am start -n {PKG}/app.vela.MainActivity"); time.sleep(wait)
 def stop(): sh(f"am force-stop {PKG}"); time.sleep(1)
+def front():
+    """Is the app on the screen? A picture of the phone's own home screen must never pass for one of the app."""
+    return PKG in sh("dumpsys activity activities | grep -m1 -i resumedActivity")
 def setup(**kv):
     """The first-start answers and the settings, written while no process of the app can hold the old ones."""
     # Android starts an allowed media listener again after every stop, and that process would keep the old settings.
@@ -200,30 +206,42 @@ if part in ("all", "look", "look-fr", "look-night"):
     # Every page of the settings, and every line of it opened. At night the pages only.
     loc = "fr-CA" if part == "look-fr" else "en-US"; w = words(loc); tag = part[4:]
     top = lambda: [sh("input swipe 540 700 540 2100 150") for _ in range(4)] and time.sleep(1)
-    setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
-    dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("look-map" + tag)
-    if tap(esc(w["settings_title"])):
-        time.sleep(3); shot("look-00-hub" + tag)
+    def hub():
+        """The settings, from a fresh start of the app: where the walk begins, and where it goes on after it was lost."""
+        stop(); start(12); clear(); dev("sim", "38.5449,-121.7405"); time.sleep(4)
+        ok = tap(esc(w["settings_title"])); time.sleep(3); return ok
+    setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}")
+    lost = 0
+    if HALF == "a":
+        start(15); clear(); dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("look-map" + tag)
+    hub()
+    if HALF == "a":
+        shot("look-00-hub" + tag)
         if tap(esc(w["set_find"])):
             time.sleep(2); sh("input text " + ("zap" if tag == "-fr" else "traffic")); time.sleep(3); shot("look-00-find" + tag); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); time.sleep(1.5)
         sh("input swipe 540 1900 540 500 300"); time.sleep(1.5); shot("look-00-hub-2" + tag)
-        for n, (page, lines) in enumerate(PAGES, 1):
-            top(); label = esc(w[page])
+    for n, (page, lines) in enumerate(PAGES, 1):
+        if (n <= 5) != (HALF == "a"): continue
+        top(); label = esc(w[page])
+        if not seek(label, tries=5):
+            lost += 1; print("  LOST before", w[page], "| there is:", [re.search(r'(?:text|content-desc)="([^"]+)"', x)[1] for x, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', x)][:14]); shot(f"lost-{n:02d}{tag}")
+            hub(); top()
             if not seek(label): print("  NO PAGE", w[page]); continue
-            tap(label); time.sleep(3); name = f"look-{n:02d}-{page.split('_')[1]}{tag}"; shot(name)
-            if not lines or part == "look-night":
-                for k in (2, 3): sh("input swipe 540 1900 540 600 350"); time.sleep(1.3); shot(f"{name}-{k}")
-            for m, line in enumerate(() if part == "look-night" else lines, 1):
-                label = esc(w[line])
-                if not seek(label): top()
-                if not seek(label): print("  NO LINE", w[line]); continue
-                tap(label); time.sleep(1.6); shot(f"{name}-{m:02d}-{line.split('_', 1)[1]}")
-                tap(label, tries=1); time.sleep(0.8)
-            if page == "set_more":
-                top()
-                for sub in ("settings_backup_title", "settings_performance", "settings_diagnostics", "settings_about"):
-                    if tap(esc(w[sub]), tries=2): time.sleep(2.5); shot(f"{name}-{sub.split('_')[1]}"); sh("input keyevent 4"); time.sleep(1.5)
-            sh("input keyevent 4"); time.sleep(2)
+        tap(label); time.sleep(2.5); name = f"look-{n:02d}-{page.split('_')[1]}{tag}"; shot(name)
+        if not lines or part == "look-night":
+            for k in (2, 3): sh("input swipe 540 1900 540 600 350"); time.sleep(1.3); shot(f"{name}-{k}")
+        for m, line in enumerate(() if part == "look-night" else lines, 1):
+            label = esc(w[line])
+            if not seek(label, tries=3): top()
+            if not seek(label, tries=6): print("  NO LINE", w[line]); continue
+            tap(label); time.sleep(1.6); shot(f"{name}-{m:02d}-{line.split('_', 1)[1]}")
+            tap(label, tries=1); time.sleep(0.8)
+        if page == "set_more":
+            top()
+            for sub in ("settings_backup_title", "settings_performance", "settings_diagnostics", "settings_about"):
+                if tap(esc(w[sub]), tries=2): time.sleep(2.5); shot(f"{name}-{sub.split('_')[1]}"); sh("input keyevent 4"); time.sleep(1.5)
+        sh("input keyevent 4"); time.sleep(1.5)
+    print("  lost", lost, "times")
     stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 def drive(wait=8):
@@ -367,9 +385,14 @@ if part in ("all", "helped"):
 if part in ("all", "drive", "night", "amount"):
     setup(**SET)
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
-    start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
-    dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); shot("route")
-    dev("start"); time.sleep(8); clear(); shot("drive-000")
+    for again in range(3):
+        start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
+        dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); shot("route")
+        dev("start"); time.sleep(8); clear()
+        if front(): break
+        print("  the app is not on the screen, once more", flush=True); stop()
+    else: sys.exit("the app never stayed on the screen")
+    shot("drive-000")
     print("  labels:", [re.search(r'(?:text|content-desc)="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', n)][:60])
     grid = False
     for i in range(1, int(os.environ.get("SHOTS", "90"))):
@@ -380,6 +403,8 @@ if part in ("all", "drive", "night", "amount"):
         if i == 8 and tap("Route overview", tries=2):
             time.sleep(25); shot("overview")
             print("  overview: back", tap("Re-center", tries=2)); time.sleep(3)
+    GONE = not front()
     dev("state"); dev("end")
 open(f"{OUT}/logcat.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"Vela|AndroidRuntime|FATAL", l))[-400000:])
 open(f"{OUT}/starts.txt", "w").write("\n".join(l for l in sh("logcat -b events -d").splitlines() if re.search(r"am_(proc_start|proc_died|kill).*app\.vela", l)))
+if globals().get("GONE"): sys.exit("the app left the screen during the drive")

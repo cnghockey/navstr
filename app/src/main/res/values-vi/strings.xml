@@ -379,7 +379,6 @@
     <string name="settings_live_rechecks">Kiểm tra lại giao thông trực tiếp khi dẫn đường</string>
     <string name="settings_live_rechecks_hint">Cứ vài phút trong chuyến lái xe, Vela hỏi Google giao thông mới từ vị trí hiện tại của bạn. Việc này giúp gợi ý lộ trình nhanh hơn và cập nhật giờ đến theo thời gian thực, nhưng cũng cho Google biết bạn đang ở đâu trên lộ trình. Tắt: lộ trình vẫn tính lại khi bạn đi chệch.</string>
     <string name="nav_edit_route">Sửa lộ trình</string>
-    <string name="nav_edit_route_hint">Thêm điểm dừng dọc đường</string>
     <string name="nav_bar_to_stop">Đến %1$s</string>
     <string name="nav_bar_trip">Chuyến đi %1$s · %2$s</string>
     <string name="nav_bar_your_stop">điểm dừng của bạn</string>

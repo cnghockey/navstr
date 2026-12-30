@@ -124,7 +124,7 @@ Works planned for tonight are not announced at noon, and a closed ramp is not ca
 
 ### 👋 Share my trip
 
-Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my trip" and pick who gets the link. They open it in any browser and see where you are and when you arrive. No app, no account.
+Is somebody waiting for you? On your drive, tap your arrival time, then "Share my trip", and pick who gets the link. They open it in any browser and see where you are and when you arrive. No app, no account.
 
 - **Your route turns green** while you share, on your phone and on the car's screen. You always know.
 - **You see when it is opened.** "Someone opened your trip", and a green eye next to your arrival time counts the browsers. You sent it to one person and it says 3? Tap it, then Stop. The page tells your friend that you see it.

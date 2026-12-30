@@ -832,7 +832,6 @@
     <string name="settings_live_rechecks">בדיקות תנועה חוזרות בזמן ניווט</string>
     <string name="settings_live_rechecks_hint">כל כמה דקות במהלך נסיעה, Vela מבקש מ-Google תנועה עדכנית מהמיקום הנוכחי שלך. זה מפעיל הצעות למסלול מהיר יותר ואת זמן ההגעה החי, אבל זה גם מגלה ל-Google היכן אתה נמצא לאורך המסלול. כבוי: המסלול עדיין מחושב מחדש כשתסטה ממנו.</string>
     <string name="nav_edit_route">ערוך מסלול</string>
-    <string name="nav_edit_route_hint">הוסף עצירה בדרך</string>
     <string name="nav_stops_remove_next">הסר את הבאה</string>
     <string name="nav_stops_remove_confirm">להסיר את %1$s מהנסיעה הזו?</string>
     <string name="nav_stops_remove_action">הסר</string>

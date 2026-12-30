@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
@@ -199,7 +200,7 @@ fun ManeuverBanner(
     // The rules are TurnCard's, which a trip's card lines and their replay use too.
     val offLine = app.vela.core.nav.TurnCard.offLine(offRoute, backToRoute != null, previewing)
     // A swiped-ahead step shows no "Then" foot.
-    val thenShown = app.vela.core.nav.TurnCard.thenShown(nextText, nextType, nextDistanceMeters, distanceMeters, laneShowM, previewing, offLine)
+    val thenShown = app.vela.core.nav.TurnCard.thenShown(nextText, nextType, nextDistanceMeters, distanceMeters, laneShowM, previewing, offLine) && !askOnShort()
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     // `pointerInput(Unit)` builds the gesture detector ONCE, capturing these lambdas
@@ -515,9 +516,9 @@ fun ManeuverBanner(
                     .padding(vertical = if (lanes.isNotEmpty()) 0.dp else 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                // With the wallpaper's colors the unlit arrows sit halfway between the ink and the strip,
-                // so they stay faint but visible on a pale card as on a dark one.
-                val laneDim = if (material) androidx.compose.ui.graphics.lerp(content, Color.Black.copy(alpha = 0.22f).compositeOver(container), 0.55f) else null
+                // The unlit arrows sit halfway between the ink and the strip, so they stay faint but
+                // visible on a pale card as on a dark one, and take the card's own color.
+                val laneDim = androidx.compose.ui.graphics.lerp(content, Color.Black.copy(alpha = if (material) 0.22f else 0.12f).compositeOver(container), 0.55f)
                 if (lanes.isNotEmpty()) LaneDiagram(lanes, type, on = content, plain = true, compact = compact, dimInk = laneDim)
                 else laneHint?.let { LaneGuide(it, type, on = content) }
             }
@@ -1182,6 +1183,9 @@ fun NavControls(
                 Modifier
                     .fillMaxWidth()
                     .clipToBounds()
+                    // A picture of the list while the finger is down: its buttons are the list's.
+                    .focusProperties { canFocus = false }
+                    .clearAndSetSemantics { }
                     .layout { measurable, constraints ->
                         val h = (-lift.value).roundToInt().coerceAtLeast(0)
                         val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
@@ -1348,8 +1352,9 @@ fun NavBarTop(
                     FitText(
                         // Each figure isolated: in a right-to-left language "15.3 mi · 20:45" came out
                         // "mi · 20:45 15.3", the unit cut from its number (Hebrew).
-                        bidiIsolate(formatDistance(shownMeters)) +
-                            " · " + bidiIsolate(formatArrivalClock(shownSeconds).also { pausedTick }) +
+                        // Paused, the distance gives its room to the word: it is not changing.
+                        (if (paused) "" else bidiIsolate(formatDistance(shownMeters)) + " · ") +
+                            bidiIsolate(formatArrivalClock(shownSeconds).also { pausedTick }) +
                             when {
                                 paused -> " · " + stringResource(R.string.nav_paused)
                                 offRoute -> " · " + stringResource(R.string.nav_rerouting)

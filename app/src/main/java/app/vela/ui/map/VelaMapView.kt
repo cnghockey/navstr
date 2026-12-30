@@ -1062,6 +1062,8 @@ fun VelaMapView(
     val gap8Px = with(density) { 8.dp.roundToPx() }
     val landscapeNow = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     val mapHeightPx = remember { androidx.compose.runtime.mutableIntStateOf(0) } // the map view's height, for the compass
+    // A paused drive, or one off its route, still has the drive's buttons: the compass stays with them.
+    val inDrive = navMode || navFreeDrawn
     val compassTopPx = when {
         // LANDSCAPE NAV: the banner is a left COLUMN (issue #297), so it does not cover the
         // top-right at all and there is nothing to drop below - sitting the compass under the
@@ -1069,10 +1071,10 @@ fun VelaMapView(
         // FAB stack. Straight under the status bar instead; the stack is cleared sideways below.
         // NAV: the compass is the first button of the column on the right (Google's place for it),
         // the column's own size, once the column has been measured.
-        navMode && navFabTopPx.intValue > 0 -> (navFabTopPx.intValue - with(density) { (56.dp + 10.dp).roundToPx() }).coerceAtLeast(statusBarTopPx + gap8Px)
-        navMode && landscapeNow -> statusBarTopPx + gap8Px
-        navMode && navBannerBottomPx > 0 -> navBannerBottomPx + gap8Px
-        navMode -> statusBarTopPx + with(density) { 176.dp.roundToPx() }
+        inDrive && navFabTopPx.intValue > 0 -> (navFabTopPx.intValue - with(density) { (56.dp + 10.dp).roundToPx() }).coerceAtLeast(statusBarTopPx + gap8Px)
+        inDrive && landscapeNow -> statusBarTopPx + gap8Px
+        inDrive && navBannerBottomPx > 0 -> navBannerBottomPx + gap8Px
+        inDrive -> statusBarTopPx + with(density) { 176.dp.roundToPx() }
         // Browse: in the layers button's column, under the category chips while they show and
         // under the search bar once they go (TopButtons, issue #1141). 8dp under the status bar
         // put the compass exactly behind the bar. With the layers button on, the compass drops
@@ -1086,13 +1088,13 @@ fun VelaMapView(
     // 2026-09-19). Step the compass in by the column's width so the two cannot meet, whatever the
     // stack currently holds.
     // The drive compass under the drive's column: a 48 dp view whose center is on the buttons' line.
-    val compassRightPx = with(density) { (if (navMode && navFabTopPx.intValue > 0) MAP_BUTTON_CENTER_DP - 24.dp else if (navMode && landscapeNow) 8.dp + NAV_FAB_COLUMN_DP else 8.dp).roundToPx() }
+    val compassRightPx = with(density) { (if (inDrive && navFabTopPx.intValue > 0) MAP_BUTTON_CENTER_DP - 24.dp else if (inDrive && landscapeNow) 8.dp + NAV_FAB_COLUMN_DP else 8.dp).roundToPx() }
     // Browsing, the zoom buttons ("Prefer buttons over swipes", or a D-pad) stand over the
     // bottom-right stack, and higher still while results are minimized. On a screen too short for
     // them and the compass (a landscape phone), the compass moves one column in, beside them. The
     // worst case decides, so the compass does not hop when the results bar comes and goes.
     val dpadNow = app.vela.ui.rememberDpadMode()
-    val compassBesideZoom = !navMode && mapHeightPx.intValue > 0 &&
+    val compassBesideZoom = !inDrive && mapHeightPx.intValue > 0 &&
         (app.vela.ui.PreferButtons.on.value || dpadNow) &&
         with(density) {
             val zoomTop = mapHeightPx.intValue - WindowInsets.navigationBars.getBottom(density) -
@@ -1108,7 +1110,7 @@ fun VelaMapView(
     // 48 dp across, so a fit keeps twice the center distance clear.
     val mapButtonsPx = with(density) { (MAP_BUTTON_CENTER_DP * 2).roundToPx() }
     val compassStock = remember { arrayOfNulls<android.graphics.drawable.Drawable>(1) }
-    val compassNow = remember { intArrayOf(0) } // 0 the map's own, 1 the drive's by day, 2 by night
+    val compassNow = remember { intArrayOf(-1) } // which compass is drawn: by day or night, for browsing or a drive
     val poiTap = rememberUpdatedState(onPoiTap)
     val openPlaceTap = rememberUpdatedState(onOpenPlaceTap)
     val mapTap = rememberUpdatedState(onMapTap)
@@ -5618,19 +5620,19 @@ fun VelaMapView(
         // Keep the compass clear of the status bar (insets are ready post-layout). Its center sits
         // MAP_BUTTON_CENTER_DP from the edge like the other map buttons (#778), in a drive too:
         // the compass view is 48 dp whatever image it shows (the 56 dp drive image is scaled into
-        // it), so both margins are measured from the stock image, never from the drive's.
+        // it), so both margins are measured from the stock image, never from ours.
         if (compassStock[0] == null) compassStock[0] = map.uiSettings.compassImage
         val browseRight = with(density) { MAP_BUTTON_CENTER_DP.roundToPx() } - (compassStock[0]?.intrinsicWidth ?: 0) / 2
         val browseStep = if (compassBesideZoom) with(density) { COMPASS_BESIDE_ZOOM_DP.roundToPx() } else 0
-        map.uiSettings.setCompassMargins(0, compassTopPx, (if (navMode) compassRightPx else browseRight.coerceAtLeast(0) + browseStep) + sideNavRightPx, 0)
-        // In a drive the compass wears the nav buttons' dress; browsing keeps the map's own.
-        val wantCompass = if (!navMode) 0 else if (darkTheme) 2 else 1
+        map.uiSettings.setCompassMargins(0, compassTopPx, (if (inDrive) compassRightPx else browseRight.coerceAtLeast(0) + browseStep) + sideNavRightPx, 0)
+        // The compass wears the dress of the buttons around it, at their size in a drive and at the
+        // stock image's while browsing.
+        val wantCompass = (if (inDrive) 2 else 0) + (if (darkTheme) 1 else 0)
         if (compassNow[0] != wantCompass) {
             compassNow[0] = wantCompass
-            runCatching {
-                if (wantCompass > 0) map.uiSettings.setCompassImage(android.graphics.drawable.BitmapDrawable(context.resources, navCompassBitmap(context.resources.displayMetrics.density, wantCompass == 2)))
-                else compassStock[0]?.let { map.uiSettings.setCompassImage(it) }
-            }
+            val d = context.resources.displayMetrics.density
+            val px = if (inDrive) (56 * d).toInt() else (compassStock[0]?.intrinsicWidth ?: 0).takeIf { it > 0 } ?: (48 * d).toInt()
+            runCatching { map.uiSettings.setCompassImage(android.graphics.drawable.BitmapDrawable(context.resources, navCompassBitmap(px, d, darkTheme))) }
         }
         // Picture-in-picture (2026-09-13): no compass in a mini map (it sat on the road in the
         // window's corner), and NO GESTURES: the system's own tap/double-tap on the PiP window
@@ -12157,8 +12159,11 @@ internal fun navPuckBitmap(
     }
     val cx = 88f
     val cy = 88f
-    val r = 65f
-    // Soft drop shadow, offset slightly down (blur needs a software canvas - this is one).
+    val r = 68f
+    // Soft drop shadow, offset slightly down (blur needs a software canvas - this is one), and only
+    // around the disc: under the open one it showed through as gray.
+    canvas.save()
+    canvas.clipOutPath(Path().apply { addCircle(cx, cy, r, Path.Direction.CW) })
     canvas.drawCircle(
         cx, cy + 5f, r,
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -12166,6 +12171,7 @@ internal fun navPuckBitmap(
             maskFilter = android.graphics.BlurMaskFilter(10f, android.graphics.BlurMaskFilter.Blur.NORMAL)
         },
     )
+    canvas.restore()
     // Open: a thin white disc the route shows through, under a purple arrow with a white outline.
     // The "white disc" style (issue #344) is solid, for eyes that want the most contrast.
     canvas.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (whiteDisc) android.graphics.Color.WHITE else 0x70FFFFFF })
@@ -12179,10 +12185,10 @@ internal fun navPuckBitmap(
     )
     // The arrow, centered, pointing up.
     val arrow = Path().apply {
-        moveTo(cx, cy - 48f)          // tip
-        lineTo(cx + 38f, cy + 38f)    // bottom-right
-        lineTo(cx, cy + 20f)          // notch
-        lineTo(cx - 38f, cy + 38f)    // bottom-left
+        moveTo(cx, cy - 54f)          // tip
+        lineTo(cx + 43f, cy + 40f)    // bottom-right
+        lineTo(cx, cy + 22f)          // notch
+        lineTo(cx - 43f, cy + 40f)    // bottom-left
         close()
     }
     if (!whiteDisc) canvas.drawPath(
@@ -12756,11 +12762,10 @@ private fun hideRouteCopiesB(style: Style) {
     }
 }
 
-/** The compass as one of the drive's buttons: their white disc, or gray by night, with a red needle
+/** The compass, [px] wide, as one of the map's buttons: their white disc, or gray by night, with a red needle
  *  to north and a gray one to south. */
-private fun navCompassBitmap(density: Float, dark: Boolean): Bitmap {
+private fun navCompassBitmap(px: Int, density: Float, dark: Boolean): Bitmap {
     val face = if (dark) 0xFF2F2F39.toInt() else 0xFFFFFFFF.toInt()
-    val px = (56 * density).toInt()
     val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
     val c = Canvas(b)
     val r = px / 2f

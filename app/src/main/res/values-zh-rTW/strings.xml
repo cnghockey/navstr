@@ -1001,7 +1001,6 @@
     <string name="settings_region_group_download">全部下載</string>
     <string name="settings_update_region">更新</string>
     <string name="nav_edit_route">編輯路線</string>
-    <string name="nav_edit_route_hint">在途中加入途經點</string>
     <string name="nav_stops_remove_next">移除下一個途經點</string>
     <string name="nav_stops_remove_confirm">要從這趟行程中移除%1$s嗎？</string>
     <string name="nav_stops_remove_action">移除</string>

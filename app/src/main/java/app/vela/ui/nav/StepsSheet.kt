@@ -462,7 +462,7 @@ fun NavStopsRow(
         Column(m) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = ink)
             Text(
-                if (stops.isEmpty()) stringResource(R.string.nav_edit_route_hint) else stops.joinToString(" · "),
+                if (stops.isEmpty()) stringResource(R.string.nav_edit_route_address) else stops.joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = dim,
                 maxLines = 2,

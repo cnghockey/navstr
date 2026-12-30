@@ -343,7 +343,6 @@
     <string name="settings_live_rechecks">ตรวจการจราจรสดซ้ำขณะนำทาง</string>
     <string name="settings_live_rechecks_hint">ทุกสองสามนาทีระหว่างขับรถ Vela จะขอข้อมูลการจราจรล่าสุดจาก Google จากตำแหน่งปัจจุบันของคุณ ใช้สำหรับเสนอเส้นทางที่เร็วกว่าและเวลาถึงแบบสด แต่ก็ทำให้ Google รู้ว่าคุณอยู่ตรงไหนของเส้นทาง ปิด: เส้นทางยังคำนวณใหม่เมื่อคุณออกนอกเส้นทาง</string>
     <string name="nav_edit_route">แก้ไขเส้นทาง</string>
-    <string name="nav_edit_route_hint">เพิ่มจุดแวะระหว่างทาง</string>
     <string name="nav_bar_to_stop">ไป %1$s</string>
     <!-- format: whole trip's time left, then its arrival clock -->
     <string name="nav_bar_trip">ทั้งทริป %1$s · %2$s</string>

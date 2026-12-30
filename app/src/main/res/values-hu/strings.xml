@@ -174,7 +174,6 @@
     <string name="settings_live_rechecks">Élő forgalmi újraellenőrzés navigáció közben</string>
     <string name="settings_live_rechecks_hint">Vezetés közben néhány percenként a Vela friss forgalmi adatot kér a Google-től a jelenlegi helyzetedről. Ez teszi lehetővé a gyorsabb útvonal ajánlását és az élő érkezési időt, de a Google-nek is elárulja, hol tartasz az útvonalon. Kikapcsolva: az útvonal továbbra is újratervezésre kerül, ha letérsz róla.</string>
     <string name="nav_edit_route">Útvonal szerkesztése</string>
-    <string name="nav_edit_route_hint">Megálló hozzáadása útközben</string>
     <string name="nav_stops_remove_next">Következő eltávolítása</string>
     <string name="nav_stops_remove_confirm">Eltávolítod ezt a megállót az útból: %1$s?</string>
     <string name="nav_stops_remove_action">Eltávolítás</string>

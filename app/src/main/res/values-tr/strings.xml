@@ -344,7 +344,6 @@
     <string name="settings_live_rechecks">Navigasyon sırasında canlı trafiği yeniden kontrol et</string>
     <string name="settings_live_rechecks_hint">Vela sürüş sırasında birkaç dakikada bir mevcut konumunuzdan güncel trafiği Google\'a sorar. Daha hızlı rota önerileri ve canlı varış zamanı böyle sağlanır, ancak Google rotanın neresinde olduğunuzu da öğrenir. Kapalıysa rotadan ayrıldığınızda rota yine hesaplanır.</string>
     <string name="nav_edit_route">Rotayı düzenle</string>
-    <string name="nav_edit_route_hint">Yol üzerine durak ekle</string>
     <string name="nav_bar_to_stop">%1$s hedefine</string>
     <string name="nav_bar_trip">Yolculuk %1$s · %2$s</string>
     <string name="nav_bar_your_stop">durağınız</string>

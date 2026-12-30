@@ -214,7 +214,6 @@
     <string name="settings_poi_icon_size_hint">Ikoni żgħar jagħmlu sens għal skrins b\'riżoluzzjoni zgħira bħal skrin fir-ras ta\' karozza, fejn id-daqs normali jidher kbir iż-żejjed.</string>
     <string name="settings_live_rechecks">It-traffiku kurrenti terġa tiġi ċċekjata waqt in-navigazzjoni</string>
     <string name="nav_edit_route">Editja r-rotta</string>
-    <string name="nav_edit_route_hint">Żid waqfa għal matul il-vjaġġ</string>
     <string name="nav_bar_to_stop">Sa %1$s</string>
     <string name="nav_bar_trip">Vjaġġ %1$s · %2$s</string>
     <string name="nav_bar_your_stop">il-waqfa tiegħek</string>

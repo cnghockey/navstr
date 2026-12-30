@@ -53,7 +53,6 @@ import app.vela.R
 import app.vela.core.data.RoadReportType
 import app.vela.ui.RoadReport
 import app.vela.ui.SheetPalette
-import app.vela.ui.TimedCloseButton
 import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.Sym
 import app.vela.ui.theme.isAppInAmoled
@@ -142,7 +141,11 @@ internal fun RoadReportAsk() {
         if (RoadReport.ask.value == ask) RoadReport.ask.value = null
     }
     val look = navBarLook()
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val short = shortScreen()
+    Column(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (short) 10.dp else 16.dp, bottom = if (short) 8.dp else 14.dp),
+        verticalArrangement = Arrangement.spacedBy(if (short) 8.dp else 14.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DriveDisc(RoadReport.icon(ask.type))
             Spacer(Modifier.width(12.dp))
@@ -158,8 +161,8 @@ internal fun RoadReportAsk() {
                 )
             }
             if (ask.untilMs == null) {
-                Spacer(Modifier.width(12.dp))
-                TimedCloseButton(stringResource(R.string.mapscreen_dismiss), onClick = { RoadReport.onClose?.invoke() }, countdown = null, ink = look.ink, card = look.bg)
+                Spacer(Modifier.width(8.dp))
+                app.vela.ui.place.HeaderCircleButton(Sym.Close, stringResource(R.string.mapscreen_dismiss), look.ink, look.ink, size = 52.dp, onClick = { RoadReport.onClose?.invoke() })
             }
         }
         if (ask.untilMs != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -168,9 +171,9 @@ internal fun RoadReportAsk() {
             val zap = app.vela.ui.RoadZap.ready && !ask.own
             DrivePill(
                 if (zap) stringResource(R.string.road_report_still_there_zap, app.vela.ui.RoadZap.sats.value) else stringResource(R.string.road_report_still_there),
-                onClick = { RoadReport.onVote?.invoke(true) }, modifier = Modifier.weight(1.5f), icon = if (zap) Sym.Bolt else Sym.Check, act = true,
+                onClick = { RoadReport.onVote?.invoke(true) }, modifier = Modifier.weight(1.5f), icon = if (zap) Sym.Bolt else Sym.Check, act = true, tall = !short,
             )
-            DrivePill(stringResource(R.string.road_report_gone), onClick = { RoadReport.onVote?.invoke(false) }, modifier = Modifier.weight(1f))
+            DrivePill(stringResource(R.string.road_report_gone), onClick = { RoadReport.onVote?.invoke(false) }, modifier = Modifier.weight(1f), tall = !short)
         }
     }
     DriveSheetLine()

@@ -1001,7 +1001,6 @@
     <string name="settings_region_group_download">すべてダウンロード</string>
     <string name="settings_update_region">更新</string>
     <string name="nav_edit_route">ルートを編集</string>
-    <string name="nav_edit_route_hint">途中に経由地を追加</string>
     <string name="nav_stops_remove_next">次の経由地を削除</string>
     <string name="nav_stops_remove_confirm">%1$s を今回のルートから削除しますか？</string>
     <string name="nav_stops_remove_action">削除</string>

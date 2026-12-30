@@ -955,7 +955,6 @@
     <string name="settings_region_group_download">Descargar todo</string>
     <string name="settings_update_region">Actualizar</string>
     <string name="nav_edit_route">Editar ruta</string>
-    <string name="nav_edit_route_hint">Añade una parada por el camino</string>
     <string name="nav_stops_remove_next">Quitar la siguiente</string>
     <string name="nav_stops_remove_confirm">¿Quitar %1$s de este trayecto?</string>
     <string name="nav_stops_remove_action">Quitar</string>

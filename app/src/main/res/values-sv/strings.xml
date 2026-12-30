@@ -952,7 +952,6 @@
     <string name="settings_region_group_download">Hämta alla</string>
     <string name="settings_update_region">Uppdatera</string>
     <string name="nav_edit_route">Redigera rutt</string>
-    <string name="nav_edit_route_hint">Lägg till ett stopp på vägen</string>
     <string name="nav_stops_remove_next">Ta bort nästa</string>
     <string name="nav_stops_remove_confirm">Ta bort %1$s från den här körningen?</string>
     <!-- format -->

@@ -113,7 +113,9 @@ grow with the text so a three-digit number fits its badge.
 One sheet holds everything the drive shows or asks at the bottom: a driver's report with its
 question, the media controls when they are on, and the trip's row. They used to be cards stacked over
 a bar. The sheet has the other sheets' colors (`navBarLook()`), and what is filled in it is purple, a
-deep one at night, because a pale button glares in a dark car.
+deep one at night, because a pale button glares in a dark car. A phone on its side has no room for
+all of it under the turn card: there a question stands without the player, the turn card drops its
+"Then" while the question is up, and the open list shows neither.
 
 The trip's row has End, the figures and a chevron that opens the step list. The chevron is always
 there, so nobody has to know the swipe. Pause is at the top of the list beside "Find a stop"; "Pause

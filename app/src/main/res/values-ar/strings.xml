@@ -364,7 +364,6 @@
     <string name="settings_live_rechecks">إعادة فحص حركة المرور المباشرة أثناء الملاحة</string>
     <string name="settings_live_rechecks_hint">كل بضع دقائق أثناء القيادة، يسأل Vela جوجل عن حركة المرور الحديثة انطلاقاً من موقعك الحالي. هذا ما يتيح عروض المسارات الأسرع ووقت الوصول المباشر، لكنه يخبر Google أيضاً بموضعك على المسار. عند الإيقاف: يُعاد حساب المسار عند خروجك عنه كالمعتاد.</string>
     <string name="nav_edit_route">تعديل المسار</string>
-    <string name="nav_edit_route_hint">إضافة محطة في الطريق</string>
     <string name="nav_bar_to_stop">إلى %1$s</string>
     <string name="nav_bar_trip">الرحلة %1$s · %2$s</string>
     <string name="nav_bar_your_stop">محطتك</string>

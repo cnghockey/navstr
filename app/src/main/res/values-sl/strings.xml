@@ -306,7 +306,6 @@
     <string name="settings_poi_icon_size_hint">Majhne ikone so primerne za zaslone z nižjo ločljivostjo, na primer avtomobilske enote.</string>
     <string name="settings_live_rechecks">Sprotno preverjanje prometa med navigacijo</string>
     <string name="nav_edit_route">Uredi pot</string>
-    <string name="nav_edit_route_hint">Dodaj postanek na poti</string>
     <string name="settings_diagnostics">Diagnostika</string>
     <string name="settings_share_diagnostics">Deli diagnostične podatke</string>
     <string name="settings_diag_nothing">Nič še ni zabeleženo. Uporabi aplikacijo in nato izvozi podatke.</string>

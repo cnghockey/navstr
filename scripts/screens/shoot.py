@@ -4,7 +4,7 @@ PKG, OUT = "app.vela.dev", "screens-out"
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 part = os.environ.get("PART", "all")
-NIGHT = part == "night"
+NIGHT = part in ("night", "look-night")
 
 def adb(*a, out=False, ok=True):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=90)
@@ -76,11 +76,54 @@ for c in ("enter", f"clock -e hhmm {'2121' if NIGHT else '0921'}", "network -e m
 # demoSends: a simulated drive sends no road report without it (the relay here is this machine's own).
 sh(f"setprop debug.vela.tune.devCommands 1; setprop debug.vela.tune.demoSends 1; setprop debug.vela.tune.demoClock {1281 if NIGHT else 561}")
 
+def words(loc):
+    """The app's own words in English or French, by name: NavSTR's files win over Vela's."""
+    w = {}
+    for d in ("values", "values-fr") if loc.startswith("fr") else ("values",):
+        for src in ("main", "navstr"):
+            if src == "main" and d == "values-fr": w.update({k: v for k, v in raw(src, d).items() if k not in own})
+            else:
+                r = raw(src, d); w.update(r)
+                if src == "navstr" and d == "values": own = set(r)
+    return w
+def raw(src, d):
+    s = open(f"app/src/{src}/res/{d}/strings.xml", encoding="utf-8").read()
+    return {k: v.replace("\\'", "'").replace('\\"', '"').replace("&gt;", ">").replace("&amp;", "&") for k, v in re.findall(r'<string name="(\w+)"[^>]*>([^<]*)<', s)}
+def esc(words):
+    """Words as a pattern for the screen's own listing, which may write an apostrophe as a code."""
+    return re.escape(words).replace("'", "(?:'|&apos;|&#39;)").replace('"', '(?:"|&quot;)') if "&" not in words else re.escape(words).replace("&", "&(?:amp;)?")
+def seek(label, tries=9):
+    """Scrolls down until the words are well on the screen."""
+    for _ in range(tries):
+        p = find(label)
+        if p and p[1] < 2150: return p
+        sh("input swipe 540 1700 540 1050 350"); time.sleep(1.2)
+    return find(label)
+def settings_page(w, section, fold=None):
+    """From the map to a page of the settings, and to a line in it, opened."""
+    if not tap(esc(w["settings_title"])): return False
+    time.sleep(2.5); label = esc(w[section])
+    if not seek(label): print("  no page", w[section]); return False
+    tap(label); time.sleep(2.5)
+    if fold:
+        label = esc(w[fold])
+        if not seek(label): print("  no line", w[fold]); return False
+        tap(label); time.sleep(1.5)
+    return True
+
 STEPS = dict(welcome_done=True, location_prompt_done=True, notif_prompt_done=True, voice_prompt_done=True, donate_prompt_done=True, car_prompt_done=True, drive_extras_2_done=True)
 SET = dict(road_reports_on=True, media_controls=True, demo_drive=True, self_update_check=False)
 
 if part in ("all", "tor"):
-    setup(**SET); start(15); shot("tor-question")
+    setup(**SET); start(15); shot("tor-question"); stop()
+    # The first start, page by page.
+    w = words("en-US"); STEPS["welcome_done"] = False; setup(self_update_check=False); STEPS["welcome_done"] = True; start(12); shot("first-1")
+    tap(esc(w["welcome_get_started"])); time.sleep(2); shot("first-2")
+    if seek(esc(w["welcome_google_customize"]), tries=4): tap(esc(w["welcome_google_customize"])); time.sleep(2); shot("first-3"); sh("input keyevent 4"); time.sleep(1.5)
+    for i in (4, 5, 6):
+        if not seek(esc(w["welcome_continue"]), tries=5): break
+        tap(esc(w["welcome_continue"])); time.sleep(2.5); shot(f"first-{i}")
+    stop()
 
 SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
@@ -92,7 +135,7 @@ if part in ("all", "badges"):
     start(15)
     if tap("Settings"):
         time.sleep(3)
-        if tap("Road reports and zaps"):
+        if tap("Road reports"):
             time.sleep(12); shot("badges")
             sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("badges-2")
             sh("input swipe 540 1700 540 900 400"); time.sleep(2); shot("badges-3")
@@ -105,7 +148,7 @@ if part in ("all", "badges"):
     open("/tmp/busy", "w").write("1"); stop(); start(15)
     if tap("Settings"):
         time.sleep(3)
-        if tap("Road reports and zaps"): time.sleep(12); shot("week")
+        if tap("Road reports"): time.sleep(12); shot("week")
     stop()
 
 if part in ("all", "bitcoin"):
@@ -138,18 +181,50 @@ if part in ("all", "bitcoin-place"):
     sh("input tap 400 298"); time.sleep(3); sh("input text 'goodside%scoffee'"); time.sleep(12); shot("btc-typed"); sh("input keyevent 66"); time.sleep(25); clear(); shot("btc-google"); print("  google:", texts())
     stop()
 
-if part in ("all", "settings"):
-    setup(**SET); start(15); shot("map")
-    dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("map-davis")
-    if tap("Settings"):
-        time.sleep(3); shot("settings")
-        if tap("Road reports and zaps"): time.sleep(2); shot("settings-reports"); sh("input keyevent 4"); time.sleep(2)
-        for _ in range(6):
-            if find("About"): break
-            sh("input swipe 540 1800 540 700 400"); time.sleep(2)
-        shot("settings-end")
-        if tap("About"): time.sleep(3); shot("settings-about"); sh("input swipe 540 1900 540 600 400"); time.sleep(2); shot("settings-about-2")
-    stop()
+PAGES = [  # each page of the settings, with the lines that open in it
+    ("set_google_gets", ["set_asks", "set_asked", "settings_google_session", "settings_maps_links", "settings_clear_history"]),
+    ("set_zaps", ["set_zaps_amount", "set_zaps_payer", "set_zaps_wallet_title", "set_zaps_receive", "zap_self"]),
+    ("set_reports", []),
+    ("settings_navigation", ["set_speed", "set_cameras", "set_ahead", "set_tolls", "set_routes", "set_turn_card", "set_drive_map", "set_phone", "set_music", "settings_link_action"]),
+    ("settings_voice", ["set_voice_says", "set_voice_which", "settings_voice_library", "settings_voice_advanced"]),
+    ("settings_android_auto", []),
+    ("settings_map", ["set_layers", "set_buildings", "set_colors", "settings_map_names", "set_moves", "settings_start_view", "set_parking", "set_buttons"]),
+    ("settings_search", ["set_place_pages", "settings_map_places", "set_results", "set_speak"]),
+    ("settings_saved_places", []),
+    ("settings_offline", []),
+    ("settings_appearance", ["set_light", "set_letters", "settings_language", "set_units_clock"]),
+    ("set_update", []),
+    ("set_more", []),
+]
+if part in ("all", "look", "look-fr", "look-night"):
+    # Every page of the settings, and every line of it opened. At night the pages only.
+    loc = "fr-CA" if part == "look-fr" else "en-US"; w = words(loc); tag = part[4:]
+    top = lambda: [sh("input swipe 540 700 540 2100 150") for _ in range(4)] and time.sleep(1)
+    setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
+    dev("sim", "38.5449,-121.7405"); time.sleep(8); shot("look-map" + tag)
+    if tap(esc(w["settings_title"])):
+        time.sleep(3); shot("look-00-hub" + tag)
+        if tap(esc(w["set_find"])):
+            time.sleep(2); sh("input text " + ("zap" if tag == "-fr" else "traffic")); time.sleep(3); shot("look-00-find" + tag); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); time.sleep(1.5)
+        sh("input swipe 540 1900 540 500 300"); time.sleep(1.5); shot("look-00-hub-2" + tag)
+        for n, (page, lines) in enumerate(PAGES, 1):
+            top(); label = esc(w[page])
+            if not seek(label): print("  NO PAGE", w[page]); continue
+            tap(label); time.sleep(3); name = f"look-{n:02d}-{page.split('_')[1]}{tag}"; shot(name)
+            if not lines or part == "look-night":
+                for k in (2, 3): sh("input swipe 540 1900 540 600 350"); time.sleep(1.3); shot(f"{name}-{k}")
+            for m, line in enumerate(() if part == "look-night" else lines, 1):
+                label = esc(w[line])
+                if not seek(label): top()
+                if not seek(label): print("  NO LINE", w[line]); continue
+                tap(label); time.sleep(1.6); shot(f"{name}-{m:02d}-{line.split('_', 1)[1]}")
+                tap(label, tries=1); time.sleep(0.8)
+            if page == "set_more":
+                top()
+                for sub in ("settings_backup_title", "settings_performance", "settings_diagnostics", "settings_about"):
+                    if tap(esc(w[sub]), tries=2): time.sleep(2.5); shot(f"{name}-{sub.split('_')[1]}"); sh("input keyevent 4"); time.sleep(1.5)
+            sh("input keyevent 4"); time.sleep(2)
+    stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 def drive(wait=8):
     start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)
@@ -203,17 +278,10 @@ if part in ("all", "trip"):
 
 if part in ("all", "zapself"):
     # The test at the end of the zap settings, with no address set yet, in both languages.
-    for loc, page, button, tag in (("en-US", "Road reports and zaps", "Zap yourself 21 sats", ""), ("fr-CA", "Signalements.*", "Vous envoyer 21 sats", "-fr")):
+    for loc, button, tag in (("en-US", "Zap yourself 21 sats", ""), ("fr-CA", "Vous envoyer 21 sats", "-fr")):
         setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
-        if tap("Settings|Param.tres"):
-            time.sleep(3)
-            if tap(page):
-                time.sleep(4)
-                for _ in range(12):
-                    if find(button): break
-                    sh("input swipe 540 1800 540 900 400"); time.sleep(1.5)
-                sh("input swipe 540 1800 540 1200 400"); time.sleep(1.5); shot("zapself" + tag)
-                print("  zap yourself:", tap(button)); time.sleep(5); shot("zapself-asked" + tag)
+        if settings_page(words(loc), "set_zaps", "zap_self"):
+            shot("zapself" + tag); print("  zap yourself:", tap(button)); time.sleep(5); shot("zapself-asked" + tag)
         stop()
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
     # A simulated drive as a driver has it: a report stays on the phone, and the app says so.
@@ -228,7 +296,7 @@ if part in ("all", "receive"):
     def zap_page(loc, **kv):
         setup(**W, **kv); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
         print("  address in the settings:", sh(f"grep -o 'road_zap_receive_address.>[^<]*' /data/data/{PKG}/shared_prefs/vela_settings.xml"), flush=True)
-        if tap("Settings|Param.tres"): time.sleep(3); tap("Road reports and zaps|Signalements et zaps"); time.sleep(5)
+        settings_page(words(loc), "set_zaps"); time.sleep(3)
     def down(label):
         for _ in range(14):
             if find(label): break
@@ -238,7 +306,7 @@ if part in ("all", "receive"):
         zap_page(loc, road_zap_receive_address="me@example.com"); shot("ask" + tag)
         print("  yes:", tap(yes)); time.sleep(4); shot("ask-yes" + tag)   # there is no wallet to publish it: the question says so and stays
         print("  keep:", tap(keep)); time.sleep(2); down(last); shot("kept" + tag)
-        stop(); start(15); clear(); tap("Settings|Param.tres"); time.sleep(3); tap("Road reports and zaps|Signalements et zaps"); time.sleep(5)
+        stop(); start(15); clear(); settings_page(words(loc), "set_zaps"); time.sleep(3)
         print("  asked again after a restart:", bool(find(keep)))
         zap_page(loc, road_zap_receive_address=mine); print("  asked when it is there already:", bool(find(keep))); down(last); shot("here" + tag)
         stop()

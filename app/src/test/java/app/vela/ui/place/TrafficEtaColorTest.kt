@@ -27,10 +27,14 @@ class TrafficEtaColorTest {
     private val none = route(1800.0, null)
 
     @Test fun `the route list colors by the grade`() {
-        assertEquals(Color(0xFF6ED58B), trafficEtaColor(town))
-        assertEquals(SheetPalette.TrafficAmber, trafficEtaColor(slow))
-        assertEquals(SheetPalette.TrafficRed, trafficEtaColor(jammed))
-        assertNull(trafficEtaColor(none))
+        assertEquals(Color(0xFF6ED58B), trafficEtaColor(town, dark = true))
+        assertEquals(SheetPalette.TrafficAmber, trafficEtaColor(slow, dark = true))
+        assertEquals(SheetPalette.TrafficRed, trafficEtaColor(jammed, dark = true))
+        assertNull(trafficEtaColor(none, dark = true))
+        // The pastels wash out on a white card.
+        assertEquals(SheetPalette.TrafficGreen, trafficEtaColor(town, dark = false))
+        assertEquals(Color(0xFF9A5200), trafficEtaColor(slow, dark = false))
+        assertNull(trafficEtaColor(none, dark = false))
     }
 
     @Test fun `the car colors by the grade`() {

@@ -68,6 +68,8 @@ import app.vela.ui.Buildings3d
 import app.vela.ui.GoogleFree
 import app.vela.ui.MapLook
 import app.vela.ui.MapPoiPrefs
+import app.vela.ui.ParkingButton
+import app.vela.ui.PreferButtons
 import app.vela.ui.SatelliteLayer
 import app.vela.ui.Topography
 import app.vela.ui.Traffic
@@ -78,9 +80,13 @@ import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.Sym
 import app.vela.ui.icons.SymOutlined
 import app.vela.ui.rememberDpadAutoFocus
+import app.vela.ui.rememberDpadMode
 import app.vela.ui.search.SEARCH_BAR_HEIGHT
 import app.vela.ui.theme.isMapAmoled
 import app.vela.ui.theme.isMapDark
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
 /**
@@ -98,18 +104,27 @@ internal fun BoxScope.LayersCorner(vm: MapViewModel, darkTheme: Boolean) {
     // on by default, so they do not count.
     val anyLayerOn = SatelliteLayer.on.value || Traffic.on.value || TransitLayer.on.value || BikeShareLayer.on.value || Topography.on.value
     val statusBars = WindowInsets.statusBars
+    // Over the panel (WherePanel) it stands with the other map buttons, on top of them.
+    val overPanel = SearchGates.whereLive.value
+    val parked by remember(vm) { vm.state.map { it.parkingSpot != null }.distinctUntilChanged() }.collectAsStateWithLifecycle(false)
+    val under = when {
+        !overPanel -> 0.dp
+        rememberDpadMode() || PreferButtons.on.value -> 238.dp // over the zoom buttons
+        ParkingButton.on.value || parked -> 152.dp
+        else -> 84.dp
+    }
     Box(
         modifier = Modifier
-            .align(Alignment.TopEnd)
+            .align(if (overPanel) Alignment.BottomEnd else Alignment.TopEnd)
             // Beside a navigation bar on the side (landscape on Android 8 head units and older
             // phones), the button sat half under it; the other map buttons already keep clear.
             .navigationBarsPadding()
             // 23 dp from the end puts this 42 dp button's center on the line the other map
             // buttons share (#778).
-            .padding(end = 23.dp)
+            .padding(end = 23.dp, bottom = under)
             // Under the chips, or under the bar while they are hidden (TopButtons). Read in
             // layout, so the move costs no recomposition.
-            .offset { IntOffset(0, TopButtons.topPx(this, statusBars.getTop(this))) },
+            .offset { IntOffset(0, if (overPanel) -WherePanel.liftPx() else TopButtons.topPx(this, statusBars.getTop(this))) },
     ) {
         Surface(
             color = mapButtonColor(darkTheme),
@@ -167,9 +182,9 @@ internal object TopButtons {
     }
 
     /** For the compass: how far below [topPx] it sits. Under the layers button, or in its place
-     *  with the button switched off. Landscape is a row shorter, so the step is too. */
+     *  with the button switched off or down on the panel. Landscape is a row shorter, so the step is too. */
     fun compassStepPx(density: Density, landscape: Boolean): Int = with(density) {
-        if (!app.vela.ui.LayersButton.on.value) 0 else (if (landscape) 66.dp else 72.dp).roundToPx()
+        if (!app.vela.ui.LayersButton.on.value || SearchGates.whereLive.value) 0 else (if (landscape) 66.dp else 72.dp).roundToPx()
     }
 }
 
@@ -478,12 +493,12 @@ private class LookPalette(
 // The Vela look is the palette `applyLight`, `applyDark` and `applyAmoled` paint over Liberty
 // (VelaMapView); the other four are the colors in OpenFreeMap's style files as served.
 private val VELA_LIGHT = LookPalette(
-    land = Color(0xFFF8F7F7), water = Color(0xFF90DAEE), park = Color(0xFFD3F8E1), building = Color(0xFFE8E9ED),
-    minor = Color(0xFFAAB9C9), major = Color(0xFF8AA4C0),
+    land = Color(0xFFEFEEF5), water = Color(0xFFC5D9ED), park = Color(0xFFD9E9DC), building = Color(0xFFE3E1EC),
+    minor = Color(0xFFFFFFFF), minorCasing = Color(0xFFCFCBDF), major = Color(0xFFD5CFE6), majorCasing = Color(0xFFACA3C8),
 )
 private val VELA_DARK = LookPalette(
-    land = Color(0xFF162640), water = Color(0xFF000D2A), park = Color(0xFF0D3847), building = Color(0xFF1C3B69),
-    minor = Color(0xFF3D5A77), major = Color(0xFF476789),
+    land = Color(0xFF17161E), water = Color(0xFF0E1A2A), park = Color(0xFF1A2822), building = Color(0xFF22212C),
+    minor = Color(0xFF363542), major = Color(0xFF544F6C),
 )
 private val VELA_AMOLED = LookPalette(
     land = Color(0xFF000000), water = Color(0xFF04080C), park = Color(0xFF050E0A), building = Color(0xFF111418),

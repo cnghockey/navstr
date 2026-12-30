@@ -235,6 +235,9 @@ internal val NAV_FAB_COLUMN_DP = 56.dp + NAV_FAB_EDGE_DP
 // chips) above the body, and the least the body may shrink to.
 private const val CHOOSER_MAP_STRIP_DP = 96f
 private const val CHOOSER_HEADER_DP = 84f
+// What the chooser with the route cards always shows: the handle, the modes, the picked route's
+// card, Start, and the system bar under it.
+private const val CHOOSER_FIXED_DP = 272f
 // Landscape leaves a thinner strip of map: the column is short, and the endpoints card above it is
 // what the panel must not reach.
 private const val CHOOSER_MAP_STRIP_LAND_DP = 16f
@@ -316,6 +319,7 @@ private fun androidx.compose.foundation.layout.BoxScope.OsmCredit(
             .align(Alignment.BottomStart)
             .navigationBarsPadding()
             .padding(start = start, bottom = bottom + speedBoxLift(movingFree))
+            .whereLift()
             .alpha(shown)
             .dpadHighlight(RoundedCornerShape(6.dp))
             .clickable {
@@ -389,8 +393,6 @@ fun MapScreen(
     LaunchedEffect(state.directionsOpen) { if (!state.directionsOpen) { dirPanelTopRaw = 0; dirPanelTopPx = 0 } }
     // The Google-style chooser's alternates pane: the list slides in over the panel's body and BACK
     // brings the Google view back. While it is open the map's bubbles carry the same detail.
-    var altsOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(state.directionsOpen) { if (!state.directionsOpen) altsOpen = false }
     // Landscape (width > height): the browse top chrome collapses to ONE line (half-width search
     // bar + the chips beside it, Google's landscape layout) and the top-right corner stack
     // (layers button, compass) rises a row - on a phone's ~390dp landscape height the stacked
@@ -471,7 +473,7 @@ fun MapScreen(
 
     var searchFocused by remember { mutableStateOf(false) }
     // The ribbon button's own menu: Your lists live here now, not inside the search page.
-    var listsSheetOpen by remember { mutableStateOf(false) }
+    var listsSheetOpen by remember { SearchDoor.lists() }
 
     // --- D-pad-only operation (docs/dpad.md) -------------------------------------
     // dpadMode = user is driving with keys right now (always true with no touchscreen);
@@ -499,7 +501,8 @@ fun MapScreen(
     // overlay tree, so it never closed — the "no way to go back from search" bug). So the
     // entry overlay is an EXPLICIT boolean instead: opened on field focus, closed on
     // touch-blur / BACK / once a search runs or a place is picked (the effect below).
-    var searchExpanded by remember { mutableStateOf(false) }
+    // Made by SearchDoor, so the map's panel can open the page.
+    var searchExpanded by remember { SearchDoor.page() }
     // A search producing results, or any place selection, ends the entry page in BOTH input
     // modes (under touch clearFocus already did; under D-pad clearFocus leaves focus in the
     // tree, so close it here). Pick-mode keeps the overlay up (handled via searchOpen below).
@@ -521,7 +524,7 @@ fun MapScreen(
     // means a focused field always shows its overlay, which both prevents and self-heals that.
     // Under D-pad the field blurs when focus walks the rows, so `searchExpanded` still carries the
     // overlay there (blur must not close it); BACK clears both and closes as before.
-    val gates = SearchGates.of(state, searchExpanded, searchFocused)
+    val gates = SearchGates.of(state, searchExpanded, searchFocused, panelFits = WherePanel.fits(landscapeChrome, dpadFirst, LocalConfiguration.current.screenHeightDp))
     val searchOpen = gates.searchOpen
     // The results panel is open (not collapsed to the "N results" pill) → hide the bottom map
     // chrome (scale bar / locate FAB / Search this area) so it never draws on top of the list at
@@ -703,7 +706,6 @@ fun MapScreen(
             state.drawing != null && !searchOpen && state.selected == null -> if (state.drawing!!.pts.isEmpty()) vm.cancelDrawing() else vm.drawUndo()
             state.transitNav != null -> vm.endTransitNav()
             state.pickOnMap != null -> vm.cancelChooseOnMap()
-            altsOpen && state.directionsOpen && !searchOpen && !state.navigating && !state.showSteps && !state.editingStops -> altsOpen = false
             // Disengage map control only when nothing more prominent is open (a sheet /
             // search / route sitting on top should peel first).
             mapEngaged && !searchOpen && !state.showSteps && !state.navigating &&
@@ -932,6 +934,7 @@ fun MapScreen(
     } else {
         null
     }
+    SearchDoor.mic = onMic
     state.homeRoads?.let { HomeRoadsDialog(it, vm::answerHomeRoads) }
     // One-time routing offer for the home area (MapViewModel.maybeOfferRouting).
     state.routingOffer?.let { region ->
@@ -983,6 +986,7 @@ fun MapScreen(
     val onRecenter: () -> Unit = {
         if (hasLocation()) {
             followMe = true // re-arm free-drive follow: the locate tap means "track me again"
+            WherePanel.open.value = true
             vm.recenter()
         } else {
             permLauncher.launch(
@@ -1189,7 +1193,6 @@ fun MapScreen(
             darkTheme = darkTheme,
             amoled = amoled,
             hasLocation = { hasLocation() },
-            altsOpen = altsOpen,
             driveFollowing = driveFollowing,
             speedOverlayArmed = speedOverlayArmed,
             filteredResultIds = filteredResultIds,
@@ -1218,6 +1221,7 @@ fun MapScreen(
                 // system's taps on it arrived here as one (2026-09-13).
                 if (app.vela.ui.PipMode.active.value) return@MapSurface
                 followMe = false
+                WherePanel.open.value = false // the map is what is looked at now; the locate button brings the panel back
                 vm.onUserPanned() // and the first fix, if it has not landed yet, must not fly the camera
                 // Bump ticks, don't flip state here: each sheet GLIDES down first and only then
                 // flips its collapsed state, so the bar/card swap happens invisibly (flipping
@@ -1455,7 +1459,7 @@ fun MapScreen(
                             if (state.assigningShortcut == null) focusManager.clearFocus()
                             vm.search()
                         },
-                        onOpenSettings = onOpenSettings,
+                        onOpenSettings = onOpenSettings.takeUnless { gates.barHasBack },
                         onClear = vm::clearSearch,
                         onFocusChange = {
                             searchFocused = it
@@ -1465,7 +1469,9 @@ fun MapScreen(
                             // a run search / a pick close it instead.
                             if (it) searchExpanded = true else if (!dpadMode) searchExpanded = false
                         },
-                        onBack = if (searchOpen) ({ searchExpanded = false; focusManager.clearFocus(); vm.cancelPickOrigin(); vm.cancelPickDestination(); vm.cancelPickStop() }) else null,
+                        onBack = if (searchOpen) ({ searchExpanded = false; focusManager.clearFocus(); vm.cancelPickOrigin(); vm.cancelPickDestination(); vm.cancelPickStop() })
+                        else if (gates.barHasBack) ({ if (state.selected != null) vm.clearSelection() else { resultsExpanded = false; vm.clearSearch() } })
+                        else null,
                         offline = state.offline,
                         onOfflineTap = vm::recheckConnectivity,
                         dpadMode = dpadMode,
@@ -1495,7 +1501,8 @@ fun MapScreen(
                                 )
                             }
                         }
-                    } else if (!(state.selected != null && placeSheetExpanded && !searchOpen && !landscapeChrome &&
+                    } else if (!gates.wherePanel && // the panel has the field
+                        !(state.selected != null && placeSheetExpanded && !searchOpen && !landscapeChrome &&
                         sheetEdge.above40.value) &&
                         // Landscape: an open place panel takes the bar's place, as on Google's;
                         // minimized, the bar is back.
@@ -1532,7 +1539,7 @@ fun MapScreen(
                         // surfaces below, Google-style); the top bar keeps only the category
                         // chips, and only on the bare map (in landscape they already rendered
                         // beside the bar above).
-                        !landscapeOneLine && state.selected == null && state.results.isEmpty() -> CategoryChips(
+                        !landscapeOneLine && !gates.wherePanel && state.selected == null && state.results.isEmpty() -> CategoryChips(
                             onPick = vm::quickSearch,
                             modifier = Modifier.padding(top = 8.dp),
                         )
@@ -1694,7 +1701,8 @@ fun MapScreen(
                     .padding(
                         start = if (landscapeChrome && state.results.isNotEmpty()) sidePanelWidthDp else 0.dp,
                         bottom = if (landscapeChrome && state.results.isNotEmpty()) 24.dp else 24.dp + chromeLift,
-                    ),
+                    )
+                    .whereLift(),
             ) {
                 Icon(Sym.Refresh, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.mapscreen_search_this_area))
@@ -1712,7 +1720,7 @@ fun MapScreen(
             animateContent = { it.overlay.slide },
             animateChange = { from, to -> BottomOverlay.animateChange(from.overlay, to.overlay) },
             onBack = if (state.areaPicking || state.pickOnMap != null || state.transitNav != null ||
-                searchOpen || app.vela.ui.place.RoutePanelState.minimized.value || (altsOpen && state.directionsOpen && !state.showSteps && !state.editingStops) ||
+                searchOpen || app.vela.ui.place.RoutePanelState.minimized.value ||
                 (mapEngaged && bottomFrame.overlay == BottomOverlay.RESULTS && state.resultsCollapsed)) null else when (bottomFrame.overlay) {
                 BottomOverlay.PLACE -> if (state.navigating) null else vm::clearSelection
                 BottomOverlay.DIRECTIONS, BottomOverlay.CLASSIC_DIRECTIONS -> vm::clearRoute
@@ -1987,9 +1995,6 @@ fun MapScreen(
                     onStartNav = onStartNav,
                     onSearchAlongRoute = vm::searchAlongRoute,
                     onTimeSelected = vm::setDirectionsTime,
-                    onEditStops = vm::openStopsEditor,
-                    altsOpen = altsOpen,
-                    onAltsOpenChange = { altsOpen = it },
                     onSelectRoute = vm::selectRoute,
                     onShare = {
                         val dest = state.selected
@@ -2006,7 +2011,6 @@ fun MapScreen(
                             )
                         }
                     },
-                    onClose = vm::clearRoute,
                     onStep = vm::previewStep,
                     destName = destLabel,
                     destAddress = state.selected?.address,
@@ -2022,7 +2026,7 @@ fun MapScreen(
                     // card rather than assume it can take 58% of the screen.
                     bodyMaxDp = with(LocalDensity.current) {
                         val strip = if (landscapeChrome) CHOOSER_MAP_STRIP_LAND_DP else CHOOSER_MAP_STRIP_DP
-                        (screenHeightPx.toDp().value - topCardBottomPx.toDp().value - strip - CHOOSER_HEADER_DP)
+                        (screenHeightPx.toDp().value - topCardBottomPx.toDp().value - strip - CHOOSER_FIXED_DP)
                             .coerceAtLeast(if (landscapeChrome) CHOOSER_BODY_MIN_LAND_DP else CHOOSER_BODY_MIN_DP)
                     },
                     compact = landscapeChrome,
@@ -2099,6 +2103,7 @@ fun MapScreen(
                 onClose = { sheetMenuAsk = null; vm.clearSelection() },
                 onToggleSave = vm::toggleSave,
                 onDirections = vm::routeToSelected,
+                distanceM = state.myLocation?.distanceTo(state.selected!!.location),
                 onStartNavigation = { vm.startNavToSelected() },
                 onStreetView = { vm.openStreetView(state.selected!!) },
                 onOpenPlace = vm::selectPlace,
@@ -2269,7 +2274,8 @@ fun MapScreen(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 24.dp, bottom = chromeLift + 144.dp),
+                    .padding(end = 24.dp, bottom = chromeLift + 144.dp)
+                    .whereLift(),
             ) {
                 Column(Modifier.width(40.dp)) {
                     Box(
@@ -2337,6 +2343,7 @@ fun MapScreen(
                 containerColor = mapButtonColor(darkTheme), contentColor = mapButtonInk(darkTheme),
                 elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(defaultElevation = 10.dp),
                 modifier = Modifier
+                    .whereLift()
                     .dpadHighlight(mapButtonShape)
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
@@ -2513,7 +2520,7 @@ fun MapScreen(
                                 start = 12.dp, end = 12.dp,
                             )
                         } else {
-                            Modifier.statusBarsPadding().padding(top = 132.dp, start = 12.dp, end = 12.dp)
+                            Modifier.statusBarsPadding().padding(top = gates.cardsTop, start = 12.dp, end = 12.dp)
                         },
                     ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -2644,17 +2651,6 @@ fun MapScreen(
     }
 }
 
-/** The ahead line while the drive is paused: a muted lavender, distinct from the live blue, the
- *  congestion amber and red and the driven gray, and visible on both themes (a slate gray was
- *  tried first and vanished into the dark map's road fill). */
-private const val ROUTE_PAUSED_COLOR = "#9C8AD6"
-
-/** The route line's base color: free-flow blue, whatever the route's overall delay. Live traffic
- *  paints only the stretches Google reports as slow (`Route.trafficSpans`), so a route with none is
- *  blue end to end, as Google draws it. The overall delay colors the time left, not the line. */
-@Suppress("UNUSED_PARAMETER")
-private fun routeTrafficColor(route: app.vela.core.model.Route?): String = "#1F6FEB"
-
 /** Per-segment live traffic as (startFraction, endFraction, level) along the route,
  *  converting Google's meter offsets to fractions of the route length — drives the
  *  route line's per-segment color (Google-style). Empty when there's no live data. */
@@ -2772,6 +2768,7 @@ private fun BoxScope.NavCorner(
                     start = if (beside) besideStart else 16.dp,
                     bottom = if (beside) 16.dp else if (state.navigating) navBarClearance else if (drivingBar) drivingClearance else 16.dp + chromeLift,
                 )
+                .whereLift()
                 .popIn(),
         )
     }
@@ -2785,7 +2782,7 @@ internal fun mapButtonColor(dark: Boolean) =
     // True black: the near-black the search bar and chips sit on, with the ring doing the work
     // of setting the button off (issue #769); the gray read as a different theme.
     else if (dark && isAppInAmoled()) MaterialTheme.colorScheme.surfaceContainerHigh
-    else if (dark) Color(0xFF3C4043) else Color.White // a gray lighter than the dark map: the fill is what sets the button off
+    else if (dark) Color(0xFF2F2F39) else Color.White // a gray lighter than the dark map: the fill is what sets the button off
 
 /** The glyph on one of those buttons: white on the dark button (a dark gray on the white one in
  *  light theme), the container's own ink with wallpaper colors. [accent] is for a button that
@@ -2793,7 +2790,7 @@ internal fun mapButtonColor(dark: Boolean) =
 @Composable
 private fun mapButtonInk(dark: Boolean, accent: Color? = null) =
     if (app.vela.ui.theme.wallpaperColorsInUse()) MaterialTheme.colorScheme.onPrimaryContainer
-    else accent ?: if (dark) Color.White else Color(0xFF3C4043)
+    else accent ?: app.vela.ui.SheetPalette.ink(dark)
 
 /** The locate button's shape (issue #797), read where `CircleShape` was: a getter for a getter, so
  *  `MapScreen` grows no bytecode (see the size notes). */
@@ -2808,8 +2805,8 @@ private fun LocateGlyph(dark: Boolean) {
         Modifier.size(56.dp).then(if (ring != null) Modifier.border(ring, mapButtonShape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        // Blue, as the dot it sends you back to is: the one place on these buttons blue means "you".
-        Icon(Sym.MyLocation, contentDescription = stringResource(R.string.mapscreen_center_on_my_location), tint = if (app.vela.ui.theme.wallpaperColorsInUse()) androidx.compose.material3.LocalContentColor.current else if (dark) Color(0xFF8AB4F8) else Color(0xFF1A73E8))
+        // Purple, as the dot it sends you back to is.
+        Icon(Sym.MyLocation, contentDescription = stringResource(R.string.mapscreen_center_on_my_location), tint = if (app.vela.ui.theme.wallpaperColorsInUse()) androidx.compose.material3.LocalContentColor.current else MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -3722,7 +3719,6 @@ private fun MapSurface(
     darkTheme: Boolean,
     amoled: Boolean,
     hasLocation: () -> Boolean,
-    altsOpen: Boolean,
     driveFollowing: Boolean,
     speedOverlayArmed: Boolean,
     filteredResultIds: Set<String>?,
@@ -3858,17 +3854,19 @@ private fun MapSurface(
         // The DRAWN line has its short median jogs straightened (RouteSmoothing, user 2026-10-03);
         // the arrow rides the same line, guidance keeps the router's.
         routePolyline = state.activeRoute?.let { it.drawPolyline ?: it.polyline }.let { p -> remember(p) { if (p == null) emptyList() else app.vela.core.nav.RouteSmoothing.roundBends(app.vela.core.nav.RouteSmoothing.removeZigzags(app.vela.core.nav.RouteSmoothing.straightenCircles(p))) } },
-        // A PAUSED drive draws its line in slate (user 2026-09-21): the map should say the
+        // A PAUSED drive draws its line pale (user 2026-09-21): the map should say the
         // guidance is on hold without reading the bar. Traffic spans keep their colors.
         routeColor = when {
-            state.navPaused -> ROUTE_PAUSED_COLOR
+            state.navPaused -> MapInk.PAUSED
             // Green for as long as somebody follows the drive.
             state.navigating && app.vela.ui.TripSharing.on.value -> app.vela.ui.TripSharing.LINE
-            else -> routeTrafficColor(state.activeRoute)
+            // Free-flowing road, whatever the route's overall delay: live traffic paints only the
+            // stretches Google reports as slow (`Route.trafficSpans`), and the delay colors the time left.
+            else -> MapInk.lit(mapDark)
         },
         routeDashed = state.travelMode == app.vela.core.model.TravelMode.WALK ||
             state.travelMode == app.vela.core.model.TravelMode.BICYCLE,
-        // Paused: one color end to end, no traffic colors over the lavender.
+        // Paused: one color end to end, no traffic colors.
         routeTrafficSpans = if (state.navPaused) emptyList() else routeTrafficSpans(state.activeRoute),
         // The expanded transit row's legs (issue #233) while the chooser owns the map, and the
         // WHOLE guided itinerary during step-by-step transit nav (issue #232) — there the camera
@@ -3892,27 +3890,17 @@ private fun MapSurface(
                 if (i != activeIdx && r.polyline.size >= 2) i to r.polyline else null
             }
         },
-        // Alternates are a faded version of the route blue with a darker outline (discussion
-        // #639): the old gray read as one more road on a dense grid. "fill|edge".
-        // Second pass the same day: the first fill (#A9C6F8) still read as near white on the
-        // light map, so both are a clearer blue.
-        // Third pass: on the DARK map (not AMOLED) a mid blue is the roads' own family and
-        // still sank in (same reporter, who drives in dark). There the alternate is a pale fill
-        // inside a route-blue outline, lighter than any road and edged in the one color nothing
-        // else on the map uses. AMOLED and light keep the blue fill.
-        altColor = when {
-            mapDark && !mapAmoled -> "#DCE7FF|#2F7BF0"
-            mapDark -> "#7C9FE0|#0E2247"
-            else -> "#7FA9F0|#3566C4"
-        },
+        // The routes not picked are a faded version of the picked one with an edge (discussion #639:
+        // gray read as one more road on a dense grid).
+        altColor = MapInk.others(mapDark),
         onSelectAlternate = vm::selectRoute,
         // Every route wears its time on the map, placed where it runs apart from the others;
         // tapping a bubble picks that route. Both choosers (the classic one since 2026-09-17).
         routeBubbles = if (state.directionsOpen && !state.navigating && state.routes.size > 1 &&
             state.travelMode != app.vela.core.model.TravelMode.TRANSIT
         ) {
-            remember(state.routes, state.activeRoute, altsOpen) {
-                routeBubblesFor(state.routes, state.routes.indexOf(state.activeRoute).coerceAtLeast(0), detailed = altsOpen)
+            remember(state.routes, state.activeRoute) {
+                routeBubblesFor(state.routes, state.routes.indexOf(state.activeRoute).coerceAtLeast(0))
             }
         } else emptyList(),
         // ROUTE CHOOSER: only the trip's own points draw. The rest of the search results are
@@ -4644,7 +4632,7 @@ private fun SearchEntryHost(state: MapUiState, vm: MapViewModel, focusManager: a
  */
 @Composable
 private fun OfflineQueryChip(state: MapUiState, vm: MapViewModel, searchOpen: Boolean) {
-    if (!state.offline || state.query.isEmpty() || searchOpen || state.navigating || state.replaying ||
+    if (!state.offline || state.query.isEmpty() || searchOpen || state.navigating || state.replaying || SearchGates.whereLive.value ||
         state.selected != null || state.results.isNotEmpty()
     ) return
     Surface(
@@ -6648,6 +6636,7 @@ private fun BoxScope.ParkingControl(state: MapUiState, vm: MapViewModel, darkThe
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
                 .padding(end = 20.dp, bottom = chromeLift + 92.dp)
+                .whereLift()
                 .dpadHighlight(mapButtonShape),
         ) {
             Box(
@@ -7059,7 +7048,8 @@ private fun androidx.compose.foundation.layout.BoxScope.ScaleBarReader(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .navigationBarsPadding()
-            .padding(start = 46.dp, bottom = 30.dp + chromeLift + speedBoxLift(movingFree)),
+            .padding(start = 46.dp, bottom = 30.dp + chromeLift + speedBoxLift(movingFree))
+            .whereLift(),
     )
 }
 
@@ -7095,28 +7085,17 @@ internal fun Modifier.landscapeColumn(landscape: Boolean, widthDp: androidx.comp
 private fun routeBubblesFor(
     routes: List<app.vela.core.model.Route>,
     activeIdx: Int,
-    detailed: Boolean = false,
 ): List<app.vela.ui.map.RouteBubble> {
     if (routes.isEmpty()) return emptyList()
     // Where each bubble goes is RouteBubblePoints' job (a route's own stretch, never a shared one).
     val points = RouteBubblePoints.of(routes.map { it.polyline })
     return routes.mapIndexedNotNull { i, r ->
         val at = points[i] ?: return@mapIndexedNotNull null
-        // With the list open the bubble says what the row says: the distance, and for a slower
-        // route how much longer it is than the fastest (user 2026-09-17).
-        val fastest = routes.minOf { it.durationInTrafficSeconds ?: it.durationSeconds }
-        val eta = r.durationInTrafficSeconds ?: r.durationSeconds
-        val delta = (eta - fastest).toInt()
-        val sub = if (!detailed) null else buildString {
-            append(app.vela.ui.formatDistance(r.distanceMeters))
-            if (delta >= 60) append("  +").append(app.vela.ui.formatDuration(delta.toDouble()))
-        }
         app.vela.ui.map.RouteBubble(
             index = i,
             at = at,
-            label = app.vela.ui.formatDuration(eta),
+            label = app.vela.ui.formatDuration(r.durationInTrafficSeconds ?: r.durationSeconds),
             selected = i == activeIdx,
-            sub = sub,
         )
     }
 }
@@ -7441,7 +7420,8 @@ private fun BoxScope.LocationTip(networkOff: Boolean, vm: MapViewModel) {
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .navigationBarsPadding()
-            .padding(16.dp),
+            .padding(16.dp)
+            .whereLift(),
         pillLabel = if (networkOff) stringResource(R.string.mapscreen_location_tip_settings) else null,
         onPill = if (networkOff) {
             { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }

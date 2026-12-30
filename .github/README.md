@@ -111,6 +111,7 @@ Works planned for tonight are not announced at noon, and a closed ramp is not ca
 - Lanes, exit numbers, road shields, your speed and the speed limit.
 - A natural voice that runs on your phone. Nothing you hear or say goes to a speech service.
 - Alerts for speed cameras, license plate cameras, speeding and a lower limit ahead. Speed camera alerts follow the law where you are: in France you hear "danger zone", and in Germany and Switzerland NavSTR suddenly has nothing to say.
+- Each route is a card that says why you'd take it: "Fastest now", "No cameras on it", "No tolls". One big Start button.
 - Stops, saved routes, avoid tolls, highways, ferries or cameras, "leave at" and "arrive by".
 - It keeps going in a tunnel, over the lock screen and in a small window over other apps.
 - By car, on foot, by bike, or along a GPX track.
@@ -134,7 +135,7 @@ Is somebody waiting for you? Swipe up on the bar of your drive, tap "Share my tr
 ### 💵 The toll before you go
 
 - The price is next to the route, for your E-ZPass or transponder, or without one.
-- The no-toll choice is one tap away, with its real cost: "No tolls: 6 h 48 min (16 min longer)".
+- The no-toll route has its own card, with its real cost in time: "6 h 48 min · No tolls".
 - When NavSTR doesn't know a part of the price, it says "Toll at least". Surprises are for birthdays.
 
 Today: the New York Thruway, New York City's bridges and tunnels, Highway 407 in Ontario, and the A-25 and A-30 bridges near Montreal.
@@ -150,7 +151,8 @@ Podcasts and long videos get the 30-second jumps in place of "next". A switch gi
 
 ### 🔎 Search and places
 
-- Hours, reviews, photos, busy times, phone and website, asked for like a stranger with no login.
+- The answer comes first: "Open until 6 PM", how far, and one big Directions button. Then busy times, phone and website, asked for like a stranger with no login.
+- **Reviews and photos wait for your tap,** so Google hears less about the places you only look at. A switch makes them load by themselves.
 - Gas prices on the map, and "gas on my way" that stays on your way: leave out the places that add too many minutes.
 - **Spend your sats.** The Bitcoin button shows the shops, cafés and ATMs near you or on your route that take bitcoin, and when somebody last checked. The list ([BTC Map](https://btcmap.org)) is on your phone, so the search tells nobody where you look. Open one of the places, and NavSTR looks up its Google page, as for any place.
 - Say it or type it: "take me home", "nearest pharmacy", "what's my ETA". Your voice is turned into text on the phone.
@@ -171,7 +173,8 @@ Departure boards from open timetables, trips with live delays, and a guide that 
 
 - Your routes show at once. The turn details fill in behind them.
 - The time to your next stop follows the real road, not an average of the whole trip.
-- Home is one tap from the map.
+- Search, Home and Work are at the bottom of the map, under your thumb. Pull the panel down and you have the whole map.
+- The map is quiet and gray, so the purple route and the pins are what you see.
 - 22 languages, light and dark, and every screen works with a keypad.
 - The arrow can be a rubber duck.
 

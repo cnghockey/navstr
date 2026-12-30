@@ -35,6 +35,11 @@ object SheetPalette {
     // is the light-theme value; on a dark sheet it reads almost black.
     fun statusGreen(dark: Boolean) = if (dark) Color(0xFF4CAF50) else TrafficGreen
 
+    // The same for what is said in words on a card: a time, a count of cameras. The pastels are for
+    // a dark sheet; on white they wash out.
+    fun sayGreen(dark: Boolean) = if (dark) Color(0xFF6ED58B) else TrafficGreen
+    fun sayAmber(dark: Boolean) = if (dark) TrafficAmber else Color(0xFF9A5200)
+
     fun bg(dark: Boolean, amoled: Boolean = false) = when {
         amoled && dark -> Amoled
         dark -> Dark

@@ -794,13 +794,13 @@ happens next depends on the candidate:
   rest of the drive.
 - Same course, with live traffic: its congestion replaces the route's ahead of you, so a jam
   that formed after the route was fetched turns the line red, on the car screen, in the
-  notification and on the road-ahead bar too, and one that cleared goes back to blue. The road
+  notification and on the road-ahead bar too, and one that cleared goes back to purple. The road
   behind you keeps what it had. The route itself is not swapped: the same line, with fresher
   colors.
 - The first 1.5 km ahead of you hold steady (`TrafficHold`). Google's answers for one jam come
   and go a minute apart: a stretch left out of one answer keeps its color, and clears only when
   two in a row leave it out. One reported lighter eases a level per recheck instead of going
-  straight to blue. One reported worse shows at once. While you crawl, the 300 m ahead of you do
+  straight to purple. One reported worse shows at once. While you crawl, the 300 m ahead of you do
   not clear at all. Past 1.5 km each recheck replaces the colors whole. The trip notes say how
   many stretches were held or eased, and the `eta:` note counts the stretches ahead of you the
   same way the recheck notes do.

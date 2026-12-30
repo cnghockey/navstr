@@ -11451,7 +11451,8 @@ driving mode it is hidden with it.
   and not a card over it: a driver's report (4.6), then the media controls, each with a line under
   it, then the trip's row (`DriveSheetTop`, `NavBarTop`). On a screen under 500 dp tall (a phone on
   its side) a report's question or warning stands there alone, and the turn card leaves "Then" out
-  while it is up (`askOnShort`): with either of them the sheet reached over the turn card. The open
+  while it is up (`askOnShort`): with either of them the sheet reached over the turn card. The question's
+  words shrink to one line there for the same reason (`FitText`). The open
   list has no `DriveSheetTop` there at all.
 - The trip's row holds End, the figures and a chevron, the two buttons 60 dp discs. The chevron opens
   the step list, on every phone and always; a tap on the figures and a swipe up open it too. There is
@@ -13668,6 +13669,8 @@ Regressing one of these blocks a release.
 - No GMS: no FCM, Firebase, Play Integrity or fused location. Push, if ever, is UnifiedPush.
   The emoji start-up step of AndroidX (`EmojiCompatInitializer`) is taken out in the manifest: it
   borrows a font from Play services, and Android closes a borrower when Play services restart.
+  A hidden Google page's engine borrows Google Sans the same way, for about the first second after
+  the first page opens, and lets go: a restart of Play services in a drive leaves the app open.
 - No static Google API key in any build variant.
 - EU consent: `SOCS` and `CONSENT` are pre-seeded, and a `Set-Cookie` that would downgrade
   `CONSENT` to `PENDING` is dropped.

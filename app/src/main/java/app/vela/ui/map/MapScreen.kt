@@ -2036,11 +2036,7 @@ fun MapScreen(
                         // The WHOLE card is capped in landscape, header and buttons included: the
                         // body cap alone still let the fixed chrome grow over the endpoints card.
                         .then(
-                            if (!landscapeChrome) Modifier else Modifier.heightIn(
-                                max = with(LocalDensity.current) {
-                                    (screenHeightPx - topCardBottomPx).toDp() - CHOOSER_MAP_STRIP_LAND_DP.dp
-                                }.coerceAtLeast(CHOOSER_CARD_MIN_LAND_DP),
-                            ),
+                            if (!landscapeChrome) Modifier else Modifier.under(topCardBottomPx),
                         )
                         .landscapeColumn(landscapeChrome, sidePanelWidthDp),
                 )
@@ -7062,6 +7058,16 @@ private fun androidx.compose.foundation.layout.BoxScope.ScaleBarReader(
  */
 private fun speedBoxLift(movingFree: Boolean): androidx.compose.ui.unit.Dp =
     if (movingFree && app.vela.ui.SpeedDisplay.on.value) SPEED_BOX_LIFT_DP else 0.dp
+
+/** A panel at the bottom that stops under the card whose bottom edge is [cardBottomPx], measured in the
+ *  window itself: the screen height of the configuration leaves the system bars out, and with the
+ *  phone on its side that cut the picked route's card in half. */
+internal fun Modifier.under(cardBottomPx: Int): Modifier = this.layout { panel, room ->
+    val max = (room.maxHeight - cardBottomPx - CHOOSER_MAP_STRIP_LAND_DP.dp.roundToPx())
+        .coerceAtLeast(CHOOSER_CARD_MIN_LAND_DP.roundToPx())
+    val p = panel.measure(room.copy(maxHeight = minOf(room.maxHeight, max)))
+    layout(p.width, p.height) { p.place(0, 0) }
+}
 
 /**
  * Route and nav chrome in landscape is a LEFT column (issue #297): width-capped to the side panel

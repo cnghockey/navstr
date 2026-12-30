@@ -542,7 +542,8 @@ private fun RouteCard(
                     if (cameras > 0) {
                         append(" · ")
                         withStyle(SpanStyle(color = SheetPalette.sayAmber(dark))) {
-                            append(androidx.compose.ui.res.pluralStringResource(R.plurals.route_cameras, cameras, cameras))
+                            // Goes to the next line whole: "7" and "cameras" are one fact.
+                            append(androidx.compose.ui.res.pluralStringResource(R.plurals.route_cameras, cameras, cameras).replace(' ', '\u00A0'))
                         }
                     }
                 },

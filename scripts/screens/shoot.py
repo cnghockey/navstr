@@ -205,7 +205,8 @@ PAGES = [  # each page of the settings, with the lines that open in it
 if part in ("all", "look", "look-fr", "look-night"):
     # Every page of the settings, and every line of it opened. At night the pages only.
     loc = "fr-CA" if part == "look-fr" else "en-US"; w = words(loc); tag = part[4:]
-    top = lambda: [sh("input swipe 540 700 540 2100 150") for _ in range(4)] and time.sleep(1)
+    # Not faster: on a busy test phone a swipe of 150 ms arrives as a tap, which opened the row under it.
+    top = lambda: [sh("input swipe 540 700 540 2100 400") for _ in range(4)] and time.sleep(1)
     def hub():
         """The settings, from a fresh start of the app: where the walk begins, and where it goes on after it was lost."""
         stop(); start(12); clear(); dev("sim", "38.5449,-121.7405"); time.sleep(4)
@@ -225,7 +226,7 @@ if part in ("all", "look", "look-fr", "look-night"):
         top(); label = esc(w[page])
         if not seek(label, tries=5):
             lost += 1; print("  LOST before", w[page], "| there is:", [re.search(r'(?:text|content-desc)="([^"]+)"', x)[1] for x, _ in nodes() if re.search(r'(?:text|content-desc)="[^"]+"', x)][:14]); shot(f"lost-{n:02d}{tag}")
-            hub(); top()
+            hub()
             if not seek(label): print("  NO PAGE", w[page]); continue
         tap(label); time.sleep(2.5); name = f"look-{n:02d}-{page.split('_')[1]}{tag}"; shot(name)
         if not lines or part == "look-night":

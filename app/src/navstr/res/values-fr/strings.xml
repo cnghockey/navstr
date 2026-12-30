@@ -300,7 +300,7 @@
     <string name="set_gets_trips">Les trajets demandés</string>
     <string name="set_gets_trips_how">C\'est ainsi que vous avez son trafic</string>
     <string name="set_gets_ip">Votre IP</string>
-    <string name="set_gets_ip_how">Tor la cache</string>
+    <string name="set_gets_ip_how">Activez Tor pour la cacher</string>
     <string name="set_gets_nothing">Rien</string>
     <string name="set_gets_nothing_how">Des cartes ouvertes répondent à sa place</string>
     <string name="set_never">Il ne reçoit pas</string>

@@ -163,7 +163,7 @@ Every Settings page, hub and spokes, renders through `SettingsScaffold`
 - Focuses the Back button on open, and requests again every 50 ms while nothing on the page has
   focus and no key has been pressed, because focus can be taken away after it first lands. The
   hub passes `autoFocusBack = false` when returning from a spoke and focuses that spoke's row.
-- Bridges the top bar and the content. Directional search cannot cross from a `TopAppBar` to the
+- Bridges the header and the content. Directional search cannot cross from the header to the
   column and clears focus, so down from Back and up from the first row go by `requestFocus`. The
   content lambda receives a `topRow` modifier. Attach it to the page's first focusable control
   or the bridges dead-end.
@@ -171,8 +171,8 @@ Every Settings page, hub and spokes, renders through `SettingsScaffold`
   to the column.
 
 The rows are in `SettingsComponents.kt`: `SettingsGroup`, `ToggleRow`, `SelectableRow`,
-`GroupDivider`, `PageIntro`, `Hint`, `CollapsibleSectionTitle`. Each interactive row is one focus
-stop. SPEC 10.4 covers the hub, the routes and the search.
+`SettingRow`, `FoldRow`, `ChipChoices`, `GroupDivider`, `PageIntro`, `Hint`. Each interactive row is
+one focus stop. A long hint is cut to its first sentence for touch only: with keys it is whole. SPEC 10.4 covers the hub, the routes and the search.
 
 ### Small screens
 

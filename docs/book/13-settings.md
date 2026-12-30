@@ -9,7 +9,7 @@ button beside the title finds a setting by its name.
 
 A page is a few cards of rows. Most rows open in place: the line says how the setting is now, a tap
 shows the choices under it, and a tap on another line closes the first. The long explanation of a
-switch shows two lines, and the rest on a tap.
+switch shows its first sentence, and the rest on a tap.
 
 - What Google gets: Google through Tor, Google directly or no Google, then what it gets and what it
   doesn't get with that choice. The lines under it: what it may ask, what NavSTR asked today, the

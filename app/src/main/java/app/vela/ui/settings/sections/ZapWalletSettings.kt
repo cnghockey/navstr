@@ -66,10 +66,6 @@ internal fun ZapWalletRows() {
     val balance = ZapWallet.balance.value
     val mint = ZapWallet.mint.value.removePrefix("https://")
 
-    LaunchedEffect(on) {
-        val got = if (on) ZapWallet.sync() else 0
-        if (got > 0) status = context.getString(R.string.zap_wallet_received, got)
-    }
     /** Run [action] with [wait] on the screen until its own line is there. */
     fun run(wait: Int, action: suspend () -> ZapWallet.Line?) {
         dialog = null

@@ -45,7 +45,7 @@ if on_screen "Restaurants"; then ok "BACK exits to map"; else bad "BACK did not 
 
 echo "== Settings (opens on back button; deep traversal never loses focus; BACK exits) =="
 goto_map; open_settings
-if on_screen "Look and language"; then
+if on_screen "What Google gets"; then
   [ -n "$(focused)" ] && ok "opens focused (back button)" || bad "Settings opened unfocused"
   integrity "Settings traversal" 22
   # walk back UP to the top and BACK out

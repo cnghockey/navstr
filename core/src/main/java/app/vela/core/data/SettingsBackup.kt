@@ -52,7 +52,7 @@ object SettingsBackup {
 
     private val SKIP = setOf(
         // timestamps and the update checker
-        "first_ms", "last_update_check_ms", "texture_render_auto_ms", "region_autopatch_at",
+        "first_ms", "last_update_check_ms", "update_none_ms", "texture_render_auto_ms", "region_autopatch_at",
         "region_autowhole_owed", "region_autowhole_tries",
         "update_dismissed_code", "last_seen_version", "open_links_build",
         // crash and health counters

@@ -46,6 +46,7 @@ import app.vela.R
 import app.vela.core.data.RoadReportType
 import app.vela.ui.RoadReport
 import app.vela.ui.SheetPalette
+import app.vela.ui.TimedCloseButton
 import app.vela.ui.dpadHighlight
 import app.vela.ui.icons.Sym
 import app.vela.ui.map.coversMap
@@ -109,15 +110,16 @@ private fun RoadReportPicker(onPick: (RoadReportType) -> Unit, onDismiss: () -> 
 }
 
 /**
- * "Still there?" for a report the car just passed, above the drive's bar: Still there sends a
- * confirmation, Gone a denial. It leaves by itself after a few seconds; no answer sends nothing.
- * The driver's own older report has no zap: it would pay themselves.
+ * The card for a report on the way, above the drive's bar. While the report is ahead it says what
+ * and how old, with an X. Once the car has passed it the same card asks "Still there?": Still
+ * there sends a confirmation, Gone a denial. It leaves by itself after a few seconds; no answer
+ * sends nothing. The driver's own older report has no zap: it would pay themselves.
  */
 @Composable
 internal fun RoadReportAskCard() {
     val ask = RoadReport.ask.value ?: return
     LaunchedEffect(ask) {
-        val wait = ask.untilMs - System.currentTimeMillis()
+        val wait = (ask.untilMs ?: return@LaunchedEffect) - System.currentTimeMillis()
         if (wait > 0) delay(wait)
         if (RoadReport.ask.value == ask) RoadReport.ask.value = null
     }
@@ -133,9 +135,9 @@ internal fun RoadReportAskCard() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(RoadReport.icon(ask.type), contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(Modifier.width(12.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        stringResource(R.string.road_report_still_there_q, stringResource(RoadReport.label(ask.type))),
+                        stringResource(if (ask.untilMs == null) R.string.road_report_ahead else R.string.road_report_still_there_q, stringResource(RoadReport.label(ask.type))),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     )
                     // Every driver who reports goes by one name: nobody knows who it was.
@@ -144,8 +146,12 @@ internal fun RoadReportAskCard() {
                         style = MaterialTheme.typography.bodyMedium, color = look.dim,
                     )
                 }
+                if (ask.untilMs == null) {
+                    Spacer(Modifier.width(12.dp))
+                    TimedCloseButton(stringResource(R.string.mapscreen_dismiss), onClick = { RoadReport.onClose?.invoke() }, countdown = null, ink = look.ink, card = look.bg)
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (ask.untilMs != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // The wider one: "Yes, zap 210 sats" stays on one line.
                 Button(
                     onClick = { RoadReport.onVote?.invoke(true) },

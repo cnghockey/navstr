@@ -28,9 +28,13 @@ object RoadReportCleanup {
     data class Plan(val delete: List<String>, val nextS: Long)
 
     /** Which of [own] reports to delete at [now]: each one that no longer shows with its [votes],
-     *  and each one made up to [before], whatever its lifetime. */
+     *  and each one made up to [before], whatever its lifetime. The driver's own "Gone" counts at
+     *  once. Another driver's vote counts only when the report's own lifetime is over. */
     fun plan(own: List<RoadReport>, votes: List<RoadVote>, now: Long, before: Long): Plan {
-        val ends = own.associate { it.id to if (it.createdAt <= before) 0L else RoadReports.expiry(it, votes, now) }
+        val ends = own.associate { r ->
+            val count = if (r.createdAt + r.type.lifetimeS <= now) votes else votes.filter { it.pubkey == r.pubkey }
+            r.id to if (r.createdAt <= before) 0L else RoadReports.expiry(r, count, now)
+        }
         return Plan(ends.filterValues { it <= now }.keys.toList(), ends.values.filter { it > now }.minOrNull() ?: NEVER)
     }
 
@@ -66,9 +70,7 @@ object RoadReportCleanup {
         if (held.answered == 0) return null
         val votes = if (own.isEmpty()) emptyList() else
             NostrRelays.fetchTagged(http, relays, RoadReports.KIND_VOTE, "e", own.map { it.id }).filter(NostrEvent::verify).mapNotNull(RoadReports::parseVote)
-        // For the plan, votes only matter on a report whose own lifetime is over.
-        val over = own.filter { it.createdAt > before && it.createdAt + it.type.lifetimeS <= now }.map { it.id }.toSet()
-        val plan = plan(own, votes.filter { it.reportId in over }, now, before)
+        val plan = plan(own, votes, now, before)
         var took = relays.size
         if (plan.delete.isNotEmpty()) {
             val request = NostrEvent.signed(secret, now, KIND_DELETE, deleteTags(plan.delete), "") ?: return null

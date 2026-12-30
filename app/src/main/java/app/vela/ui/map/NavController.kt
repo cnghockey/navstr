@@ -294,7 +294,7 @@ internal class NavController(
                     if (ns.navigating && toStop != null) app.vela.ui.nav.NavLegFigures.Leg(toStop, ns.nav.remainingDistance, ns.nav.remainingDuration) else null
                 // Speak an approach warning for a camera coming up (issue #229). Cheap per tick:
                 // a scan of a short list; the projection was done once when the route landed.
-                if (ns.navigating) { maybeWarnCamera(ns); maybeWarnFlock(ns); maybeWarnSpeeding(); maybeWarnBridge(ns); maybeWarnLimitDrop(ns); maybeWarnRoadEvents(ns); maybeAskClosedRoad(ns); maybeWarnRoadReports(ns); maybeAskRoadReport(ns) }
+                if (ns.navigating) { maybeWarnCamera(ns); maybeWarnFlock(ns); maybeWarnSpeeding(); maybeWarnBridge(ns); maybeWarnLimitDrop(ns); maybeWarnRoadEvents(ns); maybeAskClosedRoad(ns); maybeWarnRoadReports(ns); maybeAskRoadReport(ns); showReportAhead(ns) }
                 _state.update {
                     val route = if (ns.navigating && ns.route != null) ns.route else it.activeRoute
                     val was = it.activeRoute
@@ -427,6 +427,7 @@ internal class NavController(
         }
         // Road reports: on mid-drive asks the relays now, off clears the list and the card.
         app.vela.ui.RoadReport.onVote = { still -> voteRoadReport(still) }
+        app.vela.ui.RoadReport.onClose = { closeReportAhead() }
         scope.launch {
             androidx.compose.runtime.snapshotFlow { app.vela.ui.RoadReport.on.value }
                 .collect {
@@ -2082,6 +2083,10 @@ internal class NavController(
         }
     private var reportsAnnounced: Set<String> = emptySet()
     private var reportsAsked: Set<String> = emptySet()
+    // Warnings the driver closed. The question still comes once the car has passed.
+    private var reportsClosed: Set<String> = emptySet()
+    // False from a new route until its reports are here: the card stays as it is meanwhile.
+    private var reportsReady = false
     private var routeReportJob: kotlinx.coroutines.Job? = null
     // The driver's own public key, once a key exists: their own reports are told apart by it.
     @Volatile private var ownReportPub: String? = null
@@ -2089,7 +2094,8 @@ internal class NavController(
 
     private fun clearRouteReports() {
         routeReportJob?.cancel()
-        routeReportKey = null; routeReports = emptyList(); reportsAnnounced = emptySet(); reportsAsked = emptySet()
+        routeReportKey = null; routeReports = emptyList(); reportsAnnounced = emptySet(); reportsAsked = emptySet(); reportsClosed = emptySet()
+        reportsReady = false
         app.vela.ui.RoadReport.ask.value = null
     }
 
@@ -2106,7 +2112,9 @@ internal class NavController(
             f.lat, f.lng, l.lat, l.lng, (route.distanceMeters / 500).toInt(),
         )
         if (key == routeReportKey) return
-        clearRouteReports()
+        // The card stays: a better way found just before a report must not take its warning away.
+        routeReportJob?.cancel()
+        routeReports = emptyList(); reportsReady = false
         routeReportKey = key
         routeReportJob = scope.launch {
             val cells = withContext(Dispatchers.Default) { app.vela.core.data.RoadReports.routeCells(poly) }
@@ -2116,6 +2124,11 @@ internal class NavController(
             while (routeReportKey == key) {
                 val onRoute = withContext(Dispatchers.IO) { loadRouteReports(poly, cells, roadAt) }
                 if (routeReportKey != key) return@launch
+                if (!reportsReady) {
+                    fun kept(ids: Set<String>) = app.vela.core.data.RoadReportAlerts.kept(ids, onRoute, navSession.state.value.nav.traveledM)
+                    reportsAnnounced = kept(reportsAnnounced); reportsAsked = kept(reportsAsked); reportsClosed = kept(reportsClosed)
+                    reportsReady = true
+                }
                 routeReports = onRoute
                 diag.record("roadreports", "${onRoute.size} road report(s) on route", "nostr")
                 kotlinx.coroutines.delay(REPORTS_REFRESH_MS)
@@ -2162,7 +2175,9 @@ internal class NavController(
         }
     }
 
-    /** Announce the next report on the route, once each, with how long ago it was made. */
+    /** Announce the next report on the route, once each, with how long ago it was made. On the
+     *  phone's screen that is the card [showReportAhead] puts up, except for a danger zone, which
+     *  has no question to turn into. */
     private fun maybeWarnRoadReports(ns: app.vela.core.nav.NavSession.State) {
         if (routeReports.isEmpty()) return
         val i = app.vela.core.data.RoadReportAlerts.due(
@@ -2176,10 +2191,31 @@ internal class NavController(
             appContext.getString(app.vela.ui.RoadReport.label(r.type)),
             app.vela.ui.RoadReport.age(appContext, System.currentTimeMillis() / 1000 - r.createdAt),
         )
-        android.util.Log.i("VelaRoadReports", "alert ${r.type} ${i + 1} of ${routeReports.size}")
-        host.flashStatus(msg, 6000L, app.vela.ui.RoadReport.alertIcon(r.type, zoneKm))
+        diag.record("roadreports", "ahead: ${named(r)}", "nostr")
+        if (zoneKm > 0) host.flashStatus(msg, 6000L, app.vela.ui.RoadReport.alertIcon(r.type, zoneKm))
         alert(msg)
         app.vela.car.CarBridge.toast(msg)
+    }
+
+    /** A report for the log: what it is and if it is the driver's own, never where. */
+    private fun named(r: app.vela.core.data.RoadReport) = r.type.tag + if (r.pubkey == ownReportPub) ", own" else ""
+
+    private fun card(r: app.vela.core.data.RoadReport, untilMs: Long?) =
+        app.vela.ui.RoadReport.Ask(r.id, r.type, r.createdAt, r.pubkey, r.pubkey == ownReportPub, untilMs)
+
+    /** Keep the card of an announced report up until the car has passed it. Then it is the
+     *  question ([maybeAskRoadReport]), or gone when there is none to ask. A question that is up
+     *  stays until it is answered or its time is over. */
+    private fun showReportAhead(ns: app.vela.core.nav.NavSession.State) {
+        val up = app.vela.ui.RoadReport.ask.value
+        if (!reportsReady || (up?.untilMs ?: 0L) > System.currentTimeMillis()) return
+        val r = app.vela.core.data.RoadReportAlerts.ahead(routeReports, ns.nav.traveledM, reportsAnnounced - reportsClosed)?.let { routeReports[it].report }
+        if (up?.untilMs != null || r?.id != up?.reportId) app.vela.ui.RoadReport.ask.value = r?.let { card(it, null) }
+    }
+
+    private fun closeReportAhead() {
+        app.vela.ui.RoadReport.ask.value?.let { reportsClosed = reportsClosed + it.reportId }
+        app.vela.ui.RoadReport.ask.value = null
     }
 
     /** Once the car has passed a report, show "Still there?" for it. */
@@ -2191,7 +2227,8 @@ internal class NavController(
         reportsAsked = reportsAsked + r.id
         // A vote is public too, and says the car was here.
         if (app.vela.core.data.HomeShield.silent(r.at)) return
-        app.vela.ui.RoadReport.ask.value = app.vela.ui.RoadReport.Ask(r.id, r.type, r.createdAt, nowMs + ASK_SHOW_MS, own = r.pubkey == ownReportPub)
+        diag.record("roadreports", "asked: ${named(r)}", "nostr")
+        app.vela.ui.RoadReport.ask.value = card(r, nowMs + ASK_SHOW_MS)
     }
 
     /** Ask the relays to delete the driver's own reports that no longer show, when any may be
@@ -2312,7 +2349,8 @@ internal class NavController(
         app.vela.ui.RoadBadge.news(appContext, withContext(Dispatchers.IO) { app.vela.ui.RoadBadge.count(appContext, change) })
 
     /** Answer the "Still there?" card: [still] true sends a confirmation, false a denial. The
-     *  driver's own report that is gone is taken back as well: the relays are asked to delete it. */
+     *  driver's own report that is gone is taken back as well: the relays are asked to delete it.
+     *  A relay that missed either gets it again. */
     fun voteRoadReport(still: Boolean) {
         val ask = app.vela.ui.RoadReport.ask.value ?: return
         app.vela.ui.RoadReport.ask.value = null
@@ -2320,16 +2358,19 @@ internal class NavController(
         // Gone: its icon leaves the map now. The next refresh goes by everybody's votes.
         if (!still) routeReports = routeReports.filterNot { it.report.id == ask.reportId }
         val low = still && !ask.own && app.vela.ui.RoadZap.low
+        val relays = app.vela.core.nostr.NostrRelays.DEFAULT
         scope.launch {
-            val accepted = withContext(Dispatchers.IO) {
-                val e = app.vela.core.nostr.NostrEvent.signed(
+            val vote = withContext(Dispatchers.IO) {
+                app.vela.core.nostr.NostrEvent.signed(
                     app.vela.ui.RoadReportKey.secret(appContext), System.currentTimeMillis() / 1000,
                     app.vela.core.data.RoadReports.KIND_VOTE, app.vela.core.data.RoadReports.voteTags(ask.reportId, still), "",
-                ) ?: return@withContext 0
-                ownReportPub = e.pubkey
-                app.vela.core.nostr.NostrRelays.publish(http, app.vela.core.nostr.NostrRelays.DEFAULT, e)
+                )
             }
-            android.util.Log.i("VelaRoadReports", "vote still=$still own=${ask.own} accepted by $accepted relay(s)")
+            suspend fun send(): Int = withContext(Dispatchers.IO) { vote?.let { app.vela.core.nostr.NostrRelays.publish(http, relays, it) } ?: 0 }
+            var accepted = send()
+            if (vote != null) ownReportPub = vote.pubkey
+            val answer = "answered ${if (still) "still there" else "gone"}: ${ask.type.tag}${if (ask.own) ", own" else ""}"
+            diag.record("roadreports", "$answer, on $accepted of ${relays.size} relays", "nostr")
             host.flashStatus(
                 if (accepted > 0 && low) appContext.getString(R.string.road_zap_low, app.vela.wallet.ZapWallet.balance.value)
                 else appContext.getString(if (accepted > 0) R.string.road_report_vote_sent else R.string.road_report_vote_failed),
@@ -2338,20 +2379,31 @@ internal class NavController(
                 app.vela.core.nostr.NostrEvent.signed(
                     app.vela.ui.RoadReportKey.secret(appContext), System.currentTimeMillis() / 1000,
                     app.vela.core.data.RoadReportCleanup.KIND_DELETE, app.vela.core.data.RoadReportCleanup.deleteTags(listOf(ask.reportId)), "",
-                )?.let { app.vela.core.nostr.NostrRelays.publish(http, app.vela.core.nostr.NostrRelays.DEFAULT, it) }
+                )?.let { app.vela.core.nostr.NostrRelays.publish(http, relays, it) }
+                app.vela.ui.RoadReportClean.due(appContext, System.currentTimeMillis() / 1000 + app.vela.core.data.RoadReportCleanup.RETRY_S)
             }
+            // The driver was told that nothing was sent when no relay took it: that stays true.
+            if (accepted == 0) return@launch
+            val wait = (app.vela.core.data.RoadReportCleanup.RETRY_S + 1) * 1000
+            for (i in 1 until CLEAN_TRIES) {
+                if (accepted == relays.size) break
+                delay(wait)
+                accepted = send()
+                diag.record("roadreports", "$answer, sent again, on $accepted of ${relays.size} relays", "nostr")
+            }
+            if (ask.own && !still) { delay(wait); cleanRoadReports() }
         }
-        if (still && !ask.own) zapRoadReport(ask.reportId)
+        if (still && !ask.own) zapRoadReport(ask)
     }
 
     /** Zap the report the driver just confirmed, when zaps are set up ([app.vela.ui.RoadZap]).
      *  The invoice is fetched and checked first, then the zap is claimed in the ledger, then the
      *  wallet pays: a report is never paid twice, and a driver with no Lightning address costs
      *  no daily zap. */
-    private fun zapRoadReport(reportId: String) {
+    private fun zapRoadReport(ask: app.vela.ui.RoadReport.Ask) {
         val zap = app.vela.ui.RoadZap
         if (!zap.ready) return
-        val author = routeReports.firstOrNull { it.report.id == reportId }?.report?.pubkey ?: return
+        val reportId = ask.reportId
         val sats = zap.sats.value
         scope.launch {
             val msg = withContext(Dispatchers.IO) {
@@ -2360,7 +2412,7 @@ internal class NavController(
                 val wallet = if (zap.ownWallet.value) zap.connection(appContext) ?: return@withContext null else null
                 val prepared = app.vela.core.nostr.Zap.prepare(
                     http, app.vela.core.nostr.NostrRelays.PROFILE, app.vela.ui.RoadReportKey.secret(appContext),
-                    author, reportId, app.vela.core.data.RoadReports.KIND_REPORT, sats * 1000L, wallet,
+                    ask.by, reportId, app.vela.core.data.RoadReports.KIND_REPORT, sats * 1000L, wallet,
                 )
                 val result = when (prepared) {
                     is app.vela.core.nostr.Zap.Prepared.Stopped -> prepared.result

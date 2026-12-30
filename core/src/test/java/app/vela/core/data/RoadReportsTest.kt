@@ -214,6 +214,32 @@ class RoadReportsTest {
     }
 
     @Test
+    fun theWarningStaysUpUntilTheQuestionTakesItsPlace() {
+        val items = listOf(RoadReportAlerts.OnRoute(at(0.0, 0.0, "a"), 1000.0), RoadReportAlerts.OnRoute(at(0.0, 0.0, "b"), 1200.0))
+        val both = setOf("a", "b")
+        assertNull("not announced yet", RoadReportAlerts.ahead(items, 900.0, emptySet()))
+        assertEquals("the nearer one", 0, RoadReportAlerts.ahead(items, 900.0, both))
+        assertEquals("slower than when it was announced", 0, RoadReportAlerts.ahead(items, 0.0, both))
+        // From the warning to the question no meter is without a card.
+        for (m in 0..1300) {
+            val up = RoadReportAlerts.ahead(items.take(1), m.toDouble(), both)
+            val asked = RoadReportAlerts.toAsk(items.take(1), m.toDouble(), emptySet(), null, 0L)
+            assertEquals("at $m m", listOf(0), listOfNotNull(up, asked))
+        }
+        assertEquals(1, RoadReportAlerts.ahead(items, 1030.0, both))
+        assertEquals("the first was closed", 1, RoadReportAlerts.ahead(items, 900.0, setOf("b")))
+        assertNull("a danger zone has no card", RoadReportAlerts.ahead(listOf(items[0].copy(zoneKm = 2)), 900.0, both))
+        assertNull("far ahead on a new route", RoadReportAlerts.ahead(listOf(items[0].copy(atM = 5000.0)), 900.0, both))
+    }
+
+    @Test
+    fun aNewRouteWarnsAgainOnlyAboutWhatIsFartherOn() {
+        val items = listOf(RoadReportAlerts.OnRoute(at(0.0, 0.0, "a"), 1000.0), RoadReportAlerts.OnRoute(at(0.0, 0.0, "b"), 9000.0))
+        assertEquals(setOf("a"), RoadReportAlerts.kept(setOf("a", "b", "gone"), items, 200.0))
+        assertEquals(emptySet<String>(), RoadReportAlerts.kept(emptySet(), items, 200.0))
+    }
+
+    @Test
     fun theOneWhoReportedItTakesItDown() {
         val r = RoadReport("w", "me", RoadReportType.CONSTRUCTION, LatLng(38.5, -121.7), 1_000_000L, 1_000_000L + 15 * 86_400)
         val later = r.createdAt + 4 * 86_400

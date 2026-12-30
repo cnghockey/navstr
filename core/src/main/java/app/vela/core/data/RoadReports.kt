@@ -300,6 +300,17 @@ object RoadReportAlerts {
         return best
     }
 
+    /** The index of the report whose card is up as a warning, or null: the first of [announced]
+     *  the car has not passed by [ASK_FROM_M] yet, where the question takes its place. */
+    fun ahead(items: List<OnRoute>, traveledM: Double, announced: Set<String>): Int? = items.indexOfFirst {
+        it.report.id in announced && it.zoneKm == 0 && it.atM - traveledM > -ASK_FROM_M && it.atM - traveledM <= MAX_LEAD_M
+    }.takeIf { it >= 0 }
+
+    /** What a new route keeps of [ids], the reports announced, asked about or closed so far: those
+     *  the driver just heard of. One farther on starts again, so a way back past it warns again. */
+    fun kept(ids: Set<String>, items: List<OnRoute>, traveledM: Double): Set<String> =
+        items.filter { it.atM - traveledM <= MAX_LEAD_M }.map { it.report.id }.filterTo(HashSet()) { it in ids }
+
     /** The index of the report to ask about now, or null: one the car passed between
      *  [ASK_FROM_M] and [ASK_UNTIL_M] ago, not asked yet, and not one the driver made in the last
      *  [OWN_AFTER_S] ([own] is the driver's public key, [now] in seconds) or one announced as a

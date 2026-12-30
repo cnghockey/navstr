@@ -20,6 +20,7 @@
     <string name="settings_data_privacy_hint">NavSTR asks Google straight from this phone: no server of ours, no account. With Tor on, Google sees what you ask, but not your IP.</string>
     <string name="settings_reports">Road reports and zaps</string>
     <string name="settings_reports_intro">Drivers tell each other what is on the road. No company in between, and no account. The one who saw it is always called Satoshi: we are all Satoshi. A zap is a thank-you of a few sats. You can use the reports without it.</string>
+    <string name="road_report_ahead">%1$s ahead</string> <!-- format: a report category, as in "Road work ahead" -->
     <string name="road_report_seen">Satoshi saw it %1$s ago</string> <!-- format: how long ago (road_report_minutes, hours or days). Satoshi stands for any driver who reports -->
     <string name="settings_reports_zaps_sub">Zaps, the wallet, and your Lightning address</string>
     <string name="settings_places_source_open">Open data</string>

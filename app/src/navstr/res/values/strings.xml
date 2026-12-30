@@ -277,6 +277,9 @@
     <string name="set_parking_button">Button on the map</string>
     <string name="set_parking_none">Not saved</string>
     <string name="set_buttons">Buttons on the map</string>
+    <string name="set_buttons_row">Search shortcuts in a row</string>
+    <string name="set_buttons_one">Search shortcuts in one button</string>
+    <string name="set_buttons_none">No search shortcuts</string>
     <string name="set_place_pages">Reviews and photos</string>
     <string name="set_results">Search results</string>
     <string name="set_results_contacts">Your contacts too</string>

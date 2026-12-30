@@ -301,6 +301,7 @@ internal fun ToggleRow(
             if (hint != null) {
                 var whole by remember { mutableStateOf(false) }
                 var cut by remember { mutableStateOf(false) }
+                var room by remember(hint) { mutableStateOf(true) } // for the word "More" on the last line
                 val all = whole || rememberDpadMode()
                 val first = remember(hint) { firstSentence(hint) }
                 val more = stringResource(R.string.place_review_more)
@@ -309,13 +310,18 @@ internal fun ToggleRow(
                     if (all || !rest) AnnotatedString(hint) else buildAnnotatedString {
                         append(first)
                         append(" ")
-                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)) { append(more) }
+                        if (room) withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)) { append(more) } else append("…")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = if (all) Int.MAX_VALUE else HINT_LINES,
                     overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (!all) cut = it.hasVisualOverflow },
+                    onTextLayout = {
+                        if (!all && it.hasVisualOverflow) {
+                            cut = true
+                            room = false
+                        }
+                    },
                     // dpad-ok: with keys the hint is whole already, and the switch is the row's one stop.
                     modifier = Modifier
                         .padding(top = 2.dp)

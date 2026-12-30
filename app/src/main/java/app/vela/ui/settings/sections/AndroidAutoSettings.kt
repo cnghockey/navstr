@@ -67,7 +67,7 @@ internal fun AndroidAutoSettingsScreen(onBack: () -> Unit) {
         }
         // Keys and holders as they were under Settings > Driving, so the choices and the
         // settings backup carry over. The first switch is the first focus stop with the check off.
-        SettingsGroup(title = stringResource(R.string.car_screen_group)) {
+        SettingsGroup {
             // Lane arrows on the car's turn card (issue #866), on by default; the car's own
             // settings have the same switch.
             ToggleRow(

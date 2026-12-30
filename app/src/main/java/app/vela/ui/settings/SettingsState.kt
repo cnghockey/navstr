@@ -301,9 +301,9 @@ internal fun parkingLine(): String = line(
 @Composable
 internal fun buttonsLine(): String = line(
     when (CategoryChipsPref.mode.value) {
-        CategoryChipsPref.Mode.ROW -> R.string.settings_category_chips_row
-        CategoryChipsPref.Mode.BUTTON -> R.string.settings_category_chips_button
-        CategoryChipsPref.Mode.HIDDEN -> R.string.settings_category_chips_hidden
+        CategoryChipsPref.Mode.ROW -> R.string.set_buttons_row
+        CategoryChipsPref.Mode.BUTTON -> R.string.set_buttons_one
+        CategoryChipsPref.Mode.HIDDEN -> R.string.set_buttons_none
     },
 )
 

@@ -27,6 +27,19 @@ class PlacesSourceNoGoogleTest {
         assertFalse(MapPoiPrefs.openPlacesOnly)
     }
 
+    @Test fun `open data never asks Google which places are in the view`() {
+        GoogleFree.on.value = false
+        MapPoiPrefs.placesSource.value = MapPoiPrefs.SOURCE_OPEN
+        assertFalse(MapPoiPrefs.asksGoogleForMap)
+        for (pick in listOf(MapPoiPrefs.SOURCE_GOOGLE, MapPoiPrefs.SOURCE_BOTH)) {
+            MapPoiPrefs.placesSource.value = pick
+            assertTrue(MapPoiPrefs.asksGoogleForMap)
+            GoogleFree.on.value = true
+            assertFalse(MapPoiPrefs.asksGoogleForMap)
+            GoogleFree.on.value = false
+        }
+    }
+
     @Test fun `without Google every pick draws Vela data and the pick is kept`() {
         GoogleFree.on.value = true
         for (pick in listOf(MapPoiPrefs.SOURCE_OPEN, MapPoiPrefs.SOURCE_GOOGLE, MapPoiPrefs.SOURCE_BOTH)) {

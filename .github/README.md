@@ -18,10 +18,15 @@ No tracking, no ads, no server of ours. On your phone: no Play Services, and no 
 [**Download**](https://github.com/cnghockey/navstr/releases/latest) · [Anonymity](#-anonymity-first) · [Bitcoin is optional](#-bitcoin-is-optional) · [All the features](#all-the-features) · [Is my road covered?](#is-my-road-covered) · [**Add your region**](#help-us-we-can-only-drive-so-many-roads) · [Honest limits](#honest-limits)
 
 <p align="center">
+<img src="../docs/navstr/screens/map.png" width="185" alt="The map: at the bottom, under your thumb, Where to?, two big buttons for Home and Work, then Bitcoin, Gas, Food and Coffee">
+<img src="../docs/navstr/screens/place.png" width="185" alt="A place: its name, its rating, open until 1 PM, one big Directions button with the distance, and under it: Takes bitcoin over Lightning">
+<img src="../docs/navstr/screens/routes.png" width="185" alt="Three routes as cards: 22 minutes, fastest now, 4 cameras; the two others take about the same time. One big Start button">
+<img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
+</p>
+<p align="center">
 <img src="../docs/navstr/screens/police-pin.png" width="185" alt="A drive: the turn card with its lanes, a purple pin on the road where a driver reported police, and a podcast with its 30-second buttons">
 <img src="../docs/navstr/screens/still-there.png" width="185" alt="At night, after you pass the police: Police reported. Still there? Satoshi saw it 11 minutes ago. One button says Yes, zap 21 sats, the other says Gone">
 <img src="../docs/navstr/screens/report.png" width="185" alt="The Report button: police, crash, hazard, traffic jam, road work, road closed, speed camera, pothole, ice, fog, animal, bad road">
-<img src="../docs/navstr/screens/tor.png" width="185" alt="On the first start, NavSTR asks: Turn on Tor for NavSTR?">
 </p>
 <p align="center"><sub>The real app on a simulated drive in California, with sample reports. The podcast doesn't exist. Yet. The music controls work with any app that plays, such as Fountain or NewPipe.</sub></p>
 

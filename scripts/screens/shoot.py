@@ -136,7 +136,7 @@ if part in ("all", "tor"):
         tap(esc(w["welcome_continue"])); time.sleep(2.5); shot(f"first-{i}")
     stop()
 
-SET.update(google_via_tor=False, road_zap_sats=1000 if part in ("amount", "amount-fr") else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
+SET.update(google_via_tor=False, road_zap_sats=1000 if part.startswith("amount") else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
 if part.startswith(("slow", "flip", "kill")):
     # A Tor that opens its control socket late: it reads one more file at its start (patch.sh), here a pipe that the test fills after some seconds.
@@ -848,9 +848,10 @@ if part in ("all", "helped"):
     for i in range(12): time.sleep(2); shot(f"helped-{i:02d}")
     stop()
 
-if part in ("all", "drive", "night", "amount", "amount-fr"):
+if part in ("all", "drive", "night", "amount", "amount-fr", "amount-big"):
     setup(**SET)
-    if part == "amount-fr": sh(f"cmd locale set-app-locales {PKG} --locales fr-CA")
+    if part == "amount-big": sh("settings put system font_scale 1.3")
+    if part in ("amount-fr", "amount-big"): sh(f"cmd locale set-app-locales {PKG} --locales fr-CA")
     sh("am start -n com.sats4ai.podcast/.Main"); time.sleep(3)
     for again in range(3):
         start(15); dev("sim", "38.5449,-121.7405"); time.sleep(5)

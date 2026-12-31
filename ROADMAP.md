@@ -1131,8 +1131,8 @@ Each says what a check would look at. Take one off the list when it has been see
 
 #### Data, releases and settings
 
-- A map download asks first on mobile data, and one that started on Wi-Fi stops on it (SPEC 7.1):
-  unit tests. Not yet seen on a phone: start a region on Wi-Fi, turn Wi-Fi off, and look for the
+- A map, a voice and a new version ask first on mobile data, and a download that started on Wi-Fi stops
+  on it (SPEC 7.1): unit tests and an emulator that leaves Wi-Fi. Not yet seen on a phone: start a region on Wi-Fi, turn Wi-Fi off, and look for the
   status line and for no more mobile data used by the app. Then tap Download on mobile data and look
   for the question.
 

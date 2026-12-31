@@ -12,8 +12,8 @@ import app.vela.ui.settings.sections.fmtMb
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/** The question before a map download on mobile data (SPEC 7.1). It sits at the root, over the map
- *  and over Settings, because downloads start from both. */
+/** The question before a download on mobile data: a map, a voice, a new version (SPEC 7.1). It sits
+ *  at the root, over the map and over Settings, because downloads start from both. */
 @Composable
 internal fun MobileDataPrompt(vm: MapViewModel) {
     val asked by remember(vm) { vm.state.map { it.mobileDataAsk }.distinctUntilChanged() }

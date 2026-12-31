@@ -756,8 +756,12 @@ if part.startswith("language"):
     # turns and distances must follow, not only the screen. A part with "-old-" runs the version before, to see the fault itself.
     def change(loc):
         if "-phone" not in part: sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); return
-        print("  ", sh(f"am broadcast -a com.android.intent.action.SET_LOCALE --es com.android.intent.extra.LOCALE {loc.replace('-', '_')} -p com.android.customlocale2"))
-        time.sleep(4); must(sh("getprop persist.sys.locale").replace("_", "-") == loc, "the phone did not take the language: " + sh("getprop persist.sys.locale; pm list packages | grep -i locale"))
+        print("  ", sh(f"CLASSPATH=/data/local/tmp/locale.jar app_process / PhoneLocale {loc}")); time.sleep(4)
+        now = sh("getprop persist.sys.locale"); must(now == loc, f"the phone did not take the language: {now}")
+    if "-phone" in part:
+        subprocess.run("""set -e; j=$(ls $ANDROID_HOME/platforms/android-3*/android.jar | tail -1); mkdir -p loc; javac -source 11 -target 11 -cp $j -d loc scripts/screens/PhoneLocale.java
+            $(ls $ANDROID_HOME/build-tools/*/d8 | tail -1) --lib $j --output locale.jar loc/PhoneLocale.class""", shell=True, check=True)
+        adb("push", "locale.jar", "/data/local/tmp/locale.jar")
     pid = lambda: sh(f"pidof {PKG}; true")
     def turns(name, yes, no):
         shot(name); t = [x for n, _ in nodes() for x in re.findall(r'(?:text|content-desc)="([^"]+)"', n)]

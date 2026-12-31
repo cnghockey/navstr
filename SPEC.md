@@ -2509,7 +2509,8 @@ through what the plan avoided. They apply to DRIVE.
   avoiding route tagged `avoidNotHonored` says nothing. A drive started on the "No tolls" row
   avoids tolls in its own reroutes and rechecks (`RoutingPrefs.tripAvoidsTolls`), as "Avoid tolls
   this trip" does, so a recheck never offers the tolled route back as faster. With Avoid tolls on, a
-  route that kept to it says "No tolls" too (`tollNote`).
+  route that kept to it says "No tolls" too (`tollNote`), once the toll files have been asked: until
+  then the card says nothing about tolls.
 - In the chooser the two are cards side by side (10.2, Route picker): the fastest one with its toll
   ("Toll about US$32.94", or "May have tolls"), the avoiding one with "No tolls" beside its time.
   An avoiding route that a toll file still counts a charge on is "Fewer tolls". The

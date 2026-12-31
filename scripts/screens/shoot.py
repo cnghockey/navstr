@@ -133,9 +133,11 @@ if part in ("all", "tor"):
 
 SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
-if part.startswith("slow"):
+if part.startswith(("slow", "flip")):
     # A Tor that opens its control socket late: it reads one more file at its start (patch.sh), here a pipe that the test fills after some seconds.
     # "Reconnect" is tapped before and after that. slow-old-13 is NavSTR 1.0.1, slow-new-0 a start that is not slow.
+    # flip-... turns Tor off and on 12 times after that, and says when the app closed. A "t" at the end: with a tap on "Reconnect" first.
+    flip = part.startswith("flip"); most = 3 if not flip else 1 if part.endswith("-t") else 0
     secs = int(part.split("-")[2]); w = words("en-US"); d = f"/data/data/{PKG}/app_TorService"; pipe = f"{d}/slow"
     texts = lambda: [m for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
     def said():
@@ -155,13 +157,30 @@ if part.startswith("slow"):
         p = find(again); t = [x for x in texts() if re.search("Tor|Reconnect|Google", x)]
         print(f"  [{at():5.1f}s] card {bool(p)} {t}", flush=True); said()
         if p and shots < 12: shots += 1; shot(f"{part}-{shots:02d}")
-        if p and taps < 3 and at() > (0, 25, 60)[taps]:
+        if p and taps < most and at() > (secs + 4 if flip else 0, 25, 60)[taps]:
             taps += 1; sh(f"input tap {p[0]} {p[1]}"); time.sleep(0.4); shot(f"{part}-tap-{taps}"); print(f"  [{at():5.1f}s] tapped Reconnect", flush=True)
         if not p and secs and shots and back is None: back = at(); shot(f"{part}-back")
-        if back and at() - back > 12: break
+        if back and at() - back > 12 or flip and not p and at() > 30: break
         time.sleep(1.5)
     said(); print(f"  the card was gone after {back}", flush=True)
-    if "-new-" in part:
+    if flip:
+        def page():
+            for _ in range(4):
+                clear()
+                if find(esc(w["settings_title"])): break
+                sh("input keyevent 4"); time.sleep(1.5)
+            ok = settings_page(w, "set_google_gets"); return ok and find(esc(w["set_google_direct"])), find(esc(w["set_google_tor"]))
+        pid = lambda: sh(f"pidof {PKG}; true")
+        off, on = page(); was, died = pid(), 0; print(f"  [{at():5.1f}s] the page: {off} {on}, process {was}", flush=True)
+        for n in range(12):
+            for name, spot, wait in (("off", off, 3 if n % 2 else 5), ("on", on, 6 if n % 3 else 9)):
+                if not spot: continue
+                sh(f"input tap {spot[0]} {spot[1]}"); time.sleep(wait); now = pid(); said()
+                if now != was or not front():
+                    died += 1; print(f"  [{at():5.1f}s] CLOSED at round {n} {name}: process {was} is now {now}", flush=True); shot(f"{part}-closed-{died}")
+                    stop(); start(8); off, on = page(); was = pid(); break
+        shot(f"{part}-end"); print(f"  the app closed {died} times in 12 rounds", flush=True)
+    if "-new-" in part and not flip:
         # The setting off ends Tor, and on starts it again: with our own connection too.
         for _ in range(3):
             if find(esc(w["settings_title"])): break
@@ -636,6 +655,8 @@ if part in ("all", "drive", "night", "amount"):
     dev("state"); dev("end")
 open(f"{OUT}/logcat.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"Vela|AndroidRuntime|FATAL", l))[-400000:])
 open(f"{OUT}/starts.txt", "w").write("\n".join(l for l in sh("logcat -b events -d").splitlines() if re.search(r"am_(proc_start|proc_died|kill|anr).*app\.vela", l)))
+open(f"{OUT}/crash.txt", "w").write(sh("logcat -b crash -d") + "\n=====\n" + sh(f"dumpsys activity exit-info {PKG}")[:20000])
+for i, f in enumerate(sh("ls -t /data/tombstones 2>/dev/null | grep -v pb; true").split()[:3]): open(f"{OUT}/tomb-{i}.txt", "w").write(sh(f"head -c 60000 /data/tombstones/{f}"))
 # Why Android found the app silent, when it did.
 for i, f in enumerate(sh("ls /data/anr 2>/dev/null; true").split()[:3]): adb("pull", f"/data/anr/{f}", f"{OUT}/anr-{i}.txt")
 if globals().get("GONE"): sys.exit("the app left the screen during the drive")

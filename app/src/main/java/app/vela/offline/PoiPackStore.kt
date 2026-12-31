@@ -188,6 +188,7 @@ class PoiPackStore @Inject constructor(
         region: RoutingRegion,
         onApply: () -> Unit = {}, // the download is done and the pack is being rewritten
         onFail: (String) -> Unit = {}, // why the delta was given up (never a place or a coordinate)
+        active: () -> Boolean = { true },
         onProgress: (Int) -> Unit,
     ): Boolean = withContext(Dispatchers.IO) {
         val deltaUrl = region.deltaUrl ?: return@withContext false
@@ -201,6 +202,7 @@ class PoiPackStore @Inject constructor(
                 val total = resp.body!!.contentLength()
                 var lastPct = -1
                 val counting = CountingInputStream(resp.body!!.byteStream()) { read ->
+                    if (!active()) error("canceled")
                     if (total > 0) (100 * read / total).toInt().let { p -> if (p != lastPct) { lastPct = p; onProgress(p) } }
                 }
                 ZipInputStream(counting).use { zis ->

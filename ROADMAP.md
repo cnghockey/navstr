@@ -1131,6 +1131,11 @@ Each says what a check would look at. Take one off the list when it has been see
 
 #### Data, releases and settings
 
+- A map download asks first on mobile data, and one that started on Wi-Fi stops on it (SPEC 7.1):
+  unit tests. Not yet seen on a phone: start a region on Wi-Fi, turn Wi-Fi off, and look for the
+  status line and for no more mobile data used by the app. Then tap Download on mobile data and look
+  for the question.
+
 - Dismissed routes are no longer kept by the sheet and top-bar animations (#1156, SPEC 10.4,
   Page transitions), and picked alternates keep the open routes of the last 4 answers, not 24.
   Checked on an emulator over eight long plans from Davis. To check on a phone: sheets slide in

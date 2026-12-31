@@ -71,7 +71,12 @@ object GlyphPackStore {
     }
 
     /** Download and unzip the glyph pack if it is not installed. True when installed afterwards. */
-    suspend fun ensureInstalled(context: Context, http: OkHttpClient, refresh: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+    suspend fun ensureInstalled(
+        context: Context,
+        http: OkHttpClient,
+        refresh: Boolean = false,
+        active: () -> Boolean = { true },
+    ): Boolean = withContext(Dispatchers.IO) {
         mutex.withLock {
             val root = glyphRoot(context)
             // Staged and swapped beside the pack. The cache folder is always internal and the pack
@@ -87,7 +92,8 @@ object GlyphPackStore {
             runCatching {
                 client.newCall(Request.Builder().url(PACK_URL).build()).execute().use { resp ->
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                    resp.body!!.byteStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                    val counting = CountingInputStream(resp.body!!.byteStream()) { if (!active()) error("canceled") }
+                    counting.use { input -> tmp.outputStream().use { input.copyTo(it) } }
                 }
                 staging.deleteRecursively(); staging.mkdirs()
                 ZipInputStream(tmp.inputStream().buffered()).use { zip ->

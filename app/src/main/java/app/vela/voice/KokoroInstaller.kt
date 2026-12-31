@@ -1,6 +1,7 @@
 package app.vela.voice
 
 import android.content.Context
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,10 +28,7 @@ class KokoroInstaller @Inject constructor(
     // The shared client caps a whole CALL at 12 s to bound a hung scrape — but that also kills a
     // multi-tens-of-MB model download (it can't finish the body in 12 s). Derive a download client with
     // NO overall call timeout; a generous per-read socket timeout still catches a truly stalled connection.
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
     /** Download [url] into [destDir] (extracting the archive's single top-level folder into it).
      *  [onProgress] is 0f..1f. */
     suspend fun download(

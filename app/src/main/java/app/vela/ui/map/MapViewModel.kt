@@ -3292,7 +3292,8 @@ class MapViewModel @Inject constructor(
         }
         runCatching {
             cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: android.net.Network) { lastDefaultNetwork = network; app.vela.core.net.NetHealth.networkChanged(); note("available", runCatching { cm.getNetworkCapabilities(network) }.getOrNull()); refresh() }
+                // The open connections belong to the network before: on Wi-Fi the map would go on over mobile data.
+                override fun onAvailable(network: android.net.Network) { lastDefaultNetwork = network; http.connectionPool.evictAll(); app.vela.core.net.NetHealth.networkChanged(); note("available", runCatching { cm.getNetworkCapabilities(network) }.getOrNull()); refresh() }
                 override fun onLost(network: android.net.Network) {
                     if (lastDefaultNetwork == network) lastDefaultNetwork = null
                     note("lost", null)

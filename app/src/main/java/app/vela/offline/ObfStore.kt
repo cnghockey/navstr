@@ -1,6 +1,7 @@
 package app.vela.offline
 
 import android.content.Context
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,10 +47,7 @@ class ObfStore @Inject constructor(
 
     // Region files are hundreds of MB - the shared client's 12 s scrape cap would abort the body
     // mid-read, silently (the standing large-download rule).
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
 
     fun installedIds(): Set<String> =
         readIndex().keys.filter { File(root, "$it.obf").let { f -> f.exists() && f.length() > 0 } }.toSet()

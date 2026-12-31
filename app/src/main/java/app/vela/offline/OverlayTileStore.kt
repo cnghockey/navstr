@@ -1,6 +1,7 @@
 package app.vela.offline
 
 import android.content.Context
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
@@ -42,10 +43,7 @@ class OverlayTileStore @Inject constructor(
     // cap a hung *scrape*, not a large file) — the call aborts mid-stream, runCatching swallows it, and
     // the overlay silently never installs. Derive an unbounded-call client for the body download, same
     // fix KokoroInstaller uses for voice models. Manifest fetches stay on the short-timeout shared client.
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
 
     /** id → the `.pmtiles` file, for the regions actually present on disk. */
     fun installed(): Map<String, File> =

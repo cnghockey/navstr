@@ -3,6 +3,7 @@ package app.vela.update
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,10 +50,7 @@ class SelfUpdater @Inject constructor(
 
     // The APK is ~80 MB — same no-call-timeout rule as every large download (the shared
     // client's 12 s scrape cap would abort the body mid-read, silently).
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
 
     companion object {
         /** Releases fetched for the cumulative What's-new notes, newest first; one request each. */

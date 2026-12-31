@@ -19,7 +19,10 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == f"{REPO}/releases/latest" or p == f"{REPO}/releases/tags/v1.2": body = new()
         elif p == f"{REPO}/releases/tags/{old['tag_name']}": body = old
         elif p == f"{REPO}/git/matching-refs/tags/v": body = tags + [dict(ref="refs/tags/v1.2")]
-        out = apk if p.startswith("/file/") else json.dumps(body).encode() if body else b'{"message":"Not Found"}'
+        # The gas prices of France and Quebec, as the road-data job makes them (fuel/).
+        f = "scripts/screens/fuel/" + os.path.basename(p)
+        if p.startswith("/road-data/") and os.path.isfile(f): body = open(f, "rb").read()
+        out = body if isinstance(body, bytes) else apk if p.startswith("/file/") else json.dumps(body).encode() if body else b'{"message":"Not Found"}'
         self.send_response(200 if body or p.startswith("/file/") else 404); self.send_header("Content-Length", str(len(out))); self.end_headers()
         print("asked", p, "->", len(out), flush=True)
         # While /tmp/slow exists the app comes at about 2 MB a second.

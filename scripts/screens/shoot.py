@@ -800,6 +800,64 @@ if part in ("sats", "sats-fr"):
     tap(esc(w["zap_wallet_add_open"])); time.sleep(12); shot("sats-11-code" + t_); print("   ", texts()); must(find(esc(w["zap_wallet_add_copy"])), "no invoice"); stop()
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
+if part.startswith("france"):
+    # Driving in France: the sticker question, a zone, a toll with no barrier from the gantry to its reminder, the Report grid without
+    # police, "Something wrong?" up to the relay, and the gas prices of France and Quebec. "-b" is the second half.
+    fr = "-fr" in part; loc = "fr-FR" if fr else "en-US"; w = words(loc); t_ = "-fr" if fr else ""; say = lambda name: esc(w[name])
+    texts = lambda: [m for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
+    def look(name, wait=0): time.sleep(wait); clear(); shot(name + t_); r = texts(); print("   ", r, flush=True); return " | ".join(r).replace("&apos;", "'").replace("&#39;", "'").replace("\u00a0", " ")
+    def go(**kv): setup(**dict(SET, **kv)); sh(f"cmd locale set-app-locales {PKG} --locales {loc}")
+    def kept(f, key): return (re.search(rf'name="{key}"[^>]*>([^<]*)<', sh(f"cat /data/data/{PKG}/shared_prefs/{f}.xml 2>/dev/null; true")) or [0, ""])[1]
+    def route(a, b, wait=25): start(15); dev("sim", a); time.sleep(6); dev("route", b); time.sleep(wait); clear()
+    if not part.endswith("-b"):
+        # Into Lyon, whose rule never sleeps: the question, an answer that is turned away, the same trip after that.
+        go(); route("45.6350,4.8700", "45.7605,4.8590"); r = look("fr-1-question"); must(w["critair_ask"] in r, "the sticker was not asked for")
+        tap(say("critair_ask_number").replace(re.escape("%1$s"), "3")); r = look("fr-2-zone", 3); must(kept("vela_settings", "vehicle_critair") == "V3", "the answer was not kept"); must("Lyon" in r, "no word about Lyon")
+        sh("input keyevent 4"); time.sleep(1); stop()
+        go(vehicle_critair="V1"); route("45.6350,4.8700", "45.7605,4.8590"); r = look("fr-2b-allowed"); must("Lyon:" not in r and "ZFE Lyon" not in r, "a sticker that is allowed was warned about"); stop()
+        # Paris to Rouen: the A14 and the A13 have no barrier.
+        go(vehicle_critair="V1", vehicle_kind="camper"); route("48.8950,2.2200", "49.4431,1.0993", 30); r = look("fr-3-toll"); must(re.search(r"A13|A14", r) and "72" in r, "no word about the toll"); stop()
+        # A real drive past the gantry of the A13 near Bourneville, by the phone's own GPS, with no route.
+        go(); prefs("vela_tolls_due"); start(12); print("  geo:", adb("emu", "geo", "fix", "0.8100", "49.3692"))
+        a, b = (49.36920, 0.80990), (49.36310, 0.82690)
+        for i in range(41): adb("emu", "geo", "fix", f"{a[1] + (b[1] - a[1]) * i / 40:.6f}", f"{a[0] + (b[0] - a[0]) * i / 40:.6f}", "50", "8", "60"); time.sleep(0.6)
+        time.sleep(3); d = kept("vela_tolls_due", "dues"); print("  dues after the drive:", repr(d)); must(d.startswith("A13"), "the A13 was not noticed"); look("fr-4-drive"); stop()
+        # The same toll two days later: the notification, the question, and "Paid".
+        then = int(time.time() * 1000) - 49 * 3600000; site = "https://www.sanef.com/"
+        # Whatever the hour here, the reminder is due: by day it came an hour ago, by night it is set for the morning, so the drive is made older.
+        prefs("vela_tolls_due", dues=f"A13\t{site}\t{then - 12 * 3600000}\nA14\t{site}\t{then - 12 * 3600000}"); start(14); r = look("fr-5-pay"); must("sanef.com" in r and "A13, A14" in r, "the toll was not asked about")
+        n = sh("dumpsys notification --noredact | grep -A25 'channel=toll_reminders' | grep -E 'android.(title|text)=|\\] \"' | head -8; true"); print("  notification:", n); must("A13, A14" in n, "no notification")
+        sh("cmd statusbar expand-notifications"); r = look("fr-6-notification", 3)
+        ok = tap(say("open_toll_paid"), tries=2); time.sleep(2); must(ok and kept("vela_tolls_due", "dues") == "", "Paid did not clear it"); sh("cmd statusbar collapse"); time.sleep(1); look("fr-7-after"); stop()
+        # The settings.
+        go(vehicle_critair="V2", vehicle_fuel="diesel"); prefs("vela_tolls_due", dues=f"A79\thttps://paiement.aliae.com/fr/\t{int(time.time() * 1000) - 3600000}"); start(14)
+        if find(say("open_toll_later")): look("fr-8-pay-new"); tap(say("open_toll_later")); time.sleep(2)
+        settings_page(w, "settings_navigation", "set_vehicle"); r = look("fr-9-vehicle", 1); must(w["settings_critair"] in r, "no vehicle page")
+        sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2); settings_page(w, "settings_navigation", "set_tolls"); look("fr-10-tolls", 1); stop()
+    else:
+        # A few blocks in Lyon: the Report grid has no police, one tap says that the app is wrong, and the arrival asks what.
+        go(vehicle_critair="V1"); prefs("vela_wrong"); route("45.7500,4.8500", "45.7530,4.8505", 18); dev("start"); time.sleep(6); clear()
+        ok = tap(say("road_report_button"), tries=6); r = look("fr-11-report", 1.5); must(ok and w["wrong_here"] in r, "no button for an error"); police = w.get("road_report_police", "Police"); must(police not in r.split(" | "), "police in France")
+        tap(say("wrong_here")); time.sleep(1); shot("fr-12-noted" + t_); must(kept("vela_wrong", "notes") != "", "nothing was noted")
+        for i in range(40):
+            if find(say("nav_done")): break
+            time.sleep(4)
+        r = look("fr-13-arrived"); one = w.get("wrong_arrival") or ("Dire ce qui n'allait pas" if fr else "Say what was wrong"); must(tap(esc(one)), "the arrival does not ask"); r = look("fr-14-what", 2)
+        tap(say("wrong_speed_limit")); time.sleep(1); r = look("fr-15-kind"); must("speed_limit" in r and "place:" in r, "it does not show what is sent")
+        tap(say("wrong_send")); time.sleep(8); look("fr-16-sent"); must(kept("vela_wrong", "notes") == "", "the note was not sent"); stop()
+        # About, with nothing noted.
+        go(); start(14); clear(); settings_page(w, "set_more"); tap(esc(w["settings_about"])); time.sleep(2); tap(say("wrong_button")); r = look("fr-17-about", 2); must(w["wrong_title"] in r, "About does not ask"); stop()
+        # Gas: Lyon in the driver's own fuel, then Montreal.
+        for name, at, fuel in (("lyon", "45.7605,4.8590", "diesel"), ("montreal", "45.5300,-73.5800", "gasoline")):
+            go(vehicle_critair="V1", vehicle_fuel=fuel); start(15); dev("sim", at); time.sleep(12); clear()
+            if tap(say("cat_gas"), tries=3):
+                r = look(f"fr-18-gas-{name}", 30); must(re.search(r"\d[.,]\d{3}|€|¢", r), f"no price in {name}")
+                m = next((x for x in texts() if re.search(r"/(Gazole|E10|Regular|Ordinaire)", x)), None); print("  first price:", m)
+                p = m and find(re.escape(m))
+                if p: sh(f"input tap {p[0]} {p[1]}"); look(f"fr-19-station-{name}", 8)
+            stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+
 if part in ("all", "receive"):
     # Where zaps arrive, with a zap wallet that only the screens see (screens.yml): the question, both answers, and the page after it.
     mine = "npub1" + "q" * 58 + "@npub.cash"

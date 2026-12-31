@@ -1,0 +1,10 @@
+{
+ "generated": 1798757953,
+ "source": "Prix des carburants en France, Ministère de l'Économie; places from OpenStreetMap",
+ "licence": "Licence Ouverte 2.0, https://www.etalab.gouv.fr/licence-ouverte-open-licence/ and ODbL, https://www.openstreetmap.org/copyright",
+ "stations": 9542,
+ "newestPriceEpoch": 1798755123,
+ "file": "fuel-fr.csv.gz",
+ "fileSha256": "b929308c7bda80094c81f90a20eebc45b324ff436d9ee43de1f3fa415e48a3af",
+ "fileBytes": 173651
+}

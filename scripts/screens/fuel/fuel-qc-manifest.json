@@ -1,0 +1,10 @@
+{
+ "generated": 1798757953,
+ "source": "Régie de l'énergie du Québec, Données Québec",
+ "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+ "stations": 2504,
+ "newestPriceEpoch": 1798718400,
+ "file": "fuel-qc.csv.gz",
+ "fileSha256": "744a245b5379bbba23fcf87ef65ea1dded4b7b1403ecb7573e5bcf80f5d85a9b",
+ "fileBytes": 30114
+}

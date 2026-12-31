@@ -19,3 +19,6 @@ sed -i 's#"https://api.github.com/repos/cnghockey/"#"http://127.0.0.1:7790/repos
 f=app/src/main/java/app/vela/net/TorLink.kt
 sed -i 's#^        ReducedConnectionPadding 1$#&\n        ${if (java.io.File("/data/data/app.vela.dev/app_TorService/slow").exists()) "%include /data/data/app.vela.dev/app_TorService/slow" else ""}#' $f
 [ $(grep -c 'app_TorService/slow' $f) = 1 ]
+# Ask this machine for the gas prices of France and Quebec too (github.py). An older app has none.
+f=core/src/main/java/app/vela/core/data/FuelGbStore.kt
+if grep -q OPEN_DATA_URL $f; then sed -i 's#"https://cnghockey.github.io/road-data"#"http://127.0.0.1:7790/road-data"#' $f; [ $(grep -c '127.0.0.1:7790' $f) = 1 ]; fi

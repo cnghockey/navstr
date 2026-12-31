@@ -292,8 +292,9 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
                     onDismiss = { Onboarding.dismissCarPrompt(context) },
                 )
             }
-            if (Onboarding.donating.value) app.vela.ui.settings.sections.DonateDialog { Onboarding.donating.value = false }
         }
+        // Over the settings too: About opens it.
+        if (Onboarding.donating.value) app.vela.ui.settings.sections.DonateDialog { Onboarding.donating.value = false }
         // Full-screen photo viewer + reviews page render HERE, in the activity's own edge-to-edge
         // window (not a child Dialog) — genuinely full-screen and rotation-safe. Last child = top
         // z-order, above the map + sheet + settings.

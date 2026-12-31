@@ -202,7 +202,7 @@
     <string name="set_zaps_off">Désactivés</string>
     <string name="set_zaps_intro">Un zap est un merci de quelques sats au conducteur dont le signalement vous a aidé. Les signalements fonctionnent sans.</string>
     <string name="set_zaps_amount">Combien vous envoyez</string>
-    <string name="set_zaps_amount_state">%1$d sats par zap</string>
+    <string name="set_zaps_amount_state">%1$,d sats par zap</string>
     <string name="set_zaps_payer">Qui paie</string>
     <string name="set_zaps_wallet_title">Portefeuille de zaps</string>
     <string name="set_zaps_in_app">Le portefeuille dans NavSTR</string>
@@ -394,8 +394,8 @@
     <string name="settings_photos_on_tap_hint">Les photos attendent le même geste. Google reçoit alors une requête de moins pour chaque lieu ouvert. Activé par défaut.</string>
     <string name="settings_route_picker">Une carte par itinéraire</string>
     <string name="settings_route_picker_hint">Chaque carte dit pourquoi choisir cet itinéraire, et un grand bouton démarre le trajet. Désactivé : l\'ancienne liste.</string>
-    <string name="sats_usd_about">%1$s (environ %2$s)</string>
-    <string name="sats_usd_under">%1$s (moins de %2$s)</string>
+    <string name="sats_usd_about">%1$s (environ\u00A0%2$s)</string>
+    <string name="sats_usd_under">%1$s (moins\u00A0de\u00A0%2$s)</string>
     <string name="sats_usd_note">Les montants en dollars sont approximatifs, au prix du bitcoin le %1$s.</string>
     <string name="sats_custom">Autre montant</string>
     <string name="sats_custom_set">Autre montant : %1$s</string>

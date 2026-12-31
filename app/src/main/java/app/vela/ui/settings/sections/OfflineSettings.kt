@@ -56,6 +56,7 @@ import app.vela.ui.dpadClickable
 import app.vela.ui.rememberDpadFocusKeeper // focus handoff for swap-in controls (docs/dpad.md)
 import app.vela.ui.DpadFocusHandoff
 import app.vela.ui.dpadFocusKept
+import app.vela.ui.sizeUnit
 import org.maplibre.android.offline.OfflineRegion
 
 /**
@@ -750,7 +751,7 @@ private fun CacheRow(
     }
     val sizeText = when {
         bytes < 0 -> "…"
-        bytes < 1024 * 1024 -> "${bytes / 1024} KB"
+        bytes < 1024 * 1024 -> "${bytes / 1024} ${sizeUnit("KB")}"
         else -> fmtMb((bytes / 1048576).toInt())
     }
     androidx.compose.foundation.layout.FlowRow(
@@ -777,13 +778,13 @@ private fun CacheRow(
 }
 
 internal fun fmtMb(mb: Int): String =
-    if (mb >= 1024) String.format(java.util.Locale.getDefault(), "%.1f GB", mb / 1024f) else "$mb MB"
+    if (mb >= 1024) String.format(java.util.Locale.getDefault(), "%.1f ${sizeUnit("GB")}", mb / 1024f) else "$mb ${sizeUnit("MB")}"
 
 /** "4 MB", what an Update downloads, so a patch reads as small next to the region's own size;
  *  empty when the size is unknown. */
 internal fun fmtUpdateMb(mb: Double): String = when {
     mb <= 0.0 -> ""
-    mb < 1.0 -> String.format(java.util.Locale.getDefault(), "%.1f MB", maxOf(mb, 0.1))
+    mb < 1.0 -> String.format(java.util.Locale.getDefault(), "%.1f ${sizeUnit("MB")}", maxOf(mb, 0.1))
     else -> fmtMb(kotlin.math.ceil(mb).toInt())
 }
 

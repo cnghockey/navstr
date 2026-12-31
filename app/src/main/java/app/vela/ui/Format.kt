@@ -146,6 +146,14 @@ fun formatToll(cents: Int, currency: String, us: Boolean = Units.region == "US")
     return if (french) "$amount $ $place".trimEnd().replace(' ', '\u00a0') else "$place$$amount"
 }
 
+/** The unit of a size, "KB", "MB" or "GB", as the app's language writes it. French counts bytes as
+ *  octets: "ko", "Mo", "Go". */
+fun sizeUnit(unit: String): String = when {
+    AppLocale.effective().language != "fr" -> unit
+    unit == "KB" -> "ko"
+    else -> unit.replace('B', 'o')
+}
+
 /** Current speed as a (value, unit) pair for the speedometer, e.g. (65, "mph") —
  *  imperial vs metric follows the [Units] preference. */
 fun formatSpeed(metersPerSecond: Float): Pair<Int, String> =

@@ -9687,6 +9687,8 @@ job's next cycle. `PBF_GEOFABRIK=<base>` replaces Geofabrik's host, for a test.
   obf and the zip times 2.35 for a pack, plus the region's places and basemap archives and its
   station table (`regionExtrasMb`). The row states that size, and Download starts at
   once on Wi-Fi and asks first on mobile data (7.1).
+- A size takes its unit from `sizeUnit`: "Mo" and "Go" in French, "MB" and "GB" in the other
+  languages (`fmtMb`, `fmtUpdateMb`). A text with its unit in `strings.xml` has it from its translation.
 
 #### Offline detection
 

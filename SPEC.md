@@ -215,8 +215,8 @@ directly. A request goes through the tunnel or fails with `TorNotConnectedExcept
   not a default: some networks block Tor, and the internet provider can see that it is used.
 - Hosts (`GoogleViaTor.hides`): those of `GoogleUsage.isGoogle`, Google's link shorteners and its
   country sites.
-- `TorLink` (`app/net`) runs Tor in the app's process as a bound service (`tor-android`, the
-  Guardian Project's build) with an HTTP tunnel on a free port of 127.0.0.1 and no SOCKS port. A
+- `TorLink` (`app/net`) runs Tor as a bound service (`tor-android`, the Guardian Project's build)
+  in a process of its own (`:tor`), with an HTTP tunnel on a free port of 127.0.0.1 and no SOCKS port. A
   host's name is looked up at Tor's far end, not by the phone. Tor is asked for its state when it
   reports a change, every half second while it connects, and once a minute after that. When the
   phone changes networks, `DisableNetwork` goes on and off, which closes what the old network took
@@ -224,12 +224,14 @@ directly. A request goes through the tunnel or fails with `TorNotConnectedExcept
   after that. A start with Tor's saved directory took 1.8 s there. A Tor that starts on a dead
   network and gets another one 11 s later is back 1.3 to 1.7 s after the new one works, also when
   that one first refuses or swallows everything for 0.5 to 10 s.
-- The library looks for Tor's control socket for 10 s, then never again, and it ends a Tor only over
-  that connection. A process has room for one Tor, so after one slower start every later one waited
-  for it, and only a new start of the app helped (a phone, 2026-12-30, at its first start after an
-  update). `TorLink` therefore opens a control connection of its own when the library's is 3 s late,
-  or at once on "Reconnect" (`firstControl`). It finds the Tor of an earlier start too, and it ends
-  the Tor that it was used with.
+- Tor is ended by ending that process (`TorLink.endTor`), and started again in a new one. Inside the
+  app's process the library could not do either. It looks for Tor's control socket for 10 s, then
+  never again, and ends a Tor only over that connection: after one slow start every later one waited
+  for the first, and only a new start of the app helped (a phone, 2026-12-30). The second time that
+  Tor ended in one process, its worker threads aborted it, and with it the app: 4 times in 12 rounds
+  of off and on, on an emulator. `TorLink` has a control connection of its own and waits 30 s for it.
+  A Tor that does not answer on it for 10 s is ended too, and one that was connected and died is
+  started again at once. `VelaApp` does nothing in that process, and the app never loads the library.
 - `TorPatience` helps a Tor whose percent stands still while the phone has a network: after 12 s
   its connections are opened again, then Tor is started again after 24, 48 and 96 s more. The waits
   are four times as long while it loads its directory. With everything loaded (100) and no circuit it
@@ -247,8 +249,8 @@ directly. A request goes through the tunnel or fails with `TorNotConnectedExcept
 - `TorCard` shows over the map, the route screen and a drive while Google was needed, Tor is not
   connected and the phone has had a network for 8 s (`HideAddress.asks`; 3 s after a request without an
   answer), so it does not come and go while Tor connects again. It has no clock and no X. "Reconnect"
-  starts Tor again (`TorLink.retry`) and says "Reconnecting…" until that start is through; while Tor
-  has no control connection yet, it looks for one at once instead. "Go on without Tor" asks Google directly, in a new session,
+  ends Tor, whatever it is doing, and starts it again (`TorLink.retry`). It says "Reconnecting…"
+  until that start is through. "Go on without Tor" asks Google directly, in a new session,
   until the trip ends or the app leaves the screen with no drive on (`HideAddress.goWithout`,
   `comeBack`); the setting stays on, so a new start of the app uses Tor.
 - When Tor is back, or the user goes on without it, a route with no live traffic is asked for again

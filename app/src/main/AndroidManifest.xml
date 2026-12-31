@@ -328,6 +328,14 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Tor (TorLink), in a process of its own: it can be ended there whatever it is doing, and
+             one that crashes does not take the app along. The library declares it without a process. -->
+        <service
+            android:name="org.torproject.jni.TorService"
+            android:exported="false"
+            android:process=":tor"
+            tools:node="merge" />
+
         <!-- The media strip on the drive screen (Settings > Navigation, off by default). Android
              lists other apps' media sessions only to an app with notification access; this
              listener is what the user grants it to, and it reads no notification. -->

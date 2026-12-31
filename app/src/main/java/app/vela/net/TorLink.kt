@@ -1,5 +1,7 @@
 package app.vela.net
 
+import android.app.ActivityManager
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -8,7 +10,9 @@ import android.net.ConnectivityManager
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.net.Network
+import android.os.Build
 import android.os.IBinder
+import android.os.Process
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import app.vela.core.net.GoogleViaTor
@@ -19,13 +23,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import net.freehaven.tor.control.RawEventListener
 import net.freehaven.tor.control.TorControlConnection
@@ -35,8 +43,13 @@ import java.io.IOException
 
 /**
  * Tor inside the app, for "Tor: hide my IP from Google" ([app.vela.ui.HideAddress]). The
- * Guardian Project's library runs Tor in this process as a bound service; this starts it, tells
- * [GoogleViaTor] when its tunnel is ready and on which port, and stops it when the setting goes off.
+ * Guardian Project's library runs Tor as a bound service; this starts it, tells [GoogleViaTor] when
+ * its tunnel is ready and on which port, and ends it when the setting goes off.
+ *
+ * Tor has a process of its own (`:tor` in the manifest), and is ended by ending that. The library
+ * is not made to start Tor twice in one process: after a slow first start each later one waited for
+ * it for good, and the second time Tor ended, its own threads aborted the process, which was the
+ * app's (both 2026-12-30). A process also ends when Tor does not answer any more.
  *
  * Tor is asked for its state when it says something changed ([RawEventListener]), every half second
  * while it connects and once a minute after that. A new network (home Wi-Fi to cell) closes its
@@ -67,6 +80,8 @@ object TorLink {
     private var job: Job? = null
     private val wake = Channel<Unit>(Channel.CONFLATED)
     @Volatile private var control: TorControlConnection? = null
+    /** The run of Tor going on: [serve]. */
+    @Volatile private var run: Job? = null
     private val patience = TorPatience()
     @Volatile private var again = false
     @Volatile private var doubt = false
@@ -89,18 +104,21 @@ object TorLink {
         again = false
         doubt = false
         patience.begin(now())
+        val before = job
         job = scope.launch {
+            before?.join() // it ends its own Tor
             while (isActive) {
                 try {
-                    serve(app)
+                    coroutineScope { run = coroutineContext.job; serve(app) }
                 } catch (e: CancellationException) {
-                    throw e
+                    ensureActive() // or "Reconnect" was tapped
                 } catch (e: Throwable) { // a library that does not load is an Error
                     Log.w(TAG, "Tor stopped: ${e.message}")
                     NetTimes.request("tor stopped: ${NetTimes.why(e)}")
                 }
                 ensureActive()
-                if (again) {
+                // One that was connected and died is started again at once.
+                if (again || state.value == State.CONNECTED) {
                     GoogleViaTor.connecting()
                     percent.value = 0
                     state.value = State.CONNECTING
@@ -118,7 +136,6 @@ object TorLink {
     @Synchronized
     fun stop() {
         job?.cancel()
-        job = null
         GoogleViaTor.lost()
         state.value = State.OFF
         missed.value = false
@@ -142,7 +159,7 @@ object TorLink {
         wake.trySend(Unit)
     }
 
-    /** "Reconnect": starts Tor again from the beginning. */
+    /** "Reconnect": ends Tor, whatever it is doing, and starts it again. */
     @Synchronized
     fun retry() {
         if (job?.isActive != true) return
@@ -153,70 +170,106 @@ object TorLink {
         percent.value = 0
         state.value = State.CONNECTING
         again = true
+        run?.cancel()
         wake.trySend(Unit)
+    }
+
+    /** Is this the process that only runs Tor? The app's own start has no business there. */
+    fun isTorProcess(app: Context): Boolean {
+        val name = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName()
+        else runCatching { File("/proc/self/cmdline").readText().trimEnd('\u0000') }.getOrNull()
+        return name == app.packageName + PROCESS
+    }
+
+    /** Ends Tor's process. False when there is none. */
+    private fun endTor(app: Context): Boolean {
+        val tor = app.getSystemService(ActivityManager::class.java)?.runningAppProcesses
+            ?.firstOrNull { it.processName == app.packageName + PROCESS } ?: return false
+        Process.killProcess(tor.pid)
+        return true
+    }
+
+    /**
+     * What Tor answers to [ask], or an [IOException] after [ANSWER_MS]. The library waits for good,
+     * also when Tor's end resets the connection, and lets one caller in at a time. So nothing may ask
+     * past this: it waits on another thread, and interrupts that one when it is not needed any more.
+     */
+    private suspend fun <T> answered(ask: () -> T): T {
+        val answer = scope.async { runInterruptible { ask() } }
+        try {
+            withTimeoutOrNull(ANSWER_MS) { answer.join() } ?: throw IOException("no answer on its control connection")
+            return answer.await()
+        } finally {
+            answer.cancel()
+        }
+    }
+
+    /** Sets what the app sees of Tor, unless this run was ended meanwhile. */
+    private fun Job.show(set: () -> Unit) = synchronized(this@TorLink) {
+        if (!isActive) throw CancellationException()
+        set()
     }
 
     /** A new way out for new connections. The ones open now keep theirs, so they are dropped too. */
     fun newPath() {
-        runCatching { control?.signal("NEWNYM") }
+        runCatching { control?.let { runBlocking { answered { it.signal("NEWNYM") } } } }
             .onFailure { Log.w(TAG, "no new path: ${it.message}") }
         CronetHolder.dropTor()
     }
 
-    /** A control connection, with its [socket] when we opened it. */
-    private class Door(val control: TorControlConnection, val socket: LocalSocket? = null)
-
-    /** Our own connection to Tor's control socket, or null while nothing listens there. */
-    private fun ownDoor(app: Context): Door? {
-        val socket = LocalSocket()
-        return try {
-            socket.connect(LocalSocketAddress(File(TorService.getTorrc(app).parentFile, "data/ControlSocket").path, LocalSocketAddress.Namespace.FILESYSTEM))
-            val control = TorControlConnection(socket.inputStream, socket.outputStream)
+    /** The control connection of a Tor that has just been started, once it takes one. */
+    private suspend fun open(socket: LocalSocket, path: String): TorControlConnection {
+        val from = now()
+        while (true) {
+            try {
+                socket.connect(LocalSocketAddress(path, LocalSocketAddress.Namespace.FILESYSTEM))
+                break
+            } catch (e: IOException) { // not there yet
+                if (now() - from > START_MS) throw IOException("no control connection")
+            }
+            delay(100)
+        }
+        if (now() - from > SLOW_START_MS) NetTimes.request("tor: control connection after ${now() - from} ms")
+        val control = TorControlConnection(socket.inputStream, socket.outputStream)
+        answered {
             control.launchThread(true)
             control.authenticate(ByteArray(0))
             control.setEvents(listOf("STATUS_CLIENT"))
-            Door(control, socket)
-        } catch (e: IOException) {
-            runCatching { socket.close() }
-            null
         }
+        return control
     }
 
     /** One run of the service, until it fails or the setting goes off. */
     private suspend fun serve(app: Context) {
         val me = currentCoroutineContext().job
-        TorService.getTorrc(app).writeText(TORRC)
-        val bound = CompletableDeferred<TorService>()
+        // Where TorService looks. Not asked of it: that would load Tor in this process.
+        val dir = app.getDir("TorService", Context.MODE_PRIVATE)
+        File(dir, "torrc").writeText(TORRC)
+        // One that is left of a run before this, of the app too, holds the directory.
+        for (i in 1..GONE_TRIES) { if (!endTor(app)) break; delay(100) }
+        val bound = CompletableDeferred<Unit>()
+        val socket = LocalSocket()
         val link = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                (binder as? TorService.LocalBinder)?.service?.let(bound::complete)
-            }
+            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) { bound.complete(Unit) }
             override fun onServiceDisconnected(name: ComponentName?) { wake.trySend(Unit) }
         }
         val networks = app.getSystemService(ConnectivityManager::class.java)
         val changes = NetworkChanges(online = networks?.activeNetwork != null)
-        var door: Door? = null
         try {
             if (!app.bindService(Intent(app, TorService::class.java), link, Context.BIND_AUTO_CREATE)) throw IOException("the service did not start")
-            val tor = withTimeoutOrNull(START_MS) { bound.await() } ?: throw IOException("the service did not answer")
-            val began = now()
-            door = firstControl(START_MS, { tor.torControlConnection?.let { Door(it) } }, { ownDoor(app) }, { again.also { again = false } })
-                ?: throw IOException("no control connection")
-            val control = door.control
+            withTimeoutOrNull(START_MS) { bound.await() } ?: throw IOException("the service did not answer")
+            val control = open(socket, File(dir, "data/ControlSocket").path)
             this.control = control
-            // The service hands its own out a moment before it has logged in and started its reader.
-            if (door.socket == null) delay(300) else NetTimes.request("tor: own control connection after ${now() - began} ms")
             // Called on the thread that also reads Tor's answers, so it must not ask anything itself.
             control.addRawEventListener(RawEventListener { _, _ -> wake.trySend(Unit) })
             runCatching { networks?.registerDefaultNetworkCallback(changes) }
-            fun reopen() {
+            suspend fun reopen() = answered {
                 control.setConf("DisableNetwork", "1")
                 if (changes.online) control.setConf("DisableNetwork", "0")
             }
             var since = now()
             var settled = since
             while (true) {
-                if (again) throw IOException("asked to start again")
                 if (changes.take()) {
                     doubt = false
                     if (changes.online) GoogleViaTor.connecting() else GoogleViaTor.lost()
@@ -236,12 +289,11 @@ object TorLink {
                     patience.begin(since)
                 }
                 online.value = changes.online && now() >= settled
-                val ready = control.getInfo("status/circuit-established") == "1"
-                val port = if (ready) TorAnswers.port(control.getInfo("net/listeners/httptunnel")) else 0
+                val port = answered {
+                    if (control.getInfo("status/circuit-established") == "1") TorAnswers.port(control.getInfo("net/listeners/httptunnel")) else 0
+                }
                 if (port > 0) {
-                    // Under the lock of stop(): a run that was just ended must not say it is connected.
-                    synchronized(this) {
-                        if (!me.isActive) throw CancellationException()
+                    me.show {
                         if (GoogleViaTor.port != port) {
                             Log.i(TAG, "connected after ${now() - since} ms")
                             NetTimes.request("tor connected ${now() - since} ms")
@@ -258,9 +310,9 @@ object TorLink {
                     continue
                 }
                 if (state.value == State.CONNECTED) { if (changes.online) GoogleViaTor.connecting(); Log.i(TAG, "connection lost"); NetTimes.request("tor lost") }
-                percent.value = TorAnswers.percent(control.getInfo("status/bootstrap-phase"))
+                percent.value = TorAnswers.percent(answered { control.getInfo("status/bootstrap-phase") })
                 val late = now() - since > GIVE_UP_MS
-                state.value = if (late || !changes.online) State.UNREACHABLE else State.CONNECTING
+                me.show { state.value = if (late || !changes.online) State.UNREACHABLE else State.CONNECTING }
                 if (!changes.online) { wake.receive(); continue } // nothing to try without a network
                 when (patience.look(now(), percent.value)) {
                     TorPatience.Help.NONE -> withTimeoutOrNull(if (late) SLOW_LOOK_MS else LOOK_MS) { wake.receive() }
@@ -271,12 +323,9 @@ object TorLink {
         } finally {
             control = null
             runCatching { networks?.unregisterNetworkCallback(changes) }
+            endTor(app) // before the service is let go: the library would end Tor its own way then
             runCatching { app.unbindService(link) }
-            // The library ends a Tor only over its own connection.
-            door?.socket?.let { s ->
-                runCatching { door.control.shutdownTor("SHUTDOWN") }
-                runCatching { s.close() }
-            }
+            runCatching { socket.close() }
         }
     }
 
@@ -309,7 +358,12 @@ object TorLink {
     private fun now() = android.os.SystemClock.elapsedRealtime()
 
     private const val TAG = "VelaTor"
-    private const val START_MS = 15_000L
+    private const val PROCESS = ":tor"
+    /** A start has its control connection within 1 s. A slow one on a phone needed more than 10. */
+    private const val START_MS = 30_000L
+    private const val SLOW_START_MS = 3_000L
+    private const val ANSWER_MS = 10_000L
+    private const val GONE_TRIES = 20
     private const val LOOK_MS = 500L
     private const val SLOW_LOOK_MS = 5_000L
     private const val ALIVE_MS = 60_000L
@@ -333,35 +387,6 @@ object TorLink {
         ReducedConnectionPadding 1
     """.trimIndent() + "\n"
 }
-
-/**
- * Tor's control connection: the library's ([theirs]) or, when that is late, our own ([ours]). Null
- * when neither came in [allMs].
- *
- * The library looks for Tor's control socket for 10 s and then never again, and it ends a Tor only
- * over that connection. After one slower start Tor ran on, and a process has room for one: each
- * new start waited for that one to end, so "Reconnect" did nothing until the app was started again
- * (a phone, 2026-12-30). Our own connection finds that Tor, whichever start it came from.
- *
- * A tap on "Reconnect" ([asked]) looks at once and gives the start its full time again: ending it
- * would not make it faster.
- */
-internal suspend fun <T : Any> firstControl(allMs: Long, theirs: () -> T?, ours: () -> T?, asked: () -> Boolean, pause: suspend (Long) -> Unit = { delay(it) }): T? {
-    var waited = 0L
-    var late = false
-    while (waited < allMs) {
-        if (asked()) { waited = 0; late = true }
-        theirs()?.let { return it }
-        if (late || waited >= OWN_AFTER_MS) ours()?.let { return it }
-        pause(LOOK_CONTROL_MS)
-        waited += LOOK_CONTROL_MS
-    }
-    return null
-}
-
-/** A normal start has it within 1 s. */
-private const val OWN_AFTER_MS = 3_000L
-private const val LOOK_CONTROL_MS = 100L
 
 /**
  * When a Tor that gets nowhere is helped. It comes back from a dead network by itself within 2 s of

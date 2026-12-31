@@ -547,7 +547,9 @@ private fun RouteCard(
                         listOfNotNull(
                             formatDistance(route.distanceMeters),
                             route.summary?.takeIf { it.isNotBlank() },
-                            tollWords.takeIf { why != RouteWhy.NO_TOLLS },
+                            // "No tolls" goes to the next line whole, as the cameras do. A price with
+                            // its range and fee is too long for that.
+                            tollWords.takeIf { why != RouteWhy.NO_TOLLS }?.let { if (it.length <= TOLL_WHOLE) it.replace(' ', '\u00A0') else it },
                         ).joinToString(" · "),
                     )
                     if (cameras > 0) {
@@ -582,6 +584,9 @@ private fun BarAction(icon: ImageVector, label: String, size: Dp, dark: Boolean,
 }
 
 internal val Route.etaSeconds: Double get() = durationInTrafficSeconds ?: durationSeconds
+
+/** Toll words up to this long stay on one line. */
+private const val TOLL_WHOLE = 20
 
 /** Why a driver would take a route: the words beside its time. */
 internal enum class RouteWhy { FASTEST, NO_CAMERAS, FEWER_CAMERAS, NO_TOLLS, FEWER_TOLLS, SHORTEST, SAME, SLOWER }

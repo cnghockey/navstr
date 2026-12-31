@@ -127,9 +127,10 @@ internal fun routeTollWords(r: Route, mode: TravelMode, avoidTolls: Boolean): St
 
 /** The note for a drive whose [price] holds no charge. The toll files know places Google does not
  *  count as a toll, such as Manhattan's congestion charge, so a [price] that is not complete comes
- *  before Google's "No tolls". */
+ *  before Google's "No tolls". Until the price is worked out (null) nothing is said to be free. */
 internal fun tollNote(r: Route, price: TollPrice?, avoidTolls: Boolean): TollNote? = when {
     price?.complete == false || r.tolls == TollNote.MAY_HAVE_TOLLS -> TollNote.MAY_HAVE_TOLLS
+    price == null -> null
     r.tolls == TollNote.NO_TOLLS || (avoidTolls && !r.avoidNotHonored) -> TollNote.NO_TOLLS
     else -> null
 }

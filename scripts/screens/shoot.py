@@ -331,7 +331,7 @@ if part.startswith("data"):
         for d in ("obf", "poipacks", "places", "basemap"): print("  ", d, sh(f"sed -i -E 's/\"wyoming\": *[0-9]+/\"wyoming\":1/' {D}/files/{d}/revs.json; chown $(stat -c %u:%u {D}) {D}/files/{d}/revs.json; restorecon {D}/files/{d}/revs.json; cat {D}/files/{d}/revs.json"))
         setup(**SET, diag_enabled=True); limit(24); start(5)
         leave(lambda f: any("tmp" in k and v > 3 for k, v in f.items()), looks=(2, 6, 12)); limit(0); shot(f"{part}-end")
-        wifi(True); time.sleep(60); print("  60 s later, on Wi-Fi again:", files(), flush=True); stop()
+        u = uids(); wifi(True); time.sleep(60); print("  60 s later, on Wi-Fi again:", files(), flush=True); who(u, "the rest, when Wi-Fi comes back"); stop()
     if what == "voice":
         loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); num = lambda k: esc(w[k]).replace(re.escape("%1$d"), r"\d+")
         coming = lambda f: any(k.startswith("voice.download") and v > 6 for k, v in f.items()); had = lambda: sh(f"cd {D}/files; ls -d piper/* asr/* 2>/dev/null; true").split()
@@ -374,7 +374,8 @@ if part.startswith("data"):
         setup(**SET); start(15); wifi(False); u = uids(part); print("  page:", settings_page(w, "settings_voice")); tap(num("settings_voice_install_vela")); time.sleep(2)
         if asked(): tap(esc(w["routing_offer_download"]))
         until("piper"); who(u, "a voice, away from home")
-        wifi(True); home(); print("  page:", settings_page(w, "settings_search", "set_speak"), seek(num("settings_voice_search_download"), tries=6)); u = uids(); print("  now on", default())
+        # The page first, then Wi-Fi, then the tap at once: Android leaves mobile data up for some 30 seconds after Wi-Fi comes.
+        home(); print("  page:", settings_page(w, "settings_search", "set_speak"), seek(num("settings_voice_search_download"), tries=6)); u = uids(); wifi(True)
         tap(num("settings_voice_search_download")); time.sleep(1); print("  asked:", asked(), default()); until("asr"); who(u, "a speech model, at home on Wi-Fi"); shot(f"{part}-end"); stop()
     print("  the app's log:"); [print("    ", l[:230]) for l in sh("logcat -d -s VelaDelta:* VelaRegion:* VelaUpdate:* VelaBasemap:*").splitlines()[-60:]]
 

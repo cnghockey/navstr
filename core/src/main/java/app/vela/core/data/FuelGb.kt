@@ -12,7 +12,8 @@ import kotlin.math.cos
 import kotlin.math.floor
 
 /**
- * UK fuel prices (SPEC 5.8). Google's keyless search carries a price for US gas stations
+ * Fuel prices from a government's file (SPEC 5.8), with the rules of the UK's; [FuelFeed] has the
+ * others. Google's keyless search carries a price for US gas stations
  * ([Place.fuelPrice]) and none for UK ones. The UK government's Fuel Finder publishes every
  * forecourt's prices; `fuel-gb.yml` trims its CSV with `tools/build-fuel-gb.py` and hosts it on
  * the `fuel-gb` release, and [FuelGbStore] downloads it. This file is the pure part: the parse,
@@ -93,13 +94,14 @@ object FuelGb {
     fun inFuelFinderArea(place: Place): Boolean =
         place.countryCode?.equals(FUEL_FINDER_COUNTRY, ignoreCase = true) ?: inUk(place.location)
 
-    /** A gas station still without a price, in the Fuel Finder area. */
-    fun wants(place: Place, byCategory: (Place) -> Boolean): Boolean =
-        place.fuelPrice == null && inFuelFinderArea(place) && isGasStation(place, byCategory)
+    /** A gas station still without a price, where [feed] has stations. */
+    fun wants(place: Place, byCategory: (Place) -> Boolean, feed: FuelFeed = FuelFeed.GB): Boolean =
+        place.fuelPrice == null && feed.covers(place) && isGasStation(place, byCategory)
 
-    /** Whether the file is recent enough to show any price: its newest report within [FEED_MAX_AGE_S]. */
+    /** Whether the file is recent enough to show any price: its newest report within
+     *  [FuelFeed.feedMaxAgeS]. */
     fun fresh(data: FuelGbStations, nowSec: Long): Boolean =
-        data.newestReport > 0 && nowSec - data.newestReport <= FEED_MAX_AGE_S
+        data.newestReport > 0 && nowSec - data.newestReport <= data.feed.feedMaxAgeS
 
     /** Whole local days from a report at [atSec] to [nowSec]: 0 today, 1 yesterday. */
     fun daysAgo(atSec: Long, nowSec: Long, zone: java.time.ZoneId): Int {
@@ -109,26 +111,28 @@ object FuelGb {
     }
 
     /**
-     * [places] with UK prices filled from the file [load] returns, for a screen with no live state
+     * [places] with [feed]'s prices filled from the file [load] returns, for a screen with no live state
      * to update (the car). [load] runs (and may download) only when a place needs a price, so a
-     * list with no UK gas station never touches the network. The same list when nothing changed.
+     * list with no gas station there never touches the network. The same list when nothing changed.
      */
     suspend fun fill(
         places: List<Place>,
         nowSec: Long,
         byCategory: (Place) -> Boolean,
+        feed: FuelFeed = FuelFeed.GB,
+        reader: FuelReader = FuelReader(),
         load: suspend () -> FuelGbStations?,
     ): List<Place> {
-        if (places.none { wants(it, byCategory) }) return places
+        if (places.none { wants(it, byCategory, feed) }) return places
         val data = load() ?: return places
-        return annotateAll(places, data, nowSec, byCategory)
+        return annotateAll(places, data, nowSec, byCategory, reader)
     }
 
-    fun parseGzip(input: InputStream): FuelGbStations =
-        GZIPInputStream(input, 1 shl 16).bufferedReader().use { parse(it) }
+    fun parseGzip(input: InputStream, feed: FuelFeed = FuelFeed.GB): FuelGbStations =
+        GZIPInputStream(input, 1 shl 16).bufferedReader().use { parse(it, feed) }
 
     /** Rows with a bad coordinate are skipped. A missing column reads as blank. */
-    fun parse(reader: Reader): FuelGbStations {
+    fun parse(reader: Reader, feed: FuelFeed = FuelFeed.GB): FuelGbStations {
         val br = reader as? BufferedReader ?: BufferedReader(reader)
         val header = br.readLine()?.split(',')?.map { it.trim().lowercase(Locale.ROOT) } ?: return FuelGbStations.EMPTY
         fun col(name: String) = header.indexOf(name)
@@ -155,7 +159,7 @@ object FuelGb {
         }
         return FuelGbStations(
             lat.toDoubleArray(), lng.toDoubleArray(), brand.toTypedArray(),
-            e10.toIntArray(), e5.toIntArray(), b7s.toIntArray(), b7p.toIntArray(), upd.toLongArray(),
+            e10.toIntArray(), e5.toIntArray(), b7s.toIntArray(), b7p.toIntArray(), upd.toLongArray(), feed,
         )
     }
 
@@ -185,41 +189,29 @@ object FuelGb {
         return near.firstOrNull { (i, d) -> d - d0 <= BRAND_SLACK_M && brandAgrees(data.brand[i], name) }?.first ?: first
     }
 
-    /**
-     * The price text for forecourt [i], or null when its newest report is older than [MAX_AGE_S]
-     * or it has no price: "172.9p/E10 · 199.9p/B7". Petrol first (E10, else E5) so the map bubble,
-     * which shows the text before the first '/', shows the petrol price. Diesel is standard B7.
-     * E10, E5 and B7 are the labels on UK pumps, so the text is the same in every language.
-     */
-    fun label(data: FuelGbStations, i: Int, nowSec: Long): String? {
-        val upd = data.updated[i]
-        if (upd <= 0 || nowSec - upd > MAX_AGE_S) return null
-        val petrol = when {
-            data.e10[i] > 0 -> "${formatPence(data.e10[i])}p/E10"
-            data.e5[i] > 0 -> "${formatPence(data.e5[i])}p/E5"
-            else -> null
-        }
-        val diesel = if (data.b7s[i] > 0) "${formatPence(data.b7s[i])}p/B7" else null
-        return listOfNotNull(petrol, diesel).joinToString(" · ").ifEmpty { null }
-    }
+    /** The price text for forecourt [i] ([FuelFeed.label]). */
+    fun label(data: FuelGbStations, i: Int, nowSec: Long, reader: FuelReader = FuelReader()): String? =
+        data.feed.label(data, i, nowSec, reader)
 
-    /** [place] with its UK price and report time filled in, or the same instance when there is
-     *  nothing to fill (not a UK gas station, no forecourt close enough, its prices too old, or
-     *  the whole file stale). [byCategory] is the fallback gas-station test ([isGasStation]). */
-    fun annotate(place: Place, data: FuelGbStations, nowSec: Long, byCategory: (Place) -> Boolean): Place {
-        if (!fresh(data, nowSec) || !wants(place, byCategory)) return place
+    /** [place] with its price and report time filled in, or the same instance when there is
+     *  nothing to fill (not a gas station of the feed, no forecourt close enough, its prices too old,
+     *  or the whole file stale). [byCategory] is the fallback gas-station test ([isGasStation]). */
+    fun annotate(place: Place, data: FuelGbStations, nowSec: Long, byCategory: (Place) -> Boolean, reader: FuelReader = FuelReader()): Place {
+        if (!fresh(data, nowSec) || !wants(place, byCategory, data.feed)) return place
         val i = pick(data, place.name, place.location) ?: return place
-        val text = label(data, i, nowSec) ?: return place
+        val text = label(data, i, nowSec, reader) ?: return place
         return place.copy(fuelPrice = text, fuelPriceAt = data.updated[i])
     }
 
-    /** [places] with every UK gas station's price filled in; the same list when none changed. */
-    fun annotateAll(places: List<Place>, data: FuelGbStations, nowSec: Long, byCategory: (Place) -> Boolean): List<Place> {
+    /** [places] with every gas station of the feed priced; the same list when none changed. */
+    fun annotateAll(
+        places: List<Place>, data: FuelGbStations, nowSec: Long, byCategory: (Place) -> Boolean, reader: FuelReader = FuelReader(),
+    ): List<Place> {
         if (!fresh(data, nowSec)) return places
         var out: MutableList<Place>? = null
         for (k in places.indices) {
             val p = places[k]
-            val q = annotate(p, data, nowSec, byCategory)
+            val q = annotate(p, data, nowSec, byCategory, reader)
             if (q !== p) {
                 if (out == null) out = places.toMutableList()
                 out[k] = q
@@ -253,8 +245,8 @@ object FuelGb {
     }
 }
 
-/** The forecourts of one Fuel Finder file, in flat arrays with a grid index. Prices are
- *  hundredths of a penny, -1 when absent. */
+/** The forecourts of one [feed]'s file, in flat arrays with a grid index. Prices are
+ *  hundredths of a penny or a cent, -1 when absent. */
 class FuelGbStations(
     val lat: DoubleArray,
     val lng: DoubleArray,
@@ -264,6 +256,7 @@ class FuelGbStations(
     val b7s: IntArray,
     val b7p: IntArray,
     val updated: LongArray,
+    val feed: FuelFeed = FuelFeed.GB,
 ) {
     val size: Int get() = lat.size
 

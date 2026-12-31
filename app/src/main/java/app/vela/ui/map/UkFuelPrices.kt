@@ -1,6 +1,7 @@
 package app.vela.ui.map
 
 import android.content.Context
+import app.vela.core.data.FuelFeed
 import app.vela.core.data.FuelGb
 import app.vela.core.data.FuelGbStations
 import app.vela.core.data.FuelGbStore
@@ -16,8 +17,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * UK fuel prices on gas stations (SPEC 5.8). Watches the search results and the open place, and
- * when a UK gas station among them has no price, fills it from the Fuel Finder file, which
+ * Fuel prices on the gas stations of the UK, France and Quebec (SPEC 5.8). Watches the search results
+ * and the open place, and when a gas station among them has no price and its government publishes one
+ * ([FuelFeed]), fills it from that file, which
  * [FuelGbStore] downloads the first time it is needed and checks again at most every 3 hours.
  * Results show at once; the prices land when the file is ready. Whatever made the places
  * (Google, the downloaded packs, the places archives, a tapped open-data place) goes through the
@@ -31,11 +33,11 @@ internal class UkFuelPrices(
     appContext: Context,
     private val scope: CoroutineScope,
     private val state: MutableStateFlow<MapUiState>,
-    http: okhttp3.OkHttpClient,
+    private val http: okhttp3.OkHttpClient,
 ) {
-    private val store = storeFor(appContext, http)
+    private val context = appContext
     private val byCategory: (Place) -> Boolean = { isFuelByCategory(it) }
-    private var job: Job? = null
+    private val jobs = HashMap<FuelFeed, Job>()
 
     fun bind() {
         scope.launch {
@@ -46,19 +48,23 @@ internal class UkFuelPrices(
     }
 
     private fun onPlaces(results: List<Place>, selected: Place?) {
-        if (results.none { FuelGb.wants(it, byCategory) } && (selected == null || !FuelGb.wants(selected, byCategory))) return
-        store.current?.let(::apply)
-        if (job?.isActive == true) return
-        job = scope.launch {
-            if (store.ensure()) store.current?.let(::apply)
+        for (feed in FuelFeed.entries) {
+            if (results.none { FuelGb.wants(it, byCategory, feed) } && (selected == null || !FuelGb.wants(selected, byCategory, feed))) continue
+            val store = storeFor(context, http, feed)
+            store.current?.let(::apply)
+            if (jobs[feed]?.isActive == true) continue
+            jobs[feed] = scope.launch {
+                if (store.ensure()) store.current?.let(::apply)
+            }
         }
     }
 
     private fun apply(data: FuelGbStations) {
         val now = System.currentTimeMillis() / 1000
+        val reader = app.vela.ui.MyVehicle.fuelReader()
         state.update { s ->
-            val results = FuelGb.annotateAll(s.results, data, now, byCategory)
-            val selected = s.selected?.let { FuelGb.annotate(it, data, now, byCategory) }
+            val results = FuelGb.annotateAll(s.results, data, now, byCategory, reader)
+            val selected = s.selected?.let { FuelGb.annotate(it, data, now, byCategory, reader) }
             if (results === s.results && selected === s.selected) s else s.copy(results = results, selected = selected)
         }
     }
@@ -70,29 +76,33 @@ internal class UkFuelPrices(
             PoiIcons.groupFor(p.name, p.category) == "fuel" &&
                 p.category?.lowercase()?.contains("charg") != true
 
-        /** [places] with UK prices filled from the shared store, for the car's result rows.
-         *  Downloads the file first when a UK gas station needs it; the same list otherwise. */
+        /** [places] with the prices of the shared stores, for the car's result rows.
+         *  Downloads a feed's file first when a gas station needs it; the same list otherwise. */
         suspend fun fill(context: Context, http: okhttp3.OkHttpClient, places: List<Place>): List<Place> =
-            FuelGb.fill(places, System.currentTimeMillis() / 1000, ::isFuelByCategory) {
-                val store = storeFor(context.applicationContext, http)
-                store.ensure()
-                store.current
+            FuelFeed.entries.fold(places) { list, feed ->
+                FuelGb.fill(list, System.currentTimeMillis() / 1000, ::isFuelByCategory, feed, app.vela.ui.MyVehicle.fuelReader()) {
+                    val store = storeFor(context.applicationContext, http, feed)
+                    store.ensure()
+                    store.current
+                }
             }
 
-        // One store per process, so a recreated view model and the car share the parsed file.
-        @Volatile private var shared: FuelGbStore? = null
+        // One store a feed per process, so a recreated view model and the car share the parsed file.
+        private val shared = java.util.concurrent.ConcurrentHashMap<FuelFeed, FuelGbStore>()
 
-        private fun storeFor(context: Context, http: okhttp3.OkHttpClient): FuelGbStore = shared ?: synchronized(this) {
-            shared ?: FuelGbStore(
-                dir = { File(StorageLocation.root(context), FuelGbStore.FOLDER) },
+        private fun storeFor(context: Context, http: okhttp3.OkHttpClient, feed: FuelFeed): FuelGbStore = shared[feed] ?: synchronized(this) {
+            shared[feed] ?: FuelGbStore(
+                dir = { File(StorageLocation.root(context), FuelGbStore.folderOf(feed)) },
                 // A download client per CLAUDE.md: the shared client's call timeout cuts a body short.
                 http = http.newBuilder()
                     .callTimeout(java.time.Duration.ZERO)
                     .readTimeout(java.time.Duration.ofSeconds(60))
                     .addInterceptor(app.vela.diag.NetCount)
                     .build(),
+                baseUrl = FuelGbStore.urlOf(feed),
+                feed = feed,
             ).also { s ->
-                shared = s
+                shared[feed] = s
                 app.vela.ui.MemoryPressure.register { level -> if (app.vela.ui.MemoryPressure.isSevere(level)) s.release() }
             }
         }

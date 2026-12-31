@@ -221,6 +221,9 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.TollOption.init(this) // a no-toll route beside the others when the fastest may have tolls, on by default
         app.vela.ui.TollTransponder.init(this) // a toll shown on a route leaves out the no-transponder fee, off by default
         app.vela.ui.TollPass.init(this) // the E-ZPass that sets New York's toll prices, none by default
+        app.vela.ui.MyVehicle.init(this) // what the driver drives: the low-emission zones and the fuel price shown first
+        app.vela.ui.WrongNotes.init(this, http) // "Something wrong?": the notes not sent yet
+        app.vela.ui.OpenTollWatch.init(this) // French tolls with no barrier still to pay, and their reminder
         app.vela.ui.TollWarning.init(this) // Start asks before a drive with tolls (issue #909), off by default
         app.vela.media.NowPlaying.init(this) // the drive's media strip (issue #986), off by default
         app.vela.ui.TunnelBeaconScan.init(this)

@@ -132,7 +132,7 @@
     <string name="settings_flock_hint">Shows mapped automated license-plate reader (Flock) cameras, from the community DeFlock project in OpenStreetMap. On by default.</string>
     <string name="settings_speed_cams">Speed cameras</string>
     <string name="settings_speed_cam_warn">Warn me out loud</string>
-    <string name="settings_speed_cam_warn_hint">Says \"Speed camera ahead\" and shows a card as you approach one while navigating, about twelve seconds ahead. Follows your spoken-directions setting. Warning about cameras while driving is restricted in some countries, so this is off unless you turn it on. In France it says \"Danger zone\" for a stretch of road and never gives the spot. In Germany, Switzerland, Liechtenstein, Cyprus, North Macedonia and Kuwait it says nothing, as the law there forbids it. Police reports from drivers follow the same rule.</string>
+    <string name="settings_speed_cam_warn_hint">Says \"Speed camera ahead\" and shows a card as you approach one while navigating, about twelve seconds ahead. Follows your spoken-directions setting. Warning about cameras while driving is restricted in some countries, so this is off unless you turn it on. In France it says \"Danger zone\" for a stretch of road and never gives the spot. In Germany, Switzerland, Liechtenstein, Cyprus, North Macedonia and Kuwait it says nothing, as the law there forbids it. Police reports from drivers follow the same rule, and in France there are none.</string>
     <string name="nav_speed_camera_ahead">Speed camera ahead</string>
     <string name="nav_danger_zone_ahead">Danger zone for the next %1$d kilometers</string>
     <string name="settings_flock_nav_card">Plate camera heads-up</string>

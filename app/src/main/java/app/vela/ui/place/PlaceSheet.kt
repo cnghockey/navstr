@@ -1279,6 +1279,17 @@ fun PlaceSheet(
                 }
             }
 
+            if (!app.vela.core.data.HomeShield.isPlace(place.location)) androidx.compose.material3.TextButton(
+                onClick = {
+                    app.vela.ui.WrongNotes.open(
+                        place.location,
+                        mapOf("name" to place.name, "address" to place.address.orEmpty(), "price" to place.fuelPrice.orEmpty()),
+                        if (place.fuelPrice != null) app.vela.core.data.WrongKind.FUEL else app.vela.core.data.WrongKind.PLACE,
+                    )
+                },
+                modifier = Modifier.padding(top = 4.dp).dpadHighlight(RoundedCornerShape(20.dp)),
+            ) { Text(stringResource(R.string.wrong_button)) }
+
             // Departments (pharmacy / fuel / liquor / delivery-pickup windows) nest INSIDE the
             // Hours expansion — the collapsed sheet stays one clean "Hours" line, and the whole
             // schedule story (store week + every department) lives behind one tap. When a place

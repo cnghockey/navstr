@@ -36,6 +36,7 @@ internal fun AboutSettingsScreen(onBack: () -> Unit) {
         SettingsGroup(title = stringResource(R.string.app_name)) {
             Hint(stringResource(R.string.settings_navstr_hint))
             LinkButton(stringResource(R.string.settings_project_github_button), modifier = topRow) { open(app.vela.core.config.VelaLinks.repo()) }
+            LinkButton(stringResource(R.string.wrong_button), Sym.Edit) { app.vela.ui.WrongNotes.openFirst() }
             LinkButton(stringResource(R.string.settings_navstr_report)) { open(app.vela.ui.NavStr.NEW_ISSUE) }
         }
 
@@ -62,6 +63,7 @@ internal fun AboutSettingsScreen(onBack: () -> Unit) {
             LinkButton(stringResource(R.string.settings_map_data_overture_button)) { open("https://cdla.dev/permissive-2-0/") }
             // UK fuel prices (SPEC 5.8): the Open Government Licence asks for its attribution line.
             Hint(stringResource(R.string.settings_map_data_fuel_gb))
+            Hint(stringResource(R.string.settings_map_data_france))
             LinkButton(stringResource(R.string.settings_map_data_ogl_button)) { open("https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/") }
         }
 

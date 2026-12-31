@@ -118,7 +118,7 @@ internal fun AvoidOnRow(
 internal fun routeTollWords(r: Route, mode: TravelMode, avoidTolls: Boolean): String? {
     if (mode != TravelMode.DRIVE) return null
     val price = rememberTollPrice(r)
-    return tollPriceText(price) ?: when (tollNote(r, price, avoidTolls)) {
+    return tollPriceText(price)?.let { carPrice(it) } ?: when (tollNote(r, price, avoidTolls)) {
         TollNote.MAY_HAVE_TOLLS -> stringResource(R.string.route_may_have_tolls)
         TollNote.NO_TOLLS -> stringResource(R.string.route_no_tolls)
         null -> null

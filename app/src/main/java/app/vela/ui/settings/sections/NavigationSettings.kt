@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,7 +16,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.vela.R
+import app.vela.core.data.CritAir
+import app.vela.core.data.EngineFuel
+import app.vela.core.data.VehicleKind
 import app.vela.core.feedback.Haptics
 import app.vela.core.model.TravelMode
 import app.vela.ui.*
@@ -44,7 +50,7 @@ import app.vela.ui.map.puckPreviewBitmap
 import app.vela.ui.settings.*
 import androidx.compose.foundation.shape.RoundedCornerShape as DpadShape
 
-/** Settings > Driving: ten lines that open in place, by what the driver would look for. */
+/** Settings > Driving: eleven lines that open in place, by what the driver would look for. */
 @Composable
 internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenReports: () -> Unit) {
     val context = LocalContext.current
@@ -61,6 +67,8 @@ internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOp
             FoldRow(SettingsFold.AHEAD, SymOutlined.Warning, aheadLine()) { AheadRows(vm, onOpenReports) }
         }
         SettingsGroup {
+            FoldRow(SettingsFold.VEHICLE, SymOutlined.DirectionsCar, vehicleLine()) { VehicleRows() }
+            GroupDivider()
             FoldRow(SettingsFold.TOLLS, SymOutlined.Toll, tollsLine()) { TollRows() }
             GroupDivider()
             FoldRow(SettingsFold.ROUTES, SymOutlined.AltRoute, routesLine(rechecks)) { RouteRows(vm) { rechecks = it } }
@@ -214,9 +222,63 @@ private fun AheadRows(vm: MapViewModel, onOpenReports: () -> Unit) {
     )
 }
 
+/** What the driver drives ([MyVehicle]): the rule of a low-emission zone and the fuel price shown first. */
+@Composable
+private fun VehicleRows() {
+    val context = LocalContext.current
+    ChipChoices(
+        title = stringResource(R.string.settings_vehicle_kind),
+        choices = VehicleKind.entries.map { it to stringResource(vehicleName(it)) },
+        selected = { MyVehicle.kind.value == it },
+        hint = stringResource(R.string.settings_vehicle_kind_hint),
+    ) { MyVehicle.setKind(context, it) }
+    ChipChoices(
+        title = stringResource(R.string.settings_vehicle_fuel),
+        choices = EngineFuel.entries.map { it to stringResource(fuelName(it)) },
+        selected = { MyVehicle.fuel.value == it },
+        hint = stringResource(R.string.settings_vehicle_fuel_hint),
+    ) { MyVehicle.setFuel(context, it) }
+    ChipChoices(
+        title = stringResource(R.string.settings_critair),
+        choices = CritAir.entries.map {
+            it to when (it) {
+                CritAir.ELECTRIC -> stringResource(R.string.critair_electric)
+                CritAir.NONE -> stringResource(R.string.critair_none)
+                else -> it.code.drop(1)
+            }
+        },
+        selected = { MyVehicle.sticker.value == it },
+        hint = stringResource(R.string.settings_critair_hint),
+    ) { MyVehicle.setSticker(context, it) }
+}
+
+/** The tolls with no barrier still to pay, and whether a badge pays them. */
+@Composable
+private fun OpenTollRows() {
+    val context = LocalContext.current
+    val dues by OpenTollWatch.dues.collectAsState()
+    dues.groupBy { it.paySite }.forEach { (site, here) ->
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(stringResource(R.string.open_toll_title, OpenTollWatch.roads(here)), style = MaterialTheme.typography.bodyLarge)
+            Text(OpenTollWatch.until(context, here), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { OpenTollWatch.openSite(context, site) }, modifier = Modifier.dpadHighlight(DpadShape(20.dp))) { Text(stringResource(R.string.open_toll_pay)) }
+                TextButton(onClick = { OpenTollWatch.paid(context, listOf(site)) }, modifier = Modifier.dpadHighlight(DpadShape(20.dp))) { Text(stringResource(R.string.open_toll_paid)) }
+            }
+        }
+    }
+    ToggleRow(
+        label = stringResource(R.string.settings_open_toll_badge),
+        checked = MyVehicle.tollBadge.value,
+        onCheckedChange = { MyVehicle.setTollBadge(context, it) },
+        hint = stringResource(R.string.settings_open_toll_badge_hint),
+    )
+}
+
 @Composable
 private fun TollRows() {
     val context = LocalContext.current
+    OpenTollRows()
     // Asks before a drive with tolls starts (issue #909), off by default.
     ToggleRow(
         label = stringResource(R.string.settings_toll_warning),

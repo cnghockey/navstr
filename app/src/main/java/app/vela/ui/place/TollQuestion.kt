@@ -101,8 +101,15 @@ fun TollQuestionGate(routes: List<Route>, mode: TravelMode, avoidTolls: Boolean,
     }
 }
 
+/** A question with one button an answer. [why] stands under it. */
 @Composable
-private fun ChoiceDialog(title: String, choices: List<Pair<String, () -> Unit>>, onLater: () -> Unit) {
+internal fun ChoiceDialog(
+    title: String,
+    choices: List<Pair<String, () -> Unit>>,
+    onLater: () -> Unit,
+    why: String = stringResource(R.string.toll_ask_why),
+    later: String = stringResource(R.string.toll_ask_later),
+) {
     val shape = RoundedCornerShape(16.dp)
     val first = rememberDpadAutoFocus(title)
     Dialog(onDismissRequest = onLater) {
@@ -115,7 +122,7 @@ private fun ChoiceDialog(title: String, choices: List<Pair<String, () -> Unit>>,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(R.string.toll_ask_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(why, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 choices.forEachIndexed { i, (label, onPick) ->
                     FilledTonalButton(
                         onClick = onPick,
@@ -125,7 +132,7 @@ private fun ChoiceDialog(title: String, choices: List<Pair<String, () -> Unit>>,
                     ) { Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium) }
                 }
                 TextButton(onClick = onLater, modifier = Modifier.align(Alignment.End).dpadHighlight(shape)) {
-                    Text(stringResource(R.string.toll_ask_later))
+                    Text(later)
                 }
             }
         }

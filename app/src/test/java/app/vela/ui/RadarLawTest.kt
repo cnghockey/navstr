@@ -62,6 +62,13 @@ class RadarLawTest {
         assertEquals(Rule.EXACT, rule(40.71, -74.01))
     }
 
+    @Test fun `no police reports in France`() {
+        assertFalse(RoadReport.picker(LatLng(48.85, 2.35)).contains(RoadReportType.POLICE))
+        assertEquals(RoadReport.PICKER.size - 1, RoadReport.picker(LatLng(48.85, 2.35)).size)
+        assertEquals(RoadReport.PICKER, RoadReport.picker(LatLng(46.81, -71.21)))
+        assertEquals(RoadReport.PICKER, RoadReport.picker(null))
+    }
+
     @Test fun `motorways and the reports it is about`() {
         assertTrue(RadarLaw.motorway("Autoroute du Soleil" to "A 6"))
         assertTrue(RadarLaw.motorway("A7" to null))

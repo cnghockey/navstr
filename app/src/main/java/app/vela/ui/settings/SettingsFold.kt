@@ -41,7 +41,9 @@ internal enum class SettingsFold(val page: SettingsSection, @StringRes val title
     TOLLS(
         NAVIGATION, R.string.set_tolls,
         R.string.settings_toll_warning, R.string.settings_toll_option, R.string.settings_toll_transponder, R.string.settings_toll_pass,
+        R.string.settings_open_toll_badge,
     ),
+    VEHICLE(NAVIGATION, R.string.set_vehicle, R.string.settings_vehicle_kind, R.string.settings_vehicle_fuel, R.string.settings_critair),
     ROUTES(
         NAVIGATION, R.string.set_routes,
         R.string.settings_live_rechecks, R.string.settings_faster_auto, R.string.settings_faster_auto_min, R.string.settings_faster_offer_smaller,

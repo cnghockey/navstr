@@ -1492,6 +1492,14 @@ fun ArrivalSummary(
                 Spacer(Modifier.height(6.dp))
                 DrivePill(stringResource(R.string.driven_route_save), onClick = { naming = true }, modifier = Modifier.fillMaxWidth(), tall = false)
             }
+            val wrong = app.vela.ui.WrongNotes.notes.value
+            if (wrong.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                DrivePill(
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.wrong_arrival, wrong.size, wrong.size),
+                    onClick = { app.vela.ui.WrongNotes.openFirst() }, modifier = Modifier.fillMaxWidth(), icon = Sym.Edit, tall = false,
+                )
+            }
             Spacer(Modifier.height(16.dp))
             // Key-first devices: the card opens on Done, so OK ends the trip.
             val doneFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }

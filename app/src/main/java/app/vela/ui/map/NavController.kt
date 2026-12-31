@@ -1524,7 +1524,7 @@ internal class NavController(
         app.vela.car.CarBridge.speedCameras.value = null to emptyList()
         routeCamJob?.cancel()
         routeCamJob = scope.launch {
-            val cams = when (host.roadFeaturesCoverRoute(poly)) {
+            val mapped: List<app.vela.core.data.SpeedCamera> = when (host.roadFeaturesCoverRoute(poly)) {
                 MapViewModel.RoadCover.LOADED -> withContext(Dispatchers.Default) { app.vela.data.RoadFeatures.camerasAlong(poly, 150.0) }
                 MapViewModel.RoadCover.FAILED -> null
                 MapViewModel.RoadCover.NONE -> runCatching {
@@ -1536,8 +1536,10 @@ internal class NavController(
                 // Leave the key set: a failed fetch means no warnings this route rather than a
                 // retry storm mid-drive. The map layer still draws from the viewport path.
                 android.util.Log.i("VelaSpeedCam", "route corridor camera fetch FAILED (all endpoints)")
-                return@launch
+                if (poly.none(app.vela.data.FranceFile::near)) return@launch
+                emptyList() // in France the official list is on the phone
             }
+            val cams = withContext(Dispatchers.Default) { app.vela.data.FranceFile.withOfficialRadars(appContext, poly, mapped, 150.0) }
             // What may be said about each camera, and which ones the car's map may show
             // (France: a danger zone and no spot; Germany and Switzerland: nothing).
             val (warnings, shown) = withContext(Dispatchers.Default) {
@@ -2160,7 +2162,7 @@ internal class NavController(
     }
 
     /** A police or speed camera report as it may be announced where it is: itself, the zone around
-     *  it, or not at all ([app.vela.ui.RadarLaw]). Every other report is unchanged. */
+     *  a camera, or not at all ([app.vela.ui.RadarLaw]). Every other report is unchanged. */
     private fun asTheLawAllows(
         o: app.vela.core.data.RoadReportAlerts.OnRoute, roadAt: (Double) -> Pair<String?, String?>,
     ): app.vela.core.data.RoadReportAlerts.OnRoute? {
@@ -2169,6 +2171,7 @@ internal class NavController(
             app.vela.core.nav.RadarZones.Rule.EXACT -> o
             app.vela.core.nav.RadarZones.Rule.SILENT -> null
             app.vela.core.nav.RadarZones.Rule.ZONE -> {
+                if (o.report.type == app.vela.core.data.RoadReportType.POLICE) return null
                 val km = app.vela.core.nav.RadarZones.zoneKm(app.vela.ui.RadarLaw.motorway(roadAt(o.atM)))
                 app.vela.core.nav.RadarZones.startM(o.atM, o.report.id, km)?.let { o.copy(atM = it, zoneKm = km) }
             }

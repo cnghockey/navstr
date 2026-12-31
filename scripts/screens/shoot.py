@@ -133,6 +133,46 @@ if part in ("all", "tor"):
 
 SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
+if part.startswith("slow"):
+    # A Tor that opens its control socket late: it reads one more file at its start (patch.sh), here a pipe that the test fills after some seconds.
+    # "Reconnect" is tapped before and after that. slow-old-13 is NavSTR 1.0.1, slow-new-0 a start that is not slow.
+    secs = int(part.split("-")[2]); w = words("en-US"); d = f"/data/data/{PKG}/app_TorService"; pipe = f"{d}/slow"
+    texts = lambda: [m for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
+    def said():
+        """What Tor's library and TorLink wrote since the last look, with the seconds since the start."""
+        global SEEN
+        for l in sh("logcat -d -v epoch -s VelaTor:* TorService:*").splitlines()[SEEN:]:
+            SEEN += 1; m = re.match(r"\s*([\d.]+)\s+\d+\s+\d+ (\w) (\S+)\s*: (.*)", l)
+            if m: print(f"     {float(m[1]) - BEGAN:6.1f}s {m[3]}: {m[4][:150]}", flush=True)
+    setup(**{**SET, "google_via_tor": True}); sh(f"u=$(stat -c %u /data/data/{PKG}); mkdir -p {d}; rm -f {pipe}; " + (f"mkfifo {pipe}" if secs else f"echo '#' > {pipe}") + f"; chown -R $u:$u {d}; chmod 711 {d}; restorecon -R {d}; logcat -c")
+    # Tor reads it twice: to check the settings, and to start.
+    feed = subprocess.Popen(["adb", "shell", f"echo '#' > {pipe}; sleep {secs}; while true; do echo '#' > {pipe}; done"]) if secs else None
+    SEEN, BEGAN = 0, float(sh("date +%s.%N")); at = lambda: float(sh("date +%s.%N")) - BEGAN
+    start(4); dev("sim", "38.5449,-121.7405"); time.sleep(1); dev("route", "38.5766,-121.4932")
+    taps, shots, back = 0, 0, None
+    again = f"{esc(w['tor_card_again'])}|{esc(w.get('tor_card_again_now', 'Reconnecting'))}"
+    while at() < (100 if secs else 45):
+        p = find(again); t = [x for x in texts() if re.search("Tor|Reconnect|Google", x)]
+        print(f"  [{at():5.1f}s] card {bool(p)} {t}", flush=True); said()
+        if p and shots < 12: shots += 1; shot(f"{part}-{shots:02d}")
+        if p and taps < 3 and at() > (0, 25, 60)[taps]:
+            taps += 1; sh(f"input tap {p[0]} {p[1]}"); time.sleep(0.4); shot(f"{part}-tap-{taps}"); print(f"  [{at():5.1f}s] tapped Reconnect", flush=True)
+        if not p and secs and shots and back is None: back = at(); shot(f"{part}-back")
+        if back and at() - back > 12: break
+        time.sleep(1.5)
+    said(); print(f"  the card was gone after {back}", flush=True)
+    if "-new-" in part:
+        # The setting off ends Tor, and on starts it again: with our own connection too.
+        for _ in range(3):
+            if find(esc(w["settings_title"])): break
+            sh("input keyevent 4"); time.sleep(1.5)
+        print("  page", settings_page(w, "set_google_gets"))
+        for name, way in (("off", "set_google_direct"), ("on", "set_google_tor")):
+            tap(esc(w[way])); time.sleep(9); print(f"  [{at():5.1f}s] Tor {name}: {[x for x in texts() if 'Tor' in x][:4]}"); said(); shot(f"{part}-{name}")
+    print("  the log:"); [print("    ", l) for l in sh(f"cat /data/data/{PKG}/files/net_times.txt").splitlines() if " tor" in l]
+    if feed: feed.kill()
+    stop()
+
 if part == "update":
     # A whole update, to a release whose tag is its version (github.py): the card, the download, Android's own question, the notes, the page.
     w = words("en-US"); texts = lambda: [re.search(r'text="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'text="[^"]+"', n)][:40]

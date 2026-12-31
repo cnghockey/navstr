@@ -41,7 +41,7 @@ internal fun AboutSettingsScreen(onBack: () -> Unit) {
 
         SettingsGroup(title = stringResource(R.string.settings_support)) {
             Hint(stringResource(R.string.settings_support_hint))
-            LinkButton(stringResource(R.string.settings_support_button), Sym.Favorite) { Onboarding.openDonate(context) }
+            LinkButton(stringResource(R.string.settings_support_button), Sym.Favorite) { Onboarding.donating.value = true }
             CopyLine(app.vela.ui.NavStr.TIP_ADDRESS, stringResource(R.string.settings_support_copied))
         }
 

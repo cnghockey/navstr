@@ -664,7 +664,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   Vela updating" opens the guide and Developer options. An update that did not install is
   mentioned at the next launch.
 - Project notices, such as "search is down", reach the map without an app update, in the app's language when the notice has it.
-- "Support Vela" opens the donation page. The app asks once, after a week.
+- "Send a few sats" offers three amounts and one you type, then opens your Lightning wallet or shows a code to scan. The app asks once, after a week.
+- Amounts of sats say what they are worth in US dollars, roughly, where you choose or hold them.
 
 ## Recorded trips and diagnostics
 

@@ -15,7 +15,7 @@ switch shows its first sentence, and the rest on a tap.
   doesn't get with that choice. The lines under it: what it may ask, what NavSTR asked today, the
   Google session, Google Maps links and Clear history
   ([chapter 7](07-talking-to-google.md)).
-- Zaps: how much you send, who pays, the zap wallet, where yours arrive, and a test.
+- Zaps: how much you send (a listed amount or your own, up to 1,000 sats), who pays, the zap wallet, where yours arrive, and a test.
 - Road reports: the switch, the week of all drivers, your badges.
 - Driving: speed limits and warnings, cameras ([chapter 3](03-cameras.md)), what is on the road
   ahead, tolls, which route it takes and when it changes it, the turn card, the map during a drive,

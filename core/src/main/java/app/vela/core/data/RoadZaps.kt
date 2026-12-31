@@ -13,6 +13,9 @@ object RoadZaps {
     val AMOUNTS = listOf(10, 21, 50, 100, 210)
     const val DEFAULT_SATS = 21
 
+    /** The most a driver can type as the amount of a zap: one tap on Yes sends it, in a drive. */
+    const val MAX_SATS = 1_000
+
     data class Ledger(val day: Long, val count: Int, val ids: List<String>) {
         fun encode(): String = "$day;$count;" + ids.joinToString(",")
 

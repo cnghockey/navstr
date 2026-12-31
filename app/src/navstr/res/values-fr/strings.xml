@@ -394,4 +394,16 @@
     <string name="settings_photos_on_tap_hint">Les photos attendent le même geste. Google reçoit alors une requête de moins pour chaque lieu ouvert. Activé par défaut.</string>
     <string name="settings_route_picker">Une carte par itinéraire</string>
     <string name="settings_route_picker_hint">Chaque carte dit pourquoi choisir cet itinéraire, et un grand bouton démarre le trajet. Désactivé : l\'ancienne liste.</string>
+    <string name="sats_usd_about">%1$s (environ %2$s)</string>
+    <string name="sats_usd_under">%1$s (moins de %2$s)</string>
+    <string name="sats_usd_note">Les montants en dollars sont approximatifs, au prix du bitcoin le %1$s.</string>
+    <string name="sats_custom">Autre montant</string>
+    <string name="sats_custom_set">Autre montant : %1$s</string>
+    <string name="sats_field">Sats</string>
+    <string name="sats_range">De 1 à %1$s sats</string>
+    <string name="zap_custom_title">Autre montant</string>
+    <string name="zap_custom_body">Chaque « Oui » à un signalement envoie ce montant, en un geste.</string>
+    <string name="donate_body">Choisissez un montant. Votre portefeuille Lightning s\'ouvre avec ce montant. Rien ne part avant votre confirmation.</string>
+    <string name="donate_pay">%1$s. Payez dans votre portefeuille sur ce téléphone, ou scannez le code avec un autre. Merci !</string>
+    <string name="donate_failed">Aucune facture reçue. Réessayez, ou payez %1$s avec n\'importe quel portefeuille Lightning.</string>
 </resources>

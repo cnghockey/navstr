@@ -291,7 +291,8 @@ object RoadZap {
 
     fun init(context: Context) {
         val p = prefs(context)
-        sats.value = p.getInt(KEY_SATS, app.vela.core.data.RoadZaps.DEFAULT_SATS)
+        // A restored settings file may hold any number.
+        sats.value = p.getInt(KEY_SATS, app.vela.core.data.RoadZaps.DEFAULT_SATS).coerceIn(0, app.vela.core.data.RoadZaps.MAX_SATS)
         wallet.value = p.getString(KEY_WALLET_LABEL, null)
         receive.value = p.getString(KEY_RECEIVE, null)
         receiveChosen.value = p.getBoolean(KEY_CHOSEN, false)

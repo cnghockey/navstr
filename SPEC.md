@@ -11155,6 +11155,11 @@ left running:
 - A change builds a new `appResources` before the Activity re-creates, and `AppLocale.changes`
   redraws the car screen on top. Text already made keeps its language: a status line already up,
   or a planned route's turns.
+- A language changed in the phone's settings takes the same way. Android re-creates the Activity
+  and keeps the process, so `VelaApp.onConfigurationChanged` calls `AppLocale.phoneChanged`: when
+  the phone's languages differ from the last look, it wraps the application's context again, sets
+  `NavStringsRegistry` and reads the units and the region again (a choice the user made in Units
+  stays). Up to 1.0.4 these three kept the language the process had started in.
 - The language lives in the resources' override configuration. Android rebuilds resources from
   it after a rotation, a theme overlay or a phone language change, so an in-place
   `Resources.updateConfiguration` would be undone by each of them.

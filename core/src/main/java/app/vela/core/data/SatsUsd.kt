@@ -9,7 +9,7 @@ import java.time.LocalDate
  */
 object SatsUsd {
     /** Dollars for one bitcoin on [SET_ON]. */
-    const val USD_PER_BTC = 49_100L
+    const val USD_PER_BTC = 49_200L
     const val SET_ON = "2026-12-31"
     const val GOOD_DAYS = 92L
 

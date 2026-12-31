@@ -69,7 +69,25 @@ object AppLocale {
     fun init(context: Context) {
         language.value = prefs(context).getString(KEY, "") ?: ""
         directions.value = prefs(context).getString(KEY_DIRECTIONS, "") ?: ""
+        phone = Resources.getSystem().configuration.locales
         apply()
+    }
+
+    /** The phone's languages at the last look, for [phoneChanged]. */
+    private var phone: LocaleList? = null
+
+    /** After any configuration change, from `VelaApp.onConfigurationChanged`. A language changed in
+     *  the phone's settings re-creates the Activity and leaves the process running, so what is set
+     *  once per launch is set again here: the text outside the screen, the words of the turns with
+     *  the voice, and the units. Does nothing when the languages are the same. */
+    fun phoneChanged(context: Context) {
+        val now = Resources.getSystem().configuration.locales
+        if (now == phone) return
+        phone = now
+        appBase?.let { wrapApp(it) } // the JVM default first, as in [set]
+        apply()
+        Units.init(context)
+        changes.value++
     }
 
     /** Set by the hosting Activity so a language change can re-create it (to re-read localized

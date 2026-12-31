@@ -1237,6 +1237,12 @@
     <string name="place_avoid_short_highways">Autoroutes</string>
     <string name="place_avoid_short_ferries">Ferries</string>
     <string name="place_avoid_short_cameras">Caméras</string>
+    <string name="route_avoid_tolls_on">Péages évités</string>
+    <string name="route_avoid_highways_on">Autoroutes évitées</string>
+    <string name="route_avoid_ferries_on">Ferries évités</string>
+    <string name="route_show_toll_roads">Voir les routes à péage</string>
+    <string name="route_show_highways">Voir les autoroutes</string>
+    <string name="route_show_ferries">Voir les ferries</string>
     <string name="settings_transit_lines_metro">Lignes de métro, de tramway et de métro léger</string>
     <string name="settings_transit_lines_trains">Lignes de train</string>
     <string name="settings_transit_stops_bus">Arrêts de bus</string>
@@ -2016,7 +2022,7 @@
     <string name="settings_zoom_to_turn_yaw_hint">La carte s’oriente également vers un embranchement situé loin sur le côté, de sorte que la flèche ne pointe plus tout droit vers le haut.</string>
     <string name="drive_options_title">Options de conduite</string>
     <string name="drive_options_remember">À retenir pour la prochaine fois</string>
-    <string name="drive_options_avoiding">Eviter: %1$s</string>
+    <string name="drive_options_avoiding">Éviter : %1$s</string>
     <string name="settings_region_updates_metered_wifi">Inclure le Wi-Fi mesuré</string>
     <string name="settings_region_updates_metered_wifi_hint">Prenez aussi les réseaux Wi-Fi limités , tels que les points d’accès mobiles (partage de connexion).</string>
     <string name="car_home_unset">Définissez en premier votre domicile sur votre téléphone</string>

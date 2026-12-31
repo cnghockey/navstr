@@ -11740,6 +11740,11 @@ driving mode it is hidden with it.
   origin. "Choose on map" keeps the end as shown in `pickOnMap` (`shownPick`), so the banner and
   its button name the end that was tapped, and `applyMapPick` flips it back to the end to set
   (issue #839). A long press in the pick does the same.
+- While Avoid tolls, highways or ferries is on, a row above the cards says so (`AvoidOnRow`):
+  "Avoid tolls is on" with "Show toll roads", which turns the choice off as its chip does. With more
+  than one on it reads "Avoiding: Tolls, Highways", and "Change" opens the list, where the chips
+  are. The choice stays on from trip to trip and its chips are out of sight at first, so "No tolls"
+  on every card read as a fact about the roads. The open list has no such row.
 - In drive mode both pickers show one "Avoid" label and four chips: Tolls, Highways, Ferries,
   Cameras. Cameras is the `FlockRouteAlert` switch and refetches through
   `RouteActions.camerasChanged`.

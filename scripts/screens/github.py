@@ -1,0 +1,27 @@
+"""Stands in for GitHub's release API on this machine: the real list of tags (tags.json) and the real newest release (latest.json), and
+on top of them a release whose tag is its version, v1.2, with the app in new.apk. While /tmp/noline exists its notes lack the build line."""
+import hashlib, http.server, json, os, sys
+REPO, AT = "/repos/cnghockey/navstr", "http://127.0.0.1:7790"
+tags, old = json.load(open("tags.json")), json.load(open("latest.json"))
+apk = open("new.apk", "rb").read()
+
+def new():
+    notes = "NavSTR 1.2 for the test\n\n- The address of this page says the version.\n- Two forms are read.\n\n"
+    if not os.path.exists("/tmp/noline"): notes += "build: 44\n"
+    # Named as a real release's: no file for this machine's chip, so the app has to take the one for every phone.
+    file = lambda n: dict(name=n, size=len(apk), digest="sha256:" + hashlib.sha256(apk).hexdigest(), browser_download_url=f"{AT}/file/{n}")
+    return dict(tag_name="v1.2", name="NavSTR 1.2 (a clean address)", draft=False, prerelease=False, body=notes, target_commitish="navstr",
+                html_url="https://github.com/cnghockey/navstr/releases/tag/v1.2", assets=[file("navstr-all.apk"), file("navstr-arm64.apk")])
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        p = self.path; body = None
+        if p == f"{REPO}/releases/latest" or p == f"{REPO}/releases/tags/v1.2": body = new()
+        elif p == f"{REPO}/releases/tags/{old['tag_name']}": body = old
+        elif p == f"{REPO}/git/matching-refs/tags/v": body = tags + [dict(ref="refs/tags/v1.2")]
+        out = apk if p.startswith("/file/") else json.dumps(body).encode() if body else b'{"message":"Not Found"}'
+        self.send_response(200 if body or p.startswith("/file/") else 404); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+        print("asked", p, "->", len(out), flush=True)
+    def log_message(self, *a): pass
+
+http.server.ThreadingHTTPServer(("127.0.0.1", 7790), H).serve_forever()

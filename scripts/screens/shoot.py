@@ -74,7 +74,7 @@ def setup(**kv):
     return bool(pid)
 
 adb("root"); adb("wait-for-device"); time.sleep(3)
-adb("reverse", "tcp:7777", "tcp:7777"); adb("reverse", "tcp:7778", "tcp:7778")
+adb("reverse", "tcp:7777", "tcp:7777"); adb("reverse", "tcp:7778", "tcp:7778"); adb("reverse", "tcp:7790", "tcp:7790")
 for apk in sys.argv[1:]: print(apk, adb("install", "-r", "-g", apk))
 sh(f"settings put global hide_error_dialogs 1; settings put global sysui_demo_allowed 1; settings put system screen_off_timeout 1800000; cmd uimode night {"yes" if NIGHT else "no"}")
 for c in ("enter", f"clock -e hhmm {'2121' if NIGHT else '0921'}", "network -e mobile hide", "battery -e level 86 -e plugged false", "notifications -e visible false"):
@@ -132,6 +132,27 @@ if part in ("all", "tor"):
     stop()
 
 SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
+
+if part == "update":
+    # A whole update, to a release whose tag is its version (github.py): the card, the download, Android's own question, the notes, the page.
+    w = words("en-US"); texts = lambda: [re.search(r'text="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'text="[^"]+"', n)][:40]
+    version = lambda: " ".join(sh(f"dumpsys package {PKG} | grep -E 'versionCode|versionName'").split())
+    asked = lambda: print("  asked so far:", [l.split()[1] for l in open("github.txt") if l.startswith("asked")], flush=True)
+    def page(name):
+        ok = settings_page(w, "set_update"); time.sleep(1); shot(name); print(f"  {name}:", ok, texts(), flush=True)
+    def ask(name):
+        tap(esc(w["settings_update_check_now"])); time.sleep(6); shot(name); print(f"  {name}:", texts(), flush=True)
+    sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow; settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0")
+    # A release without its build line first: the app has to say that it could not check.
+    open("/tmp/noline", "w").write("1"); setup(**SET); start(15); clear(); page("up-1-page"); ask("up-2-no-line"); os.remove("/tmp/noline")
+    ask("up-3-offered"); stop()
+    setup(**{**SET, "self_update_check": True}); print("  before:", version()); start(25); clear(); shot("up-4-card"); print("  card:", texts()); asked()
+    if tap(esc(w["update_notes_show"])): time.sleep(2); shot("up-5-notes"); print("  notes:", texts(), flush=True)
+    tap(esc(w["update_install"])); time.sleep(2); shot("up-6-download"); time.sleep(12); shot("up-7-android"); print("  android asks:", texts(), flush=True)
+    tap("Update|Install"); time.sleep(25); shot("up-8-done"); print("  after:", version(), texts(), flush=True)
+    stop(); start(20); clear(); shot("up-9-whats-new"); print("  what's new:", texts(), flush=True); asked()
+    tap(esc(w["whatsnew_got_it"])); time.sleep(2); page("up-10-page"); ask("up-11-newest"); asked()
+    stop()
 
 if part in ("all", "badges"):
     # Two badges earned, the third halfway: the count the app keeps, written as the app writes it.

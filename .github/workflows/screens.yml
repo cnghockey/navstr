@@ -70,18 +70,30 @@ jobs:
           sed -i 's#^    val supported: Boolean get() = .*#    val supported: Boolean get() = true#; s#^        backedUp.value = on.value .. p.getBoolean(KEY_BACKED_UP, false)$#&\n        if (p.getBoolean("kit_wallet", false)) { on.value = true; balance.value = 187; backedUp.value = true; address.value = "npub1" + "q".repeat(58) + "@npub.cash" }#' $f
           [ $(grep -c 'kit_wallet\|supported: Boolean get() = true' $f) = 2 ]
 
-      - name: Build the app
+      - name: Ask the releases on this machine (github.py)
         if: steps.old.outputs.run == ''
-        run: ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=520410 -PappVersionName=1.0 --no-daemon
+        run: |
+          f=app/src/main/java/app/vela/VelaApp.kt
+          sed -i 's#"https://api.github.com/repos/cnghockey/"#"http://127.0.0.1:7790/repos/cnghockey/"#' $f
+          [ $(grep -c '127.0.0.1:7790' $f) = 1 ]
 
-      - if: steps.old.outputs.run == ''
-        run: cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" navstr-x86_64.apk && ls -l navstr-x86_64.apk
+      - name: Build the app, and the version after it
+        if: steps.old.outputs.run == ''
+        run: |
+          for v in "520440 1.2 new" "520430 1.1 navstr-x86_64"; do
+            set -- $v
+            ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=$1 -PappVersionName=$2 --no-daemon
+            cp "$(ls app/build/outputs/apk/debug/*x86_64*.apk | head -1)" $3.apk
+          done
+          ls -l *.apk; for a in new navstr-x86_64; do $(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1) dump badging $a.apk | head -1; done
 
       - if: steps.old.outputs.run == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
-          path: navstr-x86_64.apk
+          path: |
+            navstr-x86_64.apk
+            new.apk
           retention-days: 5
 
   shoot:
@@ -91,7 +103,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [avoid, avoid-night]
+        part: [update]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -101,11 +113,17 @@ jobs:
         run: gh run download "${{ needs.build.outputs.run || github.run_id }}" -n app -R "${{ github.repository }}"
 
       - name: The sample podcast and the sample reports
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           bash scripts/screens/podcast/build.sh
           pip install -q websockets
           (cd /tmp && nohup python3 "$GITHUB_WORKSPACE/scripts/screens/relay.py" > "$GITHUB_WORKSPACE/relay.txt" 2>&1 &)
           sleep 6; cat relay.txt
+          # The releases: GitHub's own answers, and one more release on top.
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/cnghockey/navstr/git/matching-refs/tags/v > tags.json
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/cnghockey/navstr/releases/latest > latest.json
+          (nohup python3 scripts/screens/github.py > github.txt 2>&1 &); sleep 2; curl -fsS http://127.0.0.1:7790/repos/cnghockey/navstr/releases/latest | head -c 300; cat github.txt
           # The page of a shared trip, asking the same relay.
           mkdir /tmp/page && cp -r web/trip /tmp/page/trip
           sed -i -E "s#^const RELAYS = .*#const RELAYS = ['ws://127.0.0.1:7777']#" /tmp/page/trip/trip.mjs
@@ -135,7 +153,7 @@ jobs:
           script: bash -c "set -o pipefail; python3 -u scripts/screens/shoot.py navstr-x86_64.apk podcast.apk 2>&1 | tee shoot.txt"
 
       - if: always()
-        run: mkdir -p screens-out && cp relay.txt shoot.txt screens-out/; cp /tmp/trip.jsonl screens-out/ || true
+        run: mkdir -p screens-out && cp relay.txt shoot.txt github.txt screens-out/; cp /tmp/trip.jsonl screens-out/ || true
 
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

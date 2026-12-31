@@ -38,7 +38,7 @@ def tap(label, tries=4):
     for _ in range(tries):
         p = find(label)
         if p: sh(f"input tap {p[0]} {p[1]}"); return p
-        time.sleep(2)
+        clear(); time.sleep(2)
     print("  not on the screen:", label, "| there is:", [re.search(r'text="([^"]*)"', n)[1] for n, _ in nodes() if 'text=""' not in n][:25])
 def clear():
     """The test phone's own launcher can stop answering, and its pop-up would cover the pictures."""
@@ -47,6 +47,10 @@ def clear():
         p = find("Close app") or find("Wait")
         if p: sh(f"input tap {p[0]} {p[1]}")
         time.sleep(2)
+FAILS = []
+def must(ok, what):
+    """A part that measured nothing, or measured the wrong thing, may not pass."""
+    if not ok: FAILS.append(what); print("  FAILED:", what, flush=True)
 class Long(int): pass
 def prefs(name, **kv):
     row = lambda k, v: (f'<boolean name="{k}" value="{str(v).lower()}" />' if isinstance(v, bool) else
@@ -231,7 +235,8 @@ if part.startswith("data"):
         return got
     def who(before, tag):
         now = uids(); d = sorted(((round(v - before.get(k, 0), 1), *k) for k, v in now.items()), reverse=True)
-        print(f"  WHO {part} {tag}: NavSTR", {n: next((v for v, a, w in d if a == PKG and w == n), 0) for n in ("mobile", "Wi-Fi")}, "| others", [x for x in d if x[1] != PKG and x[0] >= 0.3][:6], flush=True)
+        own = {n: next((v for v, a, w in d if a == PKG and w == n), 0) for n in ("mobile", "Wi-Fi")}
+        print(f"  WHO {part} {tag}: NavSTR", own, "| others", [x for x in d if x[1] != PKG and x[0] >= 0.3][:6], flush=True); return own
     def files():
         """The map files on the phone in MB. One that is still coming ends in .tmp."""
         t = sh(f"cd {D}; for d in files files/obf files/poipacks files/places files/basemap files/overlays cache; do [ -d $d ] && find $d -maxdepth 1 -type f -size +100k -exec stat -c '%s %n' {{}} +; done; true")
@@ -244,7 +249,9 @@ if part.startswith("data"):
         return ("Wi-Fi" if "WIFI" in l else "mobile data" if "CELLULAR" in l or "MOBILE" in l else "none") + ("" if not l or "NOT_METERED" in l else ", metered")
     def wifi(on, wait=30):
         sh(f"svc wifi {'enable' if on else 'disable'}"); t = time.time()
-        while time.time() - t < wait and not default().startswith("Wi-Fi" if on else "mobile"): time.sleep(1)
+        for again in (False, True):
+            if again and on and not default().startswith("Wi-Fi"): sh("svc wifi disable"); time.sleep(3); sh("svc wifi enable")
+            while time.time() - t < wait * (1 + again) and not default().startswith("Wi-Fi" if on else "mobile"): time.sleep(1)
         print(f"  [{time.time()-T0:5.0f}s] Wi-Fi {'on' if on else 'off'}: the phone uses {default()} after {time.time()-t:.0f} s", flush=True)
     def limit(mbit):
         """Slows this machine's downloads, so that a file takes some seconds."""
@@ -327,11 +334,11 @@ if part.startswith("data"):
         # A whole region first, on Wi-Fi. Then its files are called old, and the pass that nobody asked for gets them again.
         setup(**SET, diag_enabled=True); start(15); print("  page:", page()); tap(esc(w["settings_download"])); t = time.time()
         while time.time() - t < 200 and not ("basemap/wyoming.pmtiles" in files() and "true" in sh(f"[ -f '{D}/files/glyphs/Noto Sans Regular/0-255.pbf' ] && echo true; true")): time.sleep(3)
-        time.sleep(10); print(f"  installed after {time.time()-t:.0f} s:", files(), texts()); shot(f"{part}-installed"); stop()
+        time.sleep(10); print(f"  installed after {time.time()-t:.0f} s:", files(), texts()); shot(f"{part}-installed"); must("basemap/wyoming.pmtiles" in files(), "the region never came"); stop()
         for d in ("obf", "poipacks", "places", "basemap"): print("  ", d, sh(f"sed -i -E 's/\"wyoming\": *[0-9]+/\"wyoming\":1/' {D}/files/{d}/revs.json; chown $(stat -c %u:%u {D}) {D}/files/{d}/revs.json; restorecon {D}/files/{d}/revs.json; cat {D}/files/{d}/revs.json"))
         setup(**SET, diag_enabled=True); limit(24); start(5)
         leave(lambda f: any("tmp" in k and v > 3 for k, v in f.items()), looks=(2, 6, 12)); limit(0); shot(f"{part}-end")
-        u = uids(); wifi(True); time.sleep(60); print("  60 s later, on Wi-Fi again:", files(), flush=True); who(u, "the rest, when Wi-Fi comes back"); stop()
+        u = uids(); wifi(True); time.sleep(60); print("  60 s later, on Wi-Fi again:", files(), flush=True); own = who(u, "the rest, when Wi-Fi comes back"); must(own["Wi-Fi"] > 20 and own["mobile"] < 1, f"back on Wi-Fi it took {own}"); stop()
     if what == "voice":
         loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); num = lambda k: esc(w[k]).replace(re.escape("%1$d"), r"\d+")
         coming = lambda f: any(k.startswith("voice.download") and v > 6 for k, v in f.items()); had = lambda: sh(f"cd {D}/files; ls -d piper/* asr/* 2>/dev/null; true").split()
@@ -344,15 +351,17 @@ if part.startswith("data"):
         for tag, page, fold, button in (("-voice", "settings_voice", None, "settings_voice_install_vela"), ("-speech", "settings_search", "set_speak", "settings_voice_search_download")):
             there = lambda: (home(), settings_page(w, page, fold), seek(num(button), tries=6))
             wifi(True); print("  page:", there()); wifi(False); now = net()[1]
-            u = uids(); tap(num(button)); time.sleep(2); shot(f"{part}{tag}-question"); print("   ", texts()); time.sleep(6); say("tapped on mobile data", now); who(u, "while it asked")
+            u = uids(); tap(num(button)); time.sleep(2); shot(f"{part}{tag}-question"); print("   ", texts()); time.sleep(6); say("tapped on mobile data", now); own = who(u, "while it asked")
+            if "-new-" in part: must(asked(), f"no question{tag}"); must(own["mobile"] < 1 and not any(h.startswith("piper" if tag == "-voice" else "asr") for h in had()), f"mobile data while it asked{tag}")
             if not asked(): shot(f"{part}{tag}-no-question"); tap(esc(w["settings_cancel"]), tries=1); time.sleep(5); continue
             tap(esc(w["root_not_now"])); time.sleep(6); say("after no", now)
-            wifi(True); u = uids(); tap(num(button)); leave(coming, secs=22, looks=(2,), tag=tag); say("on Wi-Fi, then without it", net()[1]); who(u, "on Wi-Fi, then without it")
+            wifi(True); u = uids(); tap(num(button)); leave(coming, secs=22, looks=(2,), tag=tag); say("on Wi-Fi, then without it", net()[1]); own = who(u, "on Wi-Fi, then without it")
+            if "-new-" in part: must(own["Wi-Fi"] > 3 and own["mobile"] < 1, f"on Wi-Fi it took {own}{tag}")
             # The page says it with its button, the map with a message, for someone who comes back to it 20 seconds later.
             home(); time.sleep(1.5); shot(f"{part}{tag}-map"); print("  on the map:", texts(), flush=True)
             there(); now = net()[1]; tap(num(button)); time.sleep(2); print("  again. Asked:", asked()); tap(esc(w["routing_offer_download"])); t = time.time()
             while time.time() - t < 90 and not any(h.startswith("piper" if tag == "-voice" else "asr") for h in had()): time.sleep(3)
-            time.sleep(4); say(f"after yes, {time.time()-t:.0f} s", now); shot(f"{part}{tag}-yes")
+            time.sleep(4); say(f"after yes, {time.time()-t:.0f} s", now); shot(f"{part}{tag}-yes"); must(any(h.startswith("piper" if tag == "-voice" else "asr") for h in had()), f"not installed after a yes{tag}")
         stop()
         if "-new-" in part:
             # The first start, on mobile data: its own voice page says a size, and the question comes over it.
@@ -371,12 +380,12 @@ if part.startswith("data"):
             t = time.time()
             while time.time() - t < secs and not any(h.startswith(what) for h in had()): time.sleep(2)
             print(f"  {what} on the phone after {time.time()-t:.0f} s: {had()}", flush=True)
-        setup(**SET); start(15); wifi(False); u = uids(part); print("  page:", settings_page(w, "settings_voice")); tap(num("settings_voice_install_vela")); time.sleep(2)
+        setup(**SET); start(15); clear(); wifi(False); u = uids(part); print("  page:", settings_page(w, "settings_voice")); tap(num("settings_voice_install_vela")); time.sleep(2)
         if asked(): tap(esc(w["routing_offer_download"]))
         until("piper"); who(u, "a voice, away from home")
         # The page first, then Wi-Fi, then the tap at once: Android leaves mobile data up for some 30 seconds after Wi-Fi comes.
         home(); print("  page:", settings_page(w, "settings_search", "set_speak"), seek(num("settings_voice_search_download"), tries=6)); u = uids(); wifi(True)
-        tap(num("settings_voice_search_download")); time.sleep(1); print("  asked:", asked(), default()); until("asr"); who(u, "a speech model, at home on Wi-Fi"); shot(f"{part}-end"); stop()
+        tap(num("settings_voice_search_download")); time.sleep(1); print("  asked:", asked(), default()); until("asr"); own = who(u, "a speech model, at home on Wi-Fi"); shot(f"{part}-end"); must(len(had()) == 2, "a download did not come"); must("-old-" in part or own["mobile"] < 1, f"at home it took {own}"); stop()
     print("  the app's log:"); [print("    ", l[:230]) for l in sh("logcat -d -s VelaDelta:* VelaRegion:* VelaUpdate:* VelaBasemap:*").splitlines()[-60:]]
 
 if part == "update":
@@ -846,4 +855,5 @@ open(f"{OUT}/crash.txt", "w").write(sh("logcat -b crash -d") + "\n=====\n" + sh(
 for i, f in enumerate(sh("ls -t /data/tombstones 2>/dev/null | grep -v pb; true").split()[:3]): open(f"{OUT}/tomb-{i}.txt", "w").write(sh(f"head -c 60000 /data/tombstones/{f}"))
 # Why Android found the app silent, when it did.
 for i, f in enumerate(sh("ls /data/anr 2>/dev/null; true").split()[:3]): adb("pull", f"/data/anr/{f}", f"{OUT}/anr-{i}.txt")
+if FAILS: sys.exit("failed: " + "; ".join(FAILS))
 if globals().get("GONE"): sys.exit("the app left the screen during the drive")

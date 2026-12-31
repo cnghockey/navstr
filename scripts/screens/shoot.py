@@ -218,6 +218,20 @@ if part.startswith("data"):
         """Bytes received so far over Wi-Fi, and over mobile data."""
         rx = {m[1]: int(m[2]) for m in re.finditer(r"^\s*(\w+):\s*(\d+)", sh("cat /proc/net/dev"), re.M)}
         return rx.get("wlan0", 0), sum(v for k, v in rx.items() if re.match(r"eth\d|radio\d|rmnet", k))
+    APPS = dict((m[2], m[1]) for m in re.finditer(r"package:(\S+) uid:(\d+)", sh("cmd package list packages -U")))
+    def uids(name=""):
+        """MB received by each app so far, over mobile data and over Wi-Fi: Android's own count, which knows who asked."""
+        sh("dumpsys netstats --poll"); t, got, key = sh("dumpsys netstats detail"), {}, None
+        if name: open(f"{OUT}/netstats-{name}.txt", "w").write(t[:3_000_000])
+        for l in t.splitlines():
+            m = re.search(r"ident=\[\{type=(\d+).*\buid=(-?\d+) set=\w+ tag=(\w+)", l)
+            if m: key = (APPS.get(m[2], m[2]), "mobile" if m[1] == "0" else "Wi-Fi") if m[3] == "0x0" else None
+            elif "ident=" in l or "stats:" in l: key = None
+            elif key and (m := re.search(r"\brb=(\d+)", l)): got[key] = got.get(key, 0) + int(m[1]) / 1e6
+        return got
+    def who(before, tag):
+        now = uids(); d = sorted(((round(v - before.get(k, 0), 1), *k) for k, v in now.items()), reverse=True)
+        print(f"  WHO {part} {tag}: NavSTR", {n: next((v for v, a, w in d if a == PKG and w == n), 0) for n in ("mobile", "Wi-Fi")}, "| others", [x for x in d if x[1] != PKG and x[0] >= 0.3][:6], flush=True)
     def files():
         """The map files on the phone in MB. One that is still coming ends in .tmp."""
         t = sh(f"cd {D}; for d in files files/obf files/poipacks files/places files/basemap files/overlays cache; do [ -d $d ] && find $d -maxdepth 1 -type f -size +100k -exec stat -c '%s %n' {{}} +; done; true")
@@ -330,10 +344,10 @@ if part.startswith("data"):
         for tag, page, fold, button in (("-voice", "settings_voice", None, "settings_voice_install_vela"), ("-speech", "settings_search", "set_speak", "settings_voice_search_download")):
             there = lambda: (home(), settings_page(w, page, fold), seek(num(button), tries=6))
             wifi(True); print("  page:", there()); wifi(False); now = net()[1]
-            tap(num(button)); time.sleep(2); shot(f"{part}{tag}-question"); print("   ", texts()); time.sleep(6); say("tapped on mobile data", now)
+            u = uids(); tap(num(button)); time.sleep(2); shot(f"{part}{tag}-question"); print("   ", texts()); time.sleep(6); say("tapped on mobile data", now); who(u, "while it asked")
             if not asked(): shot(f"{part}{tag}-no-question"); tap(esc(w["settings_cancel"]), tries=1); time.sleep(5); continue
             tap(esc(w["root_not_now"])); time.sleep(6); say("after no", now)
-            wifi(True); tap(num(button)); leave(coming, secs=22, looks=(2,), tag=tag); say("on Wi-Fi, then without it", net()[1])
+            wifi(True); u = uids(); tap(num(button)); leave(coming, secs=22, looks=(2,), tag=tag); say("on Wi-Fi, then without it", net()[1]); who(u, "on Wi-Fi, then without it")
             # The page says it with its button, the map with a message, for someone who comes back to it 20 seconds later.
             home(); time.sleep(1.5); shot(f"{part}{tag}-map"); print("  on the map:", texts(), flush=True)
             there(); now = net()[1]; tap(num(button)); time.sleep(2); print("  again. Asked:", asked()); tap(esc(w["routing_offer_download"])); t = time.time()
@@ -346,6 +360,22 @@ if part.startswith("data"):
             tap(esc(w["root_voice_download"])); time.sleep(3); shot(f"{part}-first-question"); print("   ", texts()); say("first start, tapped", now)
             tap(esc(w["root_not_now"])); time.sleep(6); say("after no", now); shot(f"{part}-first-no"); stop()
         sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+    if what == "home":
+        # Someone comes home: a voice over mobile data with a yes, then Wi-Fi, then a second download. Not one MB of that one may be mobile data.
+        num = lambda k: esc(w[k]).replace(re.escape("%1$d"), r"\d+"); had = lambda: sh(f"cd {D}/files; ls -d piper/* asr/* 2>/dev/null; true").split()
+        def home():
+            for _ in range(6):
+                if find(esc(w["where_field"])): return
+                sh("input keyevent 4"); time.sleep(1)
+        def until(what, secs=90):
+            t = time.time()
+            while time.time() - t < secs and not any(h.startswith(what) for h in had()): time.sleep(2)
+            print(f"  {what} on the phone after {time.time()-t:.0f} s: {had()}", flush=True)
+        setup(**SET); start(15); wifi(False); u = uids(part); print("  page:", settings_page(w, "settings_voice")); tap(num("settings_voice_install_vela")); time.sleep(2)
+        if asked(): tap(esc(w["routing_offer_download"]))
+        until("piper"); who(u, "a voice, away from home")
+        wifi(True); home(); print("  page:", settings_page(w, "settings_search", "set_speak"), seek(num("settings_voice_search_download"), tries=6)); u = uids(); print("  now on", default())
+        tap(num("settings_voice_search_download")); time.sleep(1); print("  asked:", asked(), default()); until("asr"); who(u, "a speech model, at home on Wi-Fi"); shot(f"{part}-end"); stop()
     print("  the app's log:"); [print("    ", l[:230]) for l in sh("logcat -d -s VelaDelta:* VelaRegion:* VelaUpdate:* VelaBasemap:*").splitlines()[-60:]]
 
 if part == "update":

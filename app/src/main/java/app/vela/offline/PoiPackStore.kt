@@ -2,6 +2,7 @@ package app.vela.offline
 
 import android.content.Context
 import app.vela.core.data.OfflinePacks
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,10 +32,7 @@ class PoiPackStore @Inject constructor(
 
     // Packs are hundreds of MB — same no-call-timeout rule as every large download (the shared
     // client's 12 s scrape cap would abort the body mid-read, silently).
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
 
     fun installedIds(): Set<String> =
         packsRoot.listFiles { f -> f.extension == "db" }?.map { it.nameWithoutExtension }?.toSet() ?: emptySet()

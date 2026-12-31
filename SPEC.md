@@ -9666,8 +9666,13 @@ job's next cycle. `PBF_GEOFABRIK=<base>` replaces Geofabrik's host, for a test.
   (`DownloadService`) keeps the process alive. `viewModelScope` is canceled when the task is
   swiped away. The area tile save is MapLibre's own download and holds the service directly.
 - Every large download uses a client derived with `callTimeout(0)` and a 60 s read timeout
-  (120 s for the Overpass address body). The shared client's 12 s call timeout aborts a large
-  body and the error is swallowed. Manifest fetches stay on the shared client.
+  (`OkHttpClient.forWholeFiles`; 120 s for the Overpass address body). The shared client's 12 s call
+  timeout aborts a large body and the error is swallowed. Manifest fetches stay on the shared client.
+- A large download opens a connection of its own and never takes one that was open before
+  (`forWholeFiles`, a pool that keeps none). The shared client keeps a connection for 5 minutes, and
+  Android can leave mobile data up after Wi-Fi joins, so a file started at home went over the
+  connection from the road, on mobile data. When the default network changes, the shared client's
+  unused connections close too (`onAvailable`), so the map's small requests also move to the new one.
 - A download lands in a temporary file beside the installed copy, is checked (PMTiles magic and
   more than 127 bytes, `SQLite format 3`, an obf over 1024 bytes) and only then replaces it, so a
   failed update keeps the old file. An archive is renamed over the old copy; an obf or a pack

@@ -3,6 +3,7 @@ package app.vela.offline
 import android.content.Context
 import android.os.SystemClock
 import app.vela.core.model.LatLng
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -308,10 +309,7 @@ abstract class PmtilesRegionStore(
     private val downloadMutex = Mutex()
 
     // Large archives must not die on the shared client's short call timeout (the overlay stores' rule).
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
 
     @Volatile private var cached: List<Region>? = null
     @Volatile private var cachedAtMs = 0L

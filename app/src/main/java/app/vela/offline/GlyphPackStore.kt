@@ -1,6 +1,7 @@
 package app.vela.offline
 
 import android.content.Context
+import app.vela.net.forWholeFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -88,7 +89,7 @@ object GlyphPackStore {
             // refresh leaves the old pack in place, which still draws every label.
             if (installed(context) && !(refresh && stale(context))) return@withLock true
             val tmp = File(context.cacheDir, "map-fonts.zip.tmp")
-            val client = http.newBuilder().callTimeout(0, java.util.concurrent.TimeUnit.SECONDS).readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).build()
+            val client = http.forWholeFiles()
             runCatching {
                 client.newCall(Request.Builder().url(PACK_URL).build()).execute().use { resp ->
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")

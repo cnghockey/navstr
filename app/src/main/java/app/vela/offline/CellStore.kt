@@ -2,6 +2,7 @@ package app.vela.offline
 
 import android.content.Context
 import android.os.SystemClock
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,10 +46,7 @@ class CellStore @Inject constructor(
     private val root: File get() = File(StorageLocation.root(context), FOLDER)
     private val indexFile: File get() = File(root, "index.json")
     private val indexLock = Any()
-    private val downloadHttp: OkHttpClient = http.newBuilder()
-        .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-        .build()
+    private val downloadHttp: OkHttpClient = http.forWholeFiles()
 
     @Volatile private var cached: List<Cell>? = null
     @Volatile private var cachedAtMs = 0L

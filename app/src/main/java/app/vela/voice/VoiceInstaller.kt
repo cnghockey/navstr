@@ -3,6 +3,7 @@ package app.vela.voice
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import app.vela.net.forWholeFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,10 +32,7 @@ class VoiceInstaller @Inject constructor(
     // the KokoroInstaller/ObfStore/OverlayTileStore rule (audit 2026-07-06). Manifest fetch
     // stays on `http` (tiny).
     private val downloadHttp by lazy {
-        http.newBuilder()
-            .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
+        http.forWholeFiles()
     }
 
     data class Engine(val pkg: String, val label: String, val note: String)

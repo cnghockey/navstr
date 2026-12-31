@@ -81,6 +81,11 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
      *  [AppLocale.appResources] (SPEC 9.4). */
     override fun getResources(): android.content.res.Resources = AppLocale.appResources ?: super.getResources()
 
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!torProcess) AppLocale.phoneChanged(this)
+    }
+
     private val torProcess by lazy { app.vela.net.TorLink.isTorProcess(this) }
 
     override fun onCreate() {

@@ -25,6 +25,16 @@ class AppTextLanguageTest {
         )
     }
 
+    /** The process outlives a language change in the phone's settings; the emulator kit's part
+     *  `language` runs the real thing. */
+    @Test
+    fun aLanguageChangedOnThePhoneReachesTheTurnsAndTheUnits() {
+        val app = File(root, "VelaApp.kt").readText().substringAfter("override fun onConfigurationChanged(").substringBefore("\n    }")
+        assertTrue("VelaApp.onConfigurationChanged must call AppLocale.phoneChanged", "AppLocale.phoneChanged(this)" in app)
+        val follow = File(root, "ui/AppLocale.kt").readText().substringAfter("fun phoneChanged(").substringBefore("\n    }")
+        for (part in listOf("wrapApp(it)", "apply()", "Units.init(context)", "changes.value++")) assertTrue("phoneChanged must do $part", part in follow)
+    }
+
     @Test
     fun everyServiceReadsTheAppResources() {
         val service = Regex("""class \w+\s*(?:\([^)]*\))?\s*:\s*Service\(\)""")

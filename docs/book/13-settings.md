@@ -168,7 +168,9 @@ Settings > Look and language > Language follows the phone, or picks one of 22 la
 A new pick takes effect at once. The screen is drawn again in it, and everything Vela writes away
 from the screen switches at the same moment: status lines, the drive's notification and its
 buttons, spoken alerts and the car screen. A drive keeps running through the change. Turns already
-planned keep the language they were made in until the next route.
+planned keep the language they were made in until the next route. A language changed in the
+phone's own settings does the same, and miles or kilometers follow the phone's new region unless
+you chose them in Units.
 
 Android hands Vela's screen, its services and the car screen each their own context, and only the
 screen's is re-created. So all the others read one set of resources in Vela's language

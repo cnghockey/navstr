@@ -751,6 +751,29 @@ if part in ("all", "zapself"):
     if tap("Report", tries=3): time.sleep(2); print("  police:", tap("Police", tries=2)); time.sleep(2); shot("simulated-sends-nothing")
     dev("end"); stop(); sh("setprop debug.vela.tune.demoSends 1")
 
+if part.startswith("language"):
+    # The language changes outside the app while its process runs: for this app alone, or ("-phone") for the whole phone. The next
+    # turns and distances must follow, not only the screen. A part with "-old-" runs the version before, to see the fault itself.
+    def change(loc):
+        if "-phone" not in part: sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); return
+        print("  ", sh(f"am broadcast -a com.android.intent.action.SET_LOCALE --es com.android.intent.extra.LOCALE {loc.replace('-', '_')} -p com.android.customlocale2"))
+        time.sleep(4); must(sh("getprop persist.sys.locale").replace("_", "-") == loc, "the phone did not take the language: " + sh("getprop persist.sys.locale; pm list packages | grep -i locale"))
+    pid = lambda: sh(f"pidof {PKG}; true")
+    def turns(name, yes, no):
+        shot(name); t = [x for n, _ in nodes() for x in re.findall(r'(?:text|content-desc)="([^"]+)"', n)]
+        print("   ", t[:40], flush=True)
+        must(any(re.match(yes[0], x) for x in t), f"{name}: no turn in the language"); must(any(re.fullmatch(yes[1], x) for x in t), f"{name}: no distance in its units")
+        must(not any(re.match(no, x) for x in t), f"{name}: a turn in the other language")
+    EN, FR = (r"(Turn|Merge) ", r"[\d.,]+ (ft|mi)"), (r"(Tournez|Insérez-vous) ", r"[\d.,]+ (m|km)")
+    setup(**SET); drive(4); turns("language-1-before", EN, FR[0]); was = pid(); print("  process:", was)
+    change("fr-CA"); time.sleep(12); clear(); shot("language-2-in-the-drive"); dev("end"); time.sleep(3)
+    def again():
+        if not front(): sh(f"am start -n {PKG}/app.vela.MainActivity"); time.sleep(6)
+        dev("sim", "38.5449,-121.7405"); time.sleep(5); dev("route", "38.5766,-121.4932"); time.sleep(20); clear(); dev("start"); time.sleep(4); clear()
+    again(); turns("language-3-after", FR, EN[0]); dev("end"); time.sleep(3)
+    change("en-US"); time.sleep(12); again(); turns("language-4-back", EN, FR[0]); dev("end")
+    must(pid() == was, f"not the same process, so nothing was measured: {was} -> {pid()}"); stop()
+
 if part in ("sats", "sats-fr"):
     # Amounts of sats: a zap's own amount, the dollars beside them, Add sats, and a donation up to its code. Nothing is paid.
     loc = "fr-CA" if part == "sats-fr" else "en-US"; w = words(loc); t_ = "-fr" if loc == "fr-CA" else ""

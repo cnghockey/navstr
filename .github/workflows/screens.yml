@@ -57,11 +57,11 @@ jobs:
       - name: Build the app, and the others that the parts need
         if: steps.old.outputs.run == ''
         env:
-          OLD: 084a664a455bb493a6a8d8b34ff0b092c801bfa0
+          OLD: 8fa445c605e8b66ea313e41080209cd193d1e026
         run: |
           # version code, version, file, commit. The part "update" needs "520440 1.2 new.apk HEAD" too, one with "-old-" "520430 1.0.2 old.apk $OLD".
           git fetch -q --depth 1 origin $OLD
-          for v in "520430 1.0.2 old.apk $OLD" "520430 1.0.2 navstr-x86_64.apk HEAD"; do
+          for v in "520430 1.0.4 old.apk $OLD" "520430 1.0.2 navstr-x86_64.apk HEAD"; do
             set -- $v
             git ls-files -z app core | xargs -0 rm -f; git checkout -q $4 -- app core && bash scripts/screens/patch.sh
             ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=$1 -PappVersionName=$2 --no-daemon
@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [amount, amount-fr, amount-big]
+        part: [language, language-phone, language-old-1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -350,13 +350,24 @@ if part in ("avoid", "avoid-fr", "avoid-night"):
     loc = "fr-CA" if part == "avoid-fr" else "en-US"; w = words(loc); tag = part[5:]
     say = lambda name: esc(w[name])
     def there(name, wait=0): time.sleep(wait); shot(name + tag)
+    def ready():
+        # The sheet grows when the routes come in: a tap before that lands on another button.
+        for _ in range(12):
+            if find(say("place_start")): break
+            time.sleep(4)
+        time.sleep(4)
     def trip(**kv):
         setup(**dict(SET, toll_ezpass="none", **kv)); sh(f"cmd locale set-app-locales {PKG} --locales {loc}")
-        start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7347,-74.1644"); time.sleep(30); clear()
+        start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7347,-74.1644"); time.sleep(20); ready(); clear()
     trip(avoid_tolls=True); there("avoid-tolls")
     if tap(say("route_show_toll_roads")): there("avoid-tolls-tapped", 1.2); there("avoid-tolls-off", 25); print("  the line is gone:", not find(say("route_avoid_tolls_on")))
-    stop(); start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7347,-74.1644"); there("avoid-tolls-next-trip", 30)
+    stop(); start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7347,-74.1644"); time.sleep(20); ready(); there("avoid-tolls-next-trip")
     print("  still off on the next trip:", not find(say("route_avoid_tolls_on")))
+    # Inside Manhattan's charged area: no road there may read "No tolls", not even for a moment.
+    said = lambda: [m for n, _ in nodes() for m in re.findall(r'text="([^"]*\d (?:mi|km) [^"]*)"', n)]
+    setup(**dict(SET, toll_ezpass="none", avoid_tolls=True)); start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7536,-73.9832")
+    for i in range(14): time.sleep(1); print("  Manhattan:", said())
+    ready(); print("  Manhattan, at rest:", said()); there("avoid-manhattan")
     trip(avoid_tolls=True, avoid_highways=True); there("avoid-two")
     if tap(say("mapscreen_menu_change")): there("avoid-two-change", 3)
     if part == "avoid":
@@ -563,5 +574,7 @@ if part in ("all", "drive", "night", "amount"):
     GONE = not front()
     dev("state"); dev("end")
 open(f"{OUT}/logcat.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"Vela|AndroidRuntime|FATAL", l))[-400000:])
-open(f"{OUT}/starts.txt", "w").write("\n".join(l for l in sh("logcat -b events -d").splitlines() if re.search(r"am_(proc_start|proc_died|kill).*app\.vela", l)))
+open(f"{OUT}/starts.txt", "w").write("\n".join(l for l in sh("logcat -b events -d").splitlines() if re.search(r"am_(proc_start|proc_died|kill|anr).*app\.vela", l)))
+# Why Android found the app silent, when it did.
+for i, f in enumerate(sh("ls /data/anr 2>/dev/null; true").split()[:3]): adb("pull", f"/data/anr/{f}", f"{OUT}/anr-{i}.txt")
 if globals().get("GONE"): sys.exit("the app left the screen during the drive")

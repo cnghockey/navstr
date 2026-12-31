@@ -136,6 +136,7 @@
     <string name="mobile_data_body_no_size">Le téléphone utilise les données mobiles. Ça peut attendre le Wi-Fi.</string>
     <string name="mapvm_mobile_data_stop">Le téléchargement de la carte s\'est arrêté, car le téléphone utilise les données mobiles. Vous pouvez le terminer dans Paramètres, Cartes hors ligne</string>
     <string name="update_mobile_data_stop">La mise à jour s\'est arrêtée, car le téléphone utilise les données mobiles. Touchez Mettre à jour pour la relancer</string>
+    <string name="voice_mobile_data_stop">Le téléchargement de la voix s\'est arrêté, car le téléphone utilise les données mobiles. Vous pouvez le relancer dans Paramètres</string>
     <string name="trip_share_title">Partager mon trajet</string>
     <string name="trip_share_hint">Envoyez un lien. Il montre où vous êtes jusqu\'à votre arrivée, sans application à installer.</string>
     <string name="trip_share_on_title">Trajet partagé</string>

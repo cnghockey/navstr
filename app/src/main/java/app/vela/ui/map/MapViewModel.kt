@@ -463,7 +463,7 @@ data class MapUiState(
     // MB the row's Update downloads for those pieces: a patch's size where one fits the installed
     // revision, else the whole file. The place pack is added by regionUpdateMb.
     val regionUpdateMb: Map<String, Double> = emptyMap(),
-    // The question before a map download on mobile data: its size in MB, 0 when not known.
+    // The question before a download on mobile data: its size in MB, 0 when not known.
     val mobileDataAsk: Int? = null,
     val regionQueueLeft: Int = 0,
     val regionQueueTotal: Int = 0,
@@ -2213,11 +2213,16 @@ class MapViewModel @Inject constructor(
         regionCancel.set(true) // covers the graph AND its chained place pack
     }
 
-    /** Stops a map download on mobile data the user did not agree to (SPEC 7.1). */
-    private val mobileGuard = app.vela.offline.MobileDataGuard(
+    /** Stops a download on mobile data the user did not agree to (SPEC 7.1): one for each kind that
+     *  can run beside the others, since a yes is for one download. */
+    private fun mobileDataGuard() = app.vela.offline.MobileDataGuard(
         onMobileData = { app.vela.ui.RegionUpdates.onMobileData(appContext) },
         clock = android.os.SystemClock::elapsedRealtime,
     )
+    private val mobileGuard = mobileDataGuard() // the maps
+    private val voiceGuard = mobileDataGuard()
+    private val asrGuard = mobileDataGuard()
+    private val updateGuard = mobileDataGuard()
 
     /** The automatic pass stops without a word on the map: it goes on by itself later. */
     @Volatile private var unaskedDownload = false
@@ -2237,6 +2242,12 @@ class MapViewModel @Inject constructor(
         return false
     }
 
+    /** [regionGoes] after a file failed: Wi-Fi may be what went ([MobileDataGuard.stopsAfterFailure]). */
+    private suspend fun regionGoesOn(): Boolean {
+        if (!regionCancel.get()) mobileGuard.stopsAfterFailure()
+        return regionGoes()
+    }
+
     private fun sayMobileDataStop() {
         diag.record("download", "map download stopped: the phone is on mobile data")
         if (!unaskedDownload) showStatus(appContext.getString(R.string.mapvm_mobile_data_stop))
@@ -2245,15 +2256,17 @@ class MapViewModel @Inject constructor(
     /** The download that waits for an answer to [MapUiState.mobileDataAsk]. */
     private var heldDownload: (() -> Unit)? = null
 
-    /** Run [start], a map download of about [mb] MB. On mobile data it waits for a yes first. */
-    private fun startMapDownload(mb: Int, start: () -> Unit) {
-        val go = { agreed: Boolean -> beginMapDownload(agreed); start() }
-        if (app.vela.ui.RegionUpdates.onMobileData(appContext)) askMobileData(mb) { go(true) } else go(false)
+    /** Run [start], a download of about [mb] MB. On mobile data it waits for a yes first, and
+     *  [start] is told that there was one. */
+    private fun askOnMobileData(mb: Int, start: (agreed: Boolean) -> Unit) {
+        if (!app.vela.ui.RegionUpdates.onMobileData(appContext)) return start(false)
+        heldDownload = { start(true) }
+        _state.update { it.copy(mobileDataAsk = mb) }
     }
 
-    private fun askMobileData(mb: Int, start: () -> Unit) {
-        heldDownload = start
-        _state.update { it.copy(mobileDataAsk = mb) }
+    private fun startMapDownload(mb: Int, start: () -> Unit) = askOnMobileData(mb) { agreed ->
+        beginMapDownload(agreed)
+        start()
     }
 
     fun answerMobileData(download: Boolean) {
@@ -2330,20 +2343,13 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(areaDownloadPct = null) }
     }
 
-    /** Stops the download of a new version on mobile data the user did not agree to (SPEC 15). */
-    private val updateGuard = app.vela.offline.MobileDataGuard(
-        onMobileData = { app.vela.ui.RegionUpdates.onMobileData(appContext) },
-        clock = android.os.SystemClock::elapsedRealtime,
-    )
-
     /** Download the offered version. [warned]: the card the user tapped gave its size in mobile
      *  data. Else mobile data asks first, for a phone that left Wi-Fi while the card was up. */
     fun downloadUpdate(warned: Boolean = false) {
         val info = _state.value.updateInfo ?: return
         if (_state.value.updateDownloadPct != null) return // already downloading
-        if (!warned && app.vela.ui.RegionUpdates.onMobileData(appContext)) {
-            askMobileData((info.sizeBytes / 1_000_000).toInt()) { startUpdate(info, agreed = true) }
-        } else startUpdate(info, agreed = warned)
+        if (warned) startUpdate(info, agreed = true)
+        else askOnMobileData((info.sizeBytes / 1_000_000).toInt()) { agreed -> startUpdate(info, agreed) }
     }
 
     private fun startUpdate(info: app.vela.update.SelfUpdater.UpdateInfo, agreed: Boolean) {
@@ -2355,6 +2361,7 @@ class MapViewModel @Inject constructor(
             val apk = selfUpdater.download(info, active = { !updateCancel.get() && !updateGuard.stops() }) { pct ->
                 _state.update { it.copy(updateDownloadPct = pct) }
             }
+            val onMobile = apk == null && !updateCancel.get() && updateGuard.stopsAfterFailure()
             _state.update { it.copy(updateDownloadPct = null) }
             if (apk != null && _state.value.navigating) {
                 // Android's prompt would cover the next turn, and an install ends the drive. The
@@ -2368,7 +2375,7 @@ class MapViewModel @Inject constructor(
                     selfUpdater.install(apk)
                 }
             } else if (!updateCancel.get()) { // canceled = quiet
-                showStatus(appContext.getString(if (updateGuard.stops()) R.string.update_mobile_data_stop else R.string.update_download_failed))
+                showStatus(appContext.getString(if (onMobile) R.string.update_mobile_data_stop else R.string.update_download_failed))
             }
         }
     }
@@ -9815,6 +9822,8 @@ class MapViewModel @Inject constructor(
                                     continue
                                 }
                                 val ok = item.download()
+                                // Wi-Fi went, which is no failure of the file: it waits for Wi-Fi.
+                                if (!ok && mobileGuard.stops()) break
                                 updates.recordWhole(appContext, item.key, item.rev, ok, System.currentTimeMillis())
                                 note("${item.key}: whole file ${if (ok) "done" else "FAILED"}")
                             }
@@ -9822,6 +9831,8 @@ class MapViewModel @Inject constructor(
                         }
                     }
                 } finally {
+                    // What the end of Wi-Fi cut off goes on when Wi-Fi is back, not a day later.
+                    if (mobileGuard.stops()) owedNow = true
                     settingsPrefs.edit().putBoolean(KEY_AUTO_WHOLE_OWED, owedNow).apply()
                     refreshPlacesOverlays()
                     refreshBasemapArchive()
@@ -10527,15 +10538,24 @@ class MapViewModel @Inject constructor(
             showStatus(appContext.getString(R.string.mapvm_not_enough_space, v.displayName, v.sizeMb))
             return
         }
+        askOnMobileData(v.sizeMb) { agreed -> startVoice(v, agreed) }
+    }
+
+    /** [downloadVoice] once the network is settled ([askOnMobileData]). */
+    private fun startVoice(v: app.vela.core.voice.PiperVoice, agreed: Boolean) {
+        if (_state.value.voiceDownloadingId != null) return
+        val id = v.id
         val firstEver = VelaPiper.installedVoiceIds(appContext).isEmpty()
         voiceCancel.set(false)
+        voiceGuard.begin(agreed)
         _state.update { it.copy(voiceDownloadingId = id, voiceDownloadPct = 0f, voiceInstalling = false) }
         downloadLaunch(v.displayName) {
             val ok = kokoroInstaller.download(
                 PiperCatalog.downloadUrl(id), VelaPiper.modelDirFor(appContext, id), v.sizeBytes,
                 onExtracting = { _state.update { if (it.voiceDownloadingId == id) it.copy(voiceInstalling = true) else it } },
-                active = { !voiceCancel.get() },
+                active = { !voiceCancel.get() && !voiceGuard.stops() },
             ) { p -> _state.update { if (it.voiceDownloadingId == id) it.copy(voiceDownloadPct = p) else it } }
+            val onMobile = !ok && !voiceCancel.get() && voiceGuard.stopsAfterFailure()
             // Clear the downloading state + refresh the installed set in ONE update (no "Download"
             // flicker between finishing and appearing installed).
             _state.update {
@@ -10547,6 +10567,8 @@ class MapViewModel @Inject constructor(
             }
             if (ok && VelaPiper.isVoiceReady(appContext, id)) {
                 if (firstEver) selectVoice(id, audition = false) else flashStatus(appContext.getString(R.string.mapvm_voice_downloaded, v.displayName))
+            } else if (onMobile) {
+                showStatus(appContext.getString(R.string.voice_mobile_data_stop))
             } else if (!voiceCancel.get()) { // a user cancel is not a failure - stay quiet
                 showStatus(appContext.getString(R.string.mapvm_voice_download_failed, v.displayName))
             }
@@ -10594,16 +10616,24 @@ class MapViewModel @Inject constructor(
             showStatus(appContext.getString(R.string.mapvm_not_enough_space, appContext.getString(R.string.settings_voice_search_model), engine.sizeMb))
             return
         }
+        askOnMobileData(engine.sizeMb) { agreed -> startAsrEngine(engine, bytes, agreed) }
+    }
+
+    /** [downloadAsrEngine] once the network is settled ([askOnMobileData]). */
+    private fun startAsrEngine(engine: app.vela.voice.AsrEngine, bytes: Long, agreed: Boolean) {
+        if (_state.value.asrDownloadPct != null) return
         val hadNone = app.vela.voice.AsrEngine.installed(appContext).isEmpty()
         asrRecognizer.clearQuarantine(engine) // a fresh download replaces whatever was quarantined
         asrCancel.set(false)
+        asrGuard.begin(agreed)
         _state.update { it.copy(asrDownloadPct = 0f, asrInstalling = false, asrDownloadingId = engine.id) }
         downloadLaunch(engine.displayName) {
             val ok = kokoroInstaller.download(
                 engine.url, engine.dir(appContext), bytes,
                 onExtracting = { _state.update { it.copy(asrInstalling = true) } },
-                active = { !asrCancel.get() },
+                active = { !asrCancel.get() && !asrGuard.stops() },
             ) { p -> _state.update { it.copy(asrDownloadPct = p) } }
+            val onMobile = !ok && !asrCancel.get() && asrGuard.stopsAfterFailure()
             // A fresh install with nothing selected yet becomes the active engine, so voice search
             // works right after the very first download with no extra "pick one" step.
             if (ok && engine.isInstalled(appContext) && hadNone) {
@@ -10614,8 +10644,8 @@ class MapViewModel @Inject constructor(
             if (ok && engine.isInstalled(appContext)) {
                 asrRecognizer.warmUp() // a fresh install should listen immediately on first tap
                 flashStatus(appContext.getString(R.string.mapvm_asr_ready))
-            } else {
-                showStatus(appContext.getString(R.string.mapvm_asr_download_failed))
+            } else if (!asrCancel.get()) { // canceled = quiet
+                showStatus(appContext.getString(if (onMobile) R.string.voice_mobile_data_stop else R.string.mapvm_asr_download_failed))
             }
         }
     }
@@ -11726,15 +11756,18 @@ class MapViewModel @Inject constructor(
             areaRegion = null
             app.vela.download.DownloadService.end(appContext, label)
             _state.update { it.copy(areaDownloadPct = null) }
-            showStatus(
-                appContext.getString(
-                    when (reason) {
-                        app.vela.offline.OfflineMaps.DoneReason.SAVED -> R.string.offline_area_saved
-                        app.vela.offline.OfflineMaps.DoneReason.FAILED -> R.string.offline_area_failed
-                        app.vela.offline.OfflineMaps.DoneReason.TOO_LARGE -> R.string.offline_area_too_large
-                    },
-                ),
-            )
+            viewModelScope.launch {
+                if (reason == app.vela.offline.OfflineMaps.DoneReason.FAILED && !regionGoesOn()) return@launch
+                showStatus(
+                    appContext.getString(
+                        when (reason) {
+                            app.vela.offline.OfflineMaps.DoneReason.SAVED -> R.string.offline_area_saved
+                            app.vela.offline.OfflineMaps.DoneReason.FAILED -> R.string.offline_area_failed
+                            app.vela.offline.OfflineMaps.DoneReason.TOO_LARGE -> R.string.offline_area_too_large
+                        },
+                    ),
+                )
+            }
         }
         // The region part: routing, places, the region's map and building outlines only come
         // whole, so it is the user's choice on the picker's card, not a silent extra.
@@ -11766,7 +11799,7 @@ class MapViewModel @Inject constructor(
                         it.copy(routingDownloadPct = 0, regionDownloadName = appContext.getString(R.string.mapvm_cells_progress, name, i + 1, cells.size))
                     }
                     val ok = cellStore.download(cell, active = { regionGoes() }) { pct -> _state.update { it.copy(routingDownloadPct = pct) } }
-                    if (ok) got++ else if (regionGoes()) break
+                    if (ok) got++ else if (regionGoesOn()) break
                 }
             } finally {
                 poiPackStore.registerPacks()
@@ -12997,7 +13030,7 @@ class MapViewModel @Inject constructor(
             val ok = obfStore.download(region, active = { regionGoes() }) { pct ->
                 _state.update { it.copy(routingDownloadPct = pct) }
             }
-            if (ok) obfStore.writeRev(region.id, region.rev)
+            if (ok) obfStore.writeRev(region.id, region.rev) else regionGoesOn()
             _state.update {
                 it.copy(routingDownloadingId = null, routingInstalledIds = obfStore.installedIds())
             }
@@ -13103,9 +13136,10 @@ class MapViewModel @Inject constructor(
         }
         // A yes to mobile data was for the size of the patch, not for the whole pack.
         if (!ok && canDelta && tryWhole && pack.deltaSizeMb > 0) mobileGuard.begin(agreed = false)
-        if (!ok && tryWhole && regionGoes()) { // no delta path (or it failed) → full download replaces the pack
+        if (!ok && tryWhole && (if (canDelta) regionGoesOn() else regionGoes())) { // no delta path (or it failed) → full download replaces the pack
             _state.update { it.copy(updateStage = if (canDelta) 2 else 0, poiPackDownloadPct = 0) }
             ok = poiPackStore.download(pack, active = { regionGoes() }) { pct -> _state.update { it.copy(poiPackDownloadPct = pct) } }
+            if (!ok) regionGoesOn()
         }
         _state.update {
             it.copy(
@@ -13153,7 +13187,7 @@ class MapViewModel @Inject constructor(
             if (p.id in store.installedIds()) continue
             _state.update { it.copy(regionFileStep = step, regionFilePct = 0, regionDownloadName = it.regionDownloadName ?: region.name) }
             val got = store.download(p, active = { regionGoes() }) { pct -> _state.update { it.copy(regionFilePct = pct) } }
-            if (!got) ok = false
+            if (!got) { ok = false; regionGoesOn() }
         }
         _state.update { it.copy(regionFileStep = null) }
         return ok // no archive published for the region counts as complete: there is nothing to finish
@@ -13254,7 +13288,7 @@ class MapViewModel @Inject constructor(
             // The patch did not apply (the note above says why): the whole file, and the card says so.
             // A yes to mobile data was for the size of the patch.
             if (askedForPatch) mobileGuard.begin(agreed = false)
-            if (!regionGoes()) { _state.update { it.copy(updateStage = 0) }; return }
+            if (!regionGoesOn()) { _state.update { it.copy(updateStage = 0) }; return }
             _state.update { it.copy(updateStage = 2, regionFilePct = 0) }
         }
         wholeArchive(store, region, step, note)
@@ -13271,7 +13305,7 @@ class MapViewModel @Inject constructor(
     ): Boolean {
         val progress: (Int) -> Unit = { pct -> _state.update { it.copy(regionFileStep = step ?: it.regionFileStep, regionFilePct = pct) } }
         val ok = store.download(region, replace = true, active = { regionGoes() }, onProgress = progress)
-        if (ok) forgetOpenPlaceLinks("${region.id} redownloaded")
+        if (ok) forgetOpenPlaceLinks("${region.id} redownloaded") else regionGoesOn()
         _state.update { it.copy(updateStage = 0) }
         note("${region.id}: full download of ${"%.0f".format(region.sizeMb)} MB ${if (ok) "done" else "FAILED"}")
         return ok
@@ -13386,7 +13420,7 @@ class MapViewModel @Inject constructor(
     private suspend fun replaceRoutingFile(region: app.vela.offline.RoutingRegion): Boolean {
         _state.update { it.copy(routingDownloadingId = region.id, routingDownloadPct = 0, regionDownloadName = region.name) }
         val ok = obfStore.download(region, active = { regionGoes() }) { pct -> _state.update { it.copy(routingDownloadPct = pct) } }
-        if (ok) obfStore.writeRev(region.id, region.rev)
+        if (ok) obfStore.writeRev(region.id, region.rev) else regionGoesOn()
         _state.update { it.copy(routingDownloadingId = null, routingInstalledIds = obfStore.installedIds()) }
         return ok
     }

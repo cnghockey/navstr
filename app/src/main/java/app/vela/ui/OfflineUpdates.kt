@@ -80,7 +80,7 @@ object RegionUpdates {
     fun isMobileData(online: Boolean, unmetered: Boolean, wifi: Boolean, meteredWifi: Boolean): Boolean =
         online && !unmetered && !(meteredWifi && wifi)
 
-    /** [isMobileData] for the network in use, asked before a map download starts and while it runs. */
+    /** [isMobileData] for the network in use, asked before a download starts and while it runs. */
     fun onMobileData(context: Context): Boolean {
         val cm = runCatching { context.getSystemService(ConnectivityManager::class.java) }.getOrNull() ?: return false
         val network = runCatching { cm.activeNetwork }.getOrNull()

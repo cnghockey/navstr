@@ -72,7 +72,7 @@ the old file ([SPEC 7.4](../../SPEC.md#74-download-discipline)).
 
 On mobile data a map download asks first, with its size. One that started on Wi-Fi stops when the
 phone goes over to mobile data, because each file opens a connection of its own and the next one
-would use it. The finished files stay
+would use it. The finished files stay. Voices and the speech model follow the same rule
 ([SPEC 7.1](../../SPEC.md#71-what-a-region-download-contains)).
 
 One message ends the download: `mapvm_region_ready` when every piece arrived,

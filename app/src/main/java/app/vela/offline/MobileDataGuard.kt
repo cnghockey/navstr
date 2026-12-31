@@ -1,14 +1,20 @@
 package app.vela.offline
 
+import kotlinx.coroutines.delay
+
 /**
- * Stops a map download that someone started on Wi-Fi when the phone goes over to mobile data
+ * Stops a download that someone started on Wi-Fi when the phone goes over to mobile data
  * (SPEC 7.1). A region is several files and a country many regions, and each file opens a
  * connection of its own: the next one would go over mobile data with no word to the user.
  *
- * [onMobileData] reads the network in use. [clock] is in milliseconds.
+ * [onMobileData] reads the network in use. [clock] is in milliseconds, and [pause] waits that long.
  */
-class MobileDataGuard(private val onMobileData: () -> Boolean, private val clock: () -> Long) {
-    private var agreed = true
+class MobileDataGuard(
+    private val onMobileData: () -> Boolean,
+    private val clock: () -> Long,
+    private val pause: suspend (Long) -> Unit = { delay(it) },
+) {
+    @Volatile private var agreed = true
     private var stopped = false
     private var lookedAt = 0L
 
@@ -33,7 +39,19 @@ class MobileDataGuard(private val onMobileData: () -> Boolean, private val clock
         return stopped
     }
 
+    /** [stops] after a file failed. When Wi-Fi goes, the open file fails first, then the phone has
+     *  no network for a second or two, and only then mobile data: look for [SETTLE_MS]. */
+    suspend fun stopsAfterFailure(): Boolean {
+        if (agreed) return false
+        repeat((SETTLE_MS / LOOK_EVERY_MS).toInt()) {
+            if (stops()) return true
+            pause(LOOK_EVERY_MS)
+        }
+        return stops()
+    }
+
     companion object {
         const val LOOK_EVERY_MS = 500L
+        const val SETTLE_MS = 3_000L
     }
 }

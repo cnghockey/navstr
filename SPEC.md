@@ -8987,7 +8987,8 @@ could not be read counts as failed (`manifestOrNull`, 7.3, Manifest caches).
 
 On mobile data every map download asks first, with its size (`startMapDownload`,
 `MapUiState.mobileDataAsk`, `MobileDataPrompt`): a region, a whole country, a picked area, grid
-cells, a place pack, an Update.
+cells, a place pack, an Update. A voice and a speech model ask the same way (`askOnMobileData`), and so
+does a new version of the app (15).
 
 - Mobile data is a network Android marks as metered. A Wi-Fi network it marks as metered counts too,
   unless "Include metered Wi-Fi" is on (`RegionUpdates.isMobileData`).
@@ -8996,11 +8997,15 @@ cells, a place pack, an Update.
 - A download that started on Wi-Fi stops when the phone goes over to mobile data
   (`MobileDataGuard`). Every whole file and every patch asks for each piece it reads, and the
   network is read at most every 500 ms. The stop works as Cancel does: finished files stay, and a
-  status line says why.
+  status line says why. The maps, the voice, the speech model and the app each have a guard of their
+  own, because they can run side by side.
+- When Wi-Fi goes, the open file fails first and mobile data comes a second or two later. After a
+  failed file the guard looks for 3 more seconds before the next file starts or the status line names
+  the reason (`stopsAfterFailure`).
 - A yes is for one download. When it was for the size of a patch and the patch does not apply, the
   whole file does not follow on mobile data.
 - The automatic pass (7.3) asks nothing. On "On Wi-Fi" its files stop the same way, with no status
-  line.
+  line. A file stopped this way is not a failed one: it waits for Wi-Fi, not for the next day.
 - The glyph pack that a downloaded map lacks is fetched without a question, so on mobile data only
   under "On Wi-Fi and mobile data".
 
@@ -10688,7 +10693,7 @@ before a 1 said "egy" or "ezer" (1, 1000 to 1999), else "a" ("a 13 kijáratnál"
 Speech defaults to an in-process neural voice: the bundled sherpa-onnx runtime with a downloaded
 Piper model (`PiperSynth` behind the `:core` `NeuralSynth` seam). About 40 catalog voices install
 to `filesDir/piper/<id>/`; the installed set is derived from the filesystem, so a partial
-download self-heals. The selection is `voice_model`, the speaker per voice `voice_speaker_<id>`.
+download self-heals. On mobile data a voice asks before it downloads (7.1). The selection is `voice_model`, the speaker per voice `voice_speaker_<id>`.
 The engine is `voice_engine` (nothing saved, or a removed `vela.*` voice, is Piper when one is
 installed, else the system default). `GuidanceVoiceSetup.ensure` starts it with its synth,
 `VoiceGuide.init`, speed and volume, for the phone's map and for a car session, which can start

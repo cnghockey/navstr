@@ -133,11 +133,12 @@ if part in ("all", "tor"):
 
 SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
-if part.startswith(("slow", "flip")):
+if part.startswith(("slow", "flip", "kill")):
     # A Tor that opens its control socket late: it reads one more file at its start (patch.sh), here a pipe that the test fills after some seconds.
     # "Reconnect" is tapped before and after that. slow-old-13 is NavSTR 1.0.1, slow-new-0 a start that is not slow.
     # flip-... turns Tor off and on 12 times after that, and says when the app closed. A "t" at the end: with a tap on "Reconnect" first.
-    flip = part.startswith("flip"); most = 3 if not flip else 1 if part.endswith("-t") else 0
+    # kill-new-0 ends Tor's process, crashes it and freezes it, twice each: the app must stay open and Tor must come back.
+    flip = not part.startswith("slow"); most = 3 if not flip else 1 if part.endswith("-t") else 0
     secs = int(part.split("-")[2]); w = words("en-US"); d = f"/data/data/{PKG}/app_TorService"; pipe = f"{d}/slow"
     texts = lambda: [m for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
     def said():
@@ -148,7 +149,7 @@ if part.startswith(("slow", "flip")):
             if m: print(f"     {float(m[1]) - BEGAN:6.1f}s {m[3]}: {m[4][:150]}", flush=True)
     setup(**{**SET, "google_via_tor": True}); sh(f"u=$(stat -c %u /data/data/{PKG}); mkdir -p {d}; rm -f {pipe}; " + (f"mkfifo {pipe}" if secs else f"echo '#' > {pipe}") + f"; chown -R $u:$u {d}; chmod 711 {d}; restorecon -R {d}; logcat -c")
     # Tor reads it twice: to check the settings, and to start.
-    feed = subprocess.Popen(["adb", "shell", f"echo '#' > {pipe}; sleep {secs}; while true; do echo '#' > {pipe}; done"]) if secs else None
+    feed = subprocess.Popen(["adb", "shell", f"echo '#' > {pipe}; sleep {secs}; while true; do echo '#' > {pipe}; sleep 0.3; done"]) if secs else None
     SEEN, BEGAN = 0, float(sh("date +%s.%N")); at = lambda: float(sh("date +%s.%N")) - BEGAN
     start(4); dev("sim", "38.5449,-121.7405"); time.sleep(1); dev("route", "38.5766,-121.4932")
     taps, shots, back = 0, 0, None
@@ -163,19 +164,30 @@ if part.startswith(("slow", "flip")):
         if back and at() - back > 12 or flip and not p and at() > 30: break
         time.sleep(1.5)
     said(); print(f"  the card was gone after {back}", flush=True)
-    if flip:
+    pid = lambda: sh(f"pidof {PKG}; true"); tor = lambda: sh(f"pidof {PKG}:tor; true")
+    print(f"  the app's process {pid()}, Tor's {tor()}", flush=True)
+    if part.startswith("kill"):
+        def connected(): return sum("connected after" in l for l in sh("logcat -d -s VelaTor:*").splitlines())
+        was, failed = pid(), 0
+        for how, most in (("9", 30), ("SEGV", 30), ("STOP", 110)) * 2:
+            old, before, from_ = tor(), connected(), at(); print(f"  [{from_:5.1f}s] kill -{how} {old}: {sh(f'kill -{how} {old} 2>&1; true')}", flush=True)
+            while connected() == before and at() - from_ < most: time.sleep(0.5)
+            took, ok = at() - from_, connected() > before and tor() not in ("", old) and pid() == was and front()
+            failed += not ok; said(); print(f"  [{at():5.1f}s] {'back' if ok else 'FAILED'} after {took:.1f} s: Tor's process {old} -> {tor()}, the app's {was} -> {pid()}", flush=True); was = pid()
+            time.sleep(5)
+        shot(f"{part}-end"); print(f"  {failed} of 6 failed", flush=True)
+    elif flip:
         def page():
             for _ in range(4):
                 clear()
                 if find(esc(w["settings_title"])): break
                 sh("input keyevent 4"); time.sleep(1.5)
             ok = settings_page(w, "set_google_gets"); return ok and find(esc(w["set_google_direct"])), find(esc(w["set_google_tor"]))
-        pid = lambda: sh(f"pidof {PKG}; true")
         off, on = page(); was, died = pid(), 0; print(f"  [{at():5.1f}s] the page: {off} {on}, process {was}", flush=True)
         for n in range(12):
             for name, spot, wait in (("off", off, 3 if n % 2 else 5), ("on", on, 6 if n % 3 else 9)):
                 if not spot: continue
-                sh(f"input tap {spot[0]} {spot[1]}"); time.sleep(wait); now = pid(); said()
+                sh(f"input tap {spot[0]} {spot[1]}"); time.sleep(wait); now = pid(); said(); print(f"  [{at():5.1f}s] {n} {name}: Tor's process {tor() or 'none'}", flush=True)
                 if now != was or not front():
                     died += 1; print(f"  [{at():5.1f}s] CLOSED at round {n} {name}: process {was} is now {now}", flush=True); shot(f"{part}-closed-{died}")
                     stop(); start(8); off, on = page(); was = pid(); break

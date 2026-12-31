@@ -136,7 +136,7 @@ if part in ("all", "tor"):
         tap(esc(w["welcome_continue"])); time.sleep(2.5); shot(f"first-{i}")
     stop()
 
-SET.update(google_via_tor=False, road_zap_sats=210 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
+SET.update(google_via_tor=False, road_zap_sats=1000 if part == "amount" else 21, road_zap_wallet_label="relay.example", road_zap_payer=True)
 
 if part.startswith(("slow", "flip", "kill")):
     # A Tor that opens its control socket late: it reads one more file at its start (patch.sh), here a pipe that the test fills after some seconds.
@@ -750,6 +750,28 @@ if part in ("all", "zapself"):
     sh("setprop debug.vela.tune.demoSends ''"); setup(**SET); drive()
     if tap("Report", tries=3): time.sleep(2); print("  police:", tap("Police", tries=2)); time.sleep(2); shot("simulated-sends-nothing")
     dev("end"); stop(); sh("setprop debug.vela.tune.demoSends 1")
+
+if part in ("sats", "sats-fr"):
+    # Amounts of sats: a zap's own amount, the dollars beside them, Add sats, and a donation up to its code. Nothing is paid.
+    loc = "fr-CA" if part == "sats-fr" else "en-US"; w = words(loc); t_ = "-fr" if loc == "fr-CA" else ""
+    texts = lambda: [re.search(r'text="([^"]+)"', n)[1] for n, _ in nodes() if re.search(r'text="[^"]+"', n)]
+    def typed(n): tap(esc(w["sats_field"]), tries=1); sh("input keyevent 123; " + "input keyevent 67; " * 8 + f"input text {n}"); time.sleep(1.5)
+    kept = lambda: int((re.search(r'road_zap_sats" value="(\d+)"', sh(f"cat /data/data/{PKG}/shared_prefs/vela_settings.xml")) or [0, -1])[1])
+    def go(**kv): setup(**dict(SET, **kv)); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15); clear()
+    go(); print("  page:", settings_page(w, "set_zaps", "set_zaps_amount")); seek(esc(w["sats_custom"]), tries=3); shot("sats-1-zap" + t_); print("   ", texts())
+    tap(esc(w["sats_custom"])); time.sleep(2); typed(5000); shot("sats-2-too-much" + t_); print("   ", texts()); tap(esc(w["list_save"])); time.sleep(1.5)
+    must(kept() == 21, f"5000 was kept: {kept()}"); must(find(esc(w["list_save"])), "the field closed on a wrong amount")
+    typed(300); shot("sats-3-typed" + t_); print("   ", texts()); tap(esc(w["list_save"])); time.sleep(2); must(kept() == 300, f"300 was not kept: {kept()}"); shot("sats-4-kept" + t_); print("   ", texts())
+    stop(); start(12); clear(); settings_page(w, "set_zaps", "set_zaps_amount"); must(any("300 sats" in x and "(" in x for x in texts()), "300 is gone after a restart"); stop()
+    go(kit_wallet=True, road_zap_payer=False); settings_page(w, "set_zaps", "set_zaps_wallet_title"); seek(esc(w["zap_wallet_add"]), tries=5); shot("sats-5-wallet" + t_); print("   ", texts()); must(any("187 sats" in x and "(" in x for x in texts()), "no dollars beside the balance")
+    tap(esc(w["zap_wallet_add"])); time.sleep(2); shot("sats-6-add" + t_); print("   ", texts()); stop()
+    # The question of the first week, then the same donation from About.
+    STEPS.update(donate_prompt_done=False, first_ms=Long(1)); go(); STEPS.update(donate_prompt_done=True); shot("sats-7-asked" + t_); print("   ", texts())
+    tap(esc(w["welcome_donate_confirm"])); time.sleep(2); shot("sats-8-donation" + t_); print("   ", texts()); must(find(esc(w["donate_body"])), "no donation dialog")
+    tap(esc(w["sats_custom"])); time.sleep(1); typed(5000); shot("sats-9-donation-typed" + t_); print("   ", texts()); tap(esc(w["zap_wallet_close"])); time.sleep(1); stop()
+    go(); settings_page(w, "set_more"); tap(esc(w["settings_about"])); time.sleep(2); seek(esc(w["settings_support_button"]), tries=3); shot("sats-10-about" + t_); tap(esc(w["settings_support_button"])); time.sleep(2)
+    tap(esc(w["zap_wallet_add_open"])); time.sleep(12); shot("sats-11-code" + t_); print("   ", texts()); must(find(esc(w["zap_wallet_add_copy"])), "no invoice"); stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 if part in ("all", "receive"):
     # Where zaps arrive, with a zap wallet that only the screens see (screens.yml): the question, both answers, and the page after it.

@@ -11987,7 +11987,8 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
   the settings listed in `SEARCH_INDEX` that stand on a page by themselves. A match opens the page, and
   the line that holds the setting (`SettingsFold.holding`), and scrolls to the row
   (`Modifier.settingsAnchor(label)` plus `LocalSettingsHighlight`). A name is in one line of a page
-  only (`SettingsFoldTest`). A new row gets its name in its line, or in the list. A group whose rows
+  only (`SettingsFoldTest`). A new row gets its name in its line, or in the list, or
+  `SettingsSearchCoverageTest` fails: it reads the pages' sources for switches, rows and titles. A group whose rows
   can be empty still renders, with an empty-state hint, or its index entry leads to nothing.
 - A page requests keypad focus only once its entry is RESUMED (`LocalSettingsPageActive`), so a
   page sliding in does not take focus from the one being left.

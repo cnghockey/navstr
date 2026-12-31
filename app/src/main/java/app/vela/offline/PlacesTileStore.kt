@@ -200,12 +200,13 @@ class BasemapTileStore @Inject constructor(
 
     /** Pull the world archive once, if it is not already here. Best effort and quiet: it is a
      *  floor under the map, so failing to get it leaves everything exactly as it was. */
-    suspend fun ensureWorld(url: String, onProgress: (Int) -> Unit = {}): Boolean {
+    suspend fun ensureWorld(url: String, active: () -> Boolean = { true }, onProgress: (Int) -> Unit = {}): Boolean {
         if (worldArchive() != null) return true
         // The bbox is the whole planet on purpose; nothing sorts against it because the pick
         // filters it out of the candidate list by id.
         return download(
             Region(WORLD_ID, "World", url, 0.0, -85.0, -180.0, 85.0, 180.0),
+            active = active,
             onProgress = onProgress,
         )
     }
@@ -511,6 +512,7 @@ abstract class PmtilesRegionStore(
         onProgress: (Int) -> Unit,
         log: (String) -> Unit = {},
         onApply: () -> Unit = {}, // the patch is down; checking and writing it shows no percent
+        active: () -> Boolean = { true },
     ): Boolean = withContext(Dispatchers.IO) {
         val delta = region.delta ?: run { log("${region.id}: no delta published for rev ${region.rev}"); return@withContext false }
         val file = fileFor(region.id)
@@ -542,6 +544,7 @@ abstract class PmtilesRegionStore(
                         tmp.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
+                                if (!active()) error("canceled")
                                 val n = input.read(buf)
                                 if (n < 0) break
                                 out.write(buf, 0, n)

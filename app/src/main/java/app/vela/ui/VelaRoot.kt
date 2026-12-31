@@ -231,6 +231,7 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
         CarPromptCheck(vm)
         CarAllTimePrompt()
         KeepUpdatingCheck(vm)
+        MobileDataPrompt(vm)
         if (!showSettings) {
             // Location is asked via the system dialog fired above (no rationale screen). The voice
             // offer is the next step once that's answered.

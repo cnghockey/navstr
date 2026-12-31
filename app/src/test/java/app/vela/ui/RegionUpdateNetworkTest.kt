@@ -47,4 +47,17 @@ class RegionUpdateNetworkTest {
     @Test fun aConstrainedLinkTakesPatchesOnly() {
         assertEquals(patchesOnly, allows(Mode.MOBILE, constrained = true))
     }
+
+    @Test fun mobileDataIsAMeteredNetworkTheUserDoesNotCountAsWifi() {
+        fun mobile(online: Boolean = true, unmetered: Boolean = false, wifi: Boolean = false, meteredWifi: Boolean = false) =
+            RegionUpdates.isMobileData(online, unmetered, wifi, meteredWifi)
+        assertEquals(true, mobile())
+        assertEquals(false, mobile(unmetered = true, wifi = true))
+        // A phone's hotspot spends that phone's plan, so it counts, until the user says otherwise.
+        assertEquals(true, mobile(wifi = true))
+        assertEquals(false, mobile(wifi = true, meteredWifi = true))
+        assertEquals(true, mobile(meteredWifi = true))
+        // Android calls "no network" metered.
+        assertEquals(false, mobile(online = false))
+    }
 }

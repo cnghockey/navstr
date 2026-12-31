@@ -70,6 +70,11 @@ task, and its card always has a Cancel. A file lands beside the installed copy, 
 PMTiles or SQLite header, an obf over 1 KB) and only then replaces it, so a failed update keeps
 the old file ([SPEC 7.4](../../SPEC.md#74-download-discipline)).
 
+On mobile data a map download asks first, with its size. One that started on Wi-Fi stops when the
+phone goes over to mobile data, because each file opens a connection of its own and the next one
+would use it. The finished files stay
+([SPEC 7.1](../../SPEC.md#71-what-a-region-download-contains)).
+
 One message ends the download: `mapvm_region_ready` when every piece arrived,
 `mapvm_region_incomplete` when one failed, which tells the user to tap Update. Nothing says
 "ready" before the map is in, so nobody turns Wi-Fi off with places drawn on a gray map. A

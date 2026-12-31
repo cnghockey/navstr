@@ -8985,6 +8985,25 @@ or basemap piece that never arrived shows as an update on the region's row (7.3)
 nothing published for the region counts as complete; a pack, places or basemap manifest that
 could not be read counts as failed (`manifestOrNull`, 7.3, Manifest caches).
 
+On mobile data every map download asks first, with its size (`startMapDownload`,
+`MapUiState.mobileDataAsk`, `MobileDataPrompt`): a region, a whole country, a picked area, grid
+cells, a place pack, an Update.
+
+- Mobile data is a network Android marks as metered. A Wi-Fi network it marks as metered counts too,
+  unless "Include metered Wi-Fi" is on (`RegionUpdates.isMobileData`).
+- The size is what comes over the network, so it can be smaller than the installed size on the
+  region's row. It counts the glyph pack and the world basemap while they are missing.
+- A download that started on Wi-Fi stops when the phone goes over to mobile data
+  (`MobileDataGuard`). Every whole file and every patch asks for each piece it reads, and the
+  network is read at most every 500 ms. The stop works as Cancel does: finished files stay, and a
+  status line says why.
+- A yes is for one download. When it was for the size of a patch and the patch does not apply, the
+  whole file does not follow on mobile data.
+- The automatic pass (7.3) asks nothing. On "On Wi-Fi" its files stop the same way, with no status
+  line.
+- The glyph pack that a downloaded map lacks is fetched without a question, so on mobile data only
+  under "On Wi-Fi and mobile data".
+
 Saving an area with the whole-region box checked runs the same download for the region
 `RegionPick` names for the area's center (7.2) and also pulls the smallest covering building
 overlay (`downloadRoutingForArea`). Address and maxspeed overlays are only streamed. Road features
@@ -9514,7 +9533,8 @@ version 2).
 `RegionUpdates.allows` decides from the active network whether a pass runs and whether whole
 files may download in it:
 
-- `wifi` runs on an unmetered network as the system reports it. With "Include metered Wi-Fi"
+- `wifi` runs on an unmetered network as the system reports it, and a file under way stops when the
+  phone leaves that network for mobile data (7.1). With "Include metered Wi-Fi"
   (pref `region_update_metered_wifi`, off by default, shown under `wifi`) it also runs on a Wi-Fi
   network the system marks metered. An Android phone's hotspot tells the devices on it that it is
   metered, so a car stereo on one counts as metered.
@@ -9655,7 +9675,8 @@ job's next cycle. `PBF_GEOFABRIK=<base>` replaces Geofabrik's host, for a test.
   clears the queue.
 - Sizes shown are installed sizes: the manifest's `installedMb`, else the download size for an
   obf and the zip times 2.35 for a pack, plus the region's places and basemap archives and its
-  station table (`regionExtrasMb`). The row states that size, and Download starts at once.
+  station table (`regionExtrasMb`). The row states that size, and Download starts at
+  once on Wi-Fi and asks first on mobile data (7.1).
 
 #### Offline detection
 
@@ -11987,7 +12008,8 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
   the settings listed in `SEARCH_INDEX` that stand on a page by themselves. A match opens the page, and
   the line that holds the setting (`SettingsFold.holding`), and scrolls to the row
   (`Modifier.settingsAnchor(label)` plus `LocalSettingsHighlight`). A name is in one line of a page
-  only (`SettingsFoldTest`). A new row gets its name in its line, or in the list. A group whose rows
+  only (`SettingsFoldTest`). A new row gets its name in its line, or in the list, or
+  `SettingsSearchCoverageTest` fails: it reads the pages' sources for switches, rows and titles. A group whose rows
   can be empty still renders, with an empty-state hint, or its index entry leads to nothing.
 - A page requests keypad focus only once its entry is RESUMED (`LocalSettingsPageActive`), so a
   page sliding in does not take focus from the one being left.
@@ -14235,7 +14257,9 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
 - The system installer gets the file through the FileProvider and enforces same package and
   same signature. During a drive it is not called: its prompt would cover the next turn, and an
   install ends the drive. The file is kept, and "Update" on the card after the drive installs it.
-- Off Wi-Fi the card says how much mobile data the download is.
+- Off Wi-Fi the card says how much mobile data the download is. A tap on a card that did not say so,
+  because the phone left Wi-Fi after it came up, or on the button in Settings, asks first as a map
+  download does (7.1). A download that started on Wi-Fi stops on mobile data (`updateGuard`).
 - The launch check (pref `self_update_check`) runs at most every 20 hours. "Not now" pins the
   dismissed code in `update_dismissed_code`.
 - `InstallSource`: Android Auto lists a sideloaded navigation app only when its install source

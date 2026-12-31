@@ -131,6 +131,11 @@
     <string name="bitcoin_none">Aucun lieu près d\'ici n\'accepte encore le bitcoin. Vous en connaissez un ? Ajoutez-le sur btcmap.org.</string>
     <string name="bitcoin_no_atm">Aucun distributeur de bitcoin près d\'ici.</string>
     <string name="update_mobile_size">%1$d Mo de données mobiles. Ça peut attendre le Wi-Fi.</string>
+    <string name="mobile_data_title">Télécharger avec les données mobiles ?</string>
+    <string name="mobile_data_body">Environ %1$s de données mobiles. Ça peut attendre le Wi-Fi.</string>
+    <string name="mobile_data_body_no_size">Le téléphone utilise les données mobiles. Ça peut attendre le Wi-Fi.</string>
+    <string name="mapvm_mobile_data_stop">Le téléchargement de la carte s\'est arrêté, car le téléphone utilise les données mobiles. Vous pouvez le terminer dans Paramètres, Cartes hors ligne</string>
+    <string name="update_mobile_data_stop">La mise à jour s\'est arrêtée, car le téléphone utilise les données mobiles. Touchez Mettre à jour pour la relancer</string>
     <string name="trip_share_title">Partager mon trajet</string>
     <string name="trip_share_hint">Envoyez un lien. Il montre où vous êtes jusqu\'à votre arrivée, sans application à installer.</string>
     <string name="trip_share_on_title">Trajet partagé</string>

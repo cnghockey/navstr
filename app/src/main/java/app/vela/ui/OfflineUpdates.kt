@@ -75,6 +75,23 @@ object RegionUpdates {
         return allows(mode.value, meteredWifi.value, unmetered, wifi, saver, ConstrainedNetwork.isConstrained(cm))
     }
 
+    /** Mobile data in the sense of a data plan: there is a network, it counts against a plan
+     *  ([unmetered] false), and it is not a metered Wi-Fi the user counts as Wi-Fi ([meteredWifi]). */
+    fun isMobileData(online: Boolean, unmetered: Boolean, wifi: Boolean, meteredWifi: Boolean): Boolean =
+        online && !unmetered && !(meteredWifi && wifi)
+
+    /** [isMobileData] for the network in use, asked before a map download starts and while it runs. */
+    fun onMobileData(context: Context): Boolean {
+        val cm = runCatching { context.getSystemService(ConnectivityManager::class.java) }.getOrNull() ?: return false
+        val network = runCatching { cm.activeNetwork }.getOrNull()
+        return isMobileData(
+            online = network != null,
+            unmetered = runCatching { !cm.isActiveNetworkMetered }.getOrDefault(false),
+            wifi = runCatching { cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }.getOrDefault(false),
+            meteredWifi = meteredWifi.value,
+        )
+    }
+
     /** What the last attempt did, for the Settings row and the diagnostics export. Kept in memory
      *  on purpose: it describes this session, and a stale line from last week explains nothing. */
     val lastResult = mutableStateOf<String?>(null)

@@ -463,6 +463,8 @@ data class MapUiState(
     // MB the row's Update downloads for those pieces: a patch's size where one fits the installed
     // revision, else the whole file. The place pack is added by regionUpdateMb.
     val regionUpdateMb: Map<String, Double> = emptyMap(),
+    // The question before a map download on mobile data: its size in MB, 0 when not known.
+    val mobileDataAsk: Int? = null,
     val regionQueueLeft: Int = 0,
     val regionQueueTotal: Int = 0,
     val areaDownloadPct: Int? = null,                  // non-null while a map-area tile download runs
@@ -2211,6 +2213,72 @@ class MapViewModel @Inject constructor(
         regionCancel.set(true) // covers the graph AND its chained place pack
     }
 
+    /** Stops a map download on mobile data the user did not agree to (SPEC 7.1). */
+    private val mobileGuard = app.vela.offline.MobileDataGuard(
+        onMobileData = { app.vela.ui.RegionUpdates.onMobileData(appContext) },
+        clock = android.os.SystemClock::elapsedRealtime,
+    )
+
+    /** The automatic pass stops without a word on the map: it goes on by itself later. */
+    @Volatile private var unaskedDownload = false
+
+    private fun beginMapDownload(agreed: Boolean, unasked: Boolean = false) {
+        unaskedDownload = unasked
+        regionCancel.set(false)
+        mobileGuard.begin(agreed)
+    }
+
+    /** Whether the map download in hand goes on: not after Cancel, and not on mobile data the user
+     *  did not agree to. Every file asks it for each piece, and each step asks it before the next. */
+    private fun regionGoes(): Boolean {
+        if (regionCancel.get()) return false
+        if (!mobileGuard.stops()) return true
+        if (!regionCancel.getAndSet(true)) sayMobileDataStop()
+        return false
+    }
+
+    private fun sayMobileDataStop() {
+        diag.record("download", "map download stopped: the phone is on mobile data")
+        if (!unaskedDownload) showStatus(appContext.getString(R.string.mapvm_mobile_data_stop))
+    }
+
+    /** The download that waits for an answer to [MapUiState.mobileDataAsk]. */
+    private var heldDownload: (() -> Unit)? = null
+
+    /** Run [start], a map download of about [mb] MB. On mobile data it waits for a yes first. */
+    private fun startMapDownload(mb: Int, start: () -> Unit) {
+        val go = { agreed: Boolean -> beginMapDownload(agreed); start() }
+        if (app.vela.ui.RegionUpdates.onMobileData(appContext)) askMobileData(mb) { go(true) } else go(false)
+    }
+
+    private fun askMobileData(mb: Int, start: () -> Unit) {
+        heldDownload = start
+        _state.update { it.copy(mobileDataAsk = mb) }
+    }
+
+    fun answerMobileData(download: Boolean) {
+        val start = heldDownload
+        heldDownload = null
+        _state.update { it.copy(mobileDataAsk = null) }
+        if (download) start?.invoke()
+    }
+
+    /** What a whole download of [regions] pulls, in MB: every file, a shared place pack once, and
+     *  what the first map on the phone brings along. */
+    private fun regionsDownloadMb(regions: List<app.vela.offline.RoutingRegion>): Int =
+        regions.sumOf { it.sizeMb + (_state.value.regionExtrasMb[it.id] ?: 0) } +
+            regions.mapNotNull { autoPackFor(it) }.distinctBy { it.id }.sumOf { it.sizeMb } + firstMapMb()
+
+    /** The labels and the world map a first downloaded map brings along, in MB. */
+    private fun firstMapMb(): Int =
+        (if (app.vela.offline.GlyphPackStore.installed(appContext)) 0 else GLYPH_PACK_MB) + (if (basemapStore.worldArchive() != null) 0 else WORLD_MAP_MB)
+
+    /** The label pack and the low-zoom world map, as a part of the map download in hand. */
+    private suspend fun ensureMapExtras() {
+        if (regionGoes()) app.vela.offline.GlyphPackStore.ensureInstalled(appContext, http, active = { regionGoes() })
+        if (regionGoes()) ensureWorldBasemap()
+    }
+
     /** The pieces of a split country waiting their turn: [downloadRoutingGraphs] fills it, the end
      *  of each region download pops the next. One download at a time keeps the progress card and
      *  the cancel button honest. */
@@ -2222,21 +2290,24 @@ class MapViewModel @Inject constructor(
         if (_state.value.routingDownloadingId != null) return
         val todo = regions.filter { it.id !in _state.value.routingInstalledIds }
         if (todo.isEmpty()) return
-        regionQueue.clear()
-        regionQueue.addAll(todo.drop(1))
-        _state.update { it.copy(regionQueueLeft = regionQueue.size, regionQueueTotal = todo.size) }
-        downloadRoutingGraph(todo.first())
+        startMapDownload(regionsDownloadMb(todo)) {
+            if (_state.value.routingDownloadingId != null) return@startMapDownload
+            regionQueue.clear()
+            regionQueue.addAll(todo.drop(1))
+            _state.update { it.copy(regionQueueLeft = regionQueue.size, regionQueueTotal = todo.size) }
+            startRegion(todo.first())
+        }
     }
 
     private fun startNextQueuedRegion() {
-        val next = if (regionCancel.get()) null else regionQueue.removeFirstOrNull()
+        val next = if (regionQueue.isEmpty() || !regionGoes()) null else regionQueue.removeFirstOrNull()
         if (next == null) {
             regionQueue.clear()
             _state.update { it.copy(regionQueueLeft = 0, regionQueueTotal = 0) }
             return
         }
         _state.update { it.copy(regionQueueLeft = regionQueue.size) }
-        downloadRoutingGraph(next)
+        startRegion(next)
     }
     fun cancelUpdateDownload() = updateCancel.set(true)
 
@@ -2259,13 +2330,29 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(areaDownloadPct = null) }
     }
 
-    fun downloadUpdate() {
+    /** Stops the download of a new version on mobile data the user did not agree to (SPEC 15). */
+    private val updateGuard = app.vela.offline.MobileDataGuard(
+        onMobileData = { app.vela.ui.RegionUpdates.onMobileData(appContext) },
+        clock = android.os.SystemClock::elapsedRealtime,
+    )
+
+    /** Download the offered version. [warned]: the card the user tapped gave its size in mobile
+     *  data. Else mobile data asks first, for a phone that left Wi-Fi while the card was up. */
+    fun downloadUpdate(warned: Boolean = false) {
         val info = _state.value.updateInfo ?: return
         if (_state.value.updateDownloadPct != null) return // already downloading
+        if (!warned && app.vela.ui.RegionUpdates.onMobileData(appContext)) {
+            askMobileData((info.sizeBytes / 1_000_000).toInt()) { startUpdate(info, agreed = true) }
+        } else startUpdate(info, agreed = warned)
+    }
+
+    private fun startUpdate(info: app.vela.update.SelfUpdater.UpdateInfo, agreed: Boolean) {
+        if (_state.value.updateDownloadPct != null) return
         updateCancel.set(false)
+        updateGuard.begin(agreed)
         _state.update { it.copy(updateDownloadPct = 0) }
         downloadLaunch(appContext.getString(R.string.download_label_update)) {
-            val apk = selfUpdater.download(info, active = { !updateCancel.get() }) { pct ->
+            val apk = selfUpdater.download(info, active = { !updateCancel.get() && !updateGuard.stops() }) { pct ->
                 _state.update { it.copy(updateDownloadPct = pct) }
             }
             _state.update { it.copy(updateDownloadPct = null) }
@@ -2281,7 +2368,7 @@ class MapViewModel @Inject constructor(
                     selfUpdater.install(apk)
                 }
             } else if (!updateCancel.get()) { // canceled = quiet
-                showStatus(appContext.getString(app.vela.R.string.update_download_failed))
+                showStatus(appContext.getString(if (updateGuard.stops()) R.string.update_mobile_data_stop else R.string.update_download_failed))
             }
         }
     }
@@ -9612,7 +9699,7 @@ class MapViewModel @Inject constructor(
                         out += AutoItem(
                             key, r.rev, r.sizeMb,
                             patch = if (!patchFits(have, r.rev, r.delta?.fromRev)) null else suspend {
-                                store.updateWithDelta(r, onProgress = { }, log = note).also { if (it) forgetOpenPlaceLinks("${r.id} patched") }
+                                store.updateWithDelta(r, onProgress = { }, log = note, active = { regionGoes() }).also { if (it) forgetOpenPlaceLinks("${r.id} patched") }
                             },
                             whole = whole(key, have, r.rev),
                             download = {
@@ -9676,11 +9763,8 @@ class MapViewModel @Inject constructor(
                                 download = {
                                     _state.update { it.copy(regionUpdatingId = r.id, regionDownloadName = r.name, regionFileStep = fileStep, regionFilePct = 0, updateStage = 0) }
                                     try {
-                                        val ok = store.download(p, active = { !regionCancel.get() }) { pct -> _state.update { it.copy(regionFilePct = pct) } }
-                                        if (ok && fileStep == 2) {
-                                            app.vela.offline.GlyphPackStore.ensureInstalled(appContext, http)
-                                            ensureWorldBasemap()
-                                        }
+                                        val ok = store.download(p, active = { regionGoes() }) { pct -> _state.update { it.copy(regionFilePct = pct) } }
+                                        if (ok && fileStep == 2) ensureMapExtras()
                                         note("${p.id}: missing archive ${if (ok) "fetched" else "FAILED"}")
                                         ok
                                     } finally {
@@ -9708,8 +9792,9 @@ class MapViewModel @Inject constructor(
                 return@launch
             }
             downloadLaunch(appContext.getString(R.string.settings_region_updates)) {
-                regionCancel.set(false)
-                fun stop() = _state.value.navigating || regionCancel.get()
+                // On Wi-Fi only means the whole pass: a file that began on Wi-Fi does not end on mobile data.
+                beginMapDownload(agreed = updates.mode.value == app.vela.ui.RegionUpdates.Mode.MOBILE, unasked = true)
+                fun stop() = _state.value.navigating || !regionGoes()
                 try {
                     // Patches first: they are small, and land before a long download can be cut short.
                     val left = ArrayList<AutoItem>()
@@ -11605,6 +11690,16 @@ class MapViewModel @Inject constructor(
     fun downloadPickedArea(withRegion: Boolean, withCells: Boolean = false) {
         val plan = _state.value.areaPick ?: return
         if (plan.tooLarge || _state.value.areaDownloadPct != null) return // one area at a time
+        val mb = plan.viewMb + when {
+            withRegion -> plan.regionMb + plan.regionOutlinesMb + firstMapMb()
+            withCells -> cellsDownloadMb(plan.cells)
+            else -> 0
+        }
+        startMapDownload(mb) { startPickedArea(plan, withRegion, withCells) }
+    }
+
+    private fun startPickedArea(plan: AreaPlan, withRegion: Boolean, withCells: Boolean) {
+        if (_state.value.areaDownloadPct != null) return
         cancelAreaPick()
         val (s, w, n, e) = listOf(plan.bounds[0], plan.bounds[1], plan.bounds[2], plan.bounds[3])
         val bounds = org.maplibre.android.geometry.LatLngBounds.from(n, e, s, w)
@@ -11620,7 +11715,13 @@ class MapViewModel @Inject constructor(
         app.vela.offline.OfflineMaps.download(
             appContext, _state.value.styleUri, bounds, plan.minZ, 16.0, name,
             onCreated = { areaRegion = it },
-            onProgress = { pct -> _state.update { st -> st.copy(areaDownloadPct = pct) } },
+            onProgress = { pct ->
+                if (mobileGuard.stops()) {
+                    cancelAreaDownload()
+                    regionCancel.set(true) // and the region that came with it
+                    sayMobileDataStop()
+                } else _state.update { st -> st.copy(areaDownloadPct = pct) }
+            },
         ) { reason ->
             areaRegion = null
             app.vela.download.DownloadService.end(appContext, label)
@@ -11655,18 +11756,17 @@ class MapViewModel @Inject constructor(
     private fun downloadCells(cells: List<app.vela.offline.CellStore.Cell>) {
         if (_state.value.routingDownloadingId != null) return
         val name = cells.first().regionName
-        regionCancel.set(false)
         _state.update { it.copy(routingDownloadingId = CELLS_DOWNLOAD_ID, routingDownloadPct = 0, regionDownloadName = name) }
         downloadLaunch(name) {
             var got = 0
             try {
                 for ((i, cell) in cells.withIndex()) {
-                    if (regionCancel.get()) break
+                    if (!regionGoes()) break
                     _state.update {
                         it.copy(routingDownloadPct = 0, regionDownloadName = appContext.getString(R.string.mapvm_cells_progress, name, i + 1, cells.size))
                     }
-                    val ok = cellStore.download(cell, active = { !regionCancel.get() }) { pct -> _state.update { it.copy(routingDownloadPct = pct) } }
-                    if (ok) got++ else if (!regionCancel.get()) break
+                    val ok = cellStore.download(cell, active = { regionGoes() }) { pct -> _state.update { it.copy(routingDownloadPct = pct) } }
+                    if (ok) got++ else if (regionGoes()) break
                 }
             } finally {
                 poiPackStore.registerPacks()
@@ -11714,7 +11814,7 @@ class MapViewModel @Inject constructor(
             // bigger covering region is already installed
             val pick = app.vela.offline.RegionPick.routing(regions, lat, lng, obfStore.installedIds()) ?: return@downloadLaunch
             if (pick.installed || _state.value.routingDownloadingId != null) return@downloadLaunch
-            downloadRoutingGraph(pick.region) // shows its own progress + status
+            startRegion(pick.region) // shows its own progress + status
         }
         downloadOverlayForArea(lat, lng) // also grab the open building-footprint overlay for this area
         if (app.vela.ui.MapPoiPrefs.placesWithDownloads.value) downloadPlacesForArea(lat, lng) // and the places archive, so the map's businesses show offline
@@ -11731,7 +11831,7 @@ class MapViewModel @Inject constructor(
             val region = regions.filter { it.covers(lat, lng) }
                 .minByOrNull { (it.n - it.s) * (it.e - it.w) } ?: return@downloadLaunch
             if (region.id in overlayStore.installedIds()) return@downloadLaunch
-            overlayStore.download(region) { }
+            overlayStore.download(region, active = { regionGoes() }) { }
             refreshBuildingOverlays()
         }
     }
@@ -11777,7 +11877,7 @@ class MapViewModel @Inject constructor(
      *  network draws a coarse world instead of an empty screen. Best effort and silent - it is an
      *  improvement on nothing, so failing to get it changes nothing. */
     private suspend fun ensureWorldBasemap() {
-        runCatching { basemapStore.ensureWorld(app.vela.core.config.VelaLinks.worldBasemap()) }
+        runCatching { basemapStore.ensureWorld(app.vela.core.config.VelaLinks.worldBasemap(), active = { regionGoes() }) }
     }
 
     /** The smallest basemap archive covering ([lat],[lng]), pulled with a viewport download. */
@@ -11789,9 +11889,8 @@ class MapViewModel @Inject constructor(
             ) ?: return@downloadLaunch
             if (pick.installed) return@downloadLaunch
             val region = pick.region
-            if (basemapStore.download(region) { }) {
-                app.vela.offline.GlyphPackStore.ensureInstalled(appContext, http)
-                ensureWorldBasemap()
+            if (basemapStore.download(region, active = { regionGoes() }) { }) {
+                ensureMapExtras()
                 refreshBasemapArchive()
             }
         }
@@ -11804,7 +11903,7 @@ class MapViewModel @Inject constructor(
             val regions = placesStore.manifest(app.vela.core.config.VelaLinks.placesManifest())
             val pick = app.vela.offline.RegionPick.archive(regions, lat, lng, placesStore.installedIds()) ?: return@downloadLaunch
             if (pick.installed) return@downloadLaunch
-            placesStore.download(pick.region) { }
+            placesStore.download(pick.region, active = { regionGoes() }) { }
             refreshPlacesOverlays()
         }
     }
@@ -11983,8 +12082,11 @@ class MapViewModel @Inject constructor(
             app.vela.offline.EngineOnline.hold("phone", app.vela.offline.BasemapPick.joinedParts(uri) != null)
             // An archive without the glyph pack (an interrupted first download) heals itself the
             // next time there is a connection: labels need the pack, and without it the tiles
-            // with labels never complete offline.
-            if (uri != null && !fonts) {
+            // with labels never complete offline. It is about 65 MB nobody asked for now, so not on
+            // mobile data unless the automatic updates may use it.
+            if (uri != null && !fonts && (!app.vela.ui.RegionUpdates.onMobileData(appContext) ||
+                    app.vela.ui.RegionUpdates.mode.value == app.vela.ui.RegionUpdates.Mode.MOBILE)
+            ) {
                 viewModelScope.launch(Dispatchers.IO) { app.vela.offline.GlyphPackStore.ensureInstalled(appContext, http) }
             }
             // An older glyph set on disk is replaced once per run, on an unmetered validated link
@@ -12884,10 +12986,15 @@ class MapViewModel @Inject constructor(
      *  [roadsOnly] leaves it at the roads ([offerHomeRoads]). */
     fun downloadRoutingGraph(region: app.vela.offline.RoutingRegion, roadsOnly: Boolean = false) {
         if (_state.value.routingDownloadingId != null) return
-        regionCancel.set(false)
+        startMapDownload(if (roadsOnly) region.sizeMb else regionsDownloadMb(listOf(region))) { startRegion(region, roadsOnly) }
+    }
+
+    /** [downloadRoutingGraph] once the network is settled ([startMapDownload]). */
+    private fun startRegion(region: app.vela.offline.RoutingRegion, roadsOnly: Boolean = false) {
+        if (_state.value.routingDownloadingId != null) return
         _state.update { it.copy(routingDownloadingId = region.id, routingDownloadPct = 0, regionDownloadName = region.name) }
         downloadLaunch(region.name) {
-            val ok = obfStore.download(region, active = { !regionCancel.get() }) { pct ->
+            val ok = obfStore.download(region, active = { regionGoes() }) { pct ->
                 _state.update { it.copy(routingDownloadPct = pct) }
             }
             if (ok) obfStore.writeRev(region.id, region.rev)
@@ -12895,7 +13002,7 @@ class MapViewModel @Inject constructor(
                 it.copy(routingDownloadingId = null, routingInstalledIds = obfStore.installedIds())
             }
             // Success is announced once the WHOLE region is in (below); canceled stays quiet.
-            if (!ok && !regionCancel.get()) showStatus(appContext.getString(R.string.mapvm_offline_routing_failed))
+            if (!ok && regionGoes()) showStatus(appContext.getString(R.string.mapvm_offline_routing_failed))
             // The rest of the region, in ONE flow under one card (2026-09-23): the place pack, the
             // Vela places file (Settings > Offline maps toggle, on by default) and the map itself.
             // They used to run as separate silent jobs after the pack's "ready" line, so the card
@@ -12903,13 +13010,13 @@ class MapViewModel @Inject constructor(
             // Wi-Fi off at "places ready" and got a gray map. "Ready" is said once, at the end.
             if (ok && roadsOnly) showStatus(appContext.getString(R.string.home_roads_ready))
             if (ok && !roadsOnly) {
-                val packOk = !regionCancel.get() && downloadPoiPack(region, chained = true)
+                val packOk = regionGoes() && downloadPoiPack(region, chained = true)
                 val placesOk = !app.vela.ui.MapPoiPrefs.placesWithDownloads.value ||
-                    (!regionCancel.get() && fetchRegionArchives(region, placesStore, app.vela.core.config.VelaLinks.placesManifest(), 1).also { if (it) refreshPlacesOverlays() })
-                val mapOk = !regionCancel.get() && fetchRegionArchives(region, basemapStore, app.vela.core.config.VelaLinks.basemapManifest(), 2)
+                    (regionGoes() && fetchRegionArchives(region, placesStore, app.vela.core.config.VelaLinks.placesManifest(), 1).also { if (it) refreshPlacesOverlays() })
+                val mapOk = regionGoes() && fetchRegionArchives(region, basemapStore, app.vela.core.config.VelaLinks.basemapManifest(), 2)
                 // The region's station table (SPEC 8, Stations from OSM), a few KB, comes along
                 // whatever dial osmStations says. It does not decide "ready".
-                if (!regionCancel.get()) runCatching { app.vela.data.OsmStationFiles.download(appContext, region.id) }
+                if (regionGoes()) runCatching { app.vela.data.OsmStationFiles.download(appContext, region.id) }
                 android.util.Log.i("VelaRegion", "${region.id}: pack=$packOk places=$placesOk map=$mapOk canceled=${regionCancel.get()}")
                 // The whole region now holds everything its grid cells did (SPEC 7.6.5): drop them,
                 // or offline search answers from both packs and lists every place twice.
@@ -12921,8 +13028,7 @@ class MapViewModel @Inject constructor(
                     _state.update { it.copy(cellsInstalled = cellStore.installed()) }
                 }
                 if (mapOk) {
-                    app.vela.offline.GlyphPackStore.ensureInstalled(appContext, http)
-                    ensureWorldBasemap()
+                    ensureMapExtras()
                     refreshBasemapArchive()
                 }
                 _state.update { it.copy(regionDownloadName = null, regionFileStep = null) }
@@ -12991,12 +13097,15 @@ class MapViewModel @Inject constructor(
                 pack,
                 onApply = { _state.update { it.copy(updateStage = 1) } },
                 onFail = { why -> diag.record("delta", "place pack ${pack.id}: update not applied ($why)" + if (tryWhole) ", downloading the whole pack" else "") },
+                active = { regionGoes() },
             ) { pct -> _state.update { it.copy(poiPackDownloadPct = pct) } }
             if (ok) diag.record("delta", "place pack ${pack.id}: update applied in ${android.os.SystemClock.elapsedRealtime() - t0} ms")
         }
-        if (!ok && tryWhole && !regionCancel.get()) { // no delta path (or it failed) → full download replaces the pack
+        // A yes to mobile data was for the size of the patch, not for the whole pack.
+        if (!ok && canDelta && tryWhole && pack.deltaSizeMb > 0) mobileGuard.begin(agreed = false)
+        if (!ok && tryWhole && regionGoes()) { // no delta path (or it failed) → full download replaces the pack
             _state.update { it.copy(updateStage = if (canDelta) 2 else 0, poiPackDownloadPct = 0) }
-            ok = poiPackStore.download(pack, active = { !regionCancel.get() }) { pct -> _state.update { it.copy(poiPackDownloadPct = pct) } }
+            ok = poiPackStore.download(pack, active = { regionGoes() }) { pct -> _state.update { it.copy(poiPackDownloadPct = pct) } }
         }
         _state.update {
             it.copy(
@@ -13040,10 +13149,10 @@ class MapViewModel @Inject constructor(
         val picks = archivesFor(region, all)
         var ok = true
         for (p in picks) {
-            if (regionCancel.get()) return false
+            if (!regionGoes()) return false
             if (p.id in store.installedIds()) continue
             _state.update { it.copy(regionFileStep = step, regionFilePct = 0, regionDownloadName = it.regionDownloadName ?: region.name) }
-            val got = store.download(p, active = { !regionCancel.get() }) { pct -> _state.update { it.copy(regionFilePct = pct) } }
+            val got = store.download(p, active = { regionGoes() }) { pct -> _state.update { it.copy(regionFilePct = pct) } }
             if (!got) ok = false
         }
         _state.update { it.copy(regionFileStep = null) }
@@ -13106,8 +13215,10 @@ class MapViewModel @Inject constructor(
     /** Re-pull the newer cells of [regionId] (Offline maps > Downloaded, the row's Update). */
     fun updateCells(regionId: String) {
         val cells = _state.value.cellUpdates[regionId].orEmpty()
-        if (cells.isNotEmpty()) downloadCells(cells)
+        if (cells.isNotEmpty()) startMapDownload(cellsDownloadMb(cells)) { downloadCells(cells) }
     }
+
+    private fun cellsDownloadMb(cells: List<app.vela.offline.CellStore.Cell>): Int = kotlin.math.ceil(cells.sumOf { it.sizeMb }).toInt()
 
     /** Refresh everything installed for [region] that has a newer bake: the place pack (delta when
      *  offered), then every places and basemap archive inside the region, then the routing obf. One
@@ -13133,10 +13244,17 @@ class MapViewModel @Inject constructor(
         }
         // A tapped Update always tries the patch first; the update setting only governs automatic ones.
         _state.update { it.copy(updateStage = 0, regionFileStep = step ?: it.regionFileStep, regionFilePct = 0) }
-        if (region.delta != null) {
-            val done = store.updateWithDelta(region, onProgress = progress, log = note, onApply = { _state.update { it.copy(updateStage = 1) } })
+        val delta = region.delta
+        if (delta != null) {
+            val askedForPatch = delta.sizeMb > 0 && delta.fromRev == store.installedRev(region.id) // the size regionUpdateMb gave
+            val done = store.updateWithDelta(
+                region, onProgress = progress, log = note, onApply = { _state.update { it.copy(updateStage = 1) } }, active = { regionGoes() },
+            )
             if (done) { _state.update { it.copy(updateStage = 0) }; forgetOpenPlaceLinks("${region.id} updated"); return }
             // The patch did not apply (the note above says why): the whole file, and the card says so.
+            // A yes to mobile data was for the size of the patch.
+            if (askedForPatch) mobileGuard.begin(agreed = false)
+            if (!regionGoes()) { _state.update { it.copy(updateStage = 0) }; return }
             _state.update { it.copy(updateStage = 2, regionFilePct = 0) }
         }
         wholeArchive(store, region, step, note)
@@ -13152,7 +13270,7 @@ class MapViewModel @Inject constructor(
         note: (String) -> Unit,
     ): Boolean {
         val progress: (Int) -> Unit = { pct -> _state.update { it.copy(regionFileStep = step ?: it.regionFileStep, regionFilePct = pct) } }
-        val ok = store.download(region, replace = true, active = { !regionCancel.get() }, onProgress = progress)
+        val ok = store.download(region, replace = true, active = { regionGoes() }, onProgress = progress)
         if (ok) forgetOpenPlaceLinks("${region.id} redownloaded")
         _state.update { it.copy(updateStage = 0) }
         note("${region.id}: full download of ${"%.0f".format(region.sizeMb)} MB ${if (ok) "done" else "FAILED"}")
@@ -13160,10 +13278,21 @@ class MapViewModel @Inject constructor(
     }
 
     fun updateRegion(region: app.vela.offline.RoutingRegion) {
-        if (_state.value.poiPackDownloadingId != null || _state.value.routingDownloadingId != null || _state.value.regionUpdatingId != null) return
-        regionCancel.set(false)
-        _state.update { it.copy(regionUpdatingId = region.id, regionDownloadName = region.name, regionFilePct = 0) }
-        downloadLaunch(region.name) { updateRegionNow(region) }
+        if (updateBusy()) return
+        startMapDownload(updateDownloadMb(listOf(region))) {
+            if (updateBusy()) return@startMapDownload
+            _state.update { it.copy(regionUpdatingId = region.id, regionDownloadName = region.name, regionFilePct = 0) }
+            downloadLaunch(region.name) { updateRegionNow(region) }
+        }
+    }
+
+    private fun updateBusy(): Boolean =
+        _state.value.let { it.poiPackDownloadingId != null || it.routingDownloadingId != null || it.regionUpdatingId != null }
+
+    /** What the Update of [regions] downloads, in MB ([regionUpdateMb]). */
+    private fun updateDownloadMb(regions: List<app.vela.offline.RoutingRegion>): Int {
+        val map = regions.any { "map" in _state.value.regionUpdates[it.id].orEmpty() }
+        return kotlin.math.ceil(regions.sumOf { regionUpdateMb(it) }).toInt() + if (map) firstMapMb() else 0
     }
 
     /** Every installed region with a newer bake of its pack, places, map or routing file: the
@@ -13192,16 +13321,19 @@ class MapViewModel @Inject constructor(
     /** The rows' Update for every region that has one, in turn under one download card (issue
      *  #801). Cancel stops after the region in hand. */
     fun updateAllRegions() {
-        if (_state.value.poiPackDownloadingId != null || _state.value.routingDownloadingId != null || _state.value.regionUpdatingId != null) return
+        if (updateBusy()) return
         val regions = regionsWithUpdates()
         if (regions.isEmpty()) return
-        regionCancel.set(false)
+        startMapDownload(updateDownloadMb(regions)) { if (!updateBusy()) startUpdateAll(regions) }
+    }
+
+    private fun startUpdateAll(regions: List<app.vela.offline.RoutingRegion>) {
         updatingAll = true
         _state.update { it.copy(regionUpdatingId = regions.first().id, regionDownloadName = regions.first().name, regionFilePct = 0) }
         downloadLaunch(appContext.getString(R.string.settings_region_updates)) {
             try {
                 for (region in regions) {
-                    if (regionCancel.get()) break
+                    if (!regionGoes()) break
                     _state.update { it.copy(regionUpdatingId = region.id, regionDownloadName = region.name, regionFilePct = 0) }
                     updateRegionNow(region)
                 }
@@ -13226,8 +13358,8 @@ class MapViewModel @Inject constructor(
             if ("places" in kinds) {
                 placesStore.updatable(placesStore.manifest(app.vela.core.config.VelaLinks.placesManifest()))
                     .filter { inside(it.s, it.w, it.n, it.e) }
-                    .forEach { if (!regionCancel.get()) refreshArchive(placesStore, it, step = 1) }
-                if (app.vela.ui.MapPoiPrefs.placesWithDownloads.value && !regionCancel.get()) {
+                    .forEach { if (regionGoes()) refreshArchive(placesStore, it, step = 1) }
+                if (app.vela.ui.MapPoiPrefs.placesWithDownloads.value && regionGoes()) {
                     fetchRegionArchives(region, placesStore, app.vela.core.config.VelaLinks.placesManifest(), 1)
                 }
                 refreshPlacesOverlays()
@@ -13235,16 +13367,13 @@ class MapViewModel @Inject constructor(
             if ("map" in kinds) {
                 basemapStore.updatable(basemapStore.manifest(app.vela.core.config.VelaLinks.basemapManifest()))
                     .filter { inside(it.s, it.w, it.n, it.e) }
-                    .forEach { if (!regionCancel.get()) refreshArchive(basemapStore, it, step = 2) }
-                if (!regionCancel.get() && fetchRegionArchives(region, basemapStore, app.vela.core.config.VelaLinks.basemapManifest(), 2)) {
-                    app.vela.offline.GlyphPackStore.ensureInstalled(appContext, http)
-                    ensureWorldBasemap()
-                }
+                    .forEach { if (regionGoes()) refreshArchive(basemapStore, it, step = 2) }
+                if (regionGoes() && fetchRegionArchives(region, basemapStore, app.vela.core.config.VelaLinks.basemapManifest(), 2)) ensureMapExtras()
                 refreshBasemapArchive()
             }
             // The station table when it is missing or rebaked. It is no reason to offer an update.
-            if (!regionCancel.get()) runCatching { app.vela.data.OsmStationFiles.download(appContext, region.id) }
-            if ("routing" in kinds && !regionCancel.get()) replaceRoutingFile(region)
+            if (regionGoes()) runCatching { app.vela.data.OsmStationFiles.download(appContext, region.id) }
+            if ("routing" in kinds && regionGoes()) replaceRoutingFile(region)
           } finally {
             // In an Update all the next region's id follows at once; the run's own end clears it.
             _state.update { it.copy(regionDownloadName = null, regionFileStep = null, regionUpdatingId = if (updatingAll) it.regionUpdatingId else null, updateStage = 0) }
@@ -13256,7 +13385,7 @@ class MapViewModel @Inject constructor(
      *  file is complete, with the row's progress. Routing files have no patches. */
     private suspend fun replaceRoutingFile(region: app.vela.offline.RoutingRegion): Boolean {
         _state.update { it.copy(routingDownloadingId = region.id, routingDownloadPct = 0, regionDownloadName = region.name) }
-        val ok = obfStore.download(region, active = { !regionCancel.get() }) { pct -> _state.update { it.copy(routingDownloadPct = pct) } }
+        val ok = obfStore.download(region, active = { regionGoes() }) { pct -> _state.update { it.copy(routingDownloadPct = pct) } }
         if (ok) obfStore.writeRev(region.id, region.rev)
         _state.update { it.copy(routingDownloadingId = null, routingInstalledIds = obfStore.installedIds()) }
         return ok
@@ -13288,16 +13417,20 @@ class MapViewModel @Inject constructor(
     fun autoPackFor(region: app.vela.offline.RoutingRegion): app.vela.offline.RoutingRegion? =
         packFor(region)?.takeIf { app.vela.offline.RegionPacks.autoWith(region, it) && it.id !in _state.value.poiPackInstalledIds }
 
-    fun downloadPoiPackFor(region: app.vela.offline.RoutingRegion, update: Boolean = false) {
+    fun downloadPoiPackFor(region: app.vela.offline.RoutingRegion) {
         if (_state.value.poiPackDownloadingId != null || _state.value.routingDownloadingId != null) return
-        regionCancel.set(false)
+        startMapDownload(packFor(region)?.sizeMb ?: 0) { startPoiPack(region) }
+    }
+
+    private fun startPoiPack(region: app.vela.offline.RoutingRegion) {
+        if (_state.value.poiPackDownloadingId != null || _state.value.routingDownloadingId != null) return
         downloadLaunch(region.name) {
             val available = app.vela.offline.RegionPacks.packFor(region, poiPackStore.manifest(app.vela.core.config.VelaLinks.poiPackManifest())) != null
             if (!available) {
                 showStatus(appContext.getString(R.string.mapvm_poipack_unavailable, region.name))
                 return@downloadLaunch
             }
-            downloadPoiPack(region, update = update)
+            downloadPoiPack(region)
         }
     }
 
@@ -13363,7 +13496,7 @@ class MapViewModel @Inject constructor(
                     !app.vela.offline.RegionPacks.autoWith(region, pack) ->
                         showStatus(appContext.getString(R.string.mapvm_area_pack_big, pack.name.substringBefore(" (").trim()))
                     // Region installed before packs existed (or the pack download failed): fetch it now.
-                    region.id in obfStore.installedIds() -> downloadPoiPackFor(region)
+                    region.id in obfStore.installedIds() -> startPoiPack(region)
                     // Otherwise the region download this save triggered brings the pack with it.
                     else -> showStatus(appContext.getString(R.string.mapvm_area_uses_pack, pack.name))
                 }
@@ -13476,6 +13609,8 @@ class MapViewModel @Inject constructor(
         /** Average size of one saved map tile, for the area-download estimate ([areaDownloadPlan]):
          *  OpenFreeMap tiles sampled at 26 to 170 KB, plus the terrain layer that rides along. */
         const val AREA_TILE_KB = 110.0
+        const val GLYPH_PACK_MB = 65 // the map-fonts release
+        const val WORLD_MAP_MB = 11
         /** The area picker frame's insets, as fractions of the map (shared with MapScreen's overlay). */
         const val AREA_FRAME_L = 0.07
         const val AREA_FRAME_R = 0.07

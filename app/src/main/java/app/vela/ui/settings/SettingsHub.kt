@@ -237,6 +237,7 @@ private val SEARCH_INDEX: List<Pair<Int, SettingsSection>> =
             R.string.settings_live_traffic to SettingsSection.MAP,
             // Offline
             R.string.settings_region_updates to SettingsSection.OFFLINE,
+            R.string.settings_region_updates_metered_wifi to SettingsSection.OFFLINE,
             R.string.settings_offline_places_with_downloads to SettingsSection.OFFLINE,
             R.string.settings_offline_route_strip to SettingsSection.OFFLINE,
             R.string.settings_clear_map_cache to SettingsSection.OFFLINE,

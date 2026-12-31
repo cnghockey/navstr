@@ -77,7 +77,7 @@ class OverlayTileStore @Inject constructor(
     }
 
     /** Download [region]'s `.pmtiles` into `overlays/<id>.pmtiles` (atomic via a .tmp) + register it. 0..100. */
-    suspend fun download(region: RoutingRegion, onProgress: (Int) -> Unit): Boolean = withContext(Dispatchers.IO) {
+    suspend fun download(region: RoutingRegion, active: () -> Boolean = { true }, onProgress: (Int) -> Unit): Boolean = withContext(Dispatchers.IO) {
         downloadMutex.withLock {
         // A duplicate request queued behind the first is a no-op, not a re-download.
         if (region.id in readIndex() && fileFor(region.id).exists()) { onProgress(100); return@withLock true }
@@ -90,6 +90,7 @@ class OverlayTileStore @Inject constructor(
                 val total = resp.body!!.contentLength()
                 var lastPct = -1
                 val counting = CountingInputStream(resp.body!!.byteStream()) { read ->
+                    if (!active()) error("canceled")
                     if (total > 0) (100 * read / total).toInt().let { p -> if (p != lastPct) { lastPct = p; onProgress(p) } }
                 }
                 tmp.outputStream().use { counting.copyTo(it) }

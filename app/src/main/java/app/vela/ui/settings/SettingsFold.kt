@@ -26,6 +26,7 @@ internal enum class SettingsFold(val page: SettingsSection, @StringRes val title
     SPEED(
         NAVIGATION, R.string.set_speed,
         R.string.settings_speed_display, R.string.settings_speed_upcoming, R.string.settings_speeding_alert, R.string.settings_limit_drop_alert,
+        R.string.settings_limit_drop_min, R.string.settings_limit_drop_voice,
     ),
     CAMERAS(
         NAVIGATION, R.string.set_cameras,
@@ -122,13 +123,13 @@ internal enum class SettingsFold(val page: SettingsSection, @StringRes val title
         R.string.settings_theme_auto, R.string.settings_dynamic_color, R.string.settings_theme_amoled_for_dark, R.string.settings_nav_day_night,
     ),
     LETTERS(APPEARANCE, R.string.set_letters, R.string.settings_font, R.string.settings_ui_scale),
-    LANGUAGE(APPEARANCE, R.string.settings_language, R.string.settings_follow_system_language, R.string.settings_directions_language),
+    LANGUAGE(APPEARANCE, R.string.settings_language, R.string.settings_follow_system_language, R.string.settings_directions_language, R.string.settings_directions_same_as_app),
     UNITS(
         APPEARANCE, R.string.set_units_clock,
         R.string.settings_units, R.string.settings_units_imperial, R.string.settings_units_metric, R.string.settings_clock,
     ),
 
-    GOOGLE_USES(PRIVACY, R.string.set_asks, R.string.settings_google_uses, R.string.settings_route_traffic_on_tap),
+    GOOGLE_USES(PRIVACY, R.string.set_asks, R.string.settings_google_uses, R.string.settings_google_uses_traffic, R.string.settings_route_traffic_on_tap),
     GOOGLE_ASKED(PRIVACY, R.string.set_asked, R.string.settings_google_usage),
     GOOGLE_SESSION(PRIVACY, R.string.settings_google_session, R.string.settings_block_google_telemetry),
     GOOGLE_LINKS(PRIVACY, R.string.settings_maps_links),

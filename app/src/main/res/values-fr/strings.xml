@@ -1489,7 +1489,7 @@
     <string name="road_report_gone">Plus là</string>
     <string name="road_report_vote_sent">Merci, vote envoyé</string>
     <string name="road_report_vote_failed">Vote non envoyé : aucun relais ne répond</string>
-    <string name="road_report_still_there_zap">Oui, zapper %1$d sats</string>
+    <string name="road_report_still_there_zap">Oui, zapper %1$,d sats</string>
     <string name="road_zap_sent">Zap envoyé : %1$d sats</string>
     <string name="road_zap_no_address">Pas de zap : ce conducteur n’a pas d’adresse Lightning</string>
     <string name="road_zap_failed">Zap échoué, rien n’a été payé</string>
@@ -1498,7 +1498,7 @@
     <string name="settings_road_zap">Zapper un signalement confirmé</string>
     <string name="settings_road_zap_hint">Quand vous confirmez un signalement, ce nombre de sats va au conducteur qui l’a fait. Un zap par signalement, au plus %1$d par jour. La plupart des conducteurs n’ont pas encore d’adresse Lightning : rien n’est alors envoyé.</string>
     <string name="settings_road_zap_off">Désactivé</string>
-    <string name="settings_road_zap_sats">%1$d sats</string>
+    <string name="settings_road_zap_sats">%1$,d sats</string>
     <string name="settings_road_zap_no_wallet">Aucun portefeuille connecté</string>
     <string name="settings_road_zap_wallet">Portefeuille : %1$s</string>
     <string name="settings_road_zap_paste">Coller la connexion du portefeuille</string>
@@ -1516,7 +1516,7 @@
     <string name="zap_wallet_payer_own">Mon portefeuille (Nostr Wallet Connect)</string>
     <string name="zap_wallet_about">Un petit portefeuille dans Vela qui paie vos zaps et reçoit les zaps de vos signalements, sans inscription. Expérimental : une « mint », un service tenu par d’autres personnes, garde les sats, pas votre téléphone. Si elle ferme ou triche, ils sont perdus. N’y gardez que de la petite monnaie.</string>
     <string name="zap_wallet_public">Vela publie alors l’adresse Lightning du portefeuille pour les signalements de ce téléphone. Elle est publique : n’importe qui peut la relier à chaque signalement et vote que vous envoyez. Vous pouvez la retirer plus bas.</string>
-    <string name="zap_wallet_balance">%1$d sats dans le portefeuille de zaps</string>
+    <string name="zap_wallet_balance">%1$,d sats dans le portefeuille de zaps</string>
     <string name="zap_wallet_held">Gardés par la mint %1$s. La mint et npub.cash, qui donne au portefeuille son adresse Lightning, voient votre adresse IP. Un zap peut coûter environ 2 sats de plus que son montant.</string>
     <string name="zap_wallet_over">C’est plus de %1$d sats. Retirez-en : ce portefeuille est fait pour la petite monnaie.</string>
     <string name="zap_wallet_backup_due">Notez les 12 mots. Sans eux, un téléphone perdu, c’est des sats perdus.</string>
@@ -1525,8 +1525,8 @@
     <string name="zap_wallet_failed">Cela n’a pas marché. Réessayez.</string>
     <string name="zap_wallet_received">Votre portefeuille de zaps a reçu %1$d sats</string>
     <string name="zap_wallet_add">Ajouter des sats</string>
-    <string name="zap_wallet_add_pick">Combien de sats ? Vous payez depuis un autre portefeuille Lightning. Celui-ci accepte jusqu’à %1$d sats.</string>
-    <string name="zap_wallet_add_full">Le portefeuille est plein : il accepte jusqu’à %1$d sats.</string>
+    <string name="zap_wallet_add_pick">Combien de sats ? Vous payez depuis un autre portefeuille Lightning. Celui-ci accepte jusqu’à %1$,d sats.</string>
+    <string name="zap_wallet_add_full">Le portefeuille est plein : il accepte jusqu’à %1$,d sats.</string>
     <string name="zap_wallet_add_next">Obtenir la facture</string>
     <string name="zap_wallet_add_wait">Demande d’une facture…</string>
     <string name="zap_wallet_add_pay">Payez %1$d sats : ouvrez votre portefeuille sur ce téléphone, ou scannez le code avec un autre. Les sats apparaissent ici tout seuls.</string>

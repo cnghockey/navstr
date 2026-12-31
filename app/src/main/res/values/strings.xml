@@ -1480,7 +1480,7 @@
     <string name="road_report_gone">Gone</string>
     <string name="road_report_vote_sent">Thanks, vote sent</string>
     <string name="road_report_vote_failed">Vote not sent: no relay answered</string>
-    <string name="road_report_still_there_zap">Yes, zap %1$d sats</string>
+    <string name="road_report_still_there_zap">Yes, zap %1$,d sats</string>
     <string name="road_zap_sent">Zapped %1$d sats</string>
     <string name="road_zap_no_address">No zap: this driver has no Lightning address</string>
     <string name="road_zap_failed">Zap failed, nothing was paid</string>
@@ -1489,7 +1489,7 @@
     <string name="settings_road_zap">Zap a report you confirm</string>
     <string name="settings_road_zap_hint">When you confirm a report, this many sats go to the driver who made it. One zap per report, at most %1$d a day. Most drivers have no Lightning address yet: then nothing is sent.</string>
     <string name="settings_road_zap_off">Off</string>
-    <string name="settings_road_zap_sats">%1$d sats</string>
+    <string name="settings_road_zap_sats">%1$,d sats</string>
     <string name="settings_road_zap_no_wallet">No wallet connected</string>
     <string name="settings_road_zap_wallet">Wallet: %1$s</string>
     <string name="settings_road_zap_paste">Paste wallet connection</string>
@@ -1507,7 +1507,7 @@
     <string name="zap_wallet_payer_own">My own wallet (Nostr Wallet Connect)</string>
     <string name="zap_wallet_about">A small wallet in Vela that pays your zaps and receives the zaps for your reports, with no signup. Experimental: a mint, a service run by other people, holds the sats, not your phone. If it closes or cheats, they are lost. Keep only small change here.</string>
     <string name="zap_wallet_public">Vela then publishes the wallet\'s Lightning address for the reports of this phone. It is public: anyone can link it to every report and vote you send. You can remove it below.</string>
-    <string name="zap_wallet_balance">%1$d sats in the zap wallet</string>
+    <string name="zap_wallet_balance">%1$,d sats in the zap wallet</string>
     <string name="zap_wallet_held">Held by the mint %1$s. The mint and npub.cash, which gives the wallet its Lightning address, see your IP address. A zap can cost about 2 sats more than its amount.</string>
     <string name="zap_wallet_over">That is more than %1$d sats. Take some out: this wallet is for small change.</string>
     <string name="zap_wallet_backup_due">Write down the 12 words. Without them, a lost phone is lost sats.</string>
@@ -1516,8 +1516,8 @@
     <string name="zap_wallet_failed">That did not work. Try again.</string>
     <string name="zap_wallet_received">Your zap wallet received %1$d sats</string>
     <string name="zap_wallet_add">Add sats</string>
-    <string name="zap_wallet_add_pick">How many sats? You pay from another Lightning wallet. This wallet takes up to %1$d sats.</string>
-    <string name="zap_wallet_add_full">The wallet is full: it takes up to %1$d sats.</string>
+    <string name="zap_wallet_add_pick">How many sats? You pay from another Lightning wallet. This wallet takes up to %1$,d sats.</string>
+    <string name="zap_wallet_add_full">The wallet is full: it takes up to %1$,d sats.</string>
     <string name="zap_wallet_add_next">Get the invoice</string>
     <string name="zap_wallet_add_wait">Asking for an invoice…</string>
     <string name="zap_wallet_add_pay">Pay %1$d sats: open your wallet on this phone, or scan the code with another one. The sats show up here by themselves.</string>

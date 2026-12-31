@@ -205,7 +205,7 @@
     <string name="set_zaps_off">Off</string>
     <string name="set_zaps_intro">A zap is a thank-you of a few sats to the driver whose report helped you. The reports work without it.</string>
     <string name="set_zaps_amount">How much you send</string>
-    <string name="set_zaps_amount_state">%1$d sats a zap</string>
+    <string name="set_zaps_amount_state">%1$,d sats a zap</string>
     <string name="set_zaps_payer">Who pays</string>
     <string name="set_zaps_wallet_title">Zap wallet</string>
     <string name="set_zaps_in_app">The wallet in NavSTR</string>
@@ -392,8 +392,8 @@
     <string name="settings_photos_on_tap_hint">Photos wait for the same tap. Google then gets one request less for each place you open. On by default.</string>
     <string name="settings_route_picker">A card for each route</string>
     <string name="settings_route_picker_hint">Each card says why to take that route, and one big button starts the drive. Off: the older list.</string>
-    <string name="sats_usd_about">%1$s (about %2$s)</string> <!-- format: "210 sats", "US$0.10" -->
-    <string name="sats_usd_under">%1$s (under %2$s)</string> <!-- format: "10 sats", "US$0.01" -->
+    <string name="sats_usd_about">%1$s (about\u00A0%2$s)</string> <!-- on one line; format: "210 sats", "US$0.10" -->
+    <string name="sats_usd_under">%1$s (under\u00A0%2$s)</string> <!-- format: "10 sats", "US$0.01" -->
     <string name="sats_usd_note">The dollars are rough: they use bitcoin\'s price on %1$s.</string> <!-- format: a date -->
     <string name="sats_custom">Custom</string>
     <string name="sats_custom_set">Custom: %1$s</string> <!-- format: "300 sats" -->

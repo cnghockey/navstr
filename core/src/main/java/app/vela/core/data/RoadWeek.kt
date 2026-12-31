@@ -23,8 +23,8 @@ object RoadWeek {
      *  reports of the last 30 days. */
     const val MAX_PER_KEY = 50
 
-    /** A zap of more than this is left out: the settings offer 210 sats at most. */
-    const val MAX_ZAP_MSAT = 1_000_000L
+    /** A zap of more than this is left out: the settings take no more. */
+    const val MAX_ZAP_MSAT = RoadZaps.MAX_SATS * 1_000L
 
     const val KIND_RECEIPT = 9735
 

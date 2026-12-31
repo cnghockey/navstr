@@ -50,12 +50,21 @@ internal fun ZapSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenRepor
             FoldRow(SettingsFold.ZAP_AMOUNT, SymOutlined.Bolt, zapAmountLine(), if (RoadReport.on.value) topRow else Modifier) {
                 (listOf(0) + RoadZaps.AMOUNTS).forEach { n ->
                     SelectableRow(
-                        label = if (n == 0) stringResource(R.string.settings_road_zap_off) else stringResource(R.string.settings_road_zap_sats, n),
+                        label = if (n == 0) stringResource(R.string.settings_road_zap_off) else satsLine(n.toLong()),
                         selected = RoadZap.sats.value == n,
                         onClick = { RoadZap.setSats(context, n) },
                     )
                 }
+                val typed = RoadZap.sats.value.takeIf { it > 0 && it !in RoadZaps.AMOUNTS }
+                var typing by remember { mutableStateOf(false) }
+                SelectableRow(
+                    label = if (typed == null) stringResource(R.string.sats_custom) else stringResource(R.string.sats_custom_set, satsLine(typed.toLong())),
+                    selected = typed != null,
+                    onClick = { typing = true },
+                )
+                if (typing) CustomZapDialog { typing = false }
                 Hint(stringResource(R.string.settings_road_zap_hint, RoadZaps.MAX_PER_DAY))
+                dollarsNote()?.let { Hint(it) }
             }
             GroupDivider()
             FoldRow(SettingsFold.ZAP_PAYER, SymOutlined.Person, zapPayerLine()) {

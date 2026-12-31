@@ -7,7 +7,7 @@ internal object NavStr {
     const val REPO = "https://github.com/cnghockey/navstr"
     const val NEW_ISSUE = "$REPO/issues/new/choose"
 
-    /** Tips for NavSTR. [TIP_PAGE] is the page of the same address: it makes an invoice for any wallet. */
+    /** Donations to NavSTR. The app gets an invoice from the address itself; [TIP_PAGE] is its web page. */
     const val TIP_ADDRESS = "sats4ai@blink.sv"
     const val TIP_PAGE = "https://pay.blink.sv/sats4ai"
 

@@ -149,7 +149,7 @@ internal fun zapPayerLine(): String = line(if (RoadZap.ownWallet.value) R.string
 
 @Composable
 internal fun zapWalletLine(): String =
-    if (ZapWallet.on.value) stringResource(R.string.zap_wallet_balance, ZapWallet.balance.value) else stringResource(R.string.set_zaps_none)
+    if (ZapWallet.on.value) app.vela.ui.settings.sections.withDollars(stringResource(R.string.zap_wallet_balance, ZapWallet.balance.value), ZapWallet.balance.value) else stringResource(R.string.set_zaps_none)
 
 @Composable
 internal fun zapReceiveLine(): String = RoadZap.receive.value.let { to ->

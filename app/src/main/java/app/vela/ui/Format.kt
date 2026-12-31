@@ -138,10 +138,15 @@ fun spokenDuration(seconds: Double, locale: Locale = AppLocale.effective()): Str
  *  United States ([us]) reads its own dollar as "$7.25" and the other as "CA$7.25"; any other phone
  *  reads "US$7.25" and "$7.25". French puts them after: "7,25 $ US". The place is written here: the
  *  platform's own currency format names it on some versions and not on others. */
-fun formatToll(cents: Int, currency: String, us: Boolean = Units.region == "US"): String {
+fun formatToll(cents: Int, currency: String, us: Boolean = Units.region == "US"): String = dollars(cents.toLong(), currency, us, 2)
+
+/** [cents] of US dollars as a rough worth, written like a toll. Whole dollars have no decimals. */
+fun formatUsd(cents: Long, us: Boolean = Units.region == "US"): String = dollars(cents, "USD", us, if (cents % 100 == 0L) 0 else 2)
+
+private fun dollars(cents: Long, currency: String, us: Boolean, decimals: Int): String {
     val french = AppLocale.effective().language == "fr"
     val amount = java.text.NumberFormat.getNumberInstance(if (french) Locale.CANADA_FRENCH else Locale.CANADA)
-        .apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(cents / 100.0)
+        .apply { minimumFractionDigits = decimals; maximumFractionDigits = decimals }.format(cents / 100.0)
     val place = if (currency == (if (us) "USD" else "CAD")) "" else currency.take(2)
     return if (french) "$amount $ $place".trimEnd().replace(' ', '\u00a0') else "$place$$amount"
 }

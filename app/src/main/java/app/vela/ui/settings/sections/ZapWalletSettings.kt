@@ -1,8 +1,6 @@
 package app.vela.ui.settings.sections
 
-import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.vela.R
@@ -121,7 +117,6 @@ internal fun ZapWalletRows() {
 @Composable
 private fun AddDialog(onAdded: (Long) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
     val offers = remember { ZapWalletRules.loads(ZapWallet.balance.value) }
     var sats by remember { mutableStateOf(offers.first()) }
     var asked by remember { mutableStateOf(false) }
@@ -135,32 +130,26 @@ private fun AddDialog(onAdded: (Long) -> Unit, onClose: () -> Unit) {
         while (!ZapWallet.loaded(l)) delay(3_000)
         onAdded(sats)
     }
-    fun open(invoice: String) {
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("lightning:$invoice")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            .onFailure { problem = R.string.zap_wallet_add_no_app }
-    }
     val l = load
     VelaDialog(
         onDismissRequest = onClose,
         title = stringResource(R.string.zap_wallet_add),
         confirmText = stringResource(if (l == null) R.string.zap_wallet_add_next else R.string.zap_wallet_add_open),
-        onConfirm = { problem = null; if (l == null) asked = true else open(l.invoice) },
+        onConfirm = { problem = null; if (l == null) asked = true else if (!openInvoice(context, l.invoice)) problem = R.string.zap_wallet_add_no_app },
         dismissText = stringResource(R.string.zap_wallet_close),
         onDismiss = onClose,
     ) {
         when {
             l != null -> {
                 Text(stringResource(R.string.zap_wallet_add_pay, l.sats))
-                Spacer(Modifier.height(12.dp))
-                Qr(l.invoice)
-                Spacer(Modifier.height(12.dp))
-                Tonal(R.string.zap_wallet_add_copy) { clipboard.setText(AnnotatedString(l.invoice)) }
+                InvoiceCode(l.invoice)
             }
             asked -> Text(stringResource(R.string.zap_wallet_add_wait))
             else -> {
                 Text(stringResource(R.string.zap_wallet_add_pick, ZapWalletRules.CAP_SATS))
                 Spacer(Modifier.height(8.dp))
-                offers.forEach { n -> SelectableRow(stringResource(R.string.settings_road_zap_sats, n), sats == n, { sats = n }) }
+                offers.forEach { n -> SelectableRow(satsLine(n), sats == n, { sats = n }) }
+                dollarsNote()?.let { Body(it) }
             }
         }
         problem?.let { Body(stringResource(it), MaterialTheme.colorScheme.error) }
@@ -244,7 +233,7 @@ private fun FieldDialog(title: Int, body: String, label: Int?, confirm: Int, sta
 
 /** [text] as a QR code: always dark on white, or many scanners do not read it. */
 @Composable
-private fun Qr(text: String) {
+internal fun Qr(text: String) {
     val image = remember(text) {
         // Capitals make a smaller code, and an invoice reads the same in them.
         val m = QRCodeWriter().encode(text.uppercase(), BarcodeFormat.QR_CODE, 0, 0)
@@ -258,11 +247,11 @@ private fun Qr(text: String) {
 }
 
 @Composable
-private fun Body(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+internal fun Body(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.padding(top = 4.dp))
 }
 
 @Composable
-private fun Tonal(text: Int, onClick: () -> Unit) {
+internal fun Tonal(text: Int, onClick: () -> Unit) {
     FilledTonalButton(modifier = Modifier.dpadHighlight(CircleShape), onClick = onClick) { Text(stringResource(text)) }
 }

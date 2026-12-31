@@ -392,4 +392,16 @@
     <string name="settings_photos_on_tap_hint">Photos wait for the same tap. Google then gets one request less for each place you open. On by default.</string>
     <string name="settings_route_picker">A card for each route</string>
     <string name="settings_route_picker_hint">Each card says why to take that route, and one big button starts the drive. Off: the older list.</string>
+    <string name="sats_usd_about">%1$s (about %2$s)</string> <!-- format: "210 sats", "US$0.10" -->
+    <string name="sats_usd_under">%1$s (under %2$s)</string> <!-- format: "10 sats", "US$0.01" -->
+    <string name="sats_usd_note">The dollars are rough: they use bitcoin\'s price on %1$s.</string> <!-- format: a date -->
+    <string name="sats_custom">Custom</string>
+    <string name="sats_custom_set">Custom: %1$s</string> <!-- format: "300 sats" -->
+    <string name="sats_field">Sats</string>
+    <string name="sats_range">From 1 to %1$s sats</string> <!-- format: a number, as in "1,000" -->
+    <string name="zap_custom_title">Custom amount</string>
+    <string name="zap_custom_body">Each “Yes” to a report sends this amount, with one tap.</string>
+    <string name="donate_body">Pick an amount. Your Lightning wallet opens with it filled in. Nothing is sent until you confirm there.</string>
+    <string name="donate_pay">%1$s. Pay in your wallet on this phone, or scan the code with another one. Thank you!</string> <!-- format: "2,100 sats (about US$1)" -->
+    <string name="donate_failed">No invoice came. Try again, or pay %1$s from any Lightning wallet.</string> <!-- format: a Lightning address -->
 </resources>

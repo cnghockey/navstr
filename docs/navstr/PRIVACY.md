@@ -16,6 +16,7 @@ The base app's requests are in [PRIVACY.md](../../PRIVACY.md). This page lists w
 | **Receiving zaps** | Your Lightning address becomes public, linked to the key of your reports. It goes to the relays above and to nostr.oxtr.dev. Remove it in the same settings |
 | **Sending a zap** | The relays (to find the driver's address), the service behind that Lightning address, and your wallet. A zap can be public. The same goes for "Zap yourself", the test in the settings |
 | **The wallet in the app** (optional: there is none until you create it) | The mint that holds the sats (mint.minibits.cash unless you change it) and npub.cash, which keeps zaps for you while the app is closed |
+| **A donation to NavSTR** (only when you ask for one) | blink.sv, which makes the invoice: the amount and your IP. The dollars beside sats come with the app, so no price service is asked |
 | **Your own wallet** | The relay that your Nostr Wallet Connect text names |
 | **Road works and closures** | The road agencies whose area your route crosses. NavSTR downloads whole-area files, so your position is not in the request. Ontario's file comes from a copy on GitHub Pages |
 | **"Go around?"** at a closed road | When you tap "Go around": valhalla1.openstreetmap.de, an open router, gets the start, stops and end of the trip (the other point for your Home or Work), and the part of the road to leave out. Then the way around is asked for like any other route |

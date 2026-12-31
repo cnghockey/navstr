@@ -11971,7 +11971,9 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
   Home reads "It gets a street 250 to 750 m away, as long as you don't search for the address". With
   no Google, "Nothing" shows only while short links are not resolved.
 - Zaps (`ZAPS`, `ZapSettingsScreen`): how much a zap sends, who pays, the zap wallet, where yours
-  arrive, and the test. With zaps off (0 sats) the lines that need them are gone. Road reports
+  arrive, and the test. With zaps off (0 sats) the lines that need them are gone. An amount is one of
+  `RoadZaps.AMOUNTS` or typed, up to 1,000 sats (`RoadZaps.MAX_SATS`): one tap on "Yes" sends it in a
+  drive, and the week's total leaves out larger ones. Road reports
   (`ROAD_REPORTS`): the reports' switch, a row to Zaps, the week of all drivers and the driver's
   badges. The switch is under Settings > Driving > On the road ahead too, with a row to the page.
 - Where zaps arrive (NavSTR): a zap wallet publishes its own Lightning address when the driver has
@@ -12013,8 +12015,13 @@ the focus plumbing every page builds on. `SettingsComponents` holds the parts ev
 - Settings > Update starts with the version (a tap copies it) and the way to a newer one: the button,
   or the update found with its progress. Then what is new in this version, the check at launch, Keep
   Vela updating (15, Keep Vela updating) and who installed the app.
-- Settings > More > About: NavSTR's GitHub page and its form for a problem, tips (`NavStr.TIP_PAGE`,
-  and the address to copy), "Built on Vela Maps" (the credit, the website, the donation page of its
+- Sats have a rough worth in US dollars beside them where a person chooses or holds an amount: a zap,
+  Add sats, the zap wallet's balance, a donation (`withDollars`, `SatsUsd`). The drive screen has none.
+  The app asks nobody for the price. Each version carries the price of the day it was made, the page
+  names that day, and 92 days later the dollars are gone.
+- Settings > More > About: NavSTR's GitHub page and its form for a problem, a donation (`DonateDialog`:
+  210, 2,100 or 21,000 sats, or a typed amount; the address gives an invoice, and a Lightning wallet
+  opens with it or scans its code), the address to copy, "Built on Vela Maps" (the credit, the website, the donation page of its
   author), and the map data licenses.
 - The search (`settingsSearchIndex`) knows the page titles, every title and label in `SettingsFold`, and
   the settings listed in `SEARCH_INDEX` that stand on a page by themselves. A match opens the page, and

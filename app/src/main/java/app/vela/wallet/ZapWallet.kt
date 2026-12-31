@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import app.vela.R
 import app.vela.core.data.ZapWalletRules
 import app.vela.core.nostr.Zap
+import app.vela.ui.NavStr
 import app.vela.ui.RoadReport
 import app.vela.ui.RoadZap
 import kotlinx.coroutines.CancellationException
@@ -18,6 +19,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -114,6 +116,11 @@ object ZapWallet {
 
     /** True once the sats of [load] are in the wallet. */
     suspend fun loaded(load: CashuWallet.Load): Boolean = act(false) { w -> w.loaded(load).also { if (it) show(w) } }
+
+    /** An invoice for a donation of [sats] to NavSTR, or null when none came. Any wallet can pay it: the
+     *  zap wallet has no part in it. */
+    suspend fun donation(sats: Long): String? =
+        withContext(Dispatchers.IO) { Zap.plainInvoice(http, NavStr.TIP_ADDRESS, sats) }
 
     /** Pay the zap [ready] holds, for [sats]. */
     suspend fun payZap(ready: Zap.Prepared.Ready, sats: Long): Zap.Result = act<Zap.Result>(Zap.Result.NoAnswer) { w ->

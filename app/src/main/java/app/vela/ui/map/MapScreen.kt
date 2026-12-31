@@ -2607,7 +2607,7 @@ fun MapScreen(
                             mobileMb = mobileMb,
                             notes = u.notes,
                             downloadPct = state.updateDownloadPct,
-                            onUpdate = { vm.downloadUpdate() },
+                            onUpdate = { vm.downloadUpdate(warned = mobileMb != null) },
                             onDismiss = { vm.dismissUpdate() },
                             onCancel = { vm.cancelUpdateDownload() },
                         )

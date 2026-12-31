@@ -137,6 +137,7 @@
     <string name="mobile_data_body">About %1$s of mobile data. It can wait for Wi-Fi.</string> <!-- format: a size, like 80 MB -->
     <string name="mobile_data_body_no_size">The phone is on mobile data. This can wait for Wi-Fi.</string>
     <string name="mapvm_mobile_data_stop">The map download stopped because the phone is on mobile data. You can finish it in Settings, Offline maps</string>
+    <string name="update_mobile_data_stop">The update stopped because the phone is on mobile data. Tap Update to start it again</string>
     <string name="trip_share_title">Share my trip</string>
     <string name="trip_share_hint">Send a link. It shows where you are until you arrive, with no app to install.</string>
     <string name="trip_share_on_title">Sharing your trip</string>

@@ -2330,13 +2330,29 @@ class MapViewModel @Inject constructor(
         _state.update { it.copy(areaDownloadPct = null) }
     }
 
-    fun downloadUpdate() {
+    /** Stops the download of a new version on mobile data the user did not agree to (SPEC 15). */
+    private val updateGuard = app.vela.offline.MobileDataGuard(
+        onMobileData = { app.vela.ui.RegionUpdates.onMobileData(appContext) },
+        clock = android.os.SystemClock::elapsedRealtime,
+    )
+
+    /** Download the offered version. [warned]: the card the user tapped gave its size in mobile
+     *  data. Else mobile data asks first, for a phone that left Wi-Fi while the card was up. */
+    fun downloadUpdate(warned: Boolean = false) {
         val info = _state.value.updateInfo ?: return
         if (_state.value.updateDownloadPct != null) return // already downloading
+        if (!warned && app.vela.ui.RegionUpdates.onMobileData(appContext)) {
+            askMobileData((info.sizeBytes / 1_000_000).toInt()) { startUpdate(info, agreed = true) }
+        } else startUpdate(info, agreed = warned)
+    }
+
+    private fun startUpdate(info: app.vela.update.SelfUpdater.UpdateInfo, agreed: Boolean) {
+        if (_state.value.updateDownloadPct != null) return
         updateCancel.set(false)
+        updateGuard.begin(agreed)
         _state.update { it.copy(updateDownloadPct = 0) }
         downloadLaunch(appContext.getString(R.string.download_label_update)) {
-            val apk = selfUpdater.download(info, active = { !updateCancel.get() }) { pct ->
+            val apk = selfUpdater.download(info, active = { !updateCancel.get() && !updateGuard.stops() }) { pct ->
                 _state.update { it.copy(updateDownloadPct = pct) }
             }
             _state.update { it.copy(updateDownloadPct = null) }
@@ -2352,7 +2368,7 @@ class MapViewModel @Inject constructor(
                     selfUpdater.install(apk)
                 }
             } else if (!updateCancel.get()) { // canceled = quiet
-                showStatus(appContext.getString(app.vela.R.string.update_download_failed))
+                showStatus(appContext.getString(if (updateGuard.stops()) R.string.update_mobile_data_stop else R.string.update_download_failed))
             }
         }
     }

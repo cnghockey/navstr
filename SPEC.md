@@ -14257,7 +14257,9 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
 - The system installer gets the file through the FileProvider and enforces same package and
   same signature. During a drive it is not called: its prompt would cover the next turn, and an
   install ends the drive. The file is kept, and "Update" on the card after the drive installs it.
-- Off Wi-Fi the card says how much mobile data the download is.
+- Off Wi-Fi the card says how much mobile data the download is. A tap on a card that did not say so,
+  because the phone left Wi-Fi after it came up, or on the button in Settings, asks first as a map
+  download does (7.1). A download that started on Wi-Fi stops on mobile data (`updateGuard`).
 - The launch check (pref `self_update_check`) runs at most every 20 hours. "Not now" pins the
   dismissed code in `update_dismissed_code`.
 - `InstallSource`: Android Auto lists a sideloaded navigation app only when its install source

@@ -6,7 +6,7 @@ T0 = time.time()
 part = os.environ.get("PART", "all")
 # The walk through the settings is long: "look-b" takes the second half of the pages, "look" the first.
 HALF, part = ("b", part[:-2]) if part.startswith("look") and part.endswith("-b") else ("a", part)
-NIGHT = part in ("night", "look-night", "v2-night", "d3-night")
+NIGHT = part in ("night", "look-night", "v2-night", "d3-night", "avoid-night")
 
 def adb(*a, out=False, ok=True):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=90)
@@ -345,6 +345,26 @@ if part == "ties":
         open(f"{OUT}/fonts-{name}.txt", "w").write("\n".join(l for l in sh("logcat -d").splitlines() if re.search(r"[Ff]ont|[Ee]moji|cr_|chromium|VelaWeb", l) and "Mbgl-Http" not in l)[-200000:])
         open(f"{OUT}/providers-{name}.txt", "w").write(sh("dumpsys activity providers")[-300000:])
     stop()
+if part in ("avoid", "avoid-fr", "avoid-night"):
+    # The line over the routes while tolls or highways are avoided. Albany to Newark: the Thruway has tolls, and the app knows their price.
+    loc = "fr-CA" if part == "avoid-fr" else "en-US"; w = words(loc); tag = part[5:]
+    say = lambda name: esc(w[name])
+    def there(name, wait=0): time.sleep(wait); shot(name + tag)
+    def trip(**kv):
+        setup(**dict(SET, toll_ezpass="none", **kv)); sh(f"cmd locale set-app-locales {PKG} --locales {loc}")
+        start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7347,-74.1644"); time.sleep(30); clear()
+    trip(avoid_tolls=True); there("avoid-tolls")
+    if tap(say("route_show_toll_roads")): there("avoid-tolls-tapped", 1.2); there("avoid-tolls-off", 25); print("  the line is gone:", not find(say("route_avoid_tolls_on")))
+    stop(); start(15); dev("sim", "42.6526,-73.7562"); time.sleep(6); dev("route", "40.7347,-74.1644"); there("avoid-tolls-next-trip", 30)
+    print("  still off on the next trip:", not find(say("route_avoid_tolls_on")))
+    trip(avoid_tolls=True, avoid_highways=True); there("avoid-two")
+    if tap(say("mapscreen_menu_change")): there("avoid-two-change", 3)
+    if part == "avoid":
+        trip(avoid_highways=True); there("avoid-highways")
+        trip(avoid_ferries=True); there("avoid-ferries")
+        sh("wm user-rotation lock 1"); there("avoid-land", 6); sh("wm user-rotation lock 0"); time.sleep(3)
+        sh("settings put system font_scale 1.3"); trip(avoid_tolls=True); there("avoid-big-letters"); sh("settings put system font_scale 1.0")
+    stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 if part in ("d3", "d3-fr", "d3-night"):
     # The drive's own screen, piece by piece: the sheet, the list behind it, the report picker, a break, a step looked at, the phone on its side, the end.
     loc = "fr-CA" if part == "d3-fr" else "en-US"; w = words(loc); tag = part[2:]

@@ -207,7 +207,8 @@ if part.startswith(("slow", "flip", "kill")):
 if part.startswith("data"):
     # Leaves Wi-Fi in the middle of a download and counts what comes over mobile data after that. data-old-... is NavSTR 1.0.2, the
     # control: it has to show the hole. region: one region, left in its third file. all: every state, left in the first file. ask: the
-    # question. update: a new version of the app. area: a saved area. auto: the updates that nobody asked for.
+    # question. update: a new version of the app. area: a saved area. auto: the updates that nobody asked for. voice: a voice, the model
+    # for voice search, and the voice of the first start.
     what, w = part.split("-")[2], words("en-US")
     D = f"/data/data/{PKG}"
     texts = lambda: [m.replace("&#10;", " ") for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)][:45]
@@ -218,7 +219,7 @@ if part.startswith("data"):
         return rx.get("wlan0", 0), sum(v for k, v in rx.items() if re.match(r"eth\d|radio\d|rmnet", k))
     def files():
         """The map files on the phone in MB. One that is still coming ends in .tmp."""
-        t = sh(f"cd {D}; for d in files/obf files/poipacks files/places files/basemap files/overlays cache; do [ -d $d ] && find $d -maxdepth 1 -type f -size +100k -exec stat -c '%s %n' {{}} +; done; true")
+        t = sh(f"cd {D}; for d in files files/obf files/poipacks files/places files/basemap files/overlays cache; do [ -d $d ] && find $d -maxdepth 1 -type f -size +100k -exec stat -c '%s %n' {{}} +; done; true")
         f = {l.split(" ", 1)[1].replace("files/", ""): round(int(l.split(" ", 1)[0]) / 1e6, 1) for l in t.splitlines() if re.match(r"\d+ ", l)}
         return {k: v for k, v in f.items() if not k.startswith("cache/") or "map-fonts" in k}
     def default():
@@ -253,7 +254,7 @@ if part.startswith("data"):
         sh(f"input tap {p[0]} {p[1]}"); time.sleep(2); sh(f"input text {state}"); time.sleep(4)
         return bool(find(esc(w["settings_download"])) or find(esc(w["settings_update_region"])))
     asked = lambda: bool("mobile_data_title" in w and find(esc(w["mobile_data_title"])))
-    def leave(when, secs=45, looks=(3, 9), then=None):
+    def leave(when, secs=45, looks=(3, 9), tag=""):
         """Waits until when(files) is true, turns Wi-Fi off, and counts the mobile data of the seconds after that."""
         t = time.time(); f = {}
         while time.time() - t < 150 and not when(f):
@@ -262,10 +263,10 @@ if part.startswith("data"):
         sh("svc wifi disable"); t, before, i = time.time(), net()[1], 0; print(f"  [{t-T0:5.0f}s] WI-FI OFF", flush=True)
         while time.time() - t < secs:
             at = time.time() - t; print(f"  [{time.time()-T0:5.0f}s] +{at:4.1f} s {default()}, {(net()[1]-before)/1e6:6.1f} MB over mobile data, {files()}", flush=True)
-            if i < len(looks) and at >= looks[i]: i += 1; shot(f"{part}-after-{i}"); print("   ", texts(), flush=True)
+            if i < len(looks) and at >= looks[i]: i += 1; shot(f"{part}{tag}-after-{i}"); print("   ", texts(), flush=True)
             time.sleep(1)
         mb = (net()[1] - before) / 1e6
-        print(f"  RESULT {part}: {mb:.1f} MB over mobile data in the {secs} s after Wi-Fi went", flush=True); return mb
+        print(f"  RESULT {part}{tag}: {mb:.1f} MB over mobile data in the {secs} s after Wi-Fi went", flush=True); return mb
     print("  interfaces:", sh("cat /proc/net/dev | awk 'NR>2{print $1,$2}'").replace("\n", " | ")); print("  phone:", default(), "|", sh("dumpsys connectivity | grep NetworkAgentInfo")[:900], flush=True)
     sh("svc wifi enable; svc data enable; logcat -c"); wifi(True)
     if what in ("region", "all"):
@@ -289,7 +290,7 @@ if part.startswith("data"):
             tap(esc(w["settings_region_group_download"])); time.sleep(2); shot(f"{part}-all{tag}"); print("  all:", asked(), texts(), flush=True); tap(esc(w["root_not_now"])); time.sleep(2)
             if not tag:
                 limit(24); tap(esc(w["settings_download"])); time.sleep(2); print("  asked:", asked()); tap(esc(w["routing_offer_download"])); before = net()[1]
-                for _ in range(10): time.sleep(1); print(f"  after yes: {(net()[1]-before)/1e6:.1f} MB, {files()}", flush=True)
+                for _ in range(3): print(f"  after yes: {(net()[1]-before)/1e6:.1f} MB, {files()}", flush=True)
                 shot(f"{part}-yes"); tap(esc(w["settings_cancel"])); time.sleep(3); before = net()[1]; time.sleep(8); print(f"  after Cancel: {(net()[1]-before)/1e6:.1f} MB, {files()}", flush=True)
             stop()
         sh(f"cmd locale set-app-locales {PKG} --locales en-US")
@@ -300,7 +301,7 @@ if part.startswith("data"):
         if asked():
             tap(esc(w["root_not_now"])); time.sleep(3); print("  after no, downloads started:", got())
             wifi(True); time.sleep(2); tap(install); time.sleep(5); print("  on Wi-Fi. Asked:", asked(), "| started:", got(), texts()); shot(f"{part}-wifi"); wifi(False); time.sleep(2); shot(f"{part}-stopped"); print("  after Wi-Fi went:", texts(), flush=True)
-            time.sleep(3); tap(install); time.sleep(3); print("  again. Asked:", asked()); tap(esc(w["routing_offer_download"])); time.sleep(8); shot(f"{part}-yes"); print("  after yes:", got(), texts(), flush=True)
+            time.sleep(14); tap(install); time.sleep(3); print("  again. Asked:", asked()); tap(esc(w["routing_offer_download"])); time.sleep(8); shot(f"{part}-yes"); print("  after yes:", got(), texts(), flush=True)
         os.remove("/tmp/slow"); stop()
     if what == "area":
         setup(**SET); start(8); dev("sim", "38.5449,-121.7405"); time.sleep(8); clear(); settings_page(w, "settings_offline"); time.sleep(3)
@@ -315,7 +316,35 @@ if part.startswith("data"):
         for d in ("obf", "poipacks", "places", "basemap"): print("  ", d, sh(f"sed -i -E 's/\"wyoming\": *[0-9]+/\"wyoming\":1/' {D}/files/{d}/revs.json; chown $(stat -c %u:%u {D}) {D}/files/{d}/revs.json; restorecon {D}/files/{d}/revs.json; cat {D}/files/{d}/revs.json"))
         setup(**SET, diag_enabled=True); limit(24); start(5)
         leave(lambda f: any("tmp" in k and v > 3 for k, v in f.items()), looks=(2, 6, 12)); limit(0); shot(f"{part}-end")
-        wifi(True); time.sleep(45); print("  45 s later, on Wi-Fi again:", files(), flush=True); stop()
+        wifi(True); time.sleep(60); print("  60 s later, on Wi-Fi again:", files(), flush=True); stop()
+    if what == "voice":
+        loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); num = lambda k: esc(w[k]).replace(re.escape("%1$d"), r"\d+")
+        coming = lambda f: any(k.startswith("voice.download") and v > 6 for k, v in f.items()); had = lambda: sh(f"cd {D}/files; ls -d piper/* asr/* 2>/dev/null; true").split()
+        def home():
+            for _ in range(6):
+                if find(esc(w["settings_title"])): return
+                sh("input keyevent 4"); time.sleep(1)
+        def say(tag, now): print(f"  {tag}. Asked: {asked()} | {(net()[1]-now)/1e6:.1f} MB over mobile data, {files()}, on the phone: {had()}", flush=True)
+        setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15)
+        for tag, page, fold, button in (("-voice", "settings_voice", None, "settings_voice_install_vela"), ("-speech", "settings_search", "set_speak", "settings_voice_search_download")):
+            there = lambda: (home(), settings_page(w, page, fold), seek(num(button), tries=6))
+            wifi(True); print("  page:", there()); wifi(False); now = net()[1]
+            tap(num(button)); time.sleep(2); shot(f"{part}{tag}-question"); print("   ", texts()); time.sleep(6); say("tapped on mobile data", now)
+            if not asked(): shot(f"{part}{tag}-no-question"); tap(esc(w["settings_cancel"]), tries=1); time.sleep(5); continue
+            tap(esc(w["root_not_now"])); time.sleep(6); say("after no", now)
+            wifi(True); tap(num(button)); leave(coming, secs=22, looks=(2,), tag=tag); say("on Wi-Fi, then without it", net()[1])
+            # The page says it with its button, the map with a message, for someone who comes back to it 20 seconds later.
+            home(); time.sleep(1.5); shot(f"{part}{tag}-map"); print("  on the map:", texts(), flush=True)
+            there(); now = net()[1]; tap(num(button)); time.sleep(2); print("  again. Asked:", asked()); tap(esc(w["routing_offer_download"])); t = time.time()
+            while time.time() - t < 90 and not any(h.startswith("piper" if tag == "-voice" else "asr") for h in had()): time.sleep(3)
+            time.sleep(4); say(f"after yes, {time.time()-t:.0f} s", now); shot(f"{part}{tag}-yes")
+        stop()
+        if "-new-" in part:
+            # The first start, on mobile data: its own voice page says a size, and the question comes over it.
+            sh(f"rm -rf {D}/files/piper"); STEPS["voice_prompt_done"] = False; setup(**SET); STEPS["voice_prompt_done"] = True; wifi(False); start(15); clear(); shot(f"{part}-first"); print("  first start:", texts()); now = net()[1]
+            tap(esc(w["root_voice_download"])); time.sleep(3); shot(f"{part}-first-question"); print("   ", texts()); say("first start, tapped", now)
+            tap(esc(w["root_not_now"])); time.sleep(6); say("after no", now); shot(f"{part}-first-no"); stop()
+        sh(f"cmd locale set-app-locales {PKG} --locales en-US")
     print("  the app's log:"); [print("    ", l[:230]) for l in sh("logcat -d -s VelaDelta:* VelaRegion:* VelaUpdate:* VelaBasemap:*").splitlines()[-60:]]
 
 if part == "update":

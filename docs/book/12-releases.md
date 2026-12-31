@@ -147,10 +147,19 @@ either direction is an upgrade to the installer.
 
 NavSTR's releases are named apart from that count since 1.0. People read a version, `1.1` for new
 features and `1.1.1` for a small fix: the app's versionName and the release's title ("NavSTR 1.1 (a word
-or two)"). The run still orders the builds, from 50001 up, in the version code and in the tag. The tag
-stays `v0.5.<run>` for good, because it is all that the updater of a phone on 0.5.50040 or older can
-read. With a `v1.1` tag marked Latest, a phone that had skipped 1.0 would never have been told of
-another update. Settings > Update shows "NavSTR 1.0 (build 41)", where 41 is run 50041.
+or two)"). The run still orders the builds, from 50001 up, in the version code. Settings > Update shows
+"NavSTR 1.0 (build 41)", where 41 is run 50041.
+
+The tag, which is also the address of the release's page, changes form once:
+
+- Up to build 42 the updater reads only `v0.5.<run>`. Build 43 is the first that reads both forms, so
+  its own release still has the old one.
+- From then on the tag is the version: `v1.2`, or `v1.2.1` for a fix. The notes end with a line
+  `build: 44`, on its own. The updater takes the build from it and does not show it.
+- Never publish a version tag without that line. The check then fails on every phone ("couldn't
+  check"), until the line is there.
+- A phone on build 42 or older that skipped build 43 is never told of a version tag. It installs the
+  newest APK by hand once, and updates by itself again.
 
 The updater compares on the older scale `2000 + run`. `legacyCode` (`update/ApkChoice.kt`) divides
 a code of 20000 or more by ten, which drops the chip digit: 38222 and 38220 both read 3822.
@@ -217,7 +226,7 @@ a signed push can move any of them.
   here and the nightly repository was left behind: then the phone follows the stables until one
   built from that code reads the tags here again. While the nightly repository has no release at
   all, nightly works as it did before the move: it lists the app tags here through
-  `git/matching-refs/tags/v0.`, once per check, and takes the highest of the newest three runs
+  `git/matching-refs/tags/v`, once per check, and takes the highest of the newest three runs
   that has a published release, nightly or stable. A release is fetched by the tag name the list
   gave (`appReleaseTags`), so a new version line such as `v0.5.<run>` needs no change in the app.
 - Canary reads `releases/tags/canary` in the canary repository and here, takes the one with the
@@ -306,8 +315,8 @@ such as GrapheneOS, the row is grayed and says there is nothing to do. The rules
 stored version, an unfinished welcome screen or the dialog switched off, it stores the current
 version and shows nothing. With a new version it fetches the build's own release and shows the
 notes once, after any other one-time prompt. A canary build reads `releases/tags/canary` in the
-canary repository, then here. Any other build reads `releases/tags/v<versionName>` here first,
-where a stable's notes lead with What's new, then in the nightly repository. Full notes opens the
+canary repository, then here. Any other build reads `releases/tags/v<versionName>` here first (a
+NavSTR build then the tag with its run), where a stable's notes lead with What's new, then in the nightly repository. Full notes opens the
 page of the release that answered.
 
 Nothing is bundled in the APK, so the dialog shows what the release body says that day. A failed

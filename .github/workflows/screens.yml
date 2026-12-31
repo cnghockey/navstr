@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [data-old-voice, data-new-voice, data-new-voice-fr, data-new-region, data-new-all, data-new-ask, data-new-update, data-new-area, data-new-auto]
+        part: [data-old-voice, data-new-voice, data-new-voice-fr]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

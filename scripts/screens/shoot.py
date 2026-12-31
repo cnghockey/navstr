@@ -94,6 +94,7 @@ def words(loc):
     return w
 def raw(src, d):
     s = open(f"app/src/{src}/res/{d}/strings.xml", encoding="utf-8").read()
+    if src == "main": s = re.sub(r"Vela(?=s?(?![A-Za-zÀ-ÿ]))", "NavSTR", s.replace("Vela Maps", "NavSTR")) # as the build does
     return {k: v.replace("\\'", "'").replace('\\"', '"').replace("&gt;", ">").replace("&amp;", "&") for k, v in re.findall(r'<string name="(\w+)"[^>]*>([^<]*)<', s)}
 def esc(words):
     """Words as a pattern for the screen's own listing, which may write an apostrophe as a code."""
@@ -322,7 +323,7 @@ if part.startswith("data"):
         coming = lambda f: any(k.startswith("voice.download") and v > 6 for k, v in f.items()); had = lambda: sh(f"cd {D}/files; ls -d piper/* asr/* 2>/dev/null; true").split()
         def home():
             for _ in range(6):
-                if find(esc(w["settings_title"])): return
+                if find(esc(w["where_field"])): return # "Settings" is also the title of its first page
                 sh("input keyevent 4"); time.sleep(1)
         def say(tag, now): print(f"  {tag}. Asked: {asked()} | {(net()[1]-now)/1e6:.1f} MB over mobile data, {files()}, on the phone: {had()}", flush=True)
         setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(15)

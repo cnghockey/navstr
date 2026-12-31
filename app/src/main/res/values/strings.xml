@@ -2031,6 +2031,12 @@
     <string name="place_avoid_short_highways">Highways</string>
     <string name="place_avoid_short_ferries">Ferries</string>
     <string name="place_avoid_short_cameras">Cameras</string>
+    <string name="route_avoid_tolls_on">Avoid tolls is on</string>
+    <string name="route_avoid_highways_on">Avoid highways is on</string>
+    <string name="route_avoid_ferries_on">Avoid ferries is on</string>
+    <string name="route_show_toll_roads">Show toll roads</string>
+    <string name="route_show_highways">Show highways</string>
+    <string name="route_show_ferries">Show ferries</string>
     <string name="drive_options_title">Drive options</string>
     <string name="drive_options_remember">Remember for next time</string>
     <string name="drive_options_avoiding">Avoiding: %1$s</string>

@@ -31,6 +31,15 @@ class TollChoiceTest {
         assertEquals(TollNote.MAY_HAVE_TOLLS, tollNote(r.copy(tolls = TollNote.MAY_HAVE_TOLLS), nothing, avoidTolls = true))
     }
 
+    @Test fun `the row above the routes names the one choice that is on, or says there are several`() {
+        assertNull(avoidOn(tolls = false, highways = false, ferries = false))
+        assertEquals(AvoidOn.TOLLS, avoidOn(tolls = true, highways = false, ferries = false))
+        assertEquals(AvoidOn.HIGHWAYS, avoidOn(tolls = false, highways = true, ferries = false))
+        assertEquals(AvoidOn.FERRIES, avoidOn(tolls = false, highways = false, ferries = true))
+        assertEquals(AvoidOn.SEVERAL, avoidOn(tolls = true, highways = false, ferries = true))
+        assertEquals(AvoidOn.SEVERAL, avoidOn(tolls = true, highways = true, ferries = true))
+    }
+
     @Test fun `a charge with no price here comes before Google's no tolls`() {
         val zone = TollPrice(emptyList(), complete = false)
         val free = route(600.0).copy(tolls = TollNote.NO_TOLLS)

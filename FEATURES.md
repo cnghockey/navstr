@@ -174,7 +174,8 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   during a drive goes last; open the sheet to move it.
 - "Back to start" in the "Stops" sheet makes a round trip: through your stops and back to where
   you planned it.
-- Avoid tolls, highways, ferries or cameras. Set Leave now, Depart at or Arrive by.
+- Avoid tolls, highways, ferries or cameras. Set Leave now, Depart at or Arrive by. While tolls,
+  highways or ferries are avoided, a line above the routes says so, with a button to show them again.
 - When the fastest drive may use a toll road, the chooser also lists the same trip without tolls,
   each on its card with its time, distance and toll. "No-toll route option" turns it off.
 - Routes show as soon as their times are known. While new ones replace them, the old figures dim and

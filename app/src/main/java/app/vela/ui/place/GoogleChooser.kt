@@ -298,13 +298,24 @@ fun GoogleStyleDirectionsPanel(
                         BikeShareTripCards(ink, dim, dark)
                         Spacer(Modifier.height(10.dp))
                     }
+                    // Pulled up for the turn list, only the picked route keeps its card, and the
+                    // avoid chips themselves come into sight.
+                    val othersShown = { if (bodyMax > 0f) (1f - bodyH.value / bodyMax).coerceIn(0f, 1f) else 1f }
+                    if (currentMode == TravelMode.DRIVE) {
+                        val rowIn by remember { derivedStateOf { othersShown() > 0.01f } }
+                        app.vela.ui.SheetFold(rowIn, othersShown) {
+                            AvoidOnRow(
+                                avoidTolls, avoidHighways, avoidFerries, onAvoidTolls, onAvoidHighways, onAvoidFerries,
+                                onChange = { collapsed.value = false }, ink = ink,
+                            )
+                        }
+                    }
                     if (route == null) {
                         NoRouteYet(noRoute, ink, dim)
                     } else {
                         RouteCards(
                             routes, route, flockOnRoute, currentMode, avoidTolls, updating, onSelectRoute,
-                            // Pulled up for the turn list, only the picked route keeps its card.
-                            othersShown = { if (bodyMax > 0f) (1f - bodyH.value / bodyMax).coerceIn(0f, 1f) else 1f },
+                            othersShown = othersShown,
                             modifier = if (compact) Modifier else Modifier
                                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * CARDS_MAX_PART).dp)
                                 .nestedScroll(cardsConn)

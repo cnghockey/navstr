@@ -14105,10 +14105,14 @@ and in `location-guard.yml`.
 - NavSTR's own releases have two numbers since 1.0. The version is what people read: `1.0`, `1.1` for
   new features, `1.1.1` for a small fix. It is the app's versionName and the release's title,
   "NavSTR 1.1 (a word or two)" (`releaseVersion`). The run (50000 and up, past Vela's) orders builds:
-  it is in the version code as above and in the tag, which stays `v0.5.<run>` for good. That tag is
-  all the updater of a phone on 0.5.50040 or older reads, so a phone that skipped any number of
-  versions still finds the newest. A build finds its own notes by its run (`releaseTag`), and
-  Settings > Update shows the run less 50000 as the build ("NavSTR 1.0 (build 41)", `buildNumber`).
+  it is in the version code as above. Settings > Update shows the run less 50000 as the build
+  ("NavSTR 1.0 (build 41)", `buildNumber`).
+- The tag of a NavSTR release is `v0.5.<run>` up to and including the first release that reads both
+  forms (build 43). After it the tag is the version, `v1.2` or `v1.2.1`, so the release's address says
+  what people read, and the notes end with the line `build: <n>`, which the updater needs
+  (`releaseCode`; `notesOf` hides it). A phone on build 42 or older does not read such a tag: it has
+  to pass through a `v0.5.<run>` release, or be updated by hand once. A build does not know which
+  form its release got, so "What's new" asks for both (`releaseTags`).
 - Never name a release `v0.5.0`. The updater takes the run number from the tag, reads code 2000
   and never offers it. Keep local development builds below versionCode 1000.
 - Release notes are the commit subjects since the previous nightly's commit, and for a stable
@@ -14183,10 +14187,13 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
 - `update/UpdateCheck` picks, with GitHub behind a function so tests stand in for it. Links:
   `api` for `PimpinPumpkin/Vela`, `apiNightly` and `apiCanary` for the release repositories
   (SPEC 11.4).
-- Stable reads `releases/latest` here. Nightly reads the nightly repository's `releases/latest`
+- Stable reads `releases/latest` here. One it cannot read (a tag of another form, no `build:` line,
+  no APK) is a failed check, never "latest version": a phone that believed it would not hear of
+  another release. The notes of the releases in between come from the tags here, the versions first
+  (`versionTags`), then the runs, up to the first release the phone already has. Nightly reads the nightly repository's `releases/latest`
   and the stable here, and offers the higher (a stable is a promoted nightly, so normally the
   nightly). While the nightly repository answers no release, it lists the tags here through
-  `git/matching-refs/tags/v0.` (`appReleaseTags` keeps each run's real tag name) and reads
+  `git/matching-refs/tags/v` (`appReleaseTags` keeps each run's real tag name) and reads
   `releases/tags/<tag>` for the newest three, as builds before the move do. Canary reads
   `releases/tags/canary` in both the canary repository and here and takes the higher
   `versionCode:` line (a tie goes to the canary repository). The releases list is never fetched:

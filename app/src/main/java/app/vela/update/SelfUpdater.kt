@@ -21,7 +21,8 @@ import javax.inject.Singleton
  * launch check is a Settings toggle.
  *
  * Version scheme (see CI): release tag `v0.<minor>.<run>`; the run number is global and
- * monotonic across minor bumps, so the tag alone tells us if the release is newer. Everything
+ * monotonic across minor bumps, so the tag alone tells us if the release is newer. A NavSTR
+ * release can have its version as its tag, `v1.2`; its notes then say the build ([releaseCode]). Everything
  * here compares on the LEGACY scale `2000 + run`. Builds from 2026-09-23 on carry the versionCode
  * `(2000 + run) * 10 + chip digit` (one APK per chip type, [ApkChoice]); [legacyCode] folds such a
  * code back to `2000 + run`, so the dismissed-update pref and the tag math never changed.

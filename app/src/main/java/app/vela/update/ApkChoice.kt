@@ -40,13 +40,33 @@ fun buildNumber(versionCode: Int): Int = legacyCode(versionCode).let { if (it > 
 /** NavSTR's runs start at 50000, past every one of Vela's, on [legacyCode]'s `2000 + run` scale. */
 private const val NAVSTR_RUNS = 52_000
 
+/** The tag that carries the run: `v0.<minor>.<run>`. */
+private val RUN_TAG = Regex("""^v0\.(\d+)\.(\d+)$""")
+
+/** The tag that is the version people read: `v1.2` or `v1.2.1`. */
+private val VERSION_TAG = Regex("""^v([1-9]\d*)\.(\d+)(?:\.(\d+))?$""")
+
+/** The build of a release whose tag does not carry it, a line of its notes: "build: 44". */
+internal val BUILD_LINE = Regex("""(?m)^build:[ \t]*([1-9]\d{0,3})[ \t\r]*$""")
+
 /**
- * The tag of the release this build came from. From NavSTR 1.0 the name says nothing about the tag:
- * a tag is `v0.5.<run>` for good, since that is all the updater of a phone on an older version
- * reads, and the version is the release's title ([releaseVersion]).
+ * A release's code on [legacyCode]'s scale, from its [tag] or, when the tag is the version alone,
+ * from the "build: 44" line of its notes ([body]). Null when neither says it.
  */
-fun releaseTag(versionName: String, versionCode: Int): String =
-    if (versionName.startsWith("0.") || versionCode < 20000) "v$versionName" else "v0.5.${legacyCode(versionCode) - 2000}"
+fun releaseCode(tag: String, body: String): Int? {
+    RUN_TAG.find(tag)?.let { return it.groupValues[2].toIntOrNull()?.plus(2000) }
+    if (!VERSION_TAG.matches(tag)) return null
+    return BUILD_LINE.find(body)?.let { NAVSTR_RUNS + it.groupValues[1].toInt() }
+}
+
+/**
+ * The tags the release this build came from can have, the likelier first. A build does not know
+ * which form its release got: `v1.2`, or `v0.5.<run>` as every NavSTR release up to the one that
+ * taught the updater to read both.
+ */
+fun releaseTags(versionName: String, versionCode: Int): List<String> =
+    if (versionName.startsWith("0.") || versionCode < 20000) listOf("v$versionName")
+    else listOf("v$versionName", "v0.5.${legacyCode(versionCode) - 2000}")
 
 /** The version people read, from a release's title: "NavSTR 1.1 (a word or two)" is 1.1. Else its
  *  [tag]'s, as every release before 1.0. */
@@ -60,10 +80,18 @@ fun releaseVersion(title: String, tag: String): String =
  */
 fun appReleaseTags(refs: List<String>): List<Pair<Int, String>> =
     refs.mapNotNull { ref ->
-        val m = Regex("""^refs/tags/(v0\.(\d+)\.(\d+))$""").find(ref) ?: return@mapNotNull null
-        Triple(m.groupValues[3].toIntOrNull() ?: return@mapNotNull null, m.groupValues[2].toIntOrNull() ?: 0, m.groupValues[1])
+        val m = RUN_TAG.find(ref.removePrefix("refs/tags/")) ?: return@mapNotNull null
+        Triple(m.groupValues[2].toIntOrNull() ?: return@mapNotNull null, m.groupValues[1].toIntOrNull() ?: 0, m.value)
     }
         .sortedWith(compareByDescending<Triple<Int, Int, String>> { it.first }.thenByDescending { it.second })
         .distinctBy { it.first }
         .map { it.first to it.third }
 
+/** The tags of a tag-refs listing that are versions, `v1.10` before `v1.9.2`. Each is newer than
+ *  every [appReleaseTags] of the same repository. */
+fun versionTags(refs: List<String>): List<String> =
+    refs.mapNotNull { VERSION_TAG.find(it.removePrefix("refs/tags/")) }
+        .sortedWith(compareByDescending<MatchResult> { it.number(1) }.thenByDescending { it.number(2) }.thenByDescending { it.number(3) })
+        .map { it.value }
+
+private fun MatchResult.number(group: Int): Int = groupValues[group].toIntOrNull() ?: 0

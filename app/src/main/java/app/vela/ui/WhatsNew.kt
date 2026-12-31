@@ -84,18 +84,18 @@ object WhatsNew {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, BuildConfig.VERSION_NAME).apply()
     }
 
-    /** The tag of the release this build came from. */
-    private val tag: String get() = app.vela.update.releaseTag(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+    /** The tags the release this build came from can have. */
+    private val tags: List<String> get() = app.vela.update.releaseTags(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
     /** The page of the release whose notes were fetched, as GitHub names it. */
     @Volatile private var fetchedPage: String? = null
 
-    /** The release page for this build: the one the notes came from, else the version tag or the
-     *  rolling canary release in the main repository. */
+    /** The release page for this build: the one the notes came from, else the list of releases or
+     *  the rolling canary release in the main repository. */
     fun releaseUrl(): String =
         fetchedPage
             ?: if (BuildConfig.VERSION_NAME.endsWith("-canary")) app.vela.core.config.VelaLinks.repo() + "/releases/tag/canary"
-            else app.vela.core.config.VelaLinks.repo() + "/releases/tag/$tag"
+            else app.vela.core.config.VelaLinks.repo() + "/releases"
 
     fun openRelease(context: Context) {
         try {
@@ -113,7 +113,7 @@ object WhatsNew {
         val urls = if (BuildConfig.VERSION_NAME.endsWith("-canary")) {
             listOf(links.apiCanary("/releases/tags/canary"), links.api("/releases/tags/canary"))
         } else {
-            listOf(links.api("/releases/tags/$tag"), links.apiNightly("/releases/tags/$tag"))
+            (tags.map { links.api("/releases/tags/$it") } + tags.map { links.apiNightly("/releases/tags/$it") }).distinct()
         }
         return urls.firstNotNullOfOrNull { url ->
             runCatching {

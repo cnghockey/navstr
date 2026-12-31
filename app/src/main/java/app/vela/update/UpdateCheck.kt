@@ -23,7 +23,9 @@ import org.json.JSONObject
  *   done), or the nightly in its place when that is newer and holds canary's commit ([canaryPick]).
  *
  * The releases list is never fetched: the data releases in the main repository carry about 450
- * assets each. Tags come from `git/matching-refs/tags/v0.` and releases one tag at a time.
+ * assets each. Tags come from `git/matching-refs/tags/v` and releases one tag at a time.
+ *
+ * A tag is `v0.<minor>.<run>`, or the version alone, `v1.2`, with the run in the notes ([releaseCode]).
  */
 internal class UpdateCheck(
     private val get: (String) -> String,
@@ -34,13 +36,11 @@ internal class UpdateCheck(
 
     fun releaseToInfo(o: JSONObject): SelfUpdater.UpdateInfo? {
         if (o.optBoolean("draft")) return null
-        val tag = o.optString("tag_name") // v0.<minor>.<run>
-        // Parse the RUN, not a hardcoded minor: the line moved 0.2 -> 0.3 once already and a
-        // prefix-pinned parse would have silently stopped updating anyone on the old parse.
-        val run = Regex("""^v0\.\d+\.(\d+)$""").find(tag)?.groupValues?.get(1)?.toIntOrNull() ?: return null
+        val tag = o.optString("tag_name")
+        val code = releaseCode(tag, o.optString("body")) ?: return null
         val apk = pickApk(o.optJSONArray("assets") ?: return null) ?: return null
         return SelfUpdater.UpdateInfo(
-            releaseVersion(o.optString("name"), tag), 2000 + run, apk.getString("browser_download_url"), apk.optLong("size"),
+            releaseVersion(o.optString("name"), tag), code, apk.getString("browser_download_url"), apk.optLong("size"),
             notesOf(o), ApkCheck.digestOf(apk.optString("digest")), commitOf(o),
         )
     }
@@ -52,13 +52,18 @@ internal class UpdateCheck(
         return all.first { it.getString("name") == name }
     }
 
-    private fun tagsAt(api: (String) -> String): List<Pair<Int, String>> = runCatching {
-        val arr = JSONArray(get(api("/git/matching-refs/tags/v0.")))
-        appReleaseTags((0 until arr.length()).map { arr.getJSONObject(it).optString("ref") })
+    private fun refsAt(api: (String) -> String): List<String> = runCatching {
+        val arr = JSONArray(get(api("/git/matching-refs/tags/v")))
+        (0 until arr.length()).map { arr.getJSONObject(it).optString("ref") }
     }.getOrDefault(emptyList())
 
-    private val mainTags: List<Pair<Int, String>> by lazy { tagsAt(VelaLinks::api) }
-    private val nightlyTags: List<Pair<Int, String>> by lazy { tagsAt(VelaLinks::apiNightly) }
+    private val mainRefs: List<String> by lazy { refsAt(VelaLinks::api) }
+    private val nightlyRefs: List<String> by lazy { refsAt(VelaLinks::apiNightly) }
+
+    /** The tags in [refs] of the releases that can be newer than legacy code [current], newest
+     *  first. A version tag does not say its code, so its release is asked. */
+    private fun tagsAfter(refs: List<String>, current: Int): List<String> =
+        versionTags(refs) + appReleaseTags(refs).filter { (run, _) -> 2000 + run > current }.map { it.second }
 
     private val mainLatest: SelfUpdater.UpdateInfo? by lazy { json(VelaLinks.api("/releases/latest"))?.let(::releaseToInfo) }
 
@@ -90,7 +95,7 @@ internal class UpdateCheck(
         } else {
             // Before the nightly repository has a release: the newest app tag here that has a
             // published one (a nightly, or a stable that was a nightly).
-            mainTags.take(3).firstNotNullOfOrNull { (_, tag) -> json(VelaLinks.api("/releases/tags/$tag"))?.let(::releaseToInfo) }
+            tagsAfter(mainRefs, 0).take(3).firstNotNullOfOrNull { tag -> json(VelaLinks.api("/releases/tags/$tag"))?.let(::releaseToInfo) }
         }
     }
 
@@ -104,12 +109,14 @@ internal class UpdateCheck(
             .also { log("nightly ${nightlyCommit.take(9)} holds canary ${canaryCommit.take(9)}: $it") }
 
     /** The release offered on [channel] to a build at legacy code [current], with the notes of the
-     *  releases in between, or null. Throws when the stable channel's one request fails. */
+     *  releases in between, or null. Throws when the stable channel's one request fails, and when
+     *  its release cannot be read: a phone that says "latest version" there would never be told of
+     *  another one. */
     fun pick(channel: String, current: Int): SelfUpdater.UpdateInfo? {
         val candidate = when (channel) {
             SelfUpdater.CHANNEL_CANARY -> canaryPick(canaryInfo(), nightlyInfo, ::nightlyHolds)
             SelfUpdater.CHANNEL_NIGHTLY -> nightlyInfo
-            else -> releaseToInfo(JSONObject(get(VelaLinks.api("/releases/latest"))))
+            else -> JSONObject(get(VelaLinks.api("/releases/latest"))).let { releaseToInfo(it) ?: error("cannot read release ${it.optString("tag_name")}") }
         }
         val picked = candidate?.takeIf { it.versionCode > current } ?: return null
         // Canary's rolling release carries its own list already.
@@ -119,17 +126,20 @@ internal class UpdateCheck(
         // allowance. A failure falls back to the single release's notes.
         val history = runCatching {
             val nightlyRepo = channel == SelfUpdater.CHANNEL_NIGHTLY && nightlyFromRepo
-            val tags = if (nightlyRepo) nightlyTags else mainTags
+            val refs = if (nightlyRepo) nightlyRefs else mainRefs
             val api: (String) -> String = if (nightlyRepo) VelaLinks::apiNightly else VelaLinks::api
-            tags
-                .filter { (run, _) -> 2000 + run in (current + 1)..picked.versionCode }
+            tagsAfter(refs, current).asSequence()
+                .filter { tag -> releaseCode(tag, "").let { it == null || it <= picked.versionCode } }
                 .take(SelfUpdater.HISTORY_MAX_RELEASES)
-                .mapNotNull { (_, tag) -> json(api("/releases/tags/$tag")) }
+                .mapNotNull { tag -> json(api("/releases/tags/$tag")) }
+                // A version tag's release says its code only now: the first one this phone has ends the list.
+                .takeWhile { o -> releaseCode(o.optString("tag_name"), o.optString("body")).let { it == null || it > current } }
                 .filterNot { it.optBoolean("draft") }
                 // Here, stables and the nightlies cut before the move are told apart by the flag.
                 // Every release in the nightly repository is a nightly.
                 .filter { nightlyRepo || it.optBoolean("prerelease") == (channel != SelfUpdater.CHANNEL_STABLE) }
                 .mapNotNull { o -> releaseToInfo(o)?.let { it to it.notes } }
+                .toList()
         }.getOrDefault(emptyList())
         return picked.copy(notes = cumulativeNotes(history, current, picked))
     }
@@ -143,9 +153,10 @@ internal fun commitOf(release: JSONObject): String? =
     COMMIT_LINE.find(release.optString("body"))?.groupValues?.get(1)
         ?: release.optString("target_commitish").takeIf { SHA.matches(it) }
 
-/** A release's notes as people read them: without the `commit:` line, which is for the updater. */
+/** A release's notes as people read them: without the `commit:` and `build:` lines, which are for
+ *  the updater. */
 internal fun notesOf(release: JSONObject): String =
-    release.optString("body").replace(COMMIT_LINE, "").trimEnd()
+    release.optString("body").replace(COMMIT_LINE, "").replace(BUILD_LINE, "").trimEnd()
 
 private val SHA = Regex("^[0-9a-f]{40}$")
 private val COMMIT_LINE = Regex("""(?m)^commit:[ \t]*([0-9a-f]{40})[ \t\r]*$""")

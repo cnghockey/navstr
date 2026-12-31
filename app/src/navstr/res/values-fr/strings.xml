@@ -71,6 +71,7 @@
     <string name="tor_card_cost_driving">Sans Tor, Google voit votre IP jusqu\'à la fin de ce trajet.</string>
     <string name="tor_card_cost">Sans Tor, Google voit votre IP jusqu\'à la fin de votre trajet ou jusqu\'à ce que vous quittiez NavSTR.</string>
     <string name="tor_card_again">Reconnecter</string>
+    <string name="tor_card_again_now">Reconnexion…</string>
     <string name="tor_card_without">Continuer sans Tor</string>
     <string name="tor_card_back">Tor est de nouveau connecté.</string>
     <string name="tor_card_paused">Désactivé pour ce trajet : Google voit votre IP. Tor revient à la fin du trajet ou quand vous quittez NavSTR.</string>

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.net.ConnectivityManager
+import android.net.LocalSocket
+import android.net.LocalSocketAddress
 import android.net.Network
 import android.os.IBinder
 import android.util.Log
@@ -26,7 +28,9 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import net.freehaven.tor.control.RawEventListener
+import net.freehaven.tor.control.TorControlConnection
 import org.torproject.jni.TorService
+import java.io.File
 import java.io.IOException
 
 /**
@@ -62,7 +66,7 @@ object TorLink {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private val wake = Channel<Unit>(Channel.CONFLATED)
-    @Volatile private var service: TorService? = null
+    @Volatile private var control: TorControlConnection? = null
     private val patience = TorPatience()
     @Volatile private var again = false
     @Volatile private var doubt = false
@@ -142,6 +146,7 @@ object TorLink {
     @Synchronized
     fun retry() {
         if (job?.isActive != true) return
+        NetTimes.request("tor: Reconnect tapped")
         patience.begin(now())
         missed.value = true
         silent.value = false
@@ -153,9 +158,28 @@ object TorLink {
 
     /** A new way out for new connections. The ones open now keep theirs, so they are dropped too. */
     fun newPath() {
-        runCatching { service?.torControlConnection?.signal("NEWNYM") }
+        runCatching { control?.signal("NEWNYM") }
             .onFailure { Log.w(TAG, "no new path: ${it.message}") }
         CronetHolder.dropTor()
+    }
+
+    /** A control connection, with its [socket] when we opened it. */
+    private class Door(val control: TorControlConnection, val socket: LocalSocket? = null)
+
+    /** Our own connection to Tor's control socket, or null while nothing listens there. */
+    private fun ownDoor(app: Context): Door? {
+        val socket = LocalSocket()
+        return try {
+            socket.connect(LocalSocketAddress(File(TorService.getTorrc(app).parentFile, "data/ControlSocket").path, LocalSocketAddress.Namespace.FILESYSTEM))
+            val control = TorControlConnection(socket.inputStream, socket.outputStream)
+            control.launchThread(true)
+            control.authenticate(ByteArray(0))
+            control.setEvents(listOf("STATUS_CLIENT"))
+            Door(control, socket)
+        } catch (e: IOException) {
+            runCatching { socket.close() }
+            null
+        }
     }
 
     /** One run of the service, until it fails or the setting goes off. */
@@ -171,16 +195,17 @@ object TorLink {
         }
         val networks = app.getSystemService(ConnectivityManager::class.java)
         val changes = NetworkChanges(online = networks?.activeNetwork != null)
+        var door: Door? = null
         try {
             if (!app.bindService(Intent(app, TorService::class.java), link, Context.BIND_AUTO_CREATE)) throw IOException("the service did not start")
             val tor = withTimeoutOrNull(START_MS) { bound.await() } ?: throw IOException("the service did not answer")
-            service = tor
-            val control = withTimeoutOrNull(START_MS) {
-                while (tor.torControlConnection == null) delay(100)
-                tor.torControlConnection
-            } ?: throw IOException("no control connection")
-            // The service hands it out a moment before it has logged in and started its reader.
-            delay(300)
+            val began = now()
+            door = firstControl(START_MS, { tor.torControlConnection?.let { Door(it) } }, { ownDoor(app) }, { again.also { again = false } })
+                ?: throw IOException("no control connection")
+            val control = door.control
+            this.control = control
+            // The service hands its own out a moment before it has logged in and started its reader.
+            if (door.socket == null) delay(300) else NetTimes.request("tor: own control connection after ${now() - began} ms")
             // Called on the thread that also reads Tor's answers, so it must not ask anything itself.
             control.addRawEventListener(RawEventListener { _, _ -> wake.trySend(Unit) })
             runCatching { networks?.registerDefaultNetworkCallback(changes) }
@@ -244,9 +269,14 @@ object TorLink {
                 }
             }
         } finally {
-            service = null
+            control = null
             runCatching { networks?.unregisterNetworkCallback(changes) }
             runCatching { app.unbindService(link) }
+            // The library ends a Tor only over its own connection.
+            door?.socket?.let { s ->
+                runCatching { door.control.shutdownTor("SHUTDOWN") }
+                runCatching { s.close() }
+            }
         }
     }
 
@@ -303,6 +333,35 @@ object TorLink {
         ReducedConnectionPadding 1
     """.trimIndent() + "\n"
 }
+
+/**
+ * Tor's control connection: the library's ([theirs]) or, when that is late, our own ([ours]). Null
+ * when neither came in [allMs].
+ *
+ * The library looks for Tor's control socket for 10 s and then never again, and it ends a Tor only
+ * over that connection. After one slower start Tor ran on, and a process has room for one: each
+ * new start waited for that one to end, so "Reconnect" did nothing until the app was started again
+ * (a phone, 2026-12-30). Our own connection finds that Tor, whichever start it came from.
+ *
+ * A tap on "Reconnect" ([asked]) looks at once and gives the start its full time again: ending it
+ * would not make it faster.
+ */
+internal suspend fun <T : Any> firstControl(allMs: Long, theirs: () -> T?, ours: () -> T?, asked: () -> Boolean, pause: suspend (Long) -> Unit = { delay(it) }): T? {
+    var waited = 0L
+    var late = false
+    while (waited < allMs) {
+        if (asked()) { waited = 0; late = true }
+        theirs()?.let { return it }
+        if (late || waited >= OWN_AFTER_MS) ours()?.let { return it }
+        pause(LOOK_CONTROL_MS)
+        waited += LOOK_CONTROL_MS
+    }
+    return null
+}
+
+/** A normal start has it within 1 s. */
+private const val OWN_AFTER_MS = 3_000L
+private const val LOOK_CONTROL_MS = 100L
 
 /**
  * When a Tor that gets nowhere is helped. It comes back from a dead network by itself within 2 s of

@@ -73,6 +73,7 @@
     <string name="tor_card_cost_driving">Without Tor, Google sees your IP until this trip ends.</string>
     <string name="tor_card_cost">Without Tor, Google sees your IP until your trip ends or you leave NavSTR.</string>
     <string name="tor_card_again">Reconnect</string>
+    <string name="tor_card_again_now">Reconnecting…</string>
     <string name="tor_card_without">Go on without Tor</string>
     <string name="tor_card_back">Tor is connected again.</string>
     <string name="tor_card_paused">Off for this trip: Google sees your IP. Tor comes back when the trip ends or you leave NavSTR.</string>

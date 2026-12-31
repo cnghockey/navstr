@@ -17,11 +17,11 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * The UK fuel price file on the phone (SPEC 5.8). Nothing is fetched until the app asks, which
- * it does only when a gas station inside [FuelGb.inUk] has no price. Then:
+ * One [feed]'s fuel price file on the phone (SPEC 5.8). Nothing is fetched until the app asks, which
+ * it does only when a gas station where the feed has stations ([FuelFeed.covers]) has no price. Then:
  *
  * - the file on disk is parsed if nothing is in memory;
- * - at most every [CHECK_EVERY_MS] the small manifest is read from the `fuel-gb` release, and the
+ * - at most every [CHECK_EVERY_MS] the small manifest is read from [baseUrl], and the
  *   data file is downloaded only when the manifest names a different one (the release has no
  *   conditional requests to lean on, so the manifest's sha256 is the change test);
  * - a failure is retried after [RETRY_AFTER_MS] and never replaces a good file.
@@ -34,12 +34,18 @@ class FuelGbStore(
     private val http: OkHttpClient,
     private val baseUrl: String = BASE_URL,
     private val nowMs: () -> Long = System::currentTimeMillis,
+    private val feed: FuelFeed = FuelFeed.GB,
 ) {
+    private val dataFile get() = feed.dataFile
+    private val manifestFile get() = feed.manifestFile
+
     companion object {
         val BASE_URL: String get() = app.vela.core.config.VelaLinks.fuelGb()
-        const val FOLDER = "fuelgb"
-        const val DATA_FILE = "fuel-gb.csv.gz"
-        const val MANIFEST_FILE = "fuel-gb-manifest.json"
+        /** Where the files of France and Quebec are. */
+        const val OPEN_DATA_URL = "https://cnghockey.github.io/road-data"
+
+        fun urlOf(feed: FuelFeed): String = if (feed == FuelFeed.GB) BASE_URL else OPEN_DATA_URL
+        fun folderOf(feed: FuelFeed): String = "fuel" + feed.id
         private const val CHECKED_FILE = "checked"
         const val CHECK_EVERY_MS = 3L * 60 * 60 * 1000
         const val RETRY_AFTER_MS = 15L * 60 * 1000
@@ -66,10 +72,10 @@ class FuelGbStore(
 
     private fun ensureLocked(): Boolean {
         val d = dir().apply { mkdirs() }
-        val file = File(d, DATA_FILE)
+        val file = File(d, dataFile)
         var changed = false
         if (data == null && file.exists()) {
-            data = runCatching { file.inputStream().use { FuelGb.parseGzip(it) } }.getOrNull()?.takeIf { it.size > 0 }
+            data = runCatching { file.inputStream().use { FuelGb.parseGzip(it, feed) } }.getOrNull()?.takeIf { it.size > 0 }
             changed = data != null
         }
         val now = nowMs()
@@ -78,27 +84,27 @@ class FuelGbStore(
         if (file.exists() && data != null && now - lastCheck in 0 until CHECK_EVERY_MS) return changed
         if (now - failedAtMs in 0 until RETRY_AFTER_MS) return changed
 
-        val remoteText = get(baseUrl.trimEnd('/') + "/" + MANIFEST_FILE)?.toString(Charsets.UTF_8)
+        val remoteText = get(baseUrl.trimEnd('/') + "/" + manifestFile)?.toString(Charsets.UTF_8)
         val remote = remoteText?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() }
         if (remote == null) { failedAtMs = now; return changed }
-        val localManifest = File(d, MANIFEST_FILE)
+        val localManifest = File(d, manifestFile)
         val local = runCatching { Json.parseToJsonElement(localManifest.readText()).jsonObject }.getOrNull()
         val remoteSha = remote.str("fileSha256")
         if (file.exists() && data != null && remoteSha != null && remoteSha == local?.str("fileSha256")) {
             checked.writeText(now.toString())
             return changed
         }
-        val name = remote.str("file")?.takeIf { it.matches(FILE_NAME) } ?: DATA_FILE
+        val name = remote.str("file")?.takeIf { it.matches(FILE_NAME) } ?: dataFile
         val bytes = get(baseUrl.trimEnd('/') + "/" + name)
         if (bytes == null || bytes.size < 2 || bytes[0] != 0x1f.toByte() || bytes[1] != 0x8b.toByte() ||
             (remoteSha != null && sha256(bytes) != remoteSha)
         ) { failedAtMs = now; return changed }
-        val parsed = runCatching { FuelGb.parseGzip(ByteArrayInputStream(bytes)) }.getOrNull()
+        val parsed = runCatching { FuelGb.parseGzip(ByteArrayInputStream(bytes), feed) }.getOrNull()
         if (parsed == null || parsed.size == 0) { failedAtMs = now; return changed }
 
         // Stage beside the target, move the old copy aside, swap, then drop the old copy.
-        val tmp = File(d, "$DATA_FILE.tmp").apply { writeBytes(bytes) }
-        val old = File(d, "$DATA_FILE.old").apply { delete() }
+        val tmp = File(d, "$dataFile.tmp").apply { writeBytes(bytes) }
+        val old = File(d, "$dataFile.old").apply { delete() }
         if (file.exists() && !file.renameTo(old)) { tmp.delete(); failedAtMs = now; return changed }
         if (!tmp.renameTo(file)) {
             old.renameTo(file); tmp.delete(); failedAtMs = now; return changed

@@ -11,6 +11,7 @@ import app.vela.core.data.TollPrice
 import app.vela.core.data.Tolls
 import app.vela.core.model.Route
 import app.vela.data.TollFile
+import app.vela.ui.MyVehicle
 import app.vela.ui.TollPass
 import app.vela.ui.TollTransponder
 import app.vela.ui.formatToll
@@ -28,7 +29,11 @@ import kotlinx.coroutines.withContext
  * thread once per route, toll file, pass and picked time.
  */
 @Composable
-fun routeTollText(r: Route): String? = tollPriceText(rememberTollPrice(r))
+fun routeTollText(r: Route): String? = tollPriceText(rememberTollPrice(r))?.let { carPrice(it) }
+
+/** [price] marked as a car's when the driver's own vehicle pays another one ([MyVehicle]). */
+@Composable
+internal fun carPrice(price: String): String = if (MyVehicle.kind.value.ownToll) stringResource(R.string.route_toll_car, price) else price
 
 /** What [r]'s tolls come to for this driver, null until it is worked out. */
 @Composable
@@ -71,7 +76,7 @@ internal fun tollPriceText(price: TollPrice?): String? {
 
 /** When the trip leaves, for pricing: the time picked with "Depart at", the trip's time before
  *  the one picked with "Arrive by", else null (now). */
-private fun tollLeaveMs(r: Route): Long? {
+internal fun tollLeaveMs(r: Route): Long? {
     val durationS = r.durationInTrafficSeconds ?: r.durationSeconds
     return DepartPick.timed.value?.let { (mode, epochS) -> (if (mode == 2) epochS - durationS.toLong() else epochS) * 1000L }
 }

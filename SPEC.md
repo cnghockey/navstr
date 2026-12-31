@@ -8165,6 +8165,25 @@ prices under the Open Government Licence v3.0.
   price does not frame the results again.
 - A place is filled once. A newer file reaches the next search or tap.
 
+#### France and Quebec (NavSTR)
+
+Two more governments publish the price at every station, and `core/data/FuelFeed` names the three
+feeds. The rules above hold for each, with one store and one folder a feed (`fuelfr/`, `fuelqc/`).
+
+- The files are made by `fuel.py` in github.com/cnghockey/road-data and served from its GitHub Pages
+  (`FuelGbStore.OPEN_DATA_URL`): France every 30 minutes from the Economy Ministry's feed
+  (donnees.roulez-eco.fr), Quebec once a day from the Regie de l'energie's workbook. They have the
+  columns of the UK file, in cents. What a column holds is in `FuelFeed`'s table.
+- The French feed's own coordinates are poor: on 2026-12-31 only 71% of its stations were within 75 m
+  of a station on the map. OpenStreetMap has the feed's number on 9,599 of 9,622 stations
+  (`ref:FR:prix-carburants`), so the job takes the place and the brand from there, and drops the 92 whose
+  two places are over 2 km apart.
+- A French station's prices show for 21 days (97% had reported within that), and none once the feed is 2
+  days old. Quebec's file has every station every day, so both are 3 days there.
+- The text starts with the fuel of `MyVehicle` (5.10), so the price bubble is the driver's own. The names
+  are those on the pumps: E10, SP98, Gazole and E85 in France, Regular, Premium and Diesel in Quebec
+  (Ordinaire and Super in French). The amount is written as the country's signs do: 1,739 € or 158.9¢.
+
 ### 5.9 Places that take bitcoin (NavSTR)
 
 BTC Map (btcmap.org) keeps a list of the places that take bitcoin, on OpenStreetMap's data. NavSTR
@@ -8207,6 +8226,50 @@ user is, and it works offline and with Google off.
   same list. The row's second line says how the place takes bitcoin.
 
 ---
+
+### 5.10 Driving in France (NavSTR)
+
+One file in the app, `assets/france.json` (178 KB), holds what France publishes about its roads. It is
+read the first time a position or a route is in France (`FranceFile`, `core/data/France`), it needs no
+network, and no server is asked anything about a trip. `tools/france/build_france.py` makes it: run it
+before a release and read what it prints.
+
+- **The vehicle** (`MyVehicle`, Settings > Driving > "My vehicle"): the type, the fuel and the Crit'Air
+  sticker. The type picks the column of a low-emission rule (`VehicleKind.critAir`: a camper of 3.5 t or
+  less is a car on its papers) and adds "(car price)" to a toll for a motorcycle or a large vehicle, whose
+  own price is not known.
+- **Low-emission zones.** The national base (transport.data.gouv.fr, ODbL) lacks Paris and has old rules
+  for Grenoble, so the tool adds the supplement published beside it. A rule names the cleanest sticker it
+  turns away. `France.zonesOn` gives a route's zones: the strictest rule of a city that is in force on that
+  day, at an hour of the trip, in French time. A route counts as entering after 200 m in a row at least
+  80 m inside, since the edge is often a ring road that is not in the zone.
+  - The first time a route enters a zone, the chooser asks "Which Crit'Air sticker do you have?"
+    (`CritAirQuestionGate`). "Not now" asks again the next time the app opens.
+  - A route card says "Paris: your vehicle is not allowed Mon to Fri, 8:00 to 20:00", in amber, on every
+    route, so the way around the city can be seen. It never says that a vehicle is allowed. With no
+    answer yet, the picked route says who is turned away.
+- **Tolls with no barrier.** On the A13, A14, A69, A79 and one exit of the A4 a camera reads the plate, and
+  the driver has 72 hours to pay. After that it costs more. The gantries are those of
+  OpenStreetMap (`highway=toll_gantry`), each with the direction of its road, so a road that crosses
+  below does not count. The picked route says "A13: no barrier, pay within 72 hours".
+  - `OpenTollWatch.onFix` gets every good position, from the phone's feed and the car's, with a route or
+    without. A road driven through is kept in `vela_tolls_due`, which is not in the backup, with the time of
+    the first passage: the 72 hours run from it.
+  - 48 hours later a notification says until when and where to pay, with "Pay" (the operator's site, in
+    the browser) and "Paid". Between 21:00 and 9:00 it waits for the morning (`TollDues.remindAt`). It is
+    one inexact alarm (`setAndAllowWhileIdle`), set again at each start of the app and after a restart of
+    the phone (`TollReminder`, `RECEIVE_BOOT_COMPLETED`).
+  - At the end of a drive, and when the app opens with the car at rest, a dialog asks about each toll
+    still to pay (`OpenTollGate`): "Pay", "I already paid", "My toll badge pays it", "Remind me later". It
+    covers a phone that refuses notifications. Settings > Driving > "Tolls" lists them too.
+  - "I have a toll badge (France)" turns all of it off.
+- **Radars.** The Interior Ministry's yearly list (3,204 fixed radars in the file of 2025-12-30) adds those
+  that OpenStreetMap does not have within 300 m (`FranceFile.withOfficialRadars`), 184 on that day. They
+  are said as every radar in France is: a danger zone, with no spot on any map (`RadarLaw`).
+- **No police reports.** In France a prefect can order driving aids to hide the reports around a police
+  check for up to 12 hours (Code de la route, L130-11). Nobody runs the relays the reports are on, so
+  nobody could carry that out. The Report grid has no police tile there, and a report from another app is
+  not announced, shown or asked about (`RadarLaw.police`).
 
 ## 6. Map rendering
 
@@ -10829,7 +10892,7 @@ the process alone; an engine already started is left alone (`VoiceGuide.initedFo
   card for a report on the way, and an agency's notice has the one of a driver's
   report of the same thing (`RoadEventAlert.icon`). The notice's card has the picture and the message in
   large type in place of "Heads up" (`MapUiState.iconForStatus`). In a danger zone (France) the
-  picture is the plain warning sign, never the police shield or the camera.
+  picture is the plain warning sign, never the camera. Police reports are not shown there (5.10).
 - During a drive the map shows each driver's report on the route as a purple pin with that picture,
   its tip on the spot (`RoadReportMapLayer`, NavSTR). It draws the list the drive has already asked
   the relays for (`NavController.refreshRouteReports`), so it sends nothing. A tap on "Gone" takes
@@ -13856,7 +13919,7 @@ configuration browsing the map does not contact Google. Search, opening a place,
 address, a driving route and transit directions do. Routes also reach FOSSGIS, transit boards
 Transitous (and the bike-share stations while that layer is on), and a point's address
 Nominatim when Google is off or does not answer and the phone has no house number for it. A UK gas station without a price makes the phone fetch the fuel price file
-from GitHub (5.8). With "Use Vela without Google" on, only the open services are asked.
+from GitHub (5.8), and one in France or Quebec its own. With "Use Vela without Google" on, only the open services are asked.
 
 ### 14.1a State files
 
@@ -14080,6 +14143,22 @@ tooling default. `scripts/check-writing.sh` checks commit messages for it, in th
 and in `location-guard.yml`.
 
 ---
+
+### 14.6 "Something wrong?" (NavSTR)
+
+A driver tells the maker about an error with no account (`WrongNotes`, `core/data/WrongNote`).
+
+- On a drive it is one tap: "The app is wrong here", under the Report grid. It keeps the time, the
+  position, the turn on the card and the speed limit shown, and asks nothing. The arrival card has "Say
+  what was wrong", which goes through the notes one by one. Up to 20 wait on the phone in `vela_wrong`,
+  which is not in the backup, and "Clear history" deletes them.
+- A route, a place page and Settings > About have "Something wrong?", which asks at once.
+- `WrongDialog` asks for a kind and, if the driver wants, a few words. It shows every line that is sent.
+  "Send where it was" off takes out the position and all that the screen said, which has names of streets
+  (`WrongNote.lines`). It starts off within the silent circle of Home or Work (`HomeShield.silent`), for a
+  route when either end is in it.
+- It goes the way of "Send a log" (`LogSender`): encrypted for one reader, from a key made for that note
+  alone, to four public relays, which see an IP. A note that no relay took stays.
 
 ## 15. Build, release and distribution
 

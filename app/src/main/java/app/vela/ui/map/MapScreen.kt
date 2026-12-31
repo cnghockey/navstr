@@ -1123,7 +1123,10 @@ fun MapScreen(
     // The first time a toll depends on the driver's E-ZPass or transponder, ask which they have.
     else if (state.directionsOpen && !state.navigating) {
         app.vela.ui.place.TollQuestionGate(state.routes, state.travelMode, state.avoidTolls, starting = vm::autoStartPending)
+        app.vela.ui.place.CritAirQuestionGate(state.routes, state.travelMode, starting = vm::autoStartPending)
     }
+    // A toll with no barrier still to pay, once the drive is over.
+    app.vela.ui.place.OpenTollGate(driving = state.navigating || state.directionsOpen, moving = (state.mySpeed ?: 0f) > 1.5f)
     if (showPreciseNeeded) {
         app.vela.ui.VelaDialog(
             onDismissRequest = { showPreciseNeeded = false },
@@ -1599,7 +1602,12 @@ fun MapScreen(
                     else Icon(Sym.ZoomOutMap, contentDescription = stringResource(R.string.nav_overview))
                 }
                 // Report what is on the road (police, a crash, works...), on Nostr.
-                if (app.vela.ui.RoadReport.on.value) app.vela.ui.nav.RoadReportButton(onPick = vm::reportRoad)
+                if (app.vela.ui.RoadReport.on.value) app.vela.ui.nav.RoadReportButton(state.myLocation, onPick = vm::reportRoad, onWrong = {
+                    app.vela.ui.WrongNotes.mark(context, state.myLocation, mapOf(
+                        "turn" to state.maneuverText,
+                        "limit" to (state.speedLimitKmh ?: state.speedLimitOverlayKmh)?.let { app.vela.ui.formatSpeedLimit(it) }?.let { (n, unit) -> "$n $unit" }.orEmpty(),
+                    ))
+                })
             }
         }
 

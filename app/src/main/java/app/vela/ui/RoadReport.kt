@@ -56,6 +56,10 @@ object RoadReport {
         RoadReportType.FOG, RoadReportType.ANIMAL, RoadReportType.ROAD_CONDITION,
     )
 
+    /** [PICKER] at [here]: no police where the law may ask to hide them ([RadarLaw.police]). */
+    fun picker(here: app.vela.core.model.LatLng?): List<RoadReportType> =
+        if (here == null || RadarLaw.police(here)) PICKER else PICKER - RoadReportType.POLICE
+
     fun label(type: RoadReportType): Int = when (type) {
         RoadReportType.POLICE -> R.string.road_report_police
         RoadReportType.SPEED_CAMERA -> R.string.road_report_speed_camera

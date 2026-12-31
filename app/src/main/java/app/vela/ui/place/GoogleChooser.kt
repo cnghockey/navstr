@@ -413,6 +413,19 @@ fun GoogleStyleDirectionsPanel(
                                     }
                                 }
                             }
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    app.vela.ui.WrongNotes.open(
+                                        route.polyline.lastOrNull(),
+                                        mapOf(
+                                            "route" to listOfNotNull(formatDistance(route.distanceMeters), formatDuration(route.etaSeconds), route.summary).joinToString(", "),
+                                            "from" to route.polyline.firstOrNull()?.let { "%.3f, %.3f".format(java.util.Locale.US, it.lat, it.lng) }.orEmpty(),
+                                        ),
+                                        app.vela.core.data.WrongKind.TURN, also = route.polyline.firstOrNull(),
+                                    )
+                                },
+                                modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp).dpadHighlight(CircleShape),
+                            ) { Text(stringResource(R.string.wrong_button)) }
                         }
                     }
                 }
@@ -479,6 +492,7 @@ private fun RouteCards(
                     longerMin = minutesLonger(fastest, r),
                     cameras = cameras.getOrElse(i) { 0 },
                     tollWords = routeTollWords(r, mode, avoidTolls),
+                    france = if (mode == TravelMode.DRIVE) rememberFranceNotes(r) else null,
                     onClick = { onSelectRoute(i) },
                 )
             }
@@ -498,6 +512,7 @@ private fun RouteCard(
     longerMin: Int,
     cameras: Int,
     tollWords: String?,
+    france: FranceNotes?,
     onClick: () -> Unit,
 ) {
     val dark = isAppInDarkTheme()
@@ -566,6 +581,7 @@ private fun RouteCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.alpha(if (updating) OLD_FIGURES_ALPHA else 1f),
             )
+            if (france != null && !updating) FranceLines(france, picked, dim)
         }
         if (picked) {
             Spacer(Modifier.width(10.dp))

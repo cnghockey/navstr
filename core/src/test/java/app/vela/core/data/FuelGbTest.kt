@@ -238,10 +238,10 @@ class FuelGbTest {
         var loads = 0
         val load: suspend () -> FuelGbStations? = { loads++; data }
         val us = listOf(station("ARCO", LatLng(38.5449, -121.7405), price = "$5.34/Regular"), station("Cafe", esso, category = "Cafe"))
-        assertSame(us, FuelGb.fill(us, now, isFuel, load))
+        assertSame(us, FuelGb.fill(us, now, isFuel, load = load))
         assertEquals(0, loads)
         val uk = listOf(station("Tesco", tesco))
-        assertEquals("169.9p/E10 · 189.9p/B7", FuelGb.fill(uk, now, isFuel, load)[0].fuelPrice)
+        assertEquals("169.9p/E10 · 189.9p/B7", FuelGb.fill(uk, now, isFuel, load = load)[0].fuelPrice)
         assertEquals(1, loads)
         // Nothing loaded (offline, no file yet): the list comes back as it was.
         assertSame(uk, FuelGb.fill(uk, now, isFuel) { null })
@@ -310,6 +310,6 @@ class FuelGbTest {
         clock += FuelGbStore.CHECK_EVERY_MS
         assertFalse(store.ensure())
         assertNotNull(store.current)
-        assertEquals(5, FuelGb.parseGzip(java.io.File(dir, FuelGbStore.DATA_FILE).inputStream()).size)
+        assertEquals(5, FuelGb.parseGzip(java.io.File(dir, FuelFeed.GB.dataFile).inputStream()).size)
     }
 }

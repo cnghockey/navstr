@@ -143,7 +143,7 @@ object DriveAlerts {
                 val fast = lastSpeedMps >= MOTORWAY_MPS
                 val zones = HashMap<String, Int>()
                 val cams = if (scan.speedCameras && app.vela.data.RoadFeatures.ensureAlong(ctx, app.vela.core.config.VelaLinks.roadFeaturesManifest(), line)) {
-                    app.vela.data.RoadFeatures.camerasAlong(line, scan.corridorM).mapNotNull { c ->
+                    app.vela.data.FranceFile.withOfficialRadars(ctx, line, app.vela.data.RoadFeatures.camerasAlong(line, scan.corridorM), scan.corridorM).mapNotNull { c ->
                         val m = along(c.loc) ?: return@mapNotNull null
                         val k = key(c.loc)
                         when (RadarLaw.at(c.loc)) {

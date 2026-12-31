@@ -1300,6 +1300,7 @@ class MapViewModel @Inject constructor(
                 if (lastFixRtNanos > 0L && dt <= 0.0) return@collect // duplicate/reordered delivery — drop it
                 if (isGps && (!loc.hasAccuracy() || loc.accuracy <= 50f)) {
                     app.vela.ui.AutoParking.onFix(fixRtNanos / 1e9, LatLng(loc.latitude, loc.longitude), if (loc.hasSpeed()) loc.speed.toDouble() else null)
+                    app.vela.ui.OpenTollWatch.onFix(appContext, LatLng(loc.latitude, loc.longitude))
                 }
                 // A NETWORK fix must also be better than the last fix, aged (Organic Maps'
                 // isLocationBetterThanLast): the last fix's accuracy radius grows 5 m (or the speed)
@@ -2096,6 +2097,7 @@ class MapViewModel @Inject constructor(
         clearRecents()
         clearParkingHistory()
         tripStore.list().forEach { runCatching { tripStore.delete(it.id) } }
+        app.vela.ui.WrongNotes.clear(appContext)
     }
 
     /** Show notices pushed via the signed calibration channel, minus dismissed ones, in the app's

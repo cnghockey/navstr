@@ -5,13 +5,17 @@ import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.vela.BuildConfig
 import app.vela.R
+import app.vela.core.data.EngineFuel
 import app.vela.core.data.RoadBadges
+import app.vela.core.data.VehicleKind
 import app.vela.core.nav.SpokenDetail.Mode
 import app.vela.media.NowPlaying
 import app.vela.net.TorLink
@@ -185,8 +189,37 @@ internal fun aheadLine(): String = line(
     RoadReport.on.value then R.string.set_ahead_reports,
 ).ifEmpty { stringResource(R.string.set_ahead_none) }.replaceFirstChar { it.uppercase() }
 
+/** An unpaid toll comes before how the tolls are set. */
 @Composable
-internal fun tollsLine(): String = line(if (TollWarning.on.value) R.string.set_tolls_ask else R.string.set_tolls_silent)
+internal fun tollsLine(): String {
+    val dues by OpenTollWatch.dues.collectAsState()
+    if (dues.isNotEmpty()) return stringResource(R.string.open_toll_title, OpenTollWatch.roads(dues))
+    return line(if (TollWarning.on.value) R.string.set_tolls_ask else R.string.set_tolls_silent)
+}
+
+@Composable
+internal fun vehicleLine(): String = listOfNotNull(
+    stringResource(vehicleName(MyVehicle.kind.value)),
+    stringResource(fuelName(MyVehicle.fuel.value)),
+    MyVehicle.sticker.value?.code?.takeIf { it.startsWith("V") }?.let { stringResource(R.string.set_vehicle_critair, it.drop(1)) },
+).joinToString(" · ")
+
+@StringRes
+internal fun vehicleName(k: VehicleKind): Int = when (k) {
+    VehicleKind.CAR -> R.string.vehicle_car
+    VehicleKind.MOTORCYCLE -> R.string.vehicle_motorcycle
+    VehicleKind.VAN -> R.string.vehicle_van
+    VehicleKind.CAMPER -> R.string.vehicle_camper
+    VehicleKind.LARGE -> R.string.vehicle_large
+}
+
+@StringRes
+internal fun fuelName(f: EngineFuel): Int = when (f) {
+    EngineFuel.GASOLINE -> R.string.fuel_gasoline
+    EngineFuel.DIESEL -> R.string.fuel_diesel
+    EngineFuel.E85 -> R.string.fuel_e85
+    EngineFuel.ELECTRIC -> R.string.fuel_electric
+}
 
 @Composable
 internal fun routesLine(rechecks: Boolean): String = line(

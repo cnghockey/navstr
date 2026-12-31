@@ -61,20 +61,21 @@ import kotlinx.coroutines.delay
 /**
  * The drive's Report button, the one filled in purple, nearest the thumb: a tap opens a grid of
  * large category buttons at the bottom of the screen, each with a picture over its name, and a
- * second tap on one sends the report at the car's position. Shows while Settings > Driving >
+ * second tap on one sends the report at the car's position. Under the grid, one tap marks a place where
+ * the app itself is wrong ([app.vela.ui.WrongNotes]), and the questions wait for the arrival. Shows while Settings > Driving >
  * "Road reports from drivers" is on.
  */
 @Composable
-internal fun RoadReportButton(onPick: (RoadReportType) -> Unit) {
+internal fun RoadReportButton(here: app.vela.core.model.LatLng?, onPick: (RoadReportType) -> Unit, onWrong: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     NavFab(onClick = { open = true }, modifier = Modifier.dpadHighlight(CircleShape), act = true) {
         Icon(Sym.Warning, contentDescription = stringResource(R.string.road_report_button), modifier = Modifier.size(30.dp))
     }
-    if (open) RoadReportPicker(onPick = { open = false; onPick(it) }, onDismiss = { open = false })
+    if (open) RoadReportPicker(remember { RoadReport.picker(here) }, onPick = { open = false; onPick(it) }, onWrong = { open = false; onWrong() }, onDismiss = { open = false })
 }
 
 @Composable
-private fun RoadReportPicker(onPick: (RoadReportType) -> Unit, onDismiss: () -> Unit) {
+private fun RoadReportPicker(types: List<RoadReportType>, onPick: (RoadReportType) -> Unit, onWrong: () -> Unit, onDismiss: () -> Unit) {
     val look = navBarLook()
     val cfg = LocalConfiguration.current
     // On its side the phone has room for two rows of six, not for four of three.
@@ -98,7 +99,8 @@ private fun RoadReportPicker(onPick: (RoadReportType) -> Unit, onDismiss: () -> 
                     app.vela.ui.place.HeaderCircleButton(Sym.Close, stringResource(R.string.mapscreen_cancel), look.ink, look.ink, size = 48.dp, onClick = onDismiss)
                 }
                 val tile = RoundedCornerShape(24.dp)
-                for (row in RoadReport.PICKER.chunked(if (landscape) 6 else 3)) {
+                val columns = if (landscape) 6 else 3
+                for (row in types.chunked(columns)) {
                     // One height for the row: the tallest name's.
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (t in row) {
@@ -119,8 +121,12 @@ private fun RoadReportPicker(onPick: (RoadReportType) -> Unit, onDismiss: () -> 
                                 }
                             }
                         }
+                        // A short last row keeps the size of the tiles above it.
+                        val missing = columns - row.size
+                        if (missing > 0) Spacer(Modifier.weight(missing.toFloat()).padding(start = 10.dp * (missing - 1)))
                     }
                 }
+                DrivePill(stringResource(R.string.wrong_here), onClick = onWrong, modifier = Modifier.fillMaxWidth(), icon = Sym.Edit, tall = false)
             }
         }
     }

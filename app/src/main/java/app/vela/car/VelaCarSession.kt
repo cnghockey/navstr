@@ -145,6 +145,7 @@ class VelaCarSession(private val deps: CarDeps) : Session(), DefaultLifecycleObs
             accuracyM = acc, bearingDeg = course, fromFix = take.out.accepted,
         )
         app.vela.ui.DriveAlerts.onCarFix(take.out.position, tSec, speed, course)
+        app.vela.ui.OpenTollWatch.onFix(carContext, take.out.position)
     }
 
     override fun onDestroy(owner: LifecycleOwner) {

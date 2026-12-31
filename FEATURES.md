@@ -90,8 +90,9 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   Directions, as on Google's page.
 - Closed places are marked permanently or temporarily closed. Gas stations show their fuel price:
   Google's in the US, the UK government's Fuel Finder prices (E10 and diesel) in the UK and
-  Northern Ireland, in any app language and with Google on or off. The place page says how old a
-  UK station's last report is.
+  Northern Ireland, and in NavSTR the governments' prices in France and Quebec, with your own fuel
+  first. They work in any app language and with Google on or off. The place page says how old a
+  station's last report is.
 - Street View in the app: look around, walk between panoramas, view older captures. A window
   above the place card shows the view, or a 360° button to open it when there is no picture.
 - Reviews and photos wait behind one line, "Reviews and photos", so opening a place asks Google for

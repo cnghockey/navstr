@@ -11,6 +11,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,7 +30,8 @@ import app.vela.ui.theme.isAppInDarkTheme
 
 /** Google was needed and Tor is not connected, or Google does not answer through it
  *  ([HideAddress.asks]). It has no clock and no X: it goes when Google can be asked again, or when
- *  the user goes on without Tor. */
+ *  the user goes on without Tor. "Reconnect" says "Reconnecting…" from the tap until that start is
+ *  through: the rest of the card can look the same before and after a tap. */
 @Composable
 internal fun TorCard(driving: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -34,6 +40,8 @@ internal fun TorCard(driving: Boolean, modifier: Modifier = Modifier) {
     val bg = SheetPalette.bg(dark)
     val trying = TorLink.state.value == TorLink.State.CONNECTING
     val percent = TorLink.percent.value
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(trying) { if (!trying) tapped = false }
     Card(modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = bg, contentColor = ink)) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
@@ -57,8 +65,9 @@ internal fun TorCard(driving: Boolean, modifier: Modifier = Modifier) {
                 )
                 Spacer(Modifier.width(8.dp))
                 TimedPromptButton(
-                    label = stringResource(R.string.tor_card_again), onClick = { TorLink.retry() }, countdown = null,
-                    modifier = Modifier.weight(1f), primary = true, ink = ink, card = bg,
+                    label = stringResource(if (tapped) R.string.tor_card_again_now else R.string.tor_card_again),
+                    onClick = { if (!tapped) { TorLink.retry(); tapped = true } }, countdown = null,
+                    modifier = Modifier.weight(1f), primary = !tapped, ink = ink, card = bg,
                 )
             }
         }

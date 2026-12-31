@@ -65,6 +65,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (torProcess) return
         app.vela.ui.MemoryPressure.dispatch(level)
         app.vela.diag.TripNote.add("memory: the system asked for memory back (level $level)")
         if (app.vela.ui.MemoryPressure.isSevere(level)) {
@@ -80,7 +81,10 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
      *  [AppLocale.appResources] (SPEC 9.4). */
     override fun getResources(): android.content.res.Resources = AppLocale.appResources ?: super.getResources()
 
+    private val torProcess by lazy { app.vela.net.TorLink.isTorProcess(this) }
+
     override fun onCreate() {
+        if (torProcess) return // Tor runs there, and nothing of the app: not even its injection
         // Before super.onCreate injects anything: a dial read while the graph is built (the
         // fan-out's ambientFanoutPermits) takes the adb override too.
         app.vela.ui.AppTune.install()

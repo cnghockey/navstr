@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [slow-new-13, slow-new-22, flip-new-0, flip-new-13-t, kill-new-0]
+        part: [slow-new-40, slow-new-55]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

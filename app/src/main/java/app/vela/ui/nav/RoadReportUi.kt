@@ -168,11 +168,11 @@ internal fun RoadReportAsk() {
         }
         if (ask.untilMs != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // With zaps set up, the button says what the tap sends. It is the wider one:
-            // "Yes, zap 210 sats" stays on one line.
+            // "Yes, zap 1,000 sats" stays on one line.
             val zap = app.vela.ui.RoadZap.ready && !ask.own
             DrivePill(
                 if (zap) stringResource(R.string.road_report_still_there_zap, app.vela.ui.RoadZap.sats.value) else stringResource(R.string.road_report_still_there),
-                onClick = { RoadReport.onVote?.invoke(true) }, modifier = Modifier.weight(1.5f), icon = if (zap) Sym.Bolt else Sym.Check, act = true, tall = !short,
+                onClick = { RoadReport.onVote?.invoke(true) }, modifier = Modifier.weight(if (zap) 2f else 1.5f), icon = if (zap) Sym.Bolt else Sym.Check, act = true, tall = !short,
             )
             DrivePill(stringResource(R.string.road_report_gone), onClick = { RoadReport.onVote?.invoke(false) }, modifier = Modifier.weight(1f), tall = !short)
         }

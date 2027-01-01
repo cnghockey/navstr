@@ -209,7 +209,7 @@ if part.startswith(("slow", "flip", "kill")):
     if feed: feed.kill()
     stop()
 
-if part.startswith("data"):
+if part.startswith(("data", "leave")):
     # Leaves Wi-Fi in the middle of a download and counts what comes over mobile data after that. data-old-... is NavSTR 1.0.2, the
     # control: it has to show the hole. region: one region, left in its third file. all: every state, left in the first file. ask: the
     # question. update: a new version of the app. area: a saved area. auto: the updates that nobody asked for. voice: a voice, the model
@@ -369,6 +369,53 @@ if part.startswith("data"):
             tap(esc(w["root_voice_download"])); time.sleep(3); shot(f"{part}-first-question"); print("   ", texts()); say("first start, tapped", now)
             tap(esc(w["root_not_now"])); time.sleep(6); say("after no", now); shot(f"{part}-first-no"); stop()
         sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+    if part.startswith("leave"):
+        # A car leaves the Wi-Fi of its house on a road its route does not take, by the phone's own GPS, so that new routes are asked for all the
+        # time. The signal is weak after 10 s, Wi-Fi carries nothing from 16 s on, and the phone holds on to it until 56 s, as a real one does.
+        # leave-old-...: NavSTR 1.0.6, the control, which has to show the gap. -tor and -direct: how Google is asked. -open: no Google at all.
+        # -stay: the Wi-Fi gets weak but works, and is never left. -none: a phone with mobile data off.
+        new, AT = "-new-" in part, lambda: float(sh("date +%s.%N"))
+        rule = lambda on: sh("; ".join(f"{x} -{'I' if on else 'D'} {c} {d} wlan0 -j DROP" for x in ("iptables", "ip6tables") for c, d in (("INPUT", "-i"), ("OUTPUT", "-o"))))
+        fix = lambda m, v: adb("emu", "geo", "fix", "-121.7405", f"{38.5449 + m / 111320:.6f}", "20", "9", f"{v * 1.94384:.1f}")
+        sh("setprop debug.vela.tune.weakWifi 50")
+        setup(**{**SET, "demo_drive": False, "google_via_tor": what not in ("direct", "open"), "google_free": what == "open", "trip_recording_on": True})
+        fix(0, 0); start(15); fix(0, 0); time.sleep(3); dev("route", "38.5766,-121.4932")
+        for _ in range(12):
+            fix(0, 0); time.sleep(3)
+            if find(esc(w["place_start"])): break
+        clear(); shot(f"{part}-routes")
+        if what == "none": sh("svc data disable"); time.sleep(3)
+        print("  start:", dev("start")); time.sleep(4); B, mark, used = AT(), {}, uids()
+        todo = [(10, "weak", lambda: sh("setprop debug.vela.tune.weakWifi 80"))]
+        if what != "stay": todo += [(16, "silent", lambda: rule(True)), (56, "gone", lambda: (sh("svc wifi disable"), rule(False)) if what != "none" else rule(False))]
+        end = 165 if what == "stay" else 90; t0 = time.time(); shots = [13, 30, 50, 75]
+        while time.time() - t0 < end:
+            s = time.time() - t0; fix(s * 14, 14)
+            if todo and s >= todo[0][0]: _, name, do = todo.pop(0); do(); mark[name] = AT() - B; print(f"  [{mark[name]:5.1f}s] {name}: the phone uses {default()}", flush=True)
+            if shots and s >= shots[0]: shot(f"{part}-{shots.pop(0)}")
+            time.sleep(0.5)
+        print("  the phone uses", default()); own = who(used, "the drive"); print("  ", dev("state"))
+        print("  trip:", dev("trip")); trip = sh(f"cat $(ls -t /sdcard/Android/data/{PKG}/files/dev/*.csv | head -1)"); net_log = sh(f"cat /data/data/{PKG}/files/net_times.txt")
+        rows = [(float(m[2]) / 1000 - B, "drive", m[3]) for m in re.finditer(r"^(K),(\d+),(.*)$", trip, re.M)] + [(float(m[1]) / 1000 - B, "net", m[2]) for m in re.finditer(r"^(\d{13}) (.*)$", net_log, re.M)]
+        for s, k, l in sorted(rows):
+            if s > -25: print(f"     {s:6.1f}s {k}: {l[:170]}", flush=True)
+        a, b = mark.get("silent", mark["weak"]), mark.get("gone", 1e9)
+        routes = [s for s, k, l in rows if "reroute adopted" in l and a + 2 < s < b]; google = [s for s, k, l in rows if k == "net" and a + 2 < s < b and re.search(r"(cronet|okhttp) \S+ 200", l)]
+        after = [s for s, k, l in rows if "reroute adopted" in l and s > b]; took = [s for s, k, l in rows if "go over mobile data" in l]
+        first = lambda x: f"{min(x) - a:.1f} s" if x else "none"
+        print(f"  RESULT {part}: while the phone held a dead Wi-Fi: first new route after {first(routes)} ({len(routes)}), first answer of Google after {first(google)} ({len(google)}). Mobile data taken at {took}. After it left: first new route {min(after) - b if after else -1:.1f} s later. NavSTR over mobile data: {own['mobile']} MB", flush=True)
+        must(front(), "the app is not on the screen")
+        if what == "stay":
+            must(took and any("stays on Wi-Fi" in l for _, _, l in rows), "it did not come back to Wi-Fi after 2 minutes"); must([s for s in routes if s > took[0] + 123], "no new route after it came back")
+        elif what == "none": must(not took, "it says it took mobile data that is off"); must(after, "no new route after Wi-Fi came back")
+        elif new: must(took, "mobile data was not taken"); must(routes, "no new route while Wi-Fi was dead"); must(google or what == "open", "no answer of Google while Wi-Fi was dead"); must(own["mobile"] < 6, "more mobile data than the limit"); must(after, "no new route after the phone left Wi-Fi")
+        else: must(not routes, "the control has no gap, so this measures nothing")
+        open(f"{OUT}/{part}.txt", "w").write(net_log); sh("setprop debug.vela.tune.weakWifi 50; svc data enable"); dev("end"); stop()
+        if what == "stay":
+            wifi(True)
+            for loc, tag in (("en-US", ""), ("fr-CA", "-fr")):
+                w = words(loc); setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(14); ok = settings_page(w, "settings_navigation", "set_routes") and seek(esc(w["settings_leave_wifi"])); time.sleep(1); shot(f"leave-setting{tag}"); must(ok, "no switch in the settings " + loc); stop()
+            sh(f"cmd locale set-app-locales {PKG} --locales en-US")
     if what == "home":
         # Someone comes home: a voice over mobile data with a yes, then Wi-Fi, then a second download. Not one MB of that one may be mobile data.
         num = lambda k: esc(w[k]).replace(re.escape("%1$d"), r"\d+"); had = lambda: sh(f"cd {D}/files; ls -d piper/* asr/* 2>/dev/null; true").split()

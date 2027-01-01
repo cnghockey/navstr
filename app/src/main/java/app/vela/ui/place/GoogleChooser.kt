@@ -138,6 +138,8 @@ fun GoogleStyleDirectionsPanel(
     updating: Boolean = false,
     /** The search ended with no route. */
     noRoute: Boolean = false,
+    /** For the state of the roads on each route ([rememberRoadState]). */
+    http: okhttp3.OkHttpClient? = null,
 ) {
     val dark = isAppInDarkTheme()
     val ink = SheetPalette.ink(dark)
@@ -314,7 +316,7 @@ fun GoogleStyleDirectionsPanel(
                         NoRouteYet(noRoute, ink, dim)
                     } else {
                         RouteCards(
-                            routes, route, flockOnRoute, currentMode, avoidTolls, updating, onSelectRoute,
+                            routes, route, flockOnRoute, currentMode, avoidTolls, updating, onSelectRoute, http,
                             othersShown = othersShown,
                             modifier = if (compact) Modifier else Modifier
                                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * CARDS_MAX_PART).dp)
@@ -471,6 +473,7 @@ private fun RouteCards(
     avoidTolls: Boolean,
     updating: Boolean,
     onSelectRoute: (Int) -> Unit,
+    http: okhttp3.OkHttpClient?,
     othersShown: () -> Float,
     modifier: Modifier = Modifier,
 ) {
@@ -487,6 +490,7 @@ private fun RouteCards(
             val mine = r === picked
             val card = @Composable {
                 val france = if (mode == TravelMode.DRIVE) rememberFranceNotes(r) else null
+                val roads = if (mode == TravelMode.DRIVE) rememberRoadState(r, http) else null
                 RouteCard(
                     r, mine, updating, avoidTolls,
                     why = routeWhy(i, routes, cameras, tolls),
@@ -494,6 +498,7 @@ private fun RouteCards(
                     cameras = cameras.getOrElse(i) { 0 },
                     tollWords = routeTollWords(r, mode, avoidTolls, openTolls = france?.tolls?.isNotEmpty() == true),
                     france = france,
+                    roads = roads,
                     onClick = { onSelectRoute(i) },
                 )
             }
@@ -514,6 +519,7 @@ private fun RouteCard(
     cameras: Int,
     tollWords: String?,
     france: FranceNotes?,
+    roads: RoadState?,
     onClick: () -> Unit,
 ) {
     val dark = isAppInDarkTheme()
@@ -583,6 +589,7 @@ private fun RouteCard(
                 modifier = Modifier.alpha(if (updating) OLD_FIGURES_ALPHA else 1f),
             )
             if (france != null && !updating) FranceLines(france, picked, dim)
+            if (roads != null && !updating) RoadStateLine(roads)
         }
         if (picked) {
             Spacer(Modifier.width(10.dp))

@@ -709,6 +709,9 @@ class MapViewModel @Inject constructor(
 
     // Closed roads on the route chosen, and the question about them (SPEC 4.3). Above init, whose collector asks.
     private val closedRoads = ClosedRoads(appContext, http, dataSource)
+
+    /** For what the route screen asks the road agencies ([app.vela.ui.place.rememberRoadState]). */
+    val sharedHttp: okhttp3.OkHttpClient get() = http
     private var closedRoadJob: Job? = null
 
     /** The closed roads the trip on screen has a way around for. */

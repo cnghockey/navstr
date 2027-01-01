@@ -24,7 +24,7 @@ class RoadEventSourcesTest {
         /** [RoadEventSources] keeps the first client it is given, so the tests share one. */
         @Volatile var answer: (String) -> Pair<Int, String> = { 404 to "" }
         val http: OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
-            val (code, body) = answer(chain.request().url.encodedPath)
+            val (code, body) = answer(chain.request().url.run { encodedPath + (encodedQuery?.let { "?$it" } ?: "") })
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("")
                 .body(body.toResponseBody("text/plain".toMediaType())).build()
         }).build()
@@ -148,5 +148,20 @@ class RoadEventSourcesTest {
         assertFalse("pass" in ny.urls.single())
         assertTrue("no other agency gets a login", RoadEventSources.ALL.all { it.login == null })
         assertTrue("no key in an address", RoadEventSources.ALL.none { s -> s.urls.any { "key=" in it } })
+    }
+
+    @Test fun `in British Columbia the state of the roads is asked for apart, and its error costs no closure`() = runBlocking {
+        val coquihalla = listOf(LatLng(49.38, -121.44), LatLng(50.1, -120.8))
+        assertEquals(setOf("british-columbia", "british-columbia-conditions"), ids(*coquihalla.toTypedArray()))
+        assertEquals(listOf("british-columbia-conditions"), RoadEventSources.conditionsFor(coquihalla).map { it.id })
+        assertTrue(RoadEventSources.conditionsFor(listOf(LatLng(45.5, -73.6), LatLng(46.8, -71.2))).isEmpty())
+        // As in summer: no such record, and the server says so with an error.
+        answer = { q ->
+            if ("ROAD_CONDITION" in q) 500 to "{}"
+            else 200 to """{"events":[{"status":"ACTIVE","schedule":{"intervals":["2026-12-31T11:51/"]},"event_type":"INCIDENT","geography":{"type":"Point","coordinates":[-121.0,49.7]},"roads":[{"name":"Highway 5","direction":"BOTH","state":"CLOSED"}]}]}"""
+        }
+        val got = RoadEventSources.load(http, RoadEventSources.forRoute(coquihalla, { null to null }))
+        assertEquals(listOf(RoadEventKind.CLOSURE), got.events.map { it.kind })
+        assertEquals(listOf("british-columbia-conditions"), got.missed)
     }
 }

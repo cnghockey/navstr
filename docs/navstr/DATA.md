@@ -33,6 +33,7 @@ NavSTR is made from [Vela](https://github.com/PimpinPumpkin/Vela) and reads the 
 | Toll price of the A-30 (Quebec) | `tools/tolls/roads.json` | January 31, 2028 |
 | Toll prices of the New York State Thruway and the Port Authority | `tools/tolls/us-roads.json` | December 31, 2027 |
 | The price of bitcoin, for the dollars beside sats | `SatsUsd.kt` | 92 days after each release |
+| The four speed cameras of British Columbia that the map does not have | `NOT_MAPPED` in `RoadFeatures.kt`, from the province's [list of tickets by camera](https://catalogue.data.gov.bc.ca/dataset/intersection-safety-camera-violation-tickets-by-location) | No end. A new list comes out once a year |
 | The law on radars and police reports in each country | `RadarLaw.kt` | Read it again before December 31, 2027. Then change the day in road-data's `watch.py` |
 
 The issue opens 45 days before the day in the last column. If nobody does anything, NavSTR shows no price after that day. It never shows an old one.

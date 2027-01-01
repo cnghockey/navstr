@@ -126,30 +126,44 @@ object RoadEventFeeds {
 
     // --- Open511 (British Columbia) ------------------------------------------------------------
 
-    /** DriveBC's events: works and incidents, and any other record that closes the road. Its road
-     *  condition reports (compact snow, fog patches) are left out. */
-    fun parseOpen511(body: String): List<RoadEvent> = root(body)?.list("events").orEmpty().mapNotNull { el ->
-        val e = el as? JsonObject ?: return@mapNotNull null
-        if (e.str("status") != "ACTIVE") return@mapNotNull null
+    /** Where DriveBC's sentence about the state of a road goes on to say where it is: past this, "Snow"
+     *  and "Ice" are names of places. */
+    private val WHERE = Regex("\\b(between|at|from|near|on|in|for)\\b", RegexOption.IGNORE_CASE)
+    private val ON_THE_ROAD = Regex("slippery|slush|black ice|\\bicy|compact snow|winter driving|freezing|water pooling", RegexOption.IGNORE_CASE)
+    private val IN_THE_AIR = Regex("\\bfog|visibility|snowing|snowfall|blowing|\\bsmoke", RegexOption.IGNORE_CASE)
+
+    /** "Slippery sections and Fog patches between ...": what it says about the road, and about the view. */
+    private fun conditions(sentence: String): List<RoadEventKind> = sentence.split(WHERE, 2).first().let { said ->
+        listOfNotNull(
+            RoadEventKind.SLIPPERY.takeIf { ON_THE_ROAD.containsMatchIn(said) },
+            RoadEventKind.POOR_VISIBILITY.takeIf { IN_THE_AIR.containsMatchIn(said) },
+        )
+    }
+
+    /** DriveBC's events: works, incidents, the state of the road, and any other record that closes it. */
+    fun parseOpen511(body: String): List<RoadEvent> = root(body)?.list("events").orEmpty().flatMap { el ->
+        val e = el as? JsonObject ?: return@flatMap emptyList()
+        if (e.str("status") != "ACTIVE") return@flatMap emptyList()
         val roads = e.list("roads").mapNotNull { it as? JsonObject }
-        val kind = when {
-            roads.any { it.str("state") == "CLOSED" } -> RoadEventKind.CLOSURE
-            e.str("event_type") == "CONSTRUCTION" -> RoadEventKind.WORK
-            e.str("event_type") == "INCIDENT" -> RoadEventKind.INCIDENT
-            else -> return@mapNotNull null
+        val kinds = when {
+            roads.any { it.str("state") == "CLOSED" } -> listOf(RoadEventKind.CLOSURE)
+            e.str("event_type") == "CONSTRUCTION" -> listOf(RoadEventKind.WORK)
+            e.str("event_type") == "INCIDENT" -> listOf(RoadEventKind.INCIDENT)
+            e.str("event_type") == "ROAD_CONDITION" -> conditions(e.str("description"))
+            else -> emptyList()
         }
         val (line, _) = geometry(e.obj("geography"))
-        if (line.isEmpty()) return@mapNotNull null
+        if (line.isEmpty()) return@flatMap emptyList()
         // "2026-06-25T00:46/": UTC with no letter, open when nothing follows the slash.
         val spans = e.obj("schedule")?.list("intervals").orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         val utc = ZoneId.of("UTC")
-        RoadEvent(
+        kinds.map { kind -> RoadEvent(
             kind, line, roads.firstOrNull()?.let { direction(it.str("direction")) }.orEmpty(),
             fromMs = spans.firstOrNull()?.substringBefore('/')?.let { local(it, utc) },
             untilMs = spans.lastOrNull()?.substringAfter('/', "")?.let { local(it, utc) },
             // "Other Roads" files a side road, whose own name is where the event starts.
             roads = roads.take(1).map { r -> r.str("name").takeIf { it != "Other Roads" } ?: r.str("from") }.filter { it.isNotEmpty() },
-        )
+        ) }
     }
 
     // --- New York State Thruway ----------------------------------------------------------------

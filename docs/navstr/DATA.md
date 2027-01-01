@@ -13,6 +13,7 @@ The job is in [road-data](https://github.com/cnghockey/road-data). It runs about
 | Road works in Ontario | every 10 minutes | on a drive there | An issue after 6 hours. An old incident is not shown |
 | Gas prices in France | every 30 minutes | at most every 3 hours, for a gas station there | An issue after a day |
 | Gas prices in Quebec | every 3 hours | the same | An issue after 3 days |
+| Toll prices of the 407 ETR, the A-25 and the A-30 | once a day: the 407's from its page, the others from our own list (see below) | at each start | An issue after 2 weeks, or the same day if the 407's page changed in a way the job can't read |
 | Places and brands of the gas stations in France | once a week | never: the job uses it | An issue after 2 weeks |
 | **Tolls with no barrier, low-emission zones and radars in France** | once a week | once a week, if you or a route are in or near France. Without a network, the phone keeps the file it has | An issue after 2 weeks, or the same day if the source changed in a way the job doesn't understand |
 
@@ -20,15 +21,15 @@ A new file that looks wrong is not published: too few radars, a toll road with n
 
 ## Renewed by the Vela project
 
-NavSTR is made from [Vela](https://github.com/PimpinPumpkin/Vela) and reads the files its jobs make: maps, offline routes and places, speed limits, house numbers, buildings, stop signs, speed cameras, license plate cameras, gas prices in the UK, and the tolls of the 407 ETR. NavSTR's job looks once a day at the age of each one, and opens an issue if one stops. It doesn't watch the 407 ETR's, which change only when the prices do.
+NavSTR is made from [Vela](https://github.com/PimpinPumpkin/Vela) and reads the files its jobs make: maps, offline routes and places, speed limits, house numbers, buildings, stop signs, speed cameras, license plate cameras and gas prices in the UK. NavSTR's job looks once a day at the age of each one, and opens an issue if one stops.
 
 ## Renewed by a person
 
 | What | Where | Good until |
 |---|---|---|
-| Toll price of the A-30 (Quebec) | `tools/tolls/roads.json` | January 31, 2027 |
 | Toll prices of the MTA's bridges and tunnels (New York) | `tools/tolls/us-roads.json` | February 28, 2027 |
 | Toll price of the A-25 (Quebec) | `tools/tolls/roads.json` | May 31, 2027 |
+| Toll price of the A-30 (Quebec) | `tools/tolls/roads.json` | January 31, 2028 |
 | Toll prices of the New York State Thruway and the Port Authority | `tools/tolls/us-roads.json` | December 31, 2027 |
 | The price of bitcoin, for the dollars beside sats | `SatsUsd.kt` | 92 days after each release |
 | The law on radars and police reports in each country | `RadarLaw.kt` | Read it again before December 31, 2027. Then change the day in road-data's `watch.py` |
@@ -37,7 +38,10 @@ The issue opens 45 days before the day in the last column. If nobody does anythi
 
 ## What to do when an issue opens
 
-**A toll price ends.** Find the new price on the page the issue links. Add a period to the road in the file it names, run `scripts/build-tolls.py` or `scripts/build-us-tolls.py`, and put it in the next release.
+**A toll price ends.** Find the new price on the page the issue links. Add a period to the road in the file it names.
+
+- `roads.json` (Canada): push it to the `navstr` branch. The phones have the price a day later, with no new version of NavSTR.
+- `us-roads.json` (New York): run `scripts/build-us-tolls.py`, and put it in the next release.
 
 **A gantry on a road the job doesn't know.** Look at it on the map the issue links.
 
@@ -52,8 +56,9 @@ The issue opens 45 days before the day in the last column. If nobody does anythi
 
 ## The copy inside the app
 
-The app carries one copy of the France file (`app/src/main/assets/france.json`), for a phone that never had a network. Before a release, replace it with the newest one:
+The app carries one copy of the France file and of the toll prices, for a phone that never had a network. Before a release, make both new:
 
 ```
 curl -fo app/src/main/assets/france.json https://cnghockey.github.io/road-data/france-1.json
+python scripts/build-tolls.py --previous app/src/main/assets/tolls.json
 ```

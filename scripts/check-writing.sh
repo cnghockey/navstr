@@ -34,14 +34,14 @@ fi
 # Both checks read English text only. A translation is another language ("utilisé" is French, not a
 # British "utilise") and may use the dashes its language uses. The en-GB file exists to be British,
 # so it is spared the spelling check but still checked for em dashes.
-ADDED_EN="$(git diff "$RANGE" -U0 -- '*.md' '*.kt' '*.xml' '*.sh' '*.yml' ':(exclude)scripts/check-writing.sh' ':(exclude)app/src/main/res/values-*/*' 2>/dev/null | grep '^+' | grep -v '^+++' || true)"
+ADDED_EN="$(git diff "$RANGE" -U0 -- '*.md' '*.kt' '*.xml' '*.sh' '*.yml' ':(exclude)scripts/check-writing.sh' ':(exclude)app/src/*/res/values-*/*' 2>/dev/null | grep '^+' | grep -v '^+++' || true)"
 ADDED="$ADDED_EN
 $(git diff "$RANGE" -U0 -- 'app/src/main/res/values-en-rGB/*' 2>/dev/null | grep '^+' | grep -v '^+++' || true)"
 # The keyword lists that must carry BOTH spellings, the en-GB strings file and the Open Government
 # Licence's own name are the exceptions CLAUDE.md names; they are data, not prose.
-if grep -inE "$BRITISH" <<<"$ADDED_EN" | grep -viE "values-en-rGB|centre\"|centre'|fitness_centre|arts_centre|neighbourhood|cancelled\(\)|isCancelled|open.government.licence" >/dev/null 2>&1; then
+if grep -inE "$BRITISH" <<<"$ADDED_EN" | grep -viE "values-en-rGB|centre\"|centre'|fitness_centre|arts_centre|neighbourhood|cancelled\(\)|isCancelled|open.government.licence|licence.ouverte" >/dev/null 2>&1; then
   echo "FAIL: this change adds a British spelling:" >&2
-  grep -inE "$BRITISH" <<<"$ADDED_EN" | grep -viE "values-en-rGB|centre\"|centre'|fitness_centre|arts_centre|neighbourhood|cancelled\(\)|isCancelled|open.government.licence" | head -5 >&2
+  grep -inE "$BRITISH" <<<"$ADDED_EN" | grep -viE "values-en-rGB|centre\"|centre'|fitness_centre|arts_centre|neighbourhood|cancelled\(\)|isCancelled|open.government.licence|licence.ouverte" | head -5 >&2
   FAIL=1
 fi
 if grep -n "—" <<<"$ADDED" >/dev/null 2>&1; then

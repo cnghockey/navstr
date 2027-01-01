@@ -2574,12 +2574,15 @@ through what the plan avoided. They apply to DRIVE.
   pays per crossing, both ways. A-25, Olivier-Charbonneau bridge, grid from 1 June 2026: $4.20 on
   a working day from 6:01 to 9:00 and from 15:01 to 18:00, $3.36 at other times, plus $6.50 for
   each crossing by a car with no account; the grids change each 1 June, so the period ends
-  2027-05-31. A-30, St. Lawrence bridge, rates in force from 28 February 2026 to 31 January 2027:
-  $4.40 at all hours, paid at the booth, no fee. Their lines are the ways tagged `toll=yes` and
+  2027-05-31. A-30, St. Lawrence bridge, paid at the booth, no fee, the same at all hours: $4.40 from
+  28 February 2026 to 31 January 2027, then $4.50 to 31 January 2028. Their lines are the ways tagged `toll=yes` and
   `bridge=yes` (queried 2026-11-23), the bridge only, so a route that joins the motorway past the
   river pays nothing. The A-25 grid prices a holiday as a weekend day; Vela prices a weekday
   holiday as a weekday. `TollFile` loads the newer of the bundled copy and the one downloaded
-  from the `tolls` release, and loads a download before keeping it.
+  from road-data's page (`NavStr.links`), and loads a download before keeping it. road-data's job runs
+  `scripts/build-tolls.py` of this repository's `navstr` branch once a day, so a price written in
+  `tools/tolls/roads.json` there is on the phones the next day, with no release. Vela's own file is not
+  read: a later version of it would hide a price written here.
 - The toll roads around New York: a second bundled file, `assets/tolls_us.json`, loaded beside the
   first (`Tolls.load(json, file)` replaces only the roads of the file it names), so a downloaded
   `tolls.json` does not take them away. `scripts/build-us-tolls.py` writes it from
@@ -9108,7 +9111,7 @@ exists and shows one status line asking the user to download those regions again
 | Maxspeed overlay | `maxspeed-overlays.yml`, `scripts/build-maxspeed-region.sh` | `maxspeed-overlays` | `maxspeed-overlay-manifest.json` | 90 days | streamed |
 | ALPR cameras | `flock-cameras.yml`, `scripts/build-flock-cameras.py` | `flock-cameras` | `flock-manifest.json` | Mondays 08:17 UTC | bundled asset, refreshed at launch |
 | Toll prices, New York (4.3) | by hand, `scripts/build-us-tolls.py`, source `tools/tolls/us-roads.json` | none | none | when an operator changes its rates | bundled asset only |
-| Toll prices (4.3) | `tolls.yml`, `scripts/build-tolls.py`, source `tools/tolls/roads.json` | `tolls` | `tolls-manifest.json` | checked Mondays 09:41 UTC, published when it changed | bundled asset, refreshed at launch |
+| Toll prices (4.3) | road-data's `update.yml`, `scripts/build-tolls.py`, source `tools/tolls/roads.json` | GitHub Pages of road-data | `tolls-manifest.json` | checked daily, changed when a price changed | bundled asset, refreshed at launch |
 | France: radars, tolls with no barrier, low-emission zones (5.10) | road-data's `update.yml`, `france.py` | GitHub Pages of road-data | `france-1-manifest.json` | checked weekly, changed when a source changed | bundled asset, refreshed at most weekly when something in France needs it |
 | UK fuel prices (5.8) | `fuel-gb.yml`, `tools/build-fuel-gb.py` | `fuel-gb` | `fuel-gb-manifest.json` | checked hourly, published when the source changed | `fuelgb/`, checked at most every 3 h when a UK gas station needs a price |
 | Glyphs | `scripts/build-map-fonts.sh` | `map-fonts`, asset `map-fonts.zip` | none | by hand | `glyphs/<stack>/<range>.pbf` |
@@ -14531,7 +14534,7 @@ is separate and also never committed. The `MAPTILER_KEY` secret reaches `BuildCo
 - `bake-conductor.yml` starts the data bakes (section 7.3).
 - `fuel-gb.yml` publishes the UK fuel prices hourly on its own cron (section 5.8), and opens an
   issue when their source stops updating.
-- `tolls.yml` rebuilds the toll price file on Mondays on its own cron (section 4.3) and publishes
+- (Vela's file; NavSTR reads road-data's.) `tolls.yml` rebuilds the toll price file on Mondays on its own cron (section 4.3) and publishes
   it only when it changed.
 - `cronet-build.yml` publishes the newest Chrome for Android stable build to the `cronet-runtime`
   release daily at 06:20 UTC, and moves the app's Cronet pin (`vela.cronetVersion`, section 3.6)

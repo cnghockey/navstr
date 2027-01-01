@@ -349,7 +349,8 @@ What counts as newer:
   The manifest is read again every 6 hours.
 - Cameras: `version`. `FlockCameras.refresh` runs at app start and downloads the dataset when
   it beats both the downloaded copy and the one bundled in the APK ([chapter 3](03-cameras.md)).
-- Toll prices: `version`, the same way (`TollFile.refresh`).
+- Toll prices: `version`, the same way (`TollFile.refresh`). NavSTR reads its own file, from
+  [road-data](https://github.com/cnghockey/road-data), made with the same script.
 - UK fuel prices: the manifest's `fileSha256`, compared with the stored manifest's.
 
 ### Patches

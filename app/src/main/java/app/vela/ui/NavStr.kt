@@ -1,6 +1,7 @@
 package app.vela.ui
 
 import app.vela.core.config.VelaLinks
+import app.vela.core.data.FuelGbStore
 
 /** Where NavSTR itself lives. The map files, the speed limits and the remote settings still come from the base app's addresses. */
 internal object NavStr {
@@ -26,5 +27,7 @@ internal object NavStr {
         VelaLinks.KEEP_UPDATING_GUIDE to "$DOCS/keep-updating.md",
         VelaLinks.ANDROID_AUTO_GUIDE to "$DOCS/android-auto.md",
         VelaLinks.DONATE to TIP_PAGE,
+        // Made from this repository's own list, so a price written there needs no new version of the app.
+        VelaLinks.TOLLS_MANIFEST to "${FuelGbStore.OPEN_DATA_URL}/tolls-manifest.json",
     )
 }

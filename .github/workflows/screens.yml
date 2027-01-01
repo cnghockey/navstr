@@ -95,6 +95,7 @@ jobs:
 
       - name: The sample podcast and the sample reports
         env:
+          PART: ${{ matrix.part }}
           GH_TOKEN: ${{ github.token }}
         run: |
           bash scripts/screens/podcast/build.sh

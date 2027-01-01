@@ -801,10 +801,12 @@ if part in ("sats", "sats-fr"):
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 if part.startswith("news"):
+    import html
     # After an update: "What's new" in short, "Read more", "Full notes"; the same on the update card; and a France file that renews itself.
     fr = part.endswith("-fr"); loc = "fr-FR" if fr else "en-US"; w = words(loc); t_ = "-fr" if fr else ""; say = lambda name: esc(w[name])
-    texts = lambda: [m for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
-    def look(name, wait=0): time.sleep(wait); clear(); shot(name + t_); r = texts(); print("   ", r, flush=True); return " | ".join(r).replace("&apos;", "'").replace("&#39;", "'").replace("&quot;", '"').replace("\u00a0", " ")
+    # A text with a quote in it stands between single ones in the phone's listing.
+    texts = lambda: [html.unescape(m[0] or m[1]) for n, _ in nodes() for m in re.findall(r""" (?:text|content-desc)=(?:"([^"]+)"|'([^']+)')""", n)]
+    def look(name, wait=0): time.sleep(wait); clear(); shot(name + t_); r = texts(); print("   ", r, flush=True); return " | ".join(r).replace("\u00a0", " ")
     def go(seen=None, **kv):
         setup(**dict(SET, **kv)); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); stop()
         if seen: prefs("vela_onboarding", **dict(STEPS, last_seen_version=seen))
@@ -815,8 +817,8 @@ if part.startswith("news"):
     start(15); r = look("news-4-once"); must("short list" not in r, "it came twice"); stop()
     go(self_update_check=True); start(25); clear()
     if tap(say("update_notes_show")):
-        r = look("news-5-card", 2); must(w["whatsnew_read_more"] in r and "So it reads" not in r, "the card's short list is not there")
-        tap(say("whatsnew_read_more")); r = look("news-6-card-more", 2); must("So it reads v1.2" in r and w["whatsnew_read_more"] not in r, "the card's whole list is not there")
+        r = look("news-5-card", 2); must(w["whatsnew_read_more"] in r and "easy to read" not in r, "the card's short list is not there")
+        tap(say("whatsnew_read_more")); r = look("news-6-card-more", 2); must("easy to read" in r and w["whatsnew_read_more"] not in r, "the card's whole list is not there")
     else: must(False, "no update card")
     stop()
     d = f"/data/data/{PKG}/files/france"; sh(f"rm -rf {d}"); mine = lambda: [l.split()[1] for l in open("github.txt") if "france-1" in l]
@@ -824,6 +826,10 @@ if part.startswith("news"):
     go(vehicle_critair="V1"); route(); r = look("news-7-toll"); must("72" in r, "no toll with the file of the app"); time.sleep(5); print("  files:", sh(f"ls -l {d}"), mine())
     must(mine() == ["/road-data/france-1-manifest.json", "/road-data/france-1.json"], "the newer file was not fetched once"); stop()
     route(); r = look("news-8-free"); must("72" not in r and re.search(r"\d+ (min|h)", r), "the newer file is not used"); must(len(mine()) == 2, "it asked again in the same week"); stop()
+    # The bridge of the A-30, with the price of the newer toll file.
+    go(toll_transponder_a30=False); start(20); dev("sim", "45.2560,-73.9000"); time.sleep(6); dev("route", "45.3900,-74.0500"); time.sleep(28); r = look("news-9-a30")
+    must("7.77" in r or "7,77" in r, "the A-30 does not have the newer price"); stop()
+    print("  tolls asked:", [l.split()[1] for l in open("github.txt") if "tolls" in l], sh(f"ls /data/data/{PKG}/files | grep tolls"))
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 if part.startswith("france"):

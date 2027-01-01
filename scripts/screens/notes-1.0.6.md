@@ -2,6 +2,7 @@
 
 - **"What's new" is a short list.** Tap "Read more" for the details, like these. The update card on the map does the same.
 - **Tolls with no barrier, low-emission zones and radars in France stay fresh without an update.** Once a week, if you or a route are in or near France, NavSTR looks for a newer list. It is one small file for the whole country, so nobody learns where you drive. A new toll road with no barrier reaches your phone that way too. With no network, NavSTR uses the list it has.
+- **The A-30 bridge costs $4.50 from February 1.** NavSTR has the 2027 price. From now on, a new price of the A-25, the A-30 or the 407 ETR reaches your phone within a day or two, without an update.
 
 What came before is in the [list of versions](https://github.com/cnghockey/navstr/releases).
 

@@ -8,8 +8,8 @@ import org.junit.Test
 class LeaveRuleTest {
     private val rule = LeaveRule(1_000)
 
-    private fun look(s: Int, signal: Int? = -50, wifi: Boolean? = true, ready: Boolean = true, silent: Boolean = false, bytes: Long = 0) =
-        rule.look(1_000L + s * 1_000L, wifi, signal, ready, silent, bytes)
+    private fun look(s: Int, signal: Int? = -50, wifi: Boolean? = true, ready: Boolean = true, silent: Boolean = false, bytes: Long? = 1, own: Long? = bytes) =
+        rule.look(1_000L + s * 1_000L, wifi, signal, ready, silent, bytes, own)
 
     @Test fun `a weak signal takes mobile data once it works, and the phone ends it`() {
         assertEquals(Step.WAIT, look(1))
@@ -28,6 +28,19 @@ class LeaveRuleTest {
         assertEquals(Step.TAKE, look(1, signal = -75, bytes = 900_000_000))
         assertEquals(Step.TAKE, look(2, bytes = 905_000_000))
         assertEquals(Step.END, look(3, bytes = 905_000_001))
+    }
+
+    @Test fun `what other apps load over mobile data, or this one over Wi-Fi, does not count`() {
+        assertEquals(Step.TAKE, look(1, signal = -75, bytes = 100, own = 100))
+        assertEquals(Step.TAKE, look(2, bytes = 12_000_100, own = 600_100))
+        assertEquals(600_000L, rule.used)
+        assertEquals(Step.TAKE, look(3, bytes = 12_000_100, own = 4_000_100))
+        assertEquals(Step.END, look(4, bytes = 12_000_100, own = 5_000_101))
+    }
+
+    @Test fun `a phone that counts only one of the two still stops at 5 MB`() {
+        assertEquals(Step.TAKE, look(1, signal = -75, bytes = null, own = 100))
+        assertEquals(Step.END, look(2, bytes = null, own = 5_000_101))
     }
 
     @Test fun `it stops after 2 minutes on a phone that stays on Wi-Fi`() {

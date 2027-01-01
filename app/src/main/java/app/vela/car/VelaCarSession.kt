@@ -146,6 +146,7 @@ class VelaCarSession(private val deps: CarDeps) : Session(), DefaultLifecycleObs
         )
         app.vela.ui.DriveAlerts.onCarFix(take.out.position, tSec, speed, course)
         app.vela.ui.OpenTollWatch.onFix(carContext, take.out.position)
+        app.vela.net.LeavingWifi.onFix(carContext, speed, deps.navSession.state.value.navigating)
     }
 
     override fun onDestroy(owner: LifecycleOwner) {

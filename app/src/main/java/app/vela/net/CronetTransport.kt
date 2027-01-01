@@ -196,6 +196,7 @@ class CronetTransport(
             b.addHeader(k, value)
         }
         CronetHolder.shape(b, mainFrame = req.header("Sec-Fetch-Mode") == "navigate")
+        if (!app.vela.core.net.GoogleViaTor.on) LeavingWifi.bind(b)
         val aged = agedCookies != null && req.tag(app.vela.core.net.AgedSession::class.java) != null
         val cookies = if (aged) agedCookies!! else appCookies
         val jar = cookies.loadForRequest(req.url)

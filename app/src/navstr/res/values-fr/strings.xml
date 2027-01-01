@@ -438,6 +438,8 @@
     <string name="route_toll_car">%1$s (prix d\'une voiture)</string>
     <string name="route_has_tolls">Péage</string>
     <string name="route_open_toll">%1$s : sans barrière, à payer sous 72 h</string>
+    <string name="settings_leave_wifi">Données mobiles en quittant le Wi-Fi</string>
+    <string name="settings_leave_wifi_hint">Votre téléphone peut rester accroché au Wi-Fi de la maison quand vous partez, et un nouvel itinéraire arrive alors en retard. NavSTR le demande par les données mobiles dès que le Wi-Fi faiblit. Seulement pour les itinéraires et leur trafic, 5 Mo par trajet au maximum.</string>
     <string name="settings_open_toll_badge">J\'ai un badge de télépéage</string>
     <string name="settings_open_toll_badge_hint">Il paie les péages sans barrière : A13, A14, A69, A79 et une sortie de l\'A4. Sans badge, vous avez 72 heures pour payer, et l\'app vous le rappelle après 48 heures.</string>
     <string name="open_toll_channel">Péages à payer</string>

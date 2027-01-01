@@ -59,7 +59,7 @@ def event(key, kind, tags, content, at):
     eid = hashlib.sha256(raw).digest()
     return dict(id=eid.hex(), pubkey=pub, created_at=at, kind=kind, tags=tags, content=content, sig=sign(key, eid).hex())
 
-def road():
+def road(A=A, B=B):
     u = f"https://routing.openstreetmap.de/routed-car/route/v1/driving/{A[1]},{A[0]};{B[1]},{B[0]}?overview=full&geometries=geojson"
     req = urllib.request.Request(u, headers={"User-Agent": "navstr-screens"})
     r = json.load(urllib.request.urlopen(req, timeout=30))["routes"][0]
@@ -97,6 +97,11 @@ for name in ("own1", "own2"):
     at = now - 5 * 86400 - len(OWN) * 3600
     lat, lng = (f"{v:.6f}" for v in along(line, 1900))
     OWN[name] = event(MINE, 1315, [["lat", lat], ["lon", lng], *[["g", geohash(float(lat), float(lng), n)] for n in (4, 5, 6)], ["t", "construction"], ["expiration", str(at + 15 * 86400)]], "", at)
+# On the A6 in France: a camera report of an hour ago, and one of five hours ago, as another app sends them.
+FRANCE = road((46.090004, 4.744061), (46.243613, 4.798586))
+for i, (m, ago) in enumerate([(6000, 60), (10000, 300)]):
+    at = now - ago * 60; lat, lng = (f"{v:.6f}" for v in along(FRANCE, m))
+    EVENTS.append(event(int.from_bytes(hashlib.sha256(b"navstr france %d" % i).digest(), "big"), 1315, [["lat", lat], ["lon", lng], *[["g", geohash(float(lat), float(lng), n)] for n in (4, 5, 6)], ["t", "speed_camera"], ["expiration", str(at + 30 * 86400)]], "", at))
 print(len(line), "points of road,", len(EVENTS), "sample reports", flush=True)
 
 # What the app sent: the newest of each `d` tag, as relays keep them, and every report. Each report gets a "still there" from another
@@ -139,7 +144,7 @@ async def serve(ws, relay):
             for e in hits: await ws.send(json.dumps(["EVENT", m[1], e]))
             await ws.send(json.dumps(["EOSE", m[1]]))
         elif m[0] == "EVENT":
-            keep(m[1], relay); print(time.strftime("%H:%M:%S"), relay.port, "sent", m[1]["kind"], len(m[1]["content"]), [t[1][:16] for t in m[1]["tags"] if t[0] in ("e", "status")], flush=True)
+            keep(m[1], relay); print(time.strftime("%H:%M:%S"), relay.port, "sent", m[1]["kind"], len(m[1]["content"]), [t[1][:16] for t in m[1]["tags"] if t[0] in ("e", "status")], *[t[1] for t in m[1]["tags"] if t[0] == "t"], *["ends after %d s" % (int(t[1]) - m[1]["created_at"]) for t in m[1]["tags"] if t[0] == "expiration"], flush=True)
             await ws.send(json.dumps(["OK", m[1]["id"], True, ""]))
             for (to, sub), asked in list(OPEN.items()):
                 if any(wanted(m[1], f) for f in asked):

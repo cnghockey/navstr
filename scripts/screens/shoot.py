@@ -879,6 +879,24 @@ if part.startswith("news"):
     print("  tolls asked:", [l.split()[1] for l in open("github.txt") if "tolls" in l], sh(f"ls /data/data/{PKG}/files | grep tolls"))
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
+if part.startswith("button"):
+    # The Report grid on a French motorway: one tile for police and radar, what it sends, and which reports of other drivers count.
+    # button-old-en is 1.0.6, the control: two tiles' worth of difference, and a camera report of five hours ago that still counts.
+    new, fr = "-old-" not in part, part.endswith("-fr"); loc = "fr-FR" if fr else "en-US"; w = words(loc)
+    texts = lambda: [m.replace("&#10;", " ") for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
+    log = lambda: [l for l in sh(f"grep roadreports /data/data/{PKG}/files/diag_log.jsonl; true").splitlines()]
+    setup(**SET, diag_enabled=True, vehicle_critair="V1"); sh(f"rm -f /data/data/{PKG}/files/diag_log.jsonl; cmd locale set-app-locales {PKG} --locales {loc}")
+    start(15); dev("sim", "46.090004,4.744061"); time.sleep(6); dev("route", "46.243613,4.798586"); time.sleep(20); clear(); dev("start"); time.sleep(10); clear()
+    must(tap(esc(w["road_report_button"]), tries=6), "no Report button"); time.sleep(1.5); shot(f"{part}-grid"); r = texts(); print("  grid:", r)
+    both, radar, police = w["road_report_police_radar"], w["road_report_speed_camera"], w["road_report_police"]
+    must((both in r and radar not in r if new else radar in r and both not in r) and police not in r, "the tiles are not the right ones")
+    tap(esc(both if new else radar)); time.sleep(2); shot(f"{part}-sent"); print("  sent:", texts()[:12]); time.sleep(5)
+    sent = [l for l in open("relay.txt") if " sent 1315 " in l]; print("  the relay got:", sent); must(sent and all("speed_camera" in l and ("ends after 14400 s" in l) == new for l in sent), "the report does not end when it has to")
+    for i in range(20):
+        if any("ahead" in l for l in log()): break
+        time.sleep(3)
+    shot(f"{part}-zone"); print("  on the screen:", texts()[:14]); [print("    ", l[:220]) for l in log()]
+    must(any(f"{1 if new else 2} road report(s) on route" in l for l in log()), "not the reports that count"); dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 if part.startswith("france"):
     # Driving in France: the sticker question, a zone, a toll with no barrier from the gantry to its reminder, the Report grid without
     # police, "Something wrong?" up to the relay, and the gas prices of France and Quebec. "-b" is the second half.

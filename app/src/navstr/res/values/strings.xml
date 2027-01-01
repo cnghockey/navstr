@@ -477,4 +477,5 @@
     <string name="wrong_empty">Pick what was wrong, or write it.</string>
     <string name="wrong_failed">Not sent. Check your connection. Your note is still here.</string>
     <string name="settings_map_data_france">Fuel prices in France come from the Ministry of the Economy and the list of radars from the Ministry of the Interior (Licence Ouverte 2.0). Low-emission zones come from transport.data.gouv.fr (ODbL). Fuel prices in Quebec come from the Régie de l\'énergie (CC BY 4.0). NavSTR shortened all of them.</string>
+    <string name="whatsnew_read_more">Read more</string>
 </resources>

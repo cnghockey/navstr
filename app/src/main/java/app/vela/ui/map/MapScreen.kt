@@ -5884,20 +5884,27 @@ private fun UpdateCard(
             // What changed, from the release's own notes, folded by default (issue #330): the
             // nightly notes are the commit list since the last release, which is exactly the
             // "what am I installing" answer, minus markdown glyphs.
-            val plainNotes = remember(notes) { plainReleaseNotes(notes) }
+            val short = remember(notes) { shortNotes(notes) }
+            val plainNotes = remember(notes) { short?.full ?: plainReleaseNotes(notes) }
             if (plainNotes.isNotEmpty() && downloadPct == null) {
                 var showNotes by remember { mutableStateOf(false) }
+                var readMore by remember { mutableStateOf(false) }
                 TextButton(onClick = { showNotes = !showNotes }, colors = ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.LocalContentColor.current), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                     Text(stringResource(if (showNotes) R.string.update_notes_hide else R.string.update_notes_show), style = MaterialTheme.typography.labelLarge)
                 }
                 if (showNotes) {
                     Text(
-                        plainNotes,
+                        if (readMore) plainNotes else short?.brief ?: plainNotes,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 24,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(end = 8.dp, bottom = 4.dp),
                     )
+                    if (short != null && !readMore) {
+                        TextButton(onClick = { readMore = true }, colors = ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.LocalContentColor.current), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                            Text(stringResource(R.string.whatsnew_read_more), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                 }
             }
             if (downloadPct != null) {
@@ -5947,6 +5954,32 @@ internal fun plainReleaseNotes(notes: String): String =
         .take(24)
         .joinToString("\n")
 
+/** A release's own list, in short and whole. */
+internal class ShortNotes(val brief: String, val full: String)
+
+/** [notes] whose list opens each item with what changed in bold, as NavSTR's do: in short, those
+ *  openings alone. It is the release's own list, the first one, without what stands around it. In the
+ *  notes of several releases (`cumulativeNotes`) it is the first of each, under its version. Null when
+ *  nothing opens in bold: a list of commits has no short form. */
+internal fun shortNotes(notes: String): ShortNotes? {
+    val brief = mutableListOf<String>()
+    val full = mutableListOf<String>()
+    var list = 0 // 0 before the release's list, 1 in it, 2 after it
+    for (line in notes.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
+        val item = line.startsWith("- ")
+        if (NOTES_VERSION.matches(line)) { brief += line; full += line; list = 0 }
+        else if (item && list < 2) {
+            NOTES_LEAD.find(line)?.let { brief += "\u2022 " + it.groupValues[1].trim().trimEnd('.', ':', ',') }
+            full += line
+            list = 1
+        }
+        else if (list == 1) list = 2
+    }
+    return if (brief.any { it.startsWith("\u2022") }) ShortNotes(brief.joinToString("\n"), plainReleaseNotes(full.joinToString("\n"))) else null
+}
+
+private val NOTES_LEAD = Regex("""^-\s+\*\*(.+?)\*\*""")
+private val NOTES_VERSION = Regex("""\d+(\.\d+)+""")
 private val NOTES_HEADING = Regex("""^#*\s*What's (new|changed) in \d""")
 
 /** A pushed notice of level urgent, for announcements that must be seen: a dialog over the bare

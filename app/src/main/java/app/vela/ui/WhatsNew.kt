@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import app.vela.BuildConfig
 import app.vela.ui.map.plainReleaseNotes
+import app.vela.ui.map.shortNotes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,8 +17,9 @@ import java.util.concurrent.TimeUnit
 /**
  * The "What's new" prompt after an update (the NewPipe / PipePipe habit): the first launch on a
  * NEW version fetches that version's own release notes and shows them once, in the same dialog
- * shape as the donate prompt. The notes are the commit subjects CI writes into every release,
- * so nothing is bundled and a canary build reads the rolling canary release.
+ * shape as the donate prompt: first their short form, and the whole list on "Read more"
+ * ([shortNotes]). The notes are the commit subjects CI writes into every release, so nothing is
+ * bundled and a canary build reads the rolling canary release.
  *
  * Rules: never on a fresh install (the welcome screen is enough for one session, and there is
  * no "before" to compare with), never while another one-time prompt is up (VelaRoot orders
@@ -28,6 +30,9 @@ import java.util.concurrent.TimeUnit
 object WhatsNew {
     /** The notes to show right now, or null. [version] is the build they belong to. */
     val notes = mutableStateOf<String?>(null)
+
+    /** Their short form, which the prompt opens with, or null when they have none. */
+    val brief = mutableStateOf<String?>(null)
     val version = mutableStateOf(BuildConfig.VERSION_NAME)
 
     /** Settings > Update "Show what's new after updates" (also a checkbox on the prompt itself).
@@ -69,8 +74,10 @@ object WhatsNew {
     fun show(context: Context, force: Boolean) {
         scope.launch {
             val body = withContext(Dispatchers.IO) { fetchNotes() } ?: return@launch
-            val plain = plainReleaseNotes(body)
+            val short = shortNotes(body)
+            val plain = short?.full ?: plainReleaseNotes(body)
             if (plain.isBlank()) { if (!force) markSeen(context); return@launch }
+            brief.value = short?.brief
             notes.value = plain
         }
     }

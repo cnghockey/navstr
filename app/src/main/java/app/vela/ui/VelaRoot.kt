@@ -268,6 +268,7 @@ fun VelaRoot(vm: MapViewModel = hiltViewModel()) {
                 WhatsNewPrompt(
                     version = app.vela.ui.WhatsNew.version.value,
                     notes = app.vela.ui.WhatsNew.notes.value.orEmpty(),
+                    brief = app.vela.ui.WhatsNew.brief.value,
                     onOpenRelease = {
                         app.vela.ui.WhatsNew.openRelease(context)
                         app.vela.ui.WhatsNew.dismiss(context)

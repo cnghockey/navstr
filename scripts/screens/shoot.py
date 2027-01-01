@@ -815,6 +815,8 @@ if part.startswith("france"):
         tap(say("critair_ask_number").replace(re.escape("%1$s"), "3")); r = look("fr-2-zone", 3); must(kept("vela_settings", "vehicle_critair") == "V3", "the answer was not kept"); must("Lyon" in r, "no word about Lyon")
         sh("input keyevent 4"); time.sleep(1); stop()
         go(vehicle_critair="V1"); route("45.6350,4.8700", "45.7605,4.8590"); r = look("fr-2b-allowed"); must("Lyon:" not in r and "ZFE Lyon" not in r, "a sticker that is allowed was warned about"); stop()
+        # A toll with a known price, for a camper: Albany to Newark.
+        go(vehicle_kind="camper", toll_ezpass="none"); route("42.6526,-73.7562", "40.7347,-74.1644", 30); r = look("fr-2c-car-price"); must("(car price)" in r or "(prix d'une voiture)" in r, "the price does not say that it is a car's"); stop()
         # Paris to Rouen: the A14 and the A13 have no barrier.
         go(vehicle_critair="V1", vehicle_kind="camper"); route("48.8950,2.2200", "49.4431,1.0993", 30); r = look("fr-3-toll"); must(re.search(r"A13|A14", r) and "72" in r, "no word about the toll"); stop()
         # A real drive past the gantry of the A13 near Bourneville, by the phone's own GPS, with no route.
@@ -826,14 +828,14 @@ if part.startswith("france"):
         then = int(time.time() * 1000) - 49 * 3600000; site = "https://www.sanef.com/"
         # Whatever the hour here, the reminder is due: by day it came an hour ago, by night it is set for the morning, so the drive is made older.
         prefs("vela_tolls_due", dues=f"A13\t{site}\t{then - 12 * 3600000}\nA14\t{site}\t{then - 12 * 3600000}"); start(14); r = look("fr-5-pay"); must("sanef.com" in r and "A13, A14" in r, "the toll was not asked about")
-        n = sh("dumpsys notification --noredact | grep -A25 'channel=toll_reminders' | grep -E 'android.(title|text)=|\\] \"' | head -8; true"); print("  notification:", n); must("A13, A14" in n, "no notification")
+        n = sh("dumpsys notification --noredact | grep -A80 'channel=toll_reminders' | grep -E 'android.(title|text)=' | head -4; true"); print("  notification:", n); must("A13, A14" in n, "no notification")
         sh("cmd statusbar expand-notifications"); r = look("fr-6-notification", 3)
         ok = tap(say("open_toll_paid"), tries=2); time.sleep(2); must(ok and kept("vela_tolls_due", "dues") == "", "Paid did not clear it"); sh("cmd statusbar collapse"); time.sleep(1); look("fr-7-after"); stop()
         # The settings.
         go(vehicle_critair="V2", vehicle_fuel="diesel"); prefs("vela_tolls_due", dues=f"A79\thttps://paiement.aliae.com/fr/\t{int(time.time() * 1000) - 3600000}"); start(14)
         if find(say("open_toll_later")): look("fr-8-pay-new"); tap(say("open_toll_later")); time.sleep(2)
         settings_page(w, "settings_navigation", "set_vehicle"); r = look("fr-9-vehicle", 1); must(w["settings_critair"] in r, "no vehicle page")
-        sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2); settings_page(w, "settings_navigation", "set_tolls"); look("fr-10-tolls", 1); stop()
+        stop(); start(14); settings_page(w, "settings_navigation", "set_tolls"); r = look("fr-10-tolls", 1); must(w["settings_open_toll_badge"] in r, "no toll page"); stop()
     else:
         # A few blocks in Lyon: the Report grid has no police, one tap says that the app is wrong, and the arrival asks what.
         go(vehicle_critair="V1"); prefs("vela_wrong"); route("45.7500,4.8500", "45.7530,4.8505", 18); dev("start"); time.sleep(6); clear()

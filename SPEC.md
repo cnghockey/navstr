@@ -297,8 +297,8 @@ Settings > Driving > Routes, "Mobile data as you leave Wi-Fi" (`leave_wifi_early
 
 - The first GPS fix of a drive at 3 m/s or more is the car leaving. If the phone is on Wi-Fi then,
   the app asks Android for mobile data beside it (`requestNetwork`, `CHANGE_NETWORK_STATE`). That
-  carries nothing yet. It is asked for once a drive, and not with a VPN, with Data Saver, while
-  roaming or below Android 10.
+  carries nothing yet. It is asked for once a drive, and not with a VPN, with Data Saver or
+  below Android 10. Roaming mobile data counts as not ready (Android refuses a request that names it).
 - `LeaveRule` takes it when the Wi-Fi signal is -70 dBm or less, or when a route's request got no
   answer. A signal the phone does not tell is not a weak one.
 - It is let go when the phone leaves Wi-Fi itself, after 5 MB, 2 minutes after it was taken, or

@@ -800,6 +800,32 @@ if part in ("sats", "sats-fr"):
     tap(esc(w["zap_wallet_add_open"])); time.sleep(12); shot("sats-11-code" + t_); print("   ", texts()); must(find(esc(w["zap_wallet_add_copy"])), "no invoice"); stop()
     sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
+if part.startswith("news"):
+    # After an update: "What's new" in short, "Read more", "Full notes"; the same on the update card; and a France file that renews itself.
+    fr = part.endswith("-fr"); loc = "fr-FR" if fr else "en-US"; w = words(loc); t_ = "-fr" if fr else ""; say = lambda name: esc(w[name])
+    texts = lambda: [m for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)]
+    def look(name, wait=0): time.sleep(wait); clear(); shot(name + t_); r = texts(); print("   ", r, flush=True); return " | ".join(r).replace("&apos;", "'").replace("&#39;", "'").replace("&quot;", '"').replace("\u00a0", " ")
+    def go(seen=None, **kv):
+        setup(**dict(SET, **kv)); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); stop()
+        if seen: prefs("vela_onboarding", **dict(STEPS, last_seen_version=seen))
+    go(seen="1.0.5"); start(18); r = look("news-1-short")
+    must(w["whatsnew_read_more"] in r and '"What\'s new" is a short list' in r and "Tap " not in r, "the short list is not there")
+    tap(say("whatsnew_read_more")); r = look("news-2-more", 2); must(w["whatsnew_full_notes"] in r and "nobody learns where you drive" in r and "Vela Test" not in r, "the whole list is not there")
+    tap(say("whatsnew_got_it")); r = look("news-3-closed", 2); must("short list" not in r, "it did not close"); stop()
+    start(15); r = look("news-4-once"); must("short list" not in r, "it came twice"); stop()
+    go(self_update_check=True); start(25); clear()
+    if tap(say("update_notes_show")):
+        r = look("news-5-card", 2); must(w["whatsnew_read_more"] in r and "So it reads" not in r, "the card's short list is not there")
+        tap(say("whatsnew_read_more")); r = look("news-6-card-more", 2); must("So it reads v1.2" in r and w["whatsnew_read_more"] not in r, "the card's whole list is not there")
+    else: must(False, "no update card")
+    stop()
+    d = f"/data/data/{PKG}/files/france"; sh(f"rm -rf {d}"); mine = lambda: [l.split()[1] for l in open("github.txt") if "france-1" in l]
+    def route(): start(15); dev("sim", "48.8950,2.2200"); time.sleep(6); dev("route", "49.4431,1.0993"); time.sleep(28); clear()
+    go(vehicle_critair="V1"); route(); r = look("news-7-toll"); must("72" in r, "no toll with the file of the app"); time.sleep(5); print("  files:", sh(f"ls -l {d}"), mine())
+    must(mine() == ["/road-data/france-1-manifest.json", "/road-data/france-1.json"], "the newer file was not fetched once"); stop()
+    route(); r = look("news-8-free"); must("72" not in r and re.search(r"\d+ (min|h)", r), "the newer file is not used"); must(len(mine()) == 2, "it asked again in the same week"); stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+
 if part.startswith("france"):
     # Driving in France: the sticker question, a zone, a toll with no barrier from the gantry to its reminder, the Report grid without
     # police, "Something wrong?" up to the relay, and the gas prices of France and Quebec. "-b" is the second half.

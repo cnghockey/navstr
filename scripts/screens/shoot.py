@@ -222,6 +222,51 @@ if part == "works-tor":
     shot(f"{part}-drive"); print(f"  RESULT {part} after {time.time()-t0:.0f} s:", seen, flush=True)
     must(seen, "the drive never asked for road works"); must(not re.search("montreal", seen[0].split("missed:")[-1]) and not seen[0].startswith("VelaRoadEvents: 0 on route from 0"), "Montreal's file was missed"); stop()
 
+if part.startswith("bc-"):
+    # British Columbia with today's own reports. winter: the route card from Vancouver to Kamloops, then a drive that starts 2.5 km before
+    # the first icy stretch on that road. cams: two speed cameras in Kelowna that OpenStreetMap does not have.
+    import json, math, urllib.request
+    get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "NavSTR/1.0"}), timeout=60))
+    loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); log = lambda tag: sh(f"logcat -d -s {tag}:I")
+    def trip(a, b, **kv):
+        setup(**dict(SET, **kv)); prefs("vela_units", imperial=False); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); sh("logcat -c")
+        start(15); dev("sim", a); time.sleep(6); dev("route", b); time.sleep(15)
+        for _ in range(15):
+            if find(esc(w["place_start"])): break
+            time.sleep(4)
+        clear(); time.sleep(8)
+    def await_log(tag, text, most=150):
+        t0 = time.time()
+        while time.time() - t0 < most:
+            hit = [l for l in log(tag).splitlines() if re.search(text, l)]
+            if hit: return hit[-1]
+            time.sleep(0.7)
+    KAMLOOPS = "50.6745,-120.3273"
+    if part.startswith("bc-winter"):
+        line = get("https://router.project-osrm.org/route/v1/driving/-123.1207,49.2827;-120.3273,50.6745?overview=full&geometries=geojson")["routes"][0]["geometry"]["coordinates"]
+        far = lambda p, q: math.hypot((p[1] - q[1]) * 111320, (p[0] - q[0]) * 111320 * math.cos(math.radians(p[1])))
+        cum = [0]
+        for p, q in zip(line, line[1:]): cum.append(cum[-1] + far(p, q))
+        icy = []
+        for e in get("https://api.open511.gov.bc.ca/events?format=json&limit=500&event_type=ROAD_CONDITION")["events"]:
+            if not re.search("lippery|ompact snow|lush|lack ice|inter driving", e["description"].split(" between ")[0]) or e["geography"]["type"] != "LineString": continue
+            near = [min(range(len(line)), key=lambda i: far(line[i], c)) for c in e["geography"]["coordinates"][::max(1, len(e["geography"]["coordinates"]) // 12)]]
+            on = [cum[i] for i, c in zip(near, e["geography"]["coordinates"][::max(1, len(e["geography"]["coordinates"]) // 12)]) if far(line[i], c) < 150]
+            if len(on) > 0.8 * len(near) and max(on) - min(on) > 3000: icy.append((min(on), max(on), e["description"][:120]))
+        icy.sort(); print("  icy on the way:", [(round(a / 1000), round(b / 1000), d) for a, b, d in icy]); must(icy, "no icy road on the way today: nothing to test")
+        trip("49.2827,-123.1207", KAMLOOPS); shot(f"{part}-route"); said = [m for n, _ in nodes() for m in re.findall(r'text="([^"]*)"', n) if re.search(esc(w["route_slippery"]).replace("%1$s", ".*").replace(r"%1\$s", ".*"), m)]
+        print("  the card says:", said); must(said, "the route card says nothing about the ice")
+        first = next((a for k, (a, b, _) in enumerate(icy) if all(a - y > 8000 for x, y, _ in icy[:k])), icy[0][0]) if icy else 0
+        at = line[max(i for i in range(len(line)) if cum[i] <= first - 2500)] if icy else line[0]
+        trip(f"{at[1]:.5f},{at[0]:.5f}", KAMLOOPS); print("  start:", dev("start"))
+        hit = await_log("VelaRoadEvents", "alert SLIPPERY"); shot(f"{part}-drive"); print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, "the drive never warned of the ice")
+        fog = await_log("VelaRoadEvents", "alert POOR_VISIBILITY", 25)
+        if fog: shot(f"{part}-fog")
+    else:
+        trip("49.8826,-119.4868", "49.8935,-119.3930", speed_cameras_on=True); shot(f"{part}-route"); print("  start:", dev("start"))
+        hit = await_log("VelaSpeedCam", "warning 1 of"); shot(f"{part}-drive"); print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")
+    dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+
 if part.startswith(("data", "leave")):
     # Leaves Wi-Fi in the middle of a download and counts what comes over mobile data after that. data-old-... is NavSTR 1.0.2, the
     # control: it has to show the hole. region: one region, left in its third file. all: every state, left in the first file. ask: the

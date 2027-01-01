@@ -479,4 +479,5 @@
     <string name="wrong_empty">Choisissez ce qui n\'allait pas, ou écrivez-le.</string>
     <string name="wrong_failed">Non envoyé. Vérifiez votre connexion. Votre note est toujours là.</string>
     <string name="settings_map_data_france">Les prix des carburants en France viennent du ministère de l\'Économie et la liste des radars du ministère de l\'Intérieur (Licence Ouverte 2.0). Les ZFE viennent de transport.data.gouv.fr (ODbL). Les prix au Québec viennent de la Régie de l\'énergie (CC BY 4.0). NavSTR a raccourci toutes ces listes.</string>
+    <string name="whatsnew_read_more">Lire la suite</string>
 </resources>

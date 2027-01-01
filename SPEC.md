@@ -8230,17 +8230,25 @@ user is, and it works offline and with Google off.
 
 ### 5.10 Driving in France (NavSTR)
 
-One file in the app, `assets/france.json` (178 KB), holds what France publishes about its roads. It is
-read the first time a position or a route is in France (`FranceFile`, `core/data/France`), it needs no
-network, and no server is asked anything about a trip. `tools/france/build_france.py` makes it: run it
-before a release and read what it prints.
+One file (178 KB, 60 KB on the network) holds what France publishes about its roads. The app carries a
+copy, `assets/france.json`. It is read the first time a position or a route is in or near France
+(`FranceFile`, `core/data/France`), it needs no network, and no server is asked anything about a trip.
+
+The job of [road-data](https://github.com/cnghockey/road-data) (`france.py`) makes the file again once a
+week, as `france-1.json` with `france-1-manifest.json` beside it on GitHub Pages. `FranceStore` asks for
+the manifest when the file is read, at most once every 7 days, and after a failure once an hour. It
+downloads the file only when its sha256 is another one, and keeps it in `filesDir/france` only if the
+sha256 is the manifest's, no part is empty and `made` is not older than the file in use. Of the copy in
+the app and the downloaded one, the later `made` is used, so an update of the app never goes back. The 1
+is the shape of the file: a new shape gets a new name, and the old one goes on for older apps.
+[docs/navstr/DATA.md](docs/navstr/DATA.md) lists all the data that ages and what a person has to do.
 
 - **The vehicle** (`MyVehicle`, Settings > Driving > "My vehicle"): the type, the fuel and the Crit'Air
   sticker. The type picks the column of a low-emission rule (`VehicleKind.critAir`: a camper of 3.5 t or
   less is a car on its papers) and adds "(car price)" to a toll for a motorcycle or a large vehicle, whose
   own price is not known.
 - **Low-emission zones.** The national base (transport.data.gouv.fr, ODbL) lacks Paris and has old rules
-  for Grenoble, so the tool adds the supplement published beside it. A rule names the cleanest sticker it
+  for Grenoble, so the job adds the supplement published beside it. A rule names the cleanest sticker it
   turns away. `France.zonesOn` gives a route's zones: the strictest rule of a city that is in force on that
   day, at an hour of the trip, in French time. A route counts as entering after 200 m in a row at least
   80 m inside, since the edge is often a ring road that is not in the zone.
@@ -9101,6 +9109,7 @@ exists and shows one status line asking the user to download those regions again
 | ALPR cameras | `flock-cameras.yml`, `scripts/build-flock-cameras.py` | `flock-cameras` | `flock-manifest.json` | Mondays 08:17 UTC | bundled asset, refreshed at launch |
 | Toll prices, New York (4.3) | by hand, `scripts/build-us-tolls.py`, source `tools/tolls/us-roads.json` | none | none | when an operator changes its rates | bundled asset only |
 | Toll prices (4.3) | `tolls.yml`, `scripts/build-tolls.py`, source `tools/tolls/roads.json` | `tolls` | `tolls-manifest.json` | checked Mondays 09:41 UTC, published when it changed | bundled asset, refreshed at launch |
+| France: radars, tolls with no barrier, low-emission zones (5.10) | road-data's `update.yml`, `france.py` | GitHub Pages of road-data | `france-1-manifest.json` | checked weekly, changed when a source changed | bundled asset, refreshed at most weekly when something in France needs it |
 | UK fuel prices (5.8) | `fuel-gb.yml`, `tools/build-fuel-gb.py` | `fuel-gb` | `fuel-gb-manifest.json` | checked hourly, published when the source changed | `fuelgb/`, checked at most every 3 h when a UK gas station needs a price |
 | Glyphs | `scripts/build-map-fonts.sh` | `map-fonts`, asset `map-fonts.zip` | none | by hand | `glyphs/<stack>/<range>.pbf` |
 
@@ -14356,7 +14365,11 @@ carries `<prefix>-arm64.apk`, `-armv7.apk`, `-x86.apk`, `-x86_64.apk` and `<pref
   compare one more.
 - What's new reads its build's notes: a canary build the canary repository's `canary` release,
   then the one here; any other build its tag here (a stable's notes, which lead with What's new),
-  then in the nightly repository. "Full notes" opens the page of the release that answered.
+  then in the nightly repository.
+- The prompt opens with the short form (`shortNotes`): the bold opening of each item of the
+  release's own list. "Read more" opens the whole list in place, and the button is then "Full notes",
+  the page of the release that answered. Notes with no bold opening, such as a list of commits, have
+  no short form. The update card does the same under "What's new", a list for each skipped release.
 - `ApkChoice` picks the file for `Build.SUPPORTED_ABIS`. The download uses a client with no call
   timeout. `ApkCheck` requires the zip magic bytes, the release's size and its SHA-256 when
   GitHub publishes one.

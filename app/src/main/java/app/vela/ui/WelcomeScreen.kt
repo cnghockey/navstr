@@ -491,16 +491,18 @@ private fun WelcomeFeature(icon: ImageVector, title: String, body: String) {
 }
 
 /** The release notes of the build just updated to, shown once (see [WhatsNew]). Same shape as the
- *  donate prompt: an icon, a title, the text, a filled "Got it" and a quiet "Full notes". */
+ *  donate prompt: an icon, a title, the text, a filled "Got it" and a quiet button. That one is "Read
+ *  more" while [brief] shows, and opens all of [notes] in place. Then it is "Full notes", the page. */
 @Composable
-fun WhatsNewPrompt(version: String, notes: String, onOpenRelease: () -> Unit, onDismiss: () -> Unit) {
+fun WhatsNewPrompt(version: String, notes: String, brief: String?, onOpenRelease: () -> Unit, onDismiss: () -> Unit) {
+    var short by rememberSaveable { mutableStateOf(brief != null) }
     VelaDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.whatsnew_title, version),
         confirmText = stringResource(R.string.whatsnew_got_it),
         onConfirm = onDismiss,
-        dismissText = stringResource(R.string.whatsnew_full_notes),
-        onDismiss = onOpenRelease,
+        dismissText = stringResource(if (short) R.string.whatsnew_read_more else R.string.whatsnew_full_notes),
+        onDismiss = { if (short) short = false else onOpenRelease() },
         dismissLowEmphasis = true,
         icon = { Icon(Sym.NewReleases, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         text = {
@@ -511,7 +513,7 @@ fun WhatsNewPrompt(version: String, notes: String, onOpenRelease: () -> Unit, on
                     .heightIn(max = 320.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
-                Text(notes, style = MaterialTheme.typography.bodyMedium)
+                Text(if (short) brief ?: notes else notes, style = MaterialTheme.typography.bodyMedium)
             }
             // The same switch as Settings > More > About, where the prompt is.
             val context = androidx.compose.ui.platform.LocalContext.current

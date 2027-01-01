@@ -125,7 +125,9 @@ object LeavingWifi {
         val hears = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) { held = network }
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                val works = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                // Android refuses a request that names roaming, so it is looked at here.
+                val works = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING)
                 if (works && !ready) note("mobile data is ready beside it after ${now() - from} ms")
                 ready = works
                 wake.trySend(Unit)
@@ -139,7 +141,6 @@ object LeavingWifi {
                 NetworkRequest.Builder()
                     .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
                     .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                    .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING)
                     .build(),
                 hears,
             )

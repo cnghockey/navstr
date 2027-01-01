@@ -1,6 +1,8 @@
 package app.vela.ui
 
+import app.vela.R
 import app.vela.core.data.RoadReportType
+import app.vela.core.data.RoadReports
 import app.vela.core.model.LatLng
 import app.vela.core.nav.RadarZones.Rule
 import app.vela.offline.RegionPolys
@@ -62,11 +64,23 @@ class RadarLawTest {
         assertEquals(Rule.EXACT, rule(40.71, -74.01))
     }
 
-    @Test fun `no police reports in France`() {
-        assertFalse(RoadReport.picker(LatLng(48.85, 2.35)).contains(RoadReportType.POLICE))
-        assertEquals(RoadReport.PICKER.size - 1, RoadReport.picker(LatLng(48.85, 2.35)).size)
-        assertEquals(RoadReport.PICKER, RoadReport.picker(LatLng(46.81, -71.21)))
+    @Test fun `one report for police and radar in France, and it never says police`() {
+        val paris = LatLng(48.85, 2.35); val quebec = LatLng(46.81, -71.21); val munich = LatLng(48.14, 11.58)
+        assertEquals(RoadReportType.SPEED_CAMERA, RoadReport.picker(paris).first())
+        assertEquals(RoadReport.PICKER.toSet() - RoadReportType.POLICE, RoadReport.picker(paris).toSet())
+        assertEquals(RoadReport.PICKER.size - 1, RoadReport.picker(paris).size)
+        assertEquals(RoadReport.PICKER - RoadReportType.POLICE, RoadReport.picker(munich))
+        assertEquals(RoadReport.PICKER, RoadReport.picker(quebec))
         assertEquals(RoadReport.PICKER, RoadReport.picker(null))
+        assertEquals(R.string.road_report_police_radar, RoadReport.label(RoadReportType.SPEED_CAMERA, paris))
+        for (p in listOf(quebec, munich, null)) assertEquals(R.string.road_report_speed_camera, RoadReport.label(RoadReportType.SPEED_CAMERA, p))
+        assertEquals(R.string.road_report_hazard, RoadReport.label(RoadReportType.HAZARD, paris))
+    }
+
+    @Test fun `it ends after 4 hours`() {
+        val tags = RoadReports.reportTags(RoadReportType.SPEED_CAMERA, LatLng(48.85, 2.35), 1_000, RadarLaw.ONE_REPORT_S)
+        assertEquals(listOf("expiration", "15400"), tags.last())
+        assertEquals(listOf("t", "speed_camera"), tags.first { it[0] == "t" })
     }
 
     @Test fun `motorways and the reports it is about`() {

@@ -2171,7 +2171,9 @@ internal class NavController(
             app.vela.core.nav.RadarZones.Rule.EXACT -> o
             app.vela.core.nav.RadarZones.Rule.SILENT -> null
             app.vela.core.nav.RadarZones.Rule.ZONE -> {
-                if (o.report.type == app.vela.core.data.RoadReportType.POLICE) return null
+                // One of another app lasts a month.
+                val old = System.currentTimeMillis() / 1000 - o.report.createdAt > app.vela.ui.RadarLaw.ONE_REPORT_S
+                if (old || o.report.type == app.vela.core.data.RoadReportType.POLICE) return null
                 val km = app.vela.core.nav.RadarZones.zoneKm(app.vela.ui.RadarLaw.motorway(roadAt(o.atM)))
                 app.vela.core.nav.RadarZones.startM(o.atM, o.report.id, km)?.let { o.copy(atM = it, zoneKm = km) }
             }
@@ -2325,14 +2327,15 @@ internal class NavController(
         val nowMs = System.currentTimeMillis()
         if (nowMs - lastReportAtMs < REPORT_GAP_MS) return
         lastReportAtMs = nowMs
-        val label = appContext.getString(app.vela.ui.RoadReport.label(type))
+        val label = appContext.getString(app.vela.ui.RoadReport.label(type, here))
+        val keepS = app.vela.ui.RadarLaw.ONE_REPORT_S.takeIf { app.vela.ui.RadarLaw.covers(type) && app.vela.ui.RadarLaw.oneReport(here) }
         scope.launch {
             val accepted = withContext(Dispatchers.IO) {
                 val createdAt = nowMs / 1000
                 app.vela.ui.RoadReportClean.sent(appContext, type, createdAt)
                 val e = app.vela.core.nostr.NostrEvent.signed(
                     app.vela.ui.RoadReportKey.secret(appContext), createdAt, app.vela.core.data.RoadReports.KIND_REPORT,
-                    app.vela.core.data.RoadReports.reportTags(type, here, createdAt), "",
+                    app.vela.core.data.RoadReports.reportTags(type, here, createdAt, keepS), "",
                 ) ?: return@withContext 0
                 ownReportPub = e.pubkey
                 app.vela.core.nostr.NostrRelays.publish(http, app.vela.core.nostr.NostrRelays.DEFAULT, e)

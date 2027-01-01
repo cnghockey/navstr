@@ -142,8 +142,9 @@ object RoadReports {
     }
 
     /** The tags of a report of [type] at [at] made at [createdAt], in the order the format
-     *  fixes. The geohashes come from the six-decimal values the tags name. */
-    fun reportTags(type: RoadReportType, at: LatLng, createdAt: Long): List<List<String>> {
+     *  fixes. The geohashes come from the six-decimal values the tags name. A report that is to
+     *  end before its category does says so with [keepS]. */
+    fun reportTags(type: RoadReportType, at: LatLng, createdAt: Long, keepS: Long? = null): List<List<String>> {
         val lat = coordinate(at.lat); val lng = coordinate(at.lng)
         val la = lat.toDouble(); val lo = lng.toDouble()
         return listOf(
@@ -153,7 +154,7 @@ object RoadReports {
             listOf("g", geohash(la, lo, 5)),
             listOf("g", geohash(la, lo, 6)),
             listOf("t", type.tag),
-            listOf("expiration", (createdAt + maxOf(RELAY_TTL_S, type.lifetimeS)).toString()),
+            listOf("expiration", (createdAt + (keepS ?: maxOf(RELAY_TTL_S, type.lifetimeS))).toString()),
         )
     }
 

@@ -71,11 +71,11 @@ internal fun RoadReportButton(here: app.vela.core.model.LatLng?, onPick: (RoadRe
     NavFab(onClick = { open = true }, modifier = Modifier.dpadHighlight(CircleShape), act = true) {
         Icon(Sym.Warning, contentDescription = stringResource(R.string.road_report_button), modifier = Modifier.size(30.dp))
     }
-    if (open) RoadReportPicker(remember { RoadReport.picker(here) }, onPick = { open = false; onPick(it) }, onWrong = { open = false; onWrong() }, onDismiss = { open = false })
+    if (open) RoadReportPicker(remember { RoadReport.picker(here).map { it to RoadReport.label(it, here) } }, onPick = { open = false; onPick(it) }, onWrong = { open = false; onWrong() }, onDismiss = { open = false })
 }
 
 @Composable
-private fun RoadReportPicker(types: List<RoadReportType>, onPick: (RoadReportType) -> Unit, onWrong: () -> Unit, onDismiss: () -> Unit) {
+private fun RoadReportPicker(types: List<Pair<RoadReportType, Int>>, onPick: (RoadReportType) -> Unit, onWrong: () -> Unit, onDismiss: () -> Unit) {
     val look = navBarLook()
     val cfg = LocalConfiguration.current
     // On its side the phone has room for two rows of six, not for four of three.
@@ -103,7 +103,7 @@ private fun RoadReportPicker(types: List<RoadReportType>, onPick: (RoadReportTyp
                 for (row in types.chunked(columns)) {
                     // One height for the row: the tallest name's.
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (t in row) {
+                        for ((t, name) in row) {
                             // The whole tile takes the tap; its disc and picture are what is looked for.
                             Button(
                                 onClick = { onPick(t) },
@@ -117,7 +117,7 @@ private fun RoadReportPicker(types: List<RoadReportType>, onPick: (RoadReportTyp
                                         Icon(RoadReport.icon(t), contentDescription = null, tint = driveOnAct(), modifier = Modifier.size(28.dp))
                                     }
                                     Spacer(Modifier.height(6.dp))
-                                    Text(stringResource(RoadReport.label(t)), textAlign = TextAlign.Center, maxLines = 2, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(name), textAlign = TextAlign.Center, maxLines = 2, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }

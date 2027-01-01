@@ -146,7 +146,7 @@ internal fun WrongDialog() {
         dismissLowEmphasis = true,
     ) {
         Column {
-            ChipChoices(title = null, choices = WrongKind.entries.map { it to stringResource(WrongNotes.label(it)) }, selected = { kind == it }) { kind = it }
+            ChipChoices(title = null, choices = WrongKind.entries.map { it to stringResource(WrongNotes.label(it)) }, selected = { kind == it }, inset = 0.dp) { kind = it }
             OutlinedTextField(
                 value = text, onValueChange = { text = it.take(WrongNote.MAX_TEXT) }, maxLines = 4,
                 label = { Text(stringResource(R.string.wrong_text)) },
@@ -154,7 +154,7 @@ internal fun WrongDialog() {
             )
             if (note.at != null) ToggleRow(
                 label = stringResource(R.string.wrong_with_place), checked = withPlace, onCheckedChange = { withPlace = it },
-                hint = stringResource(if (ask.nearHome) R.string.wrong_near_home else R.string.wrong_with_place_hint),
+                hint = if (ask.nearHome) stringResource(R.string.wrong_near_home) else null,
             )
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.wrong_exactly), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

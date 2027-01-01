@@ -29,12 +29,12 @@ class FuelFeedTest {
         assertEquals("€1.899/Gazole · €1.959/E10 · €2.049/SP98 · €0.899/E85", FuelGb.label(france, 0, now, FuelReader(EngineFuel.DIESEL)))
         assertEquals("€0.899", FuelGb.label(france, 0, now, FuelReader(EngineFuel.E85))!!.substringBefore('/'))
         assertEquals("€1.959", FuelGb.label(france, 0, now, FuelReader(EngineFuel.ELECTRIC))!!.substringBefore('/'))
-        assertEquals("232.9¢/Diesel · 145.9¢/Regular · 172.9¢/Premium", FuelGb.label(quebec, 0, now, FuelReader(EngineFuel.DIESEL)))
+        assertEquals("\$2.329/Diesel · \$1.459/Regular · \$1.729/Premium", FuelGb.label(quebec, 0, now, FuelReader(EngineFuel.DIESEL)))
     }
 
     @Test fun `a Quebec price is in cents, as on the sign`() {
-        assertEquals("145.9¢/Regular · 172.9¢/Premium · 232.9¢/Diesel", FuelGb.label(quebec, 0, now))
-        assertEquals("145,9\u00A0¢/Ordinaire · 172,9\u00A0¢/Super · 232,9\u00A0¢/Diesel", FuelGb.label(quebec, 0, now, FuelReader(french = true)))
+        assertEquals("\$1.459/Regular · \$1.729/Premium · \$2.329/Diesel", FuelGb.label(quebec, 0, now))
+        assertEquals("1,459\u00A0$/Ordinaire · 1,729\u00A0$/Super · 2,329\u00A0$/Diesel", FuelGb.label(quebec, 0, now, FuelReader(french = true)))
     }
 
     @Test fun `each feed prices its own country's stations only`() {

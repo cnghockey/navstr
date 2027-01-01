@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The toll price file ([Tolls], SPEC 7, Toll prices): a copy bundled in `assets/tolls.json`, and
- * a newer one from the `tolls` release, which [refresh] downloads to `filesDir/tolls/` when the
+ * a newer one from road-data's page, which [refresh] downloads to `filesDir/tolls_own/` when the
  * manifest's version beats what is installed. The newest by version is loaded. The file is small,
  * so it is read whole. The toll roads around New York are a second bundled file,
  * `assets/tolls_us.json`, so a newer download of the first one does not take them away.
@@ -31,7 +31,7 @@ object TollFile {
     private val loads = MutableStateFlow(0)
     val generation: StateFlow<Int> = loads.asStateFlow()
 
-    private fun dir(context: Context) = File(context.filesDir, "tolls").apply { mkdirs() }
+    private fun dir(context: Context) = File(context.filesDir, "tolls_own").apply { mkdirs() }
     private fun downloaded(context: Context) = File(dir(context), "tolls.json")
     private fun downloadedVer(context: Context) = File(dir(context), "version.txt")
 
@@ -46,6 +46,8 @@ object TollFile {
     /** Loads the newer of the downloaded and bundled copies, off the main thread. A download older
      *  than the bundled copy is deleted. */
     suspend fun ensureLoaded(context: Context) = withContext(Dispatchers.IO) {
+        // Up to NavSTR 1.0.5 the download was Vela's file, whose later version would hide NavSTR's own.
+        File(context.filesDir, "tolls").deleteRecursively()
         val useDownload = downloaded(context).exists() && downloadedVersion(context) >= bundledVersion(context)
         if (!useDownload) runCatching { downloaded(context).delete(); downloadedVer(context).delete() }
         val text = if (useDownload) runCatching { downloaded(context).readText() }.getOrNull()

@@ -19,6 +19,7 @@ class NavStrLinksTest {
         val shown = listOf(VelaLinks.repo(), VelaLinks.privacy(), VelaLinks.keepUpdatingGuide(), VelaLinks.androidAutoGuide())
         assertTrue(shown.toString(), shown.all { it.startsWith("https://github.com/cnghockey/navstr") })
         assertEquals(NavStr.TIP_PAGE, VelaLinks.donate())
+        assertEquals("https://cnghockey.github.io/road-data/tolls-manifest.json", VelaLinks.tollsManifest())
     }
 
     @Test fun `the map files and the settings file still follow the base app`() {

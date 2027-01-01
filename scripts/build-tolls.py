@@ -78,10 +78,13 @@ def read_407(page):
     the trip toll and the camera charge."""
     vis = re.sub(r"<(script|style).*?</\1>", "", page, flags=re.S)
     text = re.sub(r"\|+", "|", html.unescape(re.sub(r"<[^>]+>", "|", vis)))
-    m = re.search(r"rates are effective (\w+ \d{1,2}, \d{4})", text)
-    if not m:
-        raise Unreadable("no effective date")
-    effective = dt.datetime.strptime(m.group(1), "%B %d, %Y").date()
+    # Each year has a page of its own. Before its rates start it names the day, and after that only
+    # the year. The site answers 200 with an empty page for a year it does not have.
+    year = re.search(r"\|(\d{4}) Rates & Fees for Light Vehicles\|", text)
+    if not year:
+        raise Unreadable("no year over the rates: has the page moved?")
+    m = re.search(r"rates and fees start (\w+ \d{1,2}, \d{4})", text)
+    effective = dt.datetime.strptime(m.group(1), "%B %d, %Y").date() if m else dt.date(int(year.group(1)), 1, 1)
     tabs = text.find("Westbound"), text.find("Eastbound")
     if tabs[0] < 0 or not tabs[0] < tabs[1]:
         raise Unreadable("the Westbound and Eastbound tabs are not where they were")
@@ -127,7 +130,7 @@ def read_407(page):
 
 
 FETCHERS = {
-    "407etr-light": ("https://www.407etr.com/en/rate-chart-light", read_407),
+    "407etr-light": ("https://www.407etr.com/en/{year}-rates-and-fees-for-light-vehicles", read_407),
 }
 
 
@@ -175,6 +178,7 @@ def main():
         out = {k: v for k, v in road.items() if k not in ("fetch", "periods")}
         if "fetch" in road:
             url, reader = FETCHERS[road["fetch"]]
+            url = url.format(year=today.year)
             page = open(pages[road["id"]], encoding="utf-8").read() if road["id"] in pages else fetch(url)
             fetched = reader(page)
             out["periods"] = merge(prev.get(road["id"], {}).get("periods", []), fetched, url, today)

@@ -2590,8 +2590,10 @@ through what the plan avoided. They apply to DRIVE.
   page the script cannot read exits 1 (a red run: the parser needs fixing); no answer exits 3 and
   the published file stays. So a source that stops answering leaves no price after 60 days, never
   an old one. A road without `fetch` keeps the periods written for it. The 407 is read from
-  `407etr.com/en/rate-chart-light`: four tables of 12 zones (westbound and eastbound tabs, each
-  weekdays then weekends), the effective date, the $1 trip toll and the $5.30 camera charge. Its
+  `407etr.com/en/<year>-rates-and-fees-for-light-vehicles`, one page for each year since 2027: four
+  tables of 12 zones (westbound and eastbound tabs, each weekdays then weekends), the year in the
+  heading (its rates count from January 1 unless the page names a later day), the $1 trip toll and the
+  camera charge, $5.40 in 2027. A year with no page is a page the script cannot read. Its
   lines are the 477 mainline ways tagged `ref=407 ETR`, `toll=yes`, `oneway=yes` (queried
   2026-10-31). The A-25 and A-30 publish their grids as PDFs, so their periods are written in
   `roads.json` by hand, each with its source and its last day. A car (category B, under 230 cm)

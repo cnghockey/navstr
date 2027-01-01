@@ -111,13 +111,13 @@ class StopsRerouteTest {
         Response.Builder().request(r).protocol(Protocol.HTTP_1_1).code(code).message("").body(body.toResponseBody()).build()
 
     /** A reroute from the origin heading east, through the stop, with Google up or down. */
-    private fun reroute(googleUp: Boolean, vararg dials: Pair<String, Double>): Route {
+    private fun reroute(googleUp: Boolean, vararg dials: Pair<String, Double>, google: List<LatLng> = googleBack, moving: Boolean = false): Route {
         TuneOverride.reader = { key -> dials.toMap()[key] }
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             val r = chain.request()
             val path = r.url.encodedPath
             when {
-                path == "/maps/preview/directions" -> if (googleUp) reply(r, 200, googleReply(googleBack)) else reply(r, 503)
+                path == "/maps/preview/directions" -> if (googleUp) reply(r, 200, googleReply(google)) else reply(r, 503)
                 "/route/v1/driving/" in path && r.url.queryParameter("steps") == "true" &&
                     path.substringAfter("/route/v1/driving/").split(';').size == 3 -> reply(r, 200, openReply())
                 else -> reply(r, 503)
@@ -131,7 +131,7 @@ class StopsRerouteTest {
             source.directions(
                 origin, destination, TravelMode.DRIVE, listOf(stop),
                 avoidTolls = false, avoidHighways = false, avoidFerries = false, urgent = true,
-                departBearingDeg = 90.0, budgetMs = 16_000L, behind = emptyList(), turnRound = null,
+                departBearingDeg = 90.0, budgetMs = 16_000L, behind = emptyList(), turnRound = app.vela.core.data.TurnRoundVerdict(moving),
             )
         }
         assertEquals(1, routes.size)
@@ -146,6 +146,14 @@ class StopsRerouteTest {
         // Google's clock still times it: its speed and its traffic.
         assertEquals(500.0 * 590.0 / 550.0, r.durationInTrafficSeconds!!, 1.0)
         assertFalse("the reroute chose it", r.standIn)
+    }
+
+    @Test fun `google's route through the stop that begins on the street just passed is set aside while the car moves`() {
+        // Up the street on the left, along the next one and back down to the stop.
+        val cross = join(run(-8.0 to 18.0, -8.0 to 400.0), run(-8.0 to 400.0, 3000.0 to 400.0), run(3000.0 to 400.0, 3000.0 to 0.0), run(3000.0 to 0.0, 6000.0 to 0.0))
+        fun north(r: Route) = r.polyline.any { it.lat > origin.lat + 200.0 / 111_320.0 }
+        assertFalse(north(reroute(googleUp = true, google = cross, moving = true)))
+        assertTrue("a slow car can still turn there", north(reroute(googleUp = true, google = cross)))
     }
 
     @Test fun `with the dial off google's route through the stop is taken`() {

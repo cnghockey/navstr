@@ -2890,7 +2890,8 @@ router offers alternates for one.
   (`turnRank`, with `doublesBack` and `loopsBack` read only that far, since a stop off the road
   is driven to and back from), and Google's route through the stops is set aside for the open
   router's, asked with the heading, when that one turns round less and costs no more than the
-  `forwardChoice` allowance (dial `stopsTurnRound`). The open route then takes Google's clock
+  `forwardChoice` allowance (dial `stopsTurnRound`), or when Google's begins on a cross street a
+  moving car has passed and the open router's does not (`straightOn`). The open route then takes Google's clock
   (`speedCal`), and the drive's `TurnRoundVerdict` is filled in.
 - A bounded reroute that answers with the open router's route through the stops marks it
   `standIn` (`RouteHeal.reroutesStandIn`) when Google gave nothing in time, or when Google's line
@@ -4206,6 +4207,9 @@ JOINED_M                        50   meters along an adopted route that count as
 BACK_ASKS                        2   asks again for one reroute whose route turns the car round where it is
 BACK_ASK_WAIT_MS             3_000   the wait before each of them
 BACK_ASK_MIN_MPS               4.0   only while the car moves at least this fast
+SIDEWAYS_LOOK_M                 25   a route whose point this far along...
+SIDEWAYS_DEG                    60   ...is this far off a moving car's course begins on a street it has passed
+SIDEWAYS_EXTRA_S                60   one that goes the car's way may cost this much more and still lead
 HELD_COURSE_MAX_M               25   a stopped car keeps its moving course this far from where it showed it
 TRACK_KEEP_M                   300   the car's own track kept for the turn-round test
 START_REPLAN_M                 150   Start this far from the route plans again from the car, quietly
@@ -4470,6 +4474,21 @@ START_REPLAN_M                 150   Start this far from the route plans again f
   that way keeps the set-aside best route's clock and traffic (`applyTraffic` with `speedCal`,
   spans carried where the roads are shared), as a trip through stops does when Google's detour
   is not taken. Without them its ETA stayed short until the recheck's heal.
+  The answer is put in order of time at the end, so an open route ranked worse than the one chosen
+  is left out of it: left in, the open router's own way back led again for being the faster.
+- A route that begins on the cross street a moving car has just passed is set aside too
+  (`RouteGeometry.startsSideways`, `straightOn`). Its point `SIDEWAYS_LOOK_M` along lies more than
+  `SIDEWAYS_DEG` off the car's course, while the car moves at `BACK_ASK_MIN_MPS` or more
+  (`TurnRoundVerdict.moving`, from the session). None of the tests above sees it, since it goes
+  neither back nor behind, and it has no turn step for the first-turn test below, since the line
+  starts round the corner. On a recorded drive Google's best began down the turn the car had
+  missed, 90 degrees off its course: the car was never on it, and the route that held came 8 s
+  later, straight on, as Google's second had been the first time for 28 s more. When the route
+  that leads is such a one and does not turn the car round, Google's routes that go the car's way
+  are taken for at most `SIDEWAYS_EXTRA_S` more (dial `sidewaysExtraS`, 0 off), else the open
+  router's on Google's clock as above. With none, the best stands. One router's answers alone are
+  weighed the same way, and so is a trip with stops. The notes say `begins on a cross street`, and
+  the `RC` line carries `sideways`.
 - A reroute's answer that leads with the open router's own route, not Google's line, is a
   stand-in for it (`Route.standIn`, `RouteHeal.reroutesStandIn`, the `RD` flag `standIn`) when
   Google gave no route in time, when Google's best route goes another way (`HybridRoute`
@@ -6339,8 +6358,8 @@ Cross-street labels are points Vela places, not line-center labels on the basema
   each turn the car round, the heading and how many of Google's were set aside, and an `RC` line
   per route: `RC,<t>,<stage>,<source>,<flags>,<etaS>,<distanceM>,<encoded-polyline>`, source
   `open`, `google`, `phone` or a fallback's, flags `back` (it turns the car round), `later` (it
-  does so further on, not where the car is) and `aside`
-  (a Google route set aside).
+  does so further on, not where the car is), `sideways` (it begins on a cross street a moving car
+  has passed) and `aside` (a Google route set aside).
 - `TripScrub` drops unknown line kinds, so a new line kind needs a decision there on whether it
   is safe to share. It keeps or drops an `M` line's extra fields with the line, and drops `T`:
   a shared copy's route is trimmed and the offsets no longer fit. `N` lines stay beside the
@@ -13730,6 +13749,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `session400Sim` | 0 | 0 to 5 | adb-only | `Session400Sim.kt` | answers the next n searches typed after it is set with HTTP 400 on the phone and sends nothing; 0, then n again, arms it again (3.6, Sessions) |
 | `sessionHeal400` | 1 | switch | remote+adb | `SessionHeal.kt` | a search, suggestion, nearby-places search, place details, dropped-pin lookup or directions request answered HTTP 400 starts a new Google session and is asked once more (3.6, Sessions); 0 reads the 400 as drift |
 | `sessionHealGapMin` | 10 (`SessionHeal.GAP_MIN`) | 1 to 1440 | remote+adb | `SessionHeal.kt` | minutes between two new sessions started after a 400; a 400 within it is drift |
+| `sidewaysExtraS` | 60 (`DirectionsDials.SIDEWAYS_EXTRA_S`) | 0 to 180 | remote+adb | `DirectionsDials.kt` | seconds longer a reroute's route that goes the car's way may be than the best one, when that one begins on a cross street a moving car has passed (4.6, Rerouting); 0 takes the best |
 | `speedSignByRegion` | 1 | switch | remote+adb | `RegionRules.kt` | the speed limit is the American rectangle only when the phone's region is the US or a US territory, the red ring elsewhere, the UK's miles included (10.2); 0 draws the rectangle with miles and the ring with kilometers |
 | `startJoin` | 1 | switch | remote+adb | `StartJoin.kt` | a drive started off its route's line (a parking lot) is not rerouted until it has reached the line or gone another way (4.6, Rerouting); 0 counts off-route fixes from the first |
 | `startJoinAccM` | 20 (`StartJoin.FIRST_ACC_M`) | 5 to 50 | remote+adb | `StartJoin.kt` | a first fix wider than this does not say whether the drive starts on its line; the first one this good does |

@@ -2224,6 +2224,19 @@ object RouteGeometry {
     private const val START_LOOK_M = 80.0
     private const val AGAINST_DEG = 120.0
 
+    /** True when [poly] leaves the car's way at its very start: the point [SIDEWAYS_LOOK_M] along
+     *  it lies more than [SIDEWAYS_DEG] off [headingDeg]. A moving car is past that corner before
+     *  the route is on the screen. There is no turn step for it, since the line begins on the
+     *  cross street, so the test for a first turn out of reach does not see it. */
+    internal fun startsSideways(poly: List<LatLng>, headingDeg: Double): Boolean {
+        if (poly.size < 2) return false
+        val b = app.vela.core.nav.RouteProjection.pointAt(poly, app.vela.core.nav.RouteProjection.cumulative(poly), SIDEWAYS_LOOK_M)
+        if (poly.first().distanceTo(b) < 15.0) return false
+        return angleBetween(bearingDeg(poly.first(), b), headingDeg) > SIDEWAYS_DEG
+    }
+    private const val SIDEWAYS_LOOK_M = 25.0
+    private const val SIDEWAYS_DEG = 60.0
+
     /**
      * True when [poly] takes the car back along the road it came by: within its first
      * [BACK_LOOK_M], [BACK_RUN_M] or more of it runs within [BACK_NEAR_M] of [behind] (the car's
@@ -2596,17 +2609,47 @@ object RouteGeometry {
         val bestRank = rank(best)
         if (bestRank == 0) return google.filter { rank(it) == 0 }
         val allowance = maxOf(FORWARD_MAX_EXTRA_S, eta(best) * FORWARD_MAX_EXTRA_SHARE)
-        val openAffordable = openSeconds != null && openSeconds > 0.0 && run {
-            val cal = if (openMeters != null && openMeters > 0.0 && best.distanceMeters > 0.0 && best.durationSeconds > 0.0)
-                ((openMeters / openSeconds) / (best.distanceMeters / best.durationSeconds)).coerceIn(0.5, 3.0) else 1.0
-            openSeconds * cal - best.durationSeconds <= allowance
-        }
+        val openAffordable = openSeconds != null && openSeconds > 0.0 &&
+            onGoogleClock(openSeconds, openMeters, best) - best.durationSeconds <= allowance
         for (tier in 0 until bestRank) {
             val affordable = google.filter { rank(it) == tier && eta(it) - eta(best) <= allowance }
             if (affordable.isNotEmpty()) return affordable
             if (openRank == tier && openAffordable) return emptyList()
         }
         return listOf(best) + google.filter { it !== best }
+    }
+
+    /** The open router's [openSeconds] over [openMeters] at the average speed of Google's [best],
+     *  free of traffic; its own clock runs fast ([forwardChoice]). */
+    private fun onGoogleClock(openSeconds: Double, openMeters: Double?, best: Route): Double {
+        val cal = if (openMeters != null && openMeters > 0.0 && best.distanceMeters > 0.0 && best.durationSeconds > 0.0)
+            ((openMeters / openSeconds) / (best.distanceMeters / best.durationSeconds)).coerceIn(0.5, 3.0) else 1.0
+        return openSeconds * cal
+    }
+
+    /**
+     * Google's and the open router's routes as [forwardPick] left them, with a route that leads
+     * and sets off [sideways] ([startsSideways]) set aside for those that go the car's way first,
+     * while they cost no more than [maxExtraS] over it: Google's own, then the open router's (an
+     * empty list for Google, as in [forwardChoice]). A moving car has passed the corner such a
+     * route begins at, so it is off that route again at once and waits for the next. The routes
+     * set aside are left out, not moved down: the answer is put in order of time afterwards, and
+     * they are the faster. With no route that goes the car's way for so little, or a best that
+     * turns the car round ([rank], [turnRank]), both lists come back as they are.
+     */
+    internal fun straightOn(
+        google: List<Route>, open: List<Route>, rank: (Route) -> Int, sideways: (Route) -> Boolean, maxExtraS: Double,
+    ): Pair<List<Route>, List<Route>> {
+        val lead = google.firstOrNull() ?: open.firstOrNull()
+        if (lead == null || maxExtraS <= 0.0 || rank(lead) > 0 || !sideways(lead)) return google to open
+        fun eta(r: Route) = r.durationInTrafficSeconds ?: r.durationSeconds
+        fun goesOn(r: Route) = rank(r) == 0 && !sideways(r)
+        val openOn = open.filter(::goesOn)
+        if (google.isEmpty()) return google to openOn.filter { eta(it) - eta(lead) <= maxExtraS }.ifEmpty { open }
+        val own = google.filter { goesOn(it) && eta(it) - eta(lead) <= maxExtraS }
+        if (own.isNotEmpty()) return own to openOn.ifEmpty { open.take(1) }
+        val other = openOn.filter { it.durationSeconds > 0.0 && onGoogleClock(it.durationSeconds, it.distanceMeters, lead) - lead.durationSeconds <= maxExtraS }
+        return if (other.isNotEmpty()) emptyList<Route>() to other else google to open
     }
 
     /** True if Google's traffic-aware route [google] takes a meaningfully DIFFERENT path than

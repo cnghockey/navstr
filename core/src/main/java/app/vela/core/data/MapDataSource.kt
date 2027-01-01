@@ -21,8 +21,9 @@ import app.vela.core.model.TravelMode
 data class SuggestResult(val places: List<Place>, val queries: List<String>)
 
 /** What a reroute's routers offered beside the route the answer leads with
- *  ([MapDataSource.directions], [RouteGeometry.forwardPick]). */
-class TurnRoundVerdict {
+ *  ([MapDataSource.directions], [RouteGeometry.forwardPick]). [moving]: the car asking is under
+ *  way, so it is past a corner its route would begin at ([RouteGeometry.startsSideways]). */
+class TurnRoundVerdict(val moving: Boolean = false) {
     /** The route that leads turns the car round, and a route that turned it round less (went
      *  on, or turned round further on rather than where the car is) was offered but cost too
      *  much more. Turning round is then the way, and asking again a moment later does not

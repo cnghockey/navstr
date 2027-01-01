@@ -56,9 +56,17 @@ object RoadReport {
         RoadReportType.FOG, RoadReportType.ANIMAL, RoadReportType.ROAD_CONDITION,
     )
 
-    /** [PICKER] at [here]: no police where the law may ask to hide them ([RadarLaw.police]). */
-    fun picker(here: app.vela.core.model.LatLng?): List<RoadReportType> =
-        if (here == null || RadarLaw.police(here)) PICKER else PICKER - RoadReportType.POLICE
+    /** [PICKER] at [here]: no police where the law may ask to hide them ([RadarLaw.police]), and in
+     *  its place the one report for both ([RadarLaw.oneReport]). */
+    fun picker(here: app.vela.core.model.LatLng?): List<RoadReportType> = when {
+        here == null || RadarLaw.police(here) -> PICKER
+        RadarLaw.oneReport(here) -> listOf(RoadReportType.SPEED_CAMERA) + (PICKER - RoadReportType.POLICE - RoadReportType.SPEED_CAMERA)
+        else -> PICKER - RoadReportType.POLICE
+    }
+
+    /** The name of a [type] reported at [at]. */
+    fun label(type: RoadReportType, at: app.vela.core.model.LatLng?): Int =
+        if (type == RoadReportType.SPEED_CAMERA && at != null && RadarLaw.oneReport(at)) R.string.road_report_police_radar else label(type)
 
     fun label(type: RoadReportType): Int = when (type) {
         RoadReportType.POLICE -> R.string.road_report_police
@@ -243,8 +251,8 @@ object RoadReportThanks {
         val helped = when {
             new.isEmpty() -> null
             new.size > 1 -> r.getQuantityString(R.plurals.road_thanks_many, drivers, drivers)
-            drivers == 1 -> r.getString(R.string.road_thanks_one, r.getString(RoadReport.label(new[0].report.type)))
-            else -> r.getQuantityString(R.plurals.road_thanks_some, drivers, r.getString(RoadReport.label(new[0].report.type)), drivers)
+            drivers == 1 -> r.getString(R.string.road_thanks_one, r.getString(RoadReport.label(new[0].report.type, new[0].report.at)))
+            else -> r.getQuantityString(R.plurals.road_thanks_some, drivers, r.getString(RoadReport.label(new[0].report.type, new[0].report.at)), drivers)
         }
         return listOfNotNull(
             helped,

@@ -437,6 +437,7 @@
     <string name="route_toll_car">%1$s (car price)</string> <!-- format: "Toll about $4.20" -->
     <string name="route_has_tolls">Has tolls</string>
     <string name="route_open_toll">%1$s: no barrier, pay within 72 hours</string> <!-- format: roads, "A13, A14" -->
+    <string name="road_report_police_radar">Police/Radar</string>
     <string name="settings_leave_wifi">Mobile data as you leave Wi-Fi</string>
     <string name="settings_leave_wifi_hint">Your phone can hold on to your home\'s Wi-Fi while you drive away, and a new route then comes late. NavSTR asks for it over mobile data as soon as the Wi-Fi gets weak. Only for routes and their traffic, 5 MB a trip at most.</string>
     <string name="settings_open_toll_badge">I have a toll badge (France)</string>

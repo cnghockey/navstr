@@ -14,8 +14,9 @@ import kotlin.math.cos
  * What the law allows a driving aid to say about a speed camera or a police check at a place: the
  * exact spot in most countries, a danger zone and no spot in France, nothing where a warning is
  * forbidden (Germany's StVO 23 (1c) bans any function that shows speed checks while driving, and
- * Switzerland bans carrying one). A police check is said and reported only where its spot may be
- * shown ([police]). [RadarZones] makes the warnings; this knows the countries.
+ * Switzerland bans carrying one). A police check is named only where its spot may be shown
+ * ([police]). In France one button reports both ([oneReport]), and the others hear of a danger
+ * zone, never which it is. [RadarZones] makes the warnings; this knows the countries.
  */
 object RadarLaw {
     private class Country(val id: String?, val box: Area) {
@@ -59,10 +60,16 @@ object RadarLaw {
     /** Whether a camera or a police report may be shown on a map at its spot. */
     fun showsSpot(p: LatLng): Boolean = at(p) == Rule.EXACT
 
-    /** Whether drivers may tell each other about a police check here. In France a prefect can order
-     *  the reports around one hidden (Code de la route, L130-11), and no one runs the relays who
-     *  could be told, so there are none at all. */
+    /** Whether a report may say "police" here. In France a prefect can order the reports around a
+     *  check hidden (Code de la route, L130-11), and no one runs the relays who could be told. */
     fun police(p: LatLng): Boolean = at(p) == Rule.EXACT
+
+    /** Where "Police/Radar" is one report, sent as a speed camera. */
+    fun oneReport(p: LatLng): Boolean = at(p) == Rule.ZONE
+
+    /** How long such a report counts, as a police report does elsewhere: a check is gone in hours,
+     *  and the radars that stay are in the official file. */
+    val ONE_REPORT_S = RoadReportType.POLICE.lifetimeS
 
     /** The reports the rule is about. */
     fun covers(type: RoadReportType): Boolean = type == RoadReportType.POLICE || type == RoadReportType.SPEED_CAMERA

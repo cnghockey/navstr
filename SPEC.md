@@ -8302,10 +8302,14 @@ is the shape of the file: a new shape gets a new name, and the old one goes on f
 - **Radars.** The Interior Ministry's yearly list (3,204 fixed radars in the file of 2025-12-30) adds those
   that OpenStreetMap does not have within 300 m (`FranceFile.withOfficialRadars`), 184 on that day. They
   are said as every radar in France is: a danger zone, with no spot on any map (`RadarLaw`).
-- **No police reports.** In France a prefect can order driving aids to hide the reports around a police
-  check for up to 12 hours (Code de la route, L130-11). Nobody runs the relays the reports are on, so
-  nobody could carry that out. The Report grid has no police tile there, and a report from another app is
-  not announced, shown or asked about (`RadarLaw.police`).
+- **"Police/Radar" is one report.** In France a prefect can order driving aids to hide the reports around a
+  police check for up to 12 hours (Code de la route, L130-11). Nobody runs the relays the reports are on,
+  so nobody could carry that out, and no report there says "police". The Report grid has one tile for both,
+  first in the grid (`RadarLaw.oneReport`). It goes out as a speed camera, and the other drivers hear of a
+  danger zone, as for every radar.
+  - It ends after 4 hours (`ONE_REPORT_S`, the `expiration` tag), because a check is gone by then and the
+    fixed radars are in the official list. A camera report of another app counts for 4 hours there too.
+  - A police report of another app is not announced, shown or asked about (`RadarLaw.police`).
 
 ## 6. Map rendering
 

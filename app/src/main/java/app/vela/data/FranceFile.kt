@@ -2,28 +2,38 @@ package app.vela.data
 
 import android.content.Context
 import app.vela.core.data.France
+import app.vela.core.data.FranceStore
 import app.vela.core.data.SpeedCamera
 import app.vela.core.model.LatLng
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import java.io.File
+import java.util.concurrent.TimeUnit
 
-/** The [France] file the app carries, read the first time something in France needs it and never
- *  anywhere else. */
+/** The [France] file ([FranceStore]), read the first time something in France needs it and never
+ *  anywhere else. That is also when a newer one is looked for, at most once a week. */
 object FranceFile {
-    @Volatile private var loaded: France? = null
-    private val lock = Mutex()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val http by lazy { OkHttpClient.Builder().callTimeout(60, TimeUnit.SECONDS).build() }
+    @Volatile private var store: FranceStore? = null
 
     /** Read already, or null: for a caller that cannot wait. */
-    val now: France? get() = loaded
+    val now: France? get() = store?.now
 
     fun near(p: LatLng) = p.lat in 41.2..51.3 && p.lng in -5.5..9.8
 
-    suspend fun get(context: Context): France? = loaded ?: lock.withLock {
-        loaded ?: withContext(Dispatchers.IO) {
-            runCatching { context.assets.open("france.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(France::parse)
-        }.also { loaded = it }
+    private fun store(context: Context): FranceStore = store ?: synchronized(this) {
+        store ?: context.applicationContext.let { app ->
+            FranceStore({ File(app.filesDir, "france") }, http, { app.assets.open("france.json").bufferedReader().use { it.readText() } })
+        }.also { store = it }
+    }
+
+    suspend fun get(context: Context): France? {
+        val store = store(context)
+        return store.get().also { scope.launch { store.refresh() } }
     }
 
     /** [found], the map's cameras within [meters] of [line], and the radars of France's official list

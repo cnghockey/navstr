@@ -17,12 +17,13 @@ import kotlin.math.cos
 import kotlin.math.hypot
 
 /**
- * What the app knows about driving in France, read from one file it carries (`assets/france.json`,
- * made by `tools/france/build_france.py`): the government's list of fixed radars, the toll roads with
- * no barrier, and the low-emission zones. It works with no network, and nobody is asked anything about
- * a route.
+ * What the app knows about driving in France, read from one file ([FranceStore]): the government's
+ * list of fixed radars, the toll roads with no barrier, and the low-emission zones. It works with no
+ * network, and nobody is asked anything about a route.
  */
 class France private constructor(
+    /** The day something in the file last changed, as 2026-12-31. */
+    val made: String,
     /** Latitude, longitude, latitude, sorted by latitude. */
     private val radars: DoubleArray,
     private val gantries: List<Gantry>,
@@ -31,6 +32,9 @@ class France private constructor(
     /** A toll with no barrier: the plate is read, and the driver pays [road]'s toll on [paySite]
      *  within 72 hours. [roadDeg] is the road's direction there, 0 to 179. */
     private class Gantry(val toll: OpenToll, val at: LatLng, val roadDeg: Int)
+
+    /** Whether no part of the file is missing. */
+    internal val whole: Boolean get() = radars.isNotEmpty() && gantries.isNotEmpty() && zones.isNotEmpty()
 
     /** The radars of the official list within [meters] of a point of [line] that are not in [known],
      *  the ones the map has. The two lists put one radar up to [SAME_RADAR_M] apart. */
@@ -106,7 +110,7 @@ class France private constructor(
                 val a = g.jsonArray
                 Gantry(tolls[a[0].jsonPrimitive.content] ?: return@mapNotNull null, LatLng(a[1].jsonPrimitive.double, a[2].jsonPrimitive.double), a[3].jsonPrimitive.int)
             }
-            France(radars, gantries, o.getValue("zones").jsonArray.mapNotNull { LowEmissionZone.parse(it.jsonObject) })
+            France(o["made"]?.jsonPrimitive?.content.orEmpty(), radars, gantries, o.getValue("zones").jsonArray.mapNotNull { LowEmissionZone.parse(it.jsonObject) })
         }.getOrNull()
     }
 }

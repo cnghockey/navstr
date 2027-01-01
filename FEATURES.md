@@ -659,7 +659,7 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
 - "Update channel" is Stable (weekly), Nightly (daily) or Canary (development builds). On Canary
   a newer nightly is offered only once it has everything the canary build has.
 - The update card lists each skipped release's changes. "Show what's new after updates" shows them
-  afterward.
+  afterward. In NavSTR both show a short list first, and the details when you tap "Read more".
 - About shows the version and which app installed Vela.
 - On a phone with Google's verifier, a notice says once that Android will start blocking updates
   of apps like Vela in 2027 unless a setting is on, and links a guide. Settings > Update > "Keep

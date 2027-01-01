@@ -265,7 +265,7 @@ object RoadFeatures {
     fun camerasInBox(south: Double, west: Double, north: Double, east: Double): List<SpeedCamera> {
         val out = ArrayList<SpeedCamera>()
         scan(south, west, north, east) { la, lo, k, _ -> if (k == 'C') out.add(SpeedCamera(LatLng(la, lo))) }
-        return out
+        return out + notMapped(out) { it.lat in south..north && it.lng in west..east }
     }
 
     private fun corridorBox(polyline: List<LatLng>, meters: Double): DoubleArray {
@@ -306,8 +306,18 @@ object RoadFeatures {
             if (k != 'C') return@scan
             if (idx.near(la, lo)) out.add(SpeedCamera(LatLng(la, lo)))
         }
-        return out
+        return out + notMapped(out) { idx.near(it.lat, it.lng) }
     }
+
+    /** British Columbia's speed cameras that OpenStreetMap does not have, from the province's list of the
+     *  ones that gave tickets in 2025 (Open Government Licence - British Columbia): in Kelowna on Harvey
+     *  Avenue at Cooper Road and on Highway 97 at Banks Road, in Nanaimo on the Island Highway at Aulds
+     *  Road, and in Langley on the Langley Bypass at the Fraser Highway. The map has the other 31. */
+    private val NOT_MAPPED = listOf(LatLng(49.88191, -119.44322), LatLng(49.88620, -119.42543), LatLng(49.23444, -124.04453), LatLng(49.11189, -122.67546))
+
+    /** Those of [NOT_MAPPED] that are [wanted], until the map has one there. */
+    private fun notMapped(found: List<SpeedCamera>, wanted: (LatLng) -> Boolean): List<SpeedCamera> =
+        NOT_MAPPED.filter { p -> wanted(p) && found.none { it.loc.distanceTo(p) < 150.0 } }.map(::SpeedCamera)
 
     /** The corridor the light and stop-sign cues read controls from (`RouteGeometry.enrichWithLights`
      *  then keeps the ones on the line). */

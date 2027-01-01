@@ -313,4 +313,19 @@ class RoadEventFeedsTest {
         assertEquals(1_745_903_600_000L, incident.untilMs)
         assertEquals(null, ontario(open).single().untilMs)
     }
+
+    @Test fun `British Columbia, the state of the road`() {
+        fun kinds(said: String, state: String = "ALL_LANES_OPEN") = RoadEventFeeds.parseOpen511(
+            """{"events":[{"status":"ACTIVE","description":"$said","schedule":{"intervals":["2026-12-31T11:51/"]},"event_type":"ROAD_CONDITION","geography":{"type":"LineString","coordinates":[[-120.8,50.0],[-120.8,50.3]]},"roads":[{"name":"Highway 5","from":"Highway 5","direction":"BOTH","state":"$state"}]}]}""",
+        ).map { it.kind }
+        val ice = listOf(RoadEventKind.SLIPPERY)
+        val fog = listOf(RoadEventKind.POOR_VISIBILITY)
+        for (s in listOf("Slippery sections", "Compact snow", "Slushy with slippery sections", "Black ice", "Winter driving conditions", "Water pooling")) assertEquals(s, ice, kinds("$s between Exit 336 and Exit 362."))
+        for (s in listOf("Fog patches", "Limited visibility with fog", "Blowing snow", "Snowing")) assertEquals(s, fog, kinds("$s between Exit 336 and Exit 362."))
+        assertEquals(ice + fog, kinds("Slippery sections and Fog patches between Exit 336 and Exit 362."))
+        // What comes after "between" is where, and a place can be called anything.
+        assertTrue(kinds("Bare and wet between Icy Creek Road and Fog Lake.").isEmpty())
+        // A closed road is that first.
+        assertEquals(listOf(RoadEventKind.CLOSURE), kinds("Compact snow between A and B.", state = "CLOSED"))
+    }
 }

@@ -2671,6 +2671,19 @@ through what the plan avoided. They apply to DRIVE.
   about. Android Auto says that the road is closed, and has no button for the way around.
   Montreal gives the outline of the closed part (`RoadEvent.area`): the route is on it where it runs
   for 25 m inside the outline, on a road with the same name.
+- The state of the road in British Columbia (NavSTR). Most of DriveBC's records are about it: 199 of
+  310 on 2027-01-01, half of them less than 2 hours old. `RoadEventFeeds.parseOpen511` reads the words
+  before "between" as `SLIPPERY` (slippery, slush, compact snow, ice, winter driving conditions, water
+  pooling), `POOR_VISIBILITY` (fog, snowing, blowing snow, smoke) or both. They are a source of their
+  own (`british-columbia-conditions`, `Source.conditions`): DriveBC gives 500 records at most, and it
+  answers with an error when it has none of a kind, which must not cost the closures. A route card of a
+  drive that leaves within 6 hours has "Slippery road on 62 km" and "Poor visibility on 12 km" in amber
+  (`rememberRoadState`, `RoadEventAlerts.metersOf`; a stretch reported twice counts once). No line does
+  not mean a dry road, so nothing says so. During the drive each stretch is announced with its length,
+  "Slippery road for the next 35 kilometers" (`RoadEventAlert.message`): ice with the lead of road
+  works, fog 20 seconds before, so that the two do not come together. Stretches less than 5 km apart
+  are one (`CONDITION_MERGE_M`), and one that the route only touches, for under 300 m, is not on it.
+  The road alerts setting turns all of it off, and "Use less data" turns off the line on the card.
 - Toll warning (`TollWarning`, off by default, issue #909). Start in either chooser goes through
   `tollCheckedStart`. It asks first when `TollWarning.shouldAsk` holds: the setting is on, the
   trip is a drive, the Avoid tolls chip is off, and the active route has `Route.tolls`

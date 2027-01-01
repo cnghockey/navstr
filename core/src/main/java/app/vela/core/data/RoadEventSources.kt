@@ -29,9 +29,11 @@ object RoadEventSources {
 
     /** One agency's files: [urls] are fetched together, and [parse] reads them in that order.
      *  [login] is the Authorization header of an agency that asks for one. [extra] is a file that adds
-     *  to the others and is not needed: it is read last, as "" when it does not come. */
+     *  to the others and is not needed: it is read last, as "" when it does not come. [conditions]: the
+     *  file is about the state of the roads, which a driver wants to know before the start too. */
     class Source(
         val id: String, val areas: List<Area>, val ttlMs: Long, val urls: List<String>, val login: String? = null, val extra: String? = null,
+        val conditions: Boolean = false,
         val parse: (List<String>) -> List<RoadEvent>,
     )
 
@@ -54,6 +56,9 @@ object RoadEventSources {
     /** Our copies of the city's two files, renewed every hour. The city's own address leads to Google's
      *  storage: with "hide my IP from Google" on that goes through Tor, and it turns many exits away. */
     private const val MONTREAL_COPY = "https://cnghockey.github.io/road-data/montreal-"
+
+    private val BRITISH_COLUMBIA = Area(48.2, -139.1, 60.01, -114.0)
+    private const val DRIVEBC = "https://api.open511.gov.bc.ca/events?format=json&limit=500"
 
     val ALL: List<Source> = listOf(
         // Canada
@@ -81,8 +86,13 @@ object RoadEventSources {
             listOf("https://secure.toronto.ca/opendata/cart/road_restrictions/v3?format=json"),
         ) { RoadEventFeeds.parseToronto(it[0]) },
         Source(
-            "british-columbia", listOf(Area(48.2, -139.1, 60.01, -114.0)), 15 * MIN,
-            listOf("https://api.open511.gov.bc.ca/events?format=json&limit=500"),
+            "british-columbia", listOf(BRITISH_COLUMBIA), 15 * MIN,
+            listOf("$DRIVEBC&event_type=CONSTRUCTION,INCIDENT,SPECIAL_EVENT,WEATHER_CONDITION"),
+        ) { RoadEventFeeds.parseOpen511(it[0]) },
+        // On its own: DriveBC gives 500 records at most, which a storm could fill, and it answers
+        // with an error when there is none of a kind, as in summer. That must not cost the closures.
+        Source(
+            "british-columbia-conditions", listOf(BRITISH_COLUMBIA), 30 * MIN, listOf("$DRIVEBC&event_type=ROAD_CONDITION"), conditions = true,
         ) { RoadEventFeeds.parseOpen511(it[0]) },
         // United States
         Source(
@@ -144,6 +154,9 @@ object RoadEventSources {
         }
         return out + refs.take(MAX_MOTORWAYS).map { motorway(it) }
     }
+
+    /** The sources that tell the state of the roads [route] takes. */
+    fun conditionsFor(route: List<LatLng>): List<Source> = ALL.filter { s -> s.conditions && route.any { p -> s.areas.any { p in it } } }
 
     // --- loading -------------------------------------------------------------------------------
 

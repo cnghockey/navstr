@@ -91,7 +91,7 @@ internal fun FranceLines(notes: FranceNotes, picked: Boolean, dim: Color) {
 }
 
 @Composable
-private fun NoteLine(icon: ImageVector, text: String, color: Color) {
+internal fun NoteLine(icon: ImageVector, text: String, color: Color) {
     Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))

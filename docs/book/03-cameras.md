@@ -50,7 +50,8 @@ the hosted one if its version is higher. Until the file has loaded, Overpass ans
 Speed cameras are OSM `highway=speed_camera` nodes in the per-region `road-features` file,
 rebaked every 30 days. The phone downloads the file for the region it is in, again when the
 region is rebaked, and answers from memory (`RoadFeatures`). Overpass is asked only where no
-region exists. Every live Overpass query goes
+region exists. British Columbia's list of cameras that give speeding tickets has four that OSM does
+not: they are in the app (`RoadFeatures.NOT_MAPPED`), each until the map has one within 150 m. Every live Overpass query goes
 through `OverpassEndpoints`, which tries the public servers in order; when every one refuses (429
 or a 5xx), none is asked for a minute, so a refusing server is not asked again on every pan. The
 remote settings can replace the servers, change that minute or turn Overpass off

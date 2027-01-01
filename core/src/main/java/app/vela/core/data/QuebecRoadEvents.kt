@@ -24,7 +24,18 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /** What a road event is, for the words of the alert. */
-enum class RoadEventKind { PHOTO_RADAR, WORK, CLOSURE, RESTRICTION, INCIDENT }
+enum class RoadEventKind {
+    PHOTO_RADAR, WORK, CLOSURE, RESTRICTION, INCIDENT,
+
+    /** Ice, snow or slush on the road. */
+    SLIPPERY,
+
+    /** Fog, or snow in the air. */
+    POOR_VISIBILITY;
+
+    /** The state of a road, for as long as it lasts, and not a thing at one place on it. */
+    val isCondition: Boolean get() = this == SLIPPERY || this == POOR_VISIBILITY
+}
 
 /** A direction of travel, as a compass point. */
 enum class Compass(val deg: Double) { NORTH(0.0), EAST(90.0), SOUTH(180.0), WEST(270.0) }
@@ -286,6 +297,13 @@ object RoadEventAlerts {
      *  a long work zone into several lines. */
     const val MERGE_M = 300.0
 
+    /** The same for the state of the road: an agency reports it one maintenance section at a time, and a
+     *  dry 5 km between two icy ones is no news. */
+    const val CONDITION_MERGE_M = 5_000.0
+
+    /** A route that turns off where an icy stretch starts touches its line, and is not on it. */
+    const val CONDITION_MIN_M = 300.0
+
     /** How far off the driver's heading an event's direction may be and still apply. */
     const val DIRECTION_TOLERANCE_DEG = 100.0
 
@@ -303,6 +321,10 @@ object RoadEventAlerts {
 
     /** A work zone or a closure is announced this many seconds ahead, between these distances. */
     const val ROAD_LEAD_SECONDS = 45.0
+
+    /** Fog is often reported with ice on the same stretch: this keeps the two warnings apart. */
+    const val VISIBILITY_LEAD_SECONDS = 20.0
+    const val VISIBILITY_MIN_LEAD_M = 250.0
     const val ROAD_MIN_LEAD_M = 500.0
     const val ROAD_MAX_LEAD_M = 2_500.0
 
@@ -316,6 +338,17 @@ object RoadEventAlerts {
      *  open road between them. */
     fun closures(route: List<LatLng>, events: List<RoadEvent>, nowMs: Long, roadAt: (Double) -> Pair<String?, String?>): List<OnRoute> =
         find(route, events.filter { it.kind == RoadEventKind.CLOSURE }, nowMs, roadAt).sortedBy { it.atM }
+
+    /** How many meters of [route] the agencies report as [kind]. Two reports on one stretch count once. */
+    fun metersOf(kind: RoadEventKind, route: List<LatLng>, events: List<RoadEvent>, nowMs: Long, roadAt: (Double) -> Pair<String?, String?>): Double {
+        var total = 0.0
+        var upTo = 0.0
+        for (o in find(route, events.filter { it.kind == kind }, nowMs, roadAt).sortedBy { it.atM }) {
+            val end = o.atM + o.lengthM
+            if (end > upTo) { total += end - maxOf(o.atM, upTo); upTo = end }
+        }
+        return total
+    }
 
     private fun find(route: List<LatLng>, events: List<RoadEvent>, nowMs: Long, roadAt: (Double) -> Pair<String?, String?>): List<OnRoute> {
         if (route.size < 2) return emptyList()
@@ -331,6 +364,7 @@ object RoadEventAlerts {
             val (part, cum) = stretch(route, routeCum, place) ?: continue
             if (e.area.isNotEmpty()) { found += inArea(part, cum, e, roadAt); continue }
             val (at, end) = (if (e.endsOnly) bothEnds(part, cum, e.line) else RouteOverlap.runsAlong(part, cum, e.line)) ?: continue
+            if (e.kind.isCondition && e.line.size > 1 && end - at < CONDITION_MIN_M) continue
             val travel = RouteProjection.bearingAt(part, cum, at)
             val point = e.kind != RoadEventKind.PHOTO_RADAR && (e.endsOnly || e.line.size == 1)
             val tolerance = if (point) POINT_TOLERANCE_DEG else DIRECTION_TOLERANCE_DEG
@@ -416,7 +450,7 @@ object RoadEventAlerts {
         val out = ArrayList<OnRoute>()
         for (o in sorted) {
             val prev = out.lastOrNull { it.kind == o.kind }
-            if (prev != null && o.atM <= prev.atM + prev.lengthM + MERGE_M) {
+            if (prev != null && o.atM <= prev.atM + prev.lengthM + (if (o.kind.isCondition) CONDITION_MERGE_M else MERGE_M)) {
                 out[out.lastIndexOf(prev)] = prev.copy(lengthM = maxOf(prev.lengthM, o.atM + o.lengthM - prev.atM))
             } else out += o
         }
@@ -437,6 +471,7 @@ object RoadEventAlerts {
     /** How far ahead an event of [kind] is announced for a car doing [speedMps]. */
     fun leadM(kind: RoadEventKind, speedMps: Double): Double =
         if (kind == RoadEventKind.PHOTO_RADAR) CameraAlerts.leadDistanceM(speedMps)
+        else if (kind == RoadEventKind.POOR_VISIBILITY) (speedMps * VISIBILITY_LEAD_SECONDS).coerceIn(VISIBILITY_MIN_LEAD_M, ROAD_MAX_LEAD_M)
         else (speedMps * ROAD_LEAD_SECONDS).coerceIn(ROAD_MIN_LEAD_M, ROAD_MAX_LEAD_M)
 
     /**

@@ -1911,7 +1911,7 @@ internal class NavController(
         app.vela.car.CarBridge.toast(msg)
     }
 
-    // Work zones, closures, incidents and Quebec's photo radar sites on the CURRENT route, ascending
+    // Work zones, closures, incidents, icy and foggy stretches and Quebec's photo radar sites on the CURRENT route, ascending
     // along-route meters, and the ones already announced. Keyed like the bridge list so a same-course heal
     // neither refetches nor re-arms what the driver already heard.
     private var routeEventKey: String? = null
@@ -1993,15 +1993,7 @@ internal class NavController(
         ) ?: return
         val e = routeEvents[i]
         eventsAlerted = eventsAlerted + app.vela.core.data.RoadEventAlerts.key(e)
-        val msg = appContext.getString(
-            when (e.kind) {
-                app.vela.core.data.RoadEventKind.PHOTO_RADAR -> R.string.nav_photo_radar_ahead
-                app.vela.core.data.RoadEventKind.WORK -> R.string.nav_road_work_ahead
-                app.vela.core.data.RoadEventKind.CLOSURE -> R.string.nav_road_closure_ahead
-                app.vela.core.data.RoadEventKind.RESTRICTION -> R.string.nav_road_restriction_ahead
-                app.vela.core.data.RoadEventKind.INCIDENT -> R.string.nav_road_incident_ahead
-            },
-        )
+        val msg = app.vela.ui.RoadEventAlert.message(appContext, e)
         android.util.Log.i("VelaRoadEvents", "alert ${e.kind} ${i + 1} of ${routeEvents.size}")
         host.flashStatus(msg, 6000L, app.vela.ui.RoadEventAlert.icon(e.kind))
         alert(msg) // a chime in Alerts only, like the camera alerts

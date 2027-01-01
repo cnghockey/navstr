@@ -190,4 +190,32 @@ class RoadEventAlertsTest {
         assertEquals(333_900.0, out.atM, 700.0)
         assertEquals(1_113.0, out.lengthM, 60.0)
     }
+
+    @Test
+    fun icySectionsAFewKilometersApartAreOneWarningAndWorkZonesAreNot() {
+        // 38.01 to 38.05 and 38.08 to 38.12: 3.3 km between them.
+        fun two(kind: RoadEventKind) = along(line(kind, 38.01, 38.05), line(kind, 38.08, 38.12))
+        val ice = two(RoadEventKind.SLIPPERY).single()
+        assertEquals(1_113.0, ice.atM, 60.0)
+        assertEquals(12_240.0, ice.lengthM, 120.0)
+        assertEquals(2, two(RoadEventKind.WORK).size)
+        // A stretch that the route only touches, where it turns off.
+        assertTrue(along(line(RoadEventKind.SLIPPERY, 38.199, 38.3)).isEmpty())
+        assertEquals(1, along(line(RoadEventKind.WORK, 38.199, 38.3)).size)
+        // Fog on the same stretch is a second warning, and comes later.
+        assertEquals(2, along(line(RoadEventKind.SLIPPERY, 38.05, 38.1), line(RoadEventKind.POOR_VISIBILITY, 38.05, 38.1)).size)
+        assertEquals(1_260.0, RoadEventAlerts.leadM(RoadEventKind.SLIPPERY, 28.0), 0.01)
+        assertEquals(560.0, RoadEventAlerts.leadM(RoadEventKind.POOR_VISIBILITY, 28.0), 0.01)
+    }
+
+    @Test
+    fun theSlipperyMetersOfARouteCountAStretchOnceAndNotTheDryPartBetween() {
+        fun meters(vararg e: RoadEvent) = RoadEventAlerts.metersOf(RoadEventKind.SLIPPERY, route, e.toList(), noon) { null to null }
+        val a = line(RoadEventKind.SLIPPERY, 38.01, 38.05)
+        assertEquals(4_453.0, meters(a), 90.0)
+        assertEquals(4_453.0, meters(a, a, line(RoadEventKind.SLIPPERY, 38.02, 38.04)), 90.0)
+        assertEquals(8_906.0, meters(a, line(RoadEventKind.SLIPPERY, 38.08, 38.12)), 180.0)
+        assertEquals(0.0, meters(line(RoadEventKind.POOR_VISIBILITY, 38.01, 38.05)), 0.0)
+        assertEquals(0.0, meters(a.copy(untilMs = noon - 1)), 0.0)
+    }
 }

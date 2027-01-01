@@ -1970,6 +1970,7 @@ fun MapScreen(
                     activeRoute = state.activeRoute,
                     updating = state.routesUpdating,
                     noRoute = state.noRouteFound,
+                    http = vm.sharedHttp,
                     flockOnRoute = state.flockOnRoute,
                     modeEtas = state.modeEtas,
                     onModeSelected = vm::setTravelMode,

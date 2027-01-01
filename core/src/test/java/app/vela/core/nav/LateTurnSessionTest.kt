@@ -78,6 +78,7 @@ class LateTurnSessionTest {
 
     @Test fun `a reroute with an unmakeable first turn shows at once and is swapped once the car is past it`() {
         NavStringsRegistry.setLocale(Locale.ENGLISH)
+        val notMoving = AtomicInteger()
         val asks = AtomicInteger()
         val answers = ArrayList<Route>()
         val ctx = object : ContextWrapper(null) {
@@ -90,6 +91,8 @@ class LateTurnSessionTest {
         val data = java.lang.reflect.Proxy.newProxyInstance(MapDataSource::class.java.classLoader, arrayOf(MapDataSource::class.java)) { _, m, args ->
             if (m.name != "directions") throw AssertionError("unexpected fetch: ${m.name}")
             val from = args[0] as LatLng
+            // Asked while the car drives, so a route on the street it has passed gives way (straightOn).
+            if (!args.filterIsInstance<app.vela.core.data.TurnRoundVerdict>().single().moving) notMoving.incrementAndGet()
             val r = answer(from, if (asks.incrementAndGet() == 1) 5.0 else 200.0)
             synchronized(answers) { answers += r }
             listOf(r)
@@ -120,6 +123,7 @@ class LateTurnSessionTest {
             y += 3.0; s.onLocation(at(200.0, y), speedMps = 10.0, accuracyM = 5.0, bearingDeg = 0.0); Thread.sleep(300)
         }
         assertEquals("$notes", 2, asks.get())
+        assertEquals("both asks say the car is under way", 0, notMoving.get())
         val until = System.currentTimeMillis() + 3000
         while (s.state.value.route !== synchronized(answers) { answers.getOrNull(1) } && System.currentTimeMillis() < until) Thread.sleep(20)
         assertTrue("the second answer took over", s.state.value.route === synchronized(answers) { answers[1] })

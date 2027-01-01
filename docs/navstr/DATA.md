@@ -11,6 +11,7 @@ The job is in [road-data](https://github.com/cnghockey/road-data). It runs about
 | What | Looked at | The phone asks for it | If it fails |
 |---|---|---|---|
 | Road works in Ontario | every 10 minutes | on a drive there | An issue after 6 hours. An old incident is not shown |
+| Road works in Montreal | every hour | on a drive there | An issue after 12 hours, or when the city stops renewing its file |
 | Gas prices in France | every 30 minutes | at most every 3 hours, for a gas station there | An issue after a day |
 | Gas prices in Quebec | every 3 hours | the same | An issue after 3 days |
 | Toll prices of the 407 ETR, the A-25 and the A-30 | once a day: the 407's from its page, the others from our own list (see below) | at each start | An issue after 2 weeks, or the same day if the 407's page changed in a way the job can't read |

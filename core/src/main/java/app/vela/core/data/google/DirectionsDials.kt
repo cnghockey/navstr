@@ -43,6 +43,13 @@ object DirectionsDials {
      *  through the stops is taken whichever way it starts. */
     fun stopsTurnRound(c: Calibration = CalibrationStore.latest): Boolean = c.dial("stopsTurnRound", 1.0) >= 0.5
 
+    /** Dial `sidewaysExtraS`, 0 to 180: how much longer than a reroute's best route, which begins
+     *  on a cross street at the corner a moving car has just passed, one that goes the car's way
+     *  may be and still lead ([app.vela.core.data.RouteGeometry.straightOn]). 0 takes the
+     *  best route whichever way it begins. */
+    const val SIDEWAYS_EXTRA_S = 60.0
+    fun sidewaysExtraS(c: Calibration = CalibrationStore.latest): Double = c.dial("sidewaysExtraS", SIDEWAYS_EXTRA_S).coerceIn(0.0, 180.0)
+
     /** Switch `lineNamedFallback`, on: with the open router silent, Google's top route has its
      *  turns named from the map tiles (`GOOGLE_LINE_NAMED`, marked short of names); off, it goes
      *  out with Google's abbreviated steps. */

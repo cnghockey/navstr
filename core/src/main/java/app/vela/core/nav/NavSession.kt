@@ -742,7 +742,7 @@ class NavSession @Inject constructor(
         rerouteDeadlineMs = attempt.timeoutMs
         val course = lastBearing ?: heldCourse(loc)
         rerouteJob = scope.launch {
-            val fetch = askReroute(loc, dest, newRemaining, attempt.urgent, course, attempt.budgetMs, app.vela.core.data.TurnRoundVerdict(), rank) {
+            val fetch = askReroute(loc, dest, newRemaining, attempt.urgent, course, attempt.budgetMs, verdictNow(), rank) {
                 attempt.timeoutMs - (SystemClock.elapsedRealtime() - started) - REROUTE_NAME_SLACK_MS
             }
             val r = kotlinx.coroutines.withTimeoutOrNull(attempt.timeoutMs) { fetch.await() } ?: run { fetch.cancel(); null }
@@ -2157,7 +2157,7 @@ class NavSession @Inject constructor(
                 askReroute(from, dest, remainingStops, attempt.urgent, heading, budgetMs, verdict) {
                     attempt.timeoutMs - (SystemClock.elapsedRealtime() - now) - REROUTE_NAME_SLACK_MS
                 }
-            var verdict = app.vela.core.data.TurnRoundVerdict()
+            var verdict = verdictNow()
             val fetch = ask(loc, course, attempt.budgetMs, verdict)
             var landed = kotlinx.coroutines.withTimeoutOrNull(attempt.timeoutMs) { fetch.await() }
             val timedOut = landed == null && !fetch.isCompleted
@@ -2188,7 +2188,7 @@ class NavSession @Inject constructor(
                 kotlinx.coroutines.delay(BACK_ASK_WAIT_MS)
                 if (gen != sessionGen) return@launch
                 val from = trustedNow() ?: break
-                val v = app.vela.core.data.TurnRoundVerdict()
+                val v = verdictNow()
                 val again = ask(from, lastBearing ?: course, left, v)
                 val next = kotlinx.coroutines.withTimeoutOrNull(left) { again.await() } ?: run { again.cancel(); null }
                 if (next == null) break
@@ -2362,6 +2362,9 @@ class NavSession @Inject constructor(
         }
     }
 
+    /** An empty verdict for a fetch asked now, saying whether the car is under way. */
+    private fun verdictNow() = app.vela.core.data.TurnRoundVerdict(moving = lastTrustedSpeedMps >= BACK_ASK_MIN_MPS)
+
     /** One reroute fetch from [from] to [dest] through [stops]: the drivable route that reaches
      *  [dest], or null. Unstructured, so a deadline can abandon a blocking read ([reroute]). */
     private fun askReroute(
@@ -2444,7 +2447,7 @@ class NavSession @Inject constructor(
                 val heading = lastBearing ?: course
                 val attempt = rerouteAttempt(0)
                 val started = SystemClock.elapsedRealtime()
-                val job = askReroute(from, dest, stops, attempt.urgent, heading, attempt.budgetMs, app.vela.core.data.TurnRoundVerdict()) {
+                val job = askReroute(from, dest, stops, attempt.urgent, heading, attempt.budgetMs, verdictNow()) {
                     attempt.timeoutMs - (SystemClock.elapsedRealtime() - started) - REROUTE_NAME_SLACK_MS
                 }
                 val got = kotlinx.coroutines.withTimeoutOrNull(attempt.timeoutMs) { job.await() }

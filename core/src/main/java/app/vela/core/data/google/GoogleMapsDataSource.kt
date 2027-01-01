@@ -1150,14 +1150,15 @@ class GoogleMapsDataSource @Inject constructor(
     /** The routers' answers for one fetch as trip lines ([app.vela.core.diag.TripLines]): a `K`
      *  summary and an `RC` line per route. [googleMs] is -1 when Google was not back in time.
      *  A route that turns the car round is flagged `back`, and `later` too when it does so
-     *  further on rather than where the car is ([turnsNow] false). */
+     *  further on rather than where the car is ([turnsNow] false). One that begins on a cross
+     *  street a moving car has passed is flagged `sideways`. */
     private fun recordAnswers(
         stage: String, open: List<Route>, openMs: Long, googleAll: List<Route>, googleKept: List<Route>, googleMs: Long, heading: Double?,
-        turnsBack: ((Route) -> Boolean)?, turnsNow: (Route) -> Boolean,
+        turnsBack: ((Route) -> Boolean)?, turnsNow: (Route) -> Boolean, sideways: (Route) -> Boolean,
     ) {
         if (app.vela.core.diag.TripLines.sink == null) return
         val back = { r: Route -> turnsBack?.invoke(r) == true }
-        fun turnFlags(r: Route) = if (!back(r)) emptyList() else if (turnsNow(r)) listOf("back") else listOf("back", "later")
+        fun turnFlags(r: Route) = if (!back(r)) listOfNotNull("sideways".takeIf { sideways(r) }) else if (turnsNow(r)) listOf("back") else listOf("back", "later")
         val aside = googleAll.count { r -> googleKept.none { it === r } }
         app.vela.core.diag.TripLines.add(
             "K",
@@ -1276,6 +1277,11 @@ class GoogleMapsDataSource @Inject constructor(
             departBearingDeg != null && (RouteGeometry.startsAgainst(r.polyline, departBearingDeg) || RouteGeometry.startsBehind(r.polyline, departBearingDeg))
         }
         val judged = departBearingDeg != null || behind.size >= 2
+        // Does it begin on a cross street at the corner a moving car has just passed
+        // ([RouteGeometry.straightOn])?
+        val sideways: (Route) -> Boolean = { r ->
+            mode == TravelMode.DRIVE && turnRound?.moving == true && departBearingDeg != null && RouteGeometry.startsSideways(r.polyline, departBearingDeg)
+        }
         if (waypoints.isNotEmpty()) {
             return@io coroutineScope {
                 val phoneFirst = (urgent || deadLink) && routeEngine.isReady(mode) && routeEngine.covers(origin, destination, mode)
@@ -1387,15 +1393,16 @@ class GoogleMapsDataSource @Inject constructor(
                 val stopsRank = { r: Route -> RouteGeometry.turnRank(r, stopsBack, turnsNow) }
                 val stopsJudged = judged && mode == TravelMode.DRIVE && DirectionsDials.stopsTurnRound()
                 val gStops = if (stopsJudged && gHonors != null && via != null) {
-                    RouteGeometry.forwardChoice(listOf(gHonors), stopsRank, stopsRank(via), via.durationSeconds, via.distanceMeters).firstOrNull()
+                    val kept = RouteGeometry.forwardChoice(listOf(gHonors), stopsRank, stopsRank(via), via.durationSeconds, via.distanceMeters)
+                    RouteGeometry.straightOn(kept, listOf(via), stopsRank, sideways, DirectionsDials.sidewaysExtraS()).first.firstOrNull()
                 } else gHonors
                 if (stopsJudged && gHonors != null && via != null) {
                     val lead = gStops ?: via
                     turnRound?.lessCostsMore = stopsRank(lead) > 0 && listOf(gHonors, via).any { stopsRank(it) < stopsRank(lead) }
-                    if (gStops == null) diag.record("directions", "$stage: google's route through the stops turns the car round, set aside for the open router's, on google's clock")
+                    if (gStops == null) diag.record("directions", "$stage: google's route through the stops ${if (stopsRank(gHonors) > 0) "turns the car round" else "begins on a cross street the car has passed"}, set aside for the open router's, on google's clock")
                 }
                 // What each router said, into the recorded drive, as the single-destination path does.
-                if (mode == TravelMode.DRIVE) recordAnswers(answerStage, listOfNotNull(via), viaTookMs, listOfNotNull(g), listOfNotNull(gStops), gTookMs.get(), departBearingDeg, stopsBack.takeIf { stopsJudged }, turnsNow)
+                if (mode == TravelMode.DRIVE) recordAnswers(answerStage, listOfNotNull(via), viaTookMs, listOfNotNull(g), listOfNotNull(gStops), gTookMs.get(), departBearingDeg, stopsBack.takeIf { stopsJudged }, turnsNow, sideways)
                 val avoidWantedHere = (avoidTolls || avoidHighways || avoidFerries) && mode == TravelMode.DRIVE
                 var divergentStops = false
                 var snapKeptStops = false
@@ -1504,7 +1511,7 @@ class GoogleMapsDataSource @Inject constructor(
                 RouteGeometry.doublesBack(r.polyline, firstLegM) || RouteGeometry.loopsBack(r, firstLegM)
         }
         val turnRank = { r: Route -> RouteGeometry.turnRank(r, turnsBack, turnsNow) }
-        fun turnFlags(r: Route): List<String> = when (if (judged) turnRank(r) else 0) { 0 -> emptyList(); 2 -> listOf("back"); else -> listOf("back", "later") }
+        fun turnFlags(r: Route): List<String> = when (if (judged) turnRank(r) else 0) { 0 -> listOfNotNull("sideways".takeIf { sideways(r) }); 2 -> listOf("back"); else -> listOf("back", "later") }
         // One router's answers alone (Google's with the open router out, the phone's): the one
         // that turns the car round least leads while it costs little more (RouteGeometry.leastTurning).
         fun alone(routes: List<Route>): List<Route> {
@@ -1513,7 +1520,9 @@ class GoogleMapsDataSource @Inject constructor(
             val lead = out.first()
             turnRound?.lessCostsMore = turnRank(lead) > 0 && routes.any { turnRank(it) < turnRank(lead) }
             if (lead !== routes.first()) diag.record("directions", "$stage: the router's best turns the car round, an alternate that turns round less leads")
-            return out
+            val on = RouteGeometry.straightOn(out, emptyList(), turnRank, sideways, DirectionsDials.sidewaysExtraS()).first
+            if (on.first() !== lead) diag.record("directions", "$stage: the router's best begins on a cross street the car has passed, an alternate that goes its way leads")
+            return on
         }
         val fetched = coroutineScope {
             val phoneFirst = (urgent || deadLink) && routeEngine.isReady(mode) && routeEngine.covers(origin, destination, mode)
@@ -1692,13 +1701,25 @@ class GoogleMapsDataSource @Inject constructor(
                             else -> "set aside"
                         } + if (ordered.firstOrNull() !== openRaw.firstOrNull()) "; the open router's best turns round, an alternate leads" else "",
                 )
-                kept to ordered
+                // A ROUTE THAT BEGINS ON THE CROSS STREET JUST PASSED (2027-01-01, a recorded wrong
+                // turn): Google's best started down the turn the car had missed, 90 degrees off its
+                // course. The car was never on it, and the next route came eight seconds later,
+                // straight on, as Google's second had been the first time for 28 s more.
+                val on = RouteGeometry.straightOn(kept, ordered, turnRank, sideways, DirectionsDials.sidewaysExtraS())
+                if ((on.first.firstOrNull() ?: on.second.firstOrNull()) !== lead) diag.record(
+                    "directions",
+                    "reroute: the best route begins on a cross street the car has passed, ${if (on.first.isEmpty()) "the open router's" else "google's"} that goes its way leads",
+                )
+                // The answer is put in order of time below, so an open route that turns the car round
+                // more than the route chosen here is left out: the faster, it led again.
+                val most = (on.first.firstOrNull() ?: on.second.firstOrNull())?.let(turnRank) ?: 0
+                on.first to on.second.filterIndexed { i, r -> i == 0 || turnRank(r) <= most }
             } else googleAll to openRaw
             val gTop = google.firstOrNull()
             // WHAT EACH ROUTER SAID, into the recorded drive: every route the open router and
             // Google answered, which way each starts against the car, and which Google ones were
             // set aside. Without it a file showed the route a reroute switched to, never why.
-            if (mode == TravelMode.DRIVE) recordAnswers(answerStage, open, openTookMs, googleAll, google, gTookMs.get(), departBearingDeg, turnsBack.takeIf { judged }, turnsNow)
+            if (mode == TravelMode.DRIVE) recordAnswers(answerStage, open, openTookMs, googleAll, google, gTookMs.get(), departBearingDeg, turnsBack.takeIf { judged }, turnsNow, sideways)
             if (gTop != null && mode == TravelMode.DRIVE && app.vela.core.data.DestinationPlaces.at(destination) != null) runCatching {
                 android.util.Log.i("VelaDirections", "place: Google's line ends ${gTop.polyline.lastOrNull()?.distanceTo(destination)?.toInt()} m from the pin")
             }

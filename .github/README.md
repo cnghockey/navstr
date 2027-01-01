@@ -254,6 +254,6 @@ It is a modified version of [Vela Maps](https://github.com/PimpinPumpkin/Vela) b
 
 The app contains [Tor](https://www.torproject.org), packed for Android by the [Guardian Project](https://github.com/guardianproject/tor-android) ([licenses](../app/src/main/assets/licenses/Tor.txt)). NavSTR is not made or endorsed by the Tor Project. The icons are [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Places that take bitcoin: [BTC Map](https://btcmap.org). Contains information licensed under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Places that take bitcoin: [BTC Map](https://btcmap.org). Contains information licensed under the [Open Government Licence - Ontario](https://www.ontario.ca/page/open-government-licence-ontario). Road works in Montreal: [Ville de Montréal](https://donnees.montreal.ca/dataset/info-travaux), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with columns left out.
 
 *Serious maps, by people who don't take themselves seriously.*

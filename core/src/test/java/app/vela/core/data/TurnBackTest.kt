@@ -247,4 +247,66 @@ class TurnBackTest {
         hairpin += p(-300.0 * Math.cos(t), 12.0 + 300.0 * Math.sin(t))
         assertFalse(RouteGeometry.doublesBack(hairpin))
     }
+
+    /** A car going east that has just passed its left turn: the routers' answers as a recorded
+     *  drive had them. Google's best begins on the street just passed, 18 m off. */
+    private val passed = route(listOf(p(-8.0, 18.0), p(-8.0, 400.0)), 412.0)
+    private val ahead = route(listOf(p(0.0, 0.0), p(300.0, 0.0), p(300.0, 400.0)), 440.0)
+    private val aheadLonger = route(ahead.polyline, 470.0)
+    private val onAhead = { x: Route -> if (RouteGeometry.startsAgainst(x.polyline, 90.0)) 2 else 0 }
+    private val onCross = { x: Route -> RouteGeometry.startsSideways(x.polyline, 90.0) }
+    private fun lead(google: List<Route>, open: List<Route>, extraS: Double = 60.0): Route =
+        RouteGeometry.straightOn(google, open, onAhead, onCross, extraS).let { (g, o) -> g.firstOrNull() ?: o.first() }
+
+    @Test fun `a route that begins on the cross street just passed is sideways`() {
+        assertTrue(RouteGeometry.startsSideways(passed.polyline, 90.0))
+        assertTrue("the same to the right", RouteGeometry.startsSideways(listOf(p(-8.0, -5.0), p(-8.0, -400.0)), 90.0))
+        assertTrue("a turn under the car", RouteGeometry.startsSideways(listOf(p(0.0, 0.0), p(5.0, 0.0), p(5.0, 400.0)), 90.0))
+        assertFalse(RouteGeometry.startsSideways(ahead.polyline, 90.0))
+        assertFalse("a turn with room to make it", RouteGeometry.startsSideways(listOf(p(0.0, 0.0), p(25.0, 0.0), p(25.0, 400.0)), 90.0))
+        assertFalse("a fork or a ramp", RouteGeometry.startsSideways(listOf(p(0.0, 0.0), p(200.0, 150.0)), 90.0))
+        assertFalse("too short to say", RouteGeometry.startsSideways(listOf(p(0.0, 0.0), p(0.0, 10.0)), 90.0))
+        // On the far side of a turn the car is half way through, the way out is not sideways.
+        assertFalse(RouteGeometry.startsSideways(listOf(p(0.0, 0.0), p(0.0, 400.0)), 45.0))
+    }
+
+    @Test fun `a route the car's way leads over one on the street just passed, for up to a minute more`() {
+        // The rules for turning round saw nothing wrong with the one on the cross street.
+        assertSame(passed, RouteGeometry.forwardPick(listOf(passed, ahead, aheadLonger), listOf(route(ahead.polyline, 357.0)), { onAhead(it) > 0 }).first.first())
+        val (google, open) = RouteGeometry.straightOn(listOf(passed, ahead, aheadLonger), listOf(route(ahead.polyline, 357.0)), onAhead, onCross, 60.0)
+        assertEquals("left out, not moved down: the answer is put in order of time later", listOf(ahead, aheadLonger), google)
+        assertEquals(1, open.size)
+        assertEquals("the open route stays, Google's line is built against it", 1, RouteGeometry.straightOn(listOf(passed, ahead), listOf(passed), onAhead, onCross, 60.0).second.size)
+        // Over a minute more, the best stands: the driver may still go round for it.
+        val far = route(ahead.polyline, 480.0)
+        assertSame(passed, lead(listOf(passed, far), emptyList()))
+        // With traffic on both, the times with traffic count.
+        val jammed = passed.copy(durationInTrafficSeconds = 450.0); val farInTraffic = far.copy(durationInTrafficSeconds = 500.0)
+        assertSame(farInTraffic, lead(listOf(jammed, farInTraffic), emptyList()))
+        assertSame("the switch off", passed, lead(listOf(passed, ahead), emptyList(), extraS = 0.0))
+    }
+
+    @Test fun `the open router's way on is taken when Google has none`() {
+        val open = route(ahead.polyline, 380.0)
+        val (google, others) = RouteGeometry.straightOn(listOf(passed), listOf(open), onAhead, onCross, 60.0)
+        assertTrue(google.isEmpty())
+        assertSame(open, others.single())
+        // Its clock runs fast: twice as long a way at the same time is not a minute more.
+        assertSame(passed, lead(listOf(passed), listOf(open.copy(distanceMeters = 2000.0))))
+        // The open router alone, its alternate going on.
+        val cross = route(passed.polyline, 350.0)
+        assertSame(open, lead(emptyList(), listOf(cross, open)))
+    }
+
+    @Test fun `with every route on the cross street, or a best that turns round, nothing changes`() {
+        val other = route(passed.polyline, 430.0)
+        val google = listOf(passed, other); val open = listOf(route(passed.polyline, 400.0))
+        val (g, o) = RouteGeometry.straightOn(google, open, onAhead, onCross, 60.0)
+        assertSame(google, g); assertSame(open, o)
+        val back = route(listOf(p(0.0, 0.0), p(-300.0, 0.0)), 300.0)
+        assertSame("turning round has its own rules", back, lead(listOf(back, ahead), emptyList()))
+        // A way on that turns the car round is no way on.
+        assertSame(passed, lead(listOf(passed, back), emptyList()))
+        assertSame(ahead, lead(listOf(ahead, passed), emptyList()))
+    }
 }

@@ -14,8 +14,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Where the road works and closures outside the Quebec ministry's network come from: agencies and
- * cities that publish them with no key, a copy of Ontario's, whose agency asks for one, and New York
- * State's for a driver who has a login ([newYork]). A route picks the sources whose area it enters,
+ * cities that publish them with no key, our copies of Ontario's, whose agency asks for one, and of
+ * Montreal's, and New York State's for a driver who has a login ([newYork]). A route picks the sources whose area it enters,
  * from its start to its end, so a drive to another country has that country's file before the
  * border. The files are whole, so the agency sees an address on the internet and no position;
  * Germany's come one motorway at a time, so its server also sees which motorways were asked for.
@@ -51,15 +51,17 @@ object RoadEventSources {
     private const val MONTREAL_ZONES = "https://api.montreal.ca/api/it-platforms/geomatic/wfs-maps/montreal/ows?service=WFS&version=2.0.0" +
         "&request=GetFeature&typeName=montreal:entraves-polygonales&propertyName=geom,id&srsName=EPSG:4326&outputFormat=application/json"
 
-    private const val MONTREAL_WORKS = "https://donnees.montreal.ca/dataset/667342f7-f667-4c3c-9837-65e81312cd8d/resource/"
+    /** Our copies of the city's two files, renewed every hour. The city's own address leads to Google's
+     *  storage: with "hide my IP from Google" on that goes through Tor, and it turns many exits away. */
+    private const val MONTREAL_COPY = "https://cnghockey.github.io/road-data/montreal-"
 
     val ALL: List<Source> = listOf(
         // Canada
         Source(
             "montreal", listOf(Area(45.40, -73.98, 45.71, -73.47)), 60 * MIN,
             listOf(
-                MONTREAL_WORKS + "cc41b532-f12d-40fb-9f55-eb58c9a2b12b/download/entraves-travaux-en-cours.csv",
-                MONTREAL_WORKS + "a2bc8014-488c-495d-941b-e7ae1999d1bd/download/impacts-entraves-travaux-en-cours.csv",
+                MONTREAL_COPY + "works.csv",
+                MONTREAL_COPY + "impacts.csv",
             ),
             extra = MONTREAL_ZONES,
         ) { RoadEventFeeds.parseMontreal(it[0], it[1], it[2]) },

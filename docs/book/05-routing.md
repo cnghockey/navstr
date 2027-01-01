@@ -712,6 +712,14 @@ A route that backs up counts as setting off against the car too: one whose first
 more than 12 m behind where it starts, as a U-turn to the street just passed does before it
 turns up that street (`RouteGeometry.startsBehind`).
 
+A route can also begin on the cross street the car has just passed. It goes neither back nor
+behind, so the tests above let it through, and on a recorded drive Google's fastest route was one:
+it began down the missed turn, the car was never on it, and the next route came 8 s later. While
+the car moves at 4 m/s (9 mph) or more, a route whose first 25 m point more than 60 degrees off
+its course is set aside for one that goes the car's way, if that costs at most a minute more
+(`RouteGeometry.straightOn`, dial `sidewaysExtraS`): another of Google's, else the open router's.
+With none that close, the best route stands.
+
 A reroute's first turn can be too near to make: under 5 seconds away, often a side street or,
 leaving a parking lot, the next aisle. The route still shows at once, as Google's does, with
 that turn left unsaid, and once the car is 10 m past it the route is asked again from there and

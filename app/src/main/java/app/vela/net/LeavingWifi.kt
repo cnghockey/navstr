@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.TrafficStats
 import android.os.Build
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
@@ -115,8 +116,10 @@ object LeavingWifi {
         AppTune.local("weakWifi")?.let { -it.toInt() } // a test phone's Wi-Fi never fades
             ?: networks.getNetworkCapabilities(networks.activeNetwork)?.signalStrength?.takeIf { it != NetworkCapabilities.SIGNAL_STRENGTH_UNSPECIFIED }
 
-    /** All of the phone's mobile data, so never less than what this used. 0 when the phone does not count. */
-    private fun mobileBytes(): Long = (TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes()).coerceAtLeast(0)
+    /** Everybody's bytes over mobile data, then this app's over every network, Tor's too. Null when
+     *  the phone does not count. */
+    private fun mobileBytes(): Long? = TrafficStats.getMobileRxBytes().takeIf { it > 0 }?.plus(TrafficStats.getMobileTxBytes())
+    private fun ownBytes(): Long? = Process.myUid().let { me -> TrafficStats.getUidRxBytes(me).takeIf { it > 0 }?.plus(TrafficStats.getUidTxBytes(me)) }
 
     @SuppressLint("MissingPermission") // CHANGE_NETWORK_STATE, which lint does not see
     private suspend fun leave(networks: ConnectivityManager) {
@@ -134,7 +137,6 @@ object LeavingWifi {
             }
             override fun onLost(network: Network) { ready = false; held = null; wake.trySend(Unit) }
         }
-        var bytes = 0L
         var why = "the drive ended"
         try {
             networks.requestNetwork(
@@ -146,10 +148,9 @@ object LeavingWifi {
             )
             while (true) {
                 val signal = signal(networks)
-                when (rule.look(now(), wifi(networks), signal, ready, silent, mobileBytes())) {
+                when (rule.look(now(), wifi(networks), signal, ready, silent, mobileBytes(), ownBytes())) {
                     LeaveRule.Step.WAIT -> Unit
                     LeaveRule.Step.TAKE -> if (network == null) held?.let {
-                        bytes = mobileBytes()
                         take(it)
                         note("new routes go over mobile data, " + if (silent) "no answer over Wi-Fi" else "Wi-Fi at $signal dBm")
                     }
@@ -162,7 +163,7 @@ object LeavingWifi {
         } catch (e: RuntimeException) { // Android refused the request
             why = NetTimes.why(e)
         } finally {
-            if (network != null) note("over after ${(mobileBytes() - bytes) / 1000} kB: $why") else note("not needed: $why")
+            if (network != null) note("over after ${rule.used / 1000} kB: $why") else note("not needed: $why")
             if (network != null) take(null)
             ready = false
             held = null
@@ -199,22 +200,33 @@ internal class LeaveRule(private val start: Long) {
 
     var why = ""
         private set
+    /** At most this much mobile data went to the app since it was taken: no more than everybody had
+     *  over mobile data, and no more than the app had over every network. */
+    var used = 0L
+        private set
     private var took = 0L
-    private var bytes = 0L
+    private var mobile: Long? = null
+    private var own: Long? = null
 
-    /** [onWifi] null: the phone is between two networks. [mobileBytes] only ever grows. */
-    fun look(now: Long, onWifi: Boolean?, signalDbm: Int?, ready: Boolean, silent: Boolean, mobileBytes: Long): Step = when {
-        onWifi == false -> end("the phone left Wi-Fi after ${now - start} ms")
-        took > 0 -> when {
-            !ready -> end("mobile data is gone")
-            mobileBytes - bytes > USE_BYTES -> end("its data is used up")
-            now - took > USE_MS -> end("the phone stays on Wi-Fi")
-            else -> Step.TAKE
+    /** [onWifi] null: the phone is between two networks. [mobileBytes] and [ownBytes] only ever
+     *  grow, null when the phone does not count them. */
+    fun look(now: Long, onWifi: Boolean?, signalDbm: Int?, ready: Boolean, silent: Boolean, mobileBytes: Long?, ownBytes: Long?): Step {
+        if (took > 0) used = listOfNotNull(since(mobile, mobileBytes), since(own, ownBytes)).minOrNull() ?: 0L
+        return when {
+            onWifi == false -> end("the phone left Wi-Fi after ${now - start} ms")
+            took > 0 -> when {
+                !ready -> end("mobile data is gone")
+                used > USE_BYTES -> end("its data is used up")
+                now - took > USE_MS -> end("the phone stays on Wi-Fi")
+                else -> Step.TAKE
+            }
+            now - start > HOLD_MS -> end("Wi-Fi stayed good")
+            ready && (silent || signalDbm != null && signalDbm <= WEAK_DBM) -> { took = now; mobile = mobileBytes; own = ownBytes; Step.TAKE }
+            else -> Step.WAIT
         }
-        now - start > HOLD_MS -> end("Wi-Fi stayed good")
-        ready && (silent || signalDbm != null && signalDbm <= WEAK_DBM) -> { took = now; bytes = mobileBytes; Step.TAKE }
-        else -> Step.WAIT
     }
+
+    private fun since(then: Long?, now: Long?): Long? = if (then != null && now != null) now - then else null
 
     private fun end(reason: String): Step { why = reason; return Step.END }
 

@@ -302,7 +302,9 @@ Settings > Driving > Routes, "Mobile data as you leave Wi-Fi" (`leave_wifi_early
 - `LeaveRule` takes it when the Wi-Fi signal is -70 dBm or less, or when a route's request got no
   answer. A signal the phone does not tell is not a weak one.
 - It is let go when the phone leaves Wi-Fi itself, after 5 MB, 2 minutes after it was taken, or
-  3 minutes after it was asked for and not needed. The 5 MB count all of the phone's mobile data.
+  3 minutes after it was asked for and not needed. The 5 MB are what the whole phone
+  had over mobile data or what the app had over every network, whichever is less, so the app never had
+  more of it than that.
 - Three things use it: Tor's connections, the open routers (`SecondNetwork`, by their host) and a
   Google request without Tor (Cronet's `bindToNetwork`). The app's own network stays Wi-Fi, so a
   map, a voice or an update still sees Wi-Fi, uses Wi-Fi, and asks before mobile data (7.4).

@@ -126,6 +126,11 @@ class RoadEventSourcesTest {
         assertTrue("propertyName=geom,id&" in zones)
     }
 
+    @Test fun `Montreal's files are our copies, for the city keeps its own on Google's storage`() {
+        val urls = RoadEventSources.ALL.single { it.id == "montreal" }.urls
+        assertEquals(listOf("works", "impacts").map { "https://cnghockey.github.io/road-data/montreal-$it.csv" }, urls)
+    }
+
     @Test fun `Ontario is asked for everyone, New York State only with the driver's login`() {
         val kingston = listOf(LatLng(44.26, -76.55), LatLng(44.28, -76.45))
         val plattsburgh = listOf(LatLng(44.70, -73.52), LatLng(44.60, -73.50))

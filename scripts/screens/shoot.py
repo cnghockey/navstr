@@ -209,6 +209,19 @@ if part.startswith(("slow", "flip", "kill")):
     if feed: feed.kill()
     stop()
 
+if part == "works-tor":
+    # Montreal's road works on a real drive there, with Google asked through Tor: the city's own address leads to Google's storage.
+    fix = lambda m, v: adb("emu", "geo", "fix", "-73.5800", f"{45.5300 - m / 111320:.6f}", "20", "9", f"{v * 1.94384:.1f}")
+    w = words("en-US"); setup(**{**SET, "demo_drive": False, "google_via_tor": True, "google_free": False}); fix(0, 0); start(15); fix(0, 0); time.sleep(3); dev("route", "45.5088,-73.5540")
+    for _ in range(20):
+        fix(0, 0); time.sleep(3)
+        if find(esc(w["place_start"])): break
+    clear(); shot(f"{part}-routes"); print("  start:", dev("start")); t0 = time.time(); seen = []
+    while time.time() - t0 < 120 and not seen:
+        fix((time.time() - t0) * 5, 5); time.sleep(1); seen = re.findall(r"VelaRoadEvents: .*", sh("logcat -d -s VelaRoadEvents:I"))
+    shot(f"{part}-drive"); print(f"  RESULT {part} after {time.time()-t0:.0f} s:", seen, flush=True)
+    must(seen, "the drive never asked for road works"); must(not re.search("montreal", seen[0].split("missed:")[-1]) and not seen[0].startswith("VelaRoadEvents: 0 on route from 0"), "Montreal's file was missed"); stop()
+
 if part.startswith(("data", "leave")):
     # Leaves Wi-Fi in the middle of a download and counts what comes over mobile data after that. data-old-... is NavSTR 1.0.2, the
     # control: it has to show the hole. region: one region, left in its third file. all: every state, left in the first file. ask: the

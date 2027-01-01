@@ -97,7 +97,7 @@ The wallet in the app uses ecash (Cashu). A service called a mint holds the sats
 - **Zap** the driver who warned you with that same tap, [if you want to](#-bitcoin-is-optional).
 - **Know that it helped.** "Your report helped. Police: Satoshi saw it too." NavSTR tells you when you open it or end a drive, never while you drive.
 - **Earn badges.** Genesis Block, Pizza Day, 21, Full Node. Your phone counts them and tells nobody. There is no ranking, on purpose: a public list of the best reporters is also a list of where they drive.
-- **Nobody owns it.** Reports travel over [Nostr](https://nostr.com), an open network. Other apps such as Roadstr and Roadbeacon share the same reports.
+- **Nobody owns it, so nobody can switch it off.** Driver reports travel over [Nostr](https://nostr.com), an open network of many relays. If one closes, the others carry on. Other apps such as Roadstr and Roadbeacon share the same reports.
 
 <p align="center">
 <img src="../docs/navstr/screens/badge-genesis.png" width="150" alt="A badge: Genesis Block, my first road report">

@@ -47,7 +47,7 @@ internal enum class SettingsFold(val page: SettingsSection, @StringRes val title
     ROUTES(
         NAVIGATION, R.string.set_routes,
         R.string.settings_live_rechecks, R.string.settings_faster_auto, R.string.settings_faster_auto_min, R.string.settings_faster_offer_smaller,
-        R.string.settings_max_detour, R.string.settings_route_picker, R.string.settings_bike_safe,
+        R.string.settings_leave_wifi, R.string.settings_max_detour, R.string.settings_route_picker, R.string.settings_bike_safe,
     ),
     TURN_CARD(
         NAVIGATION, R.string.set_turn_card,

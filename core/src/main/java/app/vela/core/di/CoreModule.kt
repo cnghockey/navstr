@@ -35,6 +35,7 @@ object CoreModule {
             // First, so it sees every response including the Cronet ones: proof the internet answered.
             .addInterceptor(app.vela.core.net.NetHealth.interceptor)
             .addInterceptor(app.vela.core.net.GoogleTransport.hook)
+            .addInterceptor(app.vela.core.net.SecondNetwork.hook)
             .addNetworkInterceptor(app.vela.core.net.GoogleViaTor.guard)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)

@@ -277,6 +277,11 @@ What Vela Maps does today, one line per feature. How each one works is in [SPEC.
   back, switches to Google's route at the next traffic re-check, unless Google's route goes
   another way just ahead, where it waits until you are past. A swapped-in route does not say
   again what was just said.
+- A drive that starts on Wi-Fi gets mobile data ready beside it as the car moves off. Once the Wi-Fi
+  is weak or stops answering, new routes, traffic and search use it, for at most 5 MB or 2 minutes,
+  while the phone still holds on to the Wi-Fi. Map downloads and app updates never do. It stays off
+  while roaming, with a VPN or with Android's Data Saver, and "Mobile data as you leave Wi-Fi" in
+  Settings > Driving turns it off (Android 10 or newer).
 - Guidance follows a position fused from the GPS fix and the speed and heading the GPS measures,
   so a reflection off a tall building at a red light does not reroute you, and the arrow keeps up
   through a turn (FreeFused). Turned off, guidance follows the raw GPS fix.

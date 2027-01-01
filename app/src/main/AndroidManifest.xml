@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Mobile data beside the Wi-Fi that a car drives away from (LeavingWifi). Normal permission. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
 
     <!-- For the (future) foreground navigation service that keeps guidance
          alive with the screen off. Declared now so the design is explicit. -->
@@ -338,6 +340,12 @@
             android:exported="false"
             android:process=":tor"
             tools:node="merge" />
+
+        <!-- In the same process: which network Tor's connections take (LeavingWifi). -->
+        <service
+            android:name=".net.TorRoad"
+            android:exported="false"
+            android:process=":tor" />
 
         <!-- The media strip on the drive screen (Settings > Navigation, off by default). Android
              lists other apps' media sessions only to an app with notification access; this

@@ -86,6 +86,8 @@ object TorLink {
     @Volatile private var again = false
     @Volatile private var doubt = false
     private var doubtFrom = 0L
+    /** The network Tor's connections are to take, null for the phone's own. */
+    @Volatile private var road: Network? = null
 
     /** Is Tor's library in this APK? It has none for 32-bit x86. */
     fun supported(context: Context): Boolean =
@@ -152,10 +154,17 @@ object TorLink {
     private fun heard(answer: Boolean) {
         if (answer) { silent.value = false; return }
         if (doubt || job?.isActive != true) return
+        if (LeavingWifi.silent()) { missed.value = true; return } // over mobile data it is back at once
         if (now() < doubtFrom) { silent.value = true; return }
         doubtFrom = now() + DOUBT_MS
         doubt = true
         GoogleViaTor.connecting()
+        wake.trySend(Unit)
+    }
+
+    /** Tor's connections are opened again over [network], or over the phone's own ([LeavingWifi]). */
+    fun take(network: Network?) {
+        road = network
         wake.trySend(Unit)
     }
 
@@ -254,7 +263,10 @@ object TorLink {
             override fun onServiceDisconnected(name: ComponentName?) { wake.trySend(Unit) }
         }
         val networks = app.getSystemService(ConnectivityManager::class.java)
-        val changes = NetworkChanges(online = networks?.activeNetwork != null)
+        val changes = NetworkChanges(networks?.activeNetwork)
+        val door = Door()
+        var taken: Network? = null // what Tor's process was told
+        var over = changes.now // what its connections are open on, null for no network
         try {
             if (!app.bindService(Intent(app, TorService::class.java), link, Context.BIND_AUTO_CREATE)) throw IOException("the service did not start")
             withTimeoutOrNull(START_MS) { bound.await() } ?: throw IOException("the service did not answer")
@@ -265,15 +277,23 @@ object TorLink {
             runCatching { networks?.registerDefaultNetworkCallback(changes) }
             suspend fun reopen() = answered {
                 control.setConf("DisableNetwork", "1")
-                if (changes.online) control.setConf("DisableNetwork", "0")
+                if (over != null) control.setConf("DisableNetwork", "0")
             }
             var since = now()
             var settled = since
             while (true) {
-                if (changes.take()) {
+                val way = road
+                if (way != taken && answered { door.take(app, way) }) {
+                    taken = way
+                    // The phone has followed to the network Tor is on already: its connections stay.
+                    if (way == null && networks?.activeNetwork == over) changes.now = over
+                }
+                val next = taken ?: changes.now
+                if (next != over) {
+                    over = next
                     doubt = false
-                    if (changes.online) GoogleViaTor.connecting() else GoogleViaTor.lost()
-                    NetTimes.request(if (changes.online) "tor: another network" else "tor: no network")
+                    if (over != null) GoogleViaTor.connecting() else GoogleViaTor.lost()
+                    NetTimes.request(if (over == null) "tor: no network" else if (taken != null) "tor: over mobile data" else "tor: another network")
                     reopen()
                     since = now()
                     settled = since + SETTLE_MS
@@ -288,7 +308,7 @@ object TorLink {
                     settled = since + DOUBT_SETTLE_MS
                     patience.begin(since)
                 }
-                online.value = changes.online && now() >= settled
+                online.value = over != null && now() >= settled
                 val port = answered {
                     if (control.getInfo("status/circuit-established") == "1") TorAnswers.port(control.getInfo("net/listeners/httptunnel")) else 0
                 }
@@ -309,11 +329,11 @@ object TorLink {
                     patience.begin(since)
                     continue
                 }
-                if (state.value == State.CONNECTED) { if (changes.online) GoogleViaTor.connecting(); Log.i(TAG, "connection lost"); NetTimes.request("tor lost") }
+                if (state.value == State.CONNECTED) { if (over != null) GoogleViaTor.connecting(); Log.i(TAG, "connection lost"); NetTimes.request("tor lost") }
                 percent.value = TorAnswers.percent(answered { control.getInfo("status/bootstrap-phase") })
                 val late = now() - since > GIVE_UP_MS
-                me.show { state.value = if (late || !changes.online) State.UNREACHABLE else State.CONNECTING }
-                if (!changes.online) { wake.receive(); continue } // nothing to try without a network
+                me.show { state.value = if (late || over == null) State.UNREACHABLE else State.CONNECTING }
+                if (over == null) { wake.receive(); continue } // nothing to try without a network
                 when (patience.look(now(), percent.value)) {
                     TorPatience.Help.NONE -> withTimeoutOrNull(if (late) SLOW_LOOK_MS else LOOK_MS) { wake.receive() }
                     TorPatience.Help.REOPEN -> { Log.i(TAG, "no progress: opened again"); NetTimes.request("tor stuck at ${percent.value}: opened again"); reopen() }
@@ -325,33 +345,34 @@ object TorLink {
             runCatching { networks?.unregisterNetworkCallback(changes) }
             endTor(app) // before the service is let go: the library would end Tor its own way then
             runCatching { app.unbindService(link) }
+            runCatching { app.unbindService(door) }
             runCatching { socket.close() }
         }
     }
 
-    /** The phone's own connection: none, or another one than before. */
-    private class NetworkChanges(online: Boolean) : ConnectivityManager.NetworkCallback() {
-        private var last: Network? = null
-        private var changed = false
-        @Volatile var online = online
-            private set
+    /** The phone's own network, null for none, and a wake-up when it changes. */
+    private class NetworkChanges(@Volatile var now: Network?) : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) { now = network; wake.trySend(Unit) }
 
-        @Synchronized fun take(): Boolean = changed.also { changed = false }
-
-        @Synchronized
-        override fun onAvailable(network: Network) {
-            // The first one is the network Tor started on.
-            if (last != null && last != network || !online) { changed = true; wake.trySend(Unit) }
-            last = network
-            online = true
-        }
-
-        @Synchronized
         override fun onLost(network: Network) {
-            if (last != null && last != network) return // the one before, and its successor is here
-            online = false
-            changed = true
+            if (now != network) return // the one before, and its successor is here
+            now = null
             wake.trySend(Unit)
+        }
+    }
+
+    /** The way into Tor's process, opened the first time it is needed ([TorRoad]). */
+    private class Door : ServiceConnection {
+        private val opened = java.util.concurrent.CompletableFuture<IBinder>()
+        private var asked = false
+
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) { binder?.let { opened.complete(it) } }
+        override fun onServiceDisconnected(name: ComponentName?) = Unit
+
+        /** Blocks. */
+        fun take(app: Context, network: Network?): Boolean {
+            if (!asked) asked = app.bindService(Intent(app, TorRoad::class.java), this, Context.BIND_AUTO_CREATE)
+            return asked && TorRoad.take(opened.get(), network)
         }
     }
 

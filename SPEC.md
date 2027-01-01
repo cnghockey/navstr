@@ -289,6 +289,28 @@ directly. A request goes through the tunnel or fails with `TorNotConnectedExcept
 - Tor's library has no build for 32-bit x86, and a build without the per-chip split leaves out
   x86_64 too. The row is not shown there (`TorLink.supported`).
 
+#### Leaving Wi-Fi
+
+A phone holds on to the Wi-Fi of the house while the car drives away from it, and nothing is answered
+for that time. `LeavingWifi` (`app/net`) asks for new routes over mobile data ahead of the phone.
+Settings > Driving > Routes, "Mobile data as you leave Wi-Fi" (`leave_wifi_early`), on by default.
+
+- The first GPS fix of a drive at 3 m/s or more is the car leaving. If the phone is on Wi-Fi then,
+  the app asks Android for mobile data beside it (`requestNetwork`, `CHANGE_NETWORK_STATE`). That
+  carries nothing yet. It is asked for once a drive, and not with a VPN, with Data Saver, while
+  roaming or below Android 10.
+- `LeaveRule` takes it when the Wi-Fi signal is -70 dBm or less, or when a route's request got no
+  answer. A signal the phone does not tell is not a weak one.
+- It is let go when the phone leaves Wi-Fi itself, after 5 MB, 2 minutes after it was taken, or
+  3 minutes after it was asked for and not needed. The 5 MB count all of the phone's mobile data.
+- Three things use it: Tor's connections, the open routers (`SecondNetwork`, by their host) and a
+  Google request without Tor (Cronet's `bindToNetwork`). The app's own network stays Wi-Fi, so a
+  map, a voice or an update still sees Wi-Fi, uses Wi-Fi, and asks before mobile data (7.4).
+- Only from inside a process can its network be chosen, so `TorRoad` is a service in Tor's. Tor's
+  connections are then opened again, as after any change of network. When the phone follows to mobile
+  data they stay open.
+- `NetTimes` has a line for each step: ready, taken and why, let go and how many kB.
+
 ### 2.2 Module tree
 
 The main classes by package. Parentheses name a class inside the preceding file.
@@ -13789,6 +13811,7 @@ rows are out of order. One row per key on one line, sorted by key with case igno
 | `walkStartPass` | 1 | switch | remote+adb | `WalkDials.kt` | a walk's first fix passes, without a word, the turns the walker already stands past (4.3, Walking); 0 says the line at the turn for them |
 | `walkStartPassM` | 100 | 20 to 300 | remote+adb | `WalkDials.kt` | how far along the walk its first fix is looked for, meters |
 | `walkStartPassMinM` | 5 | 0 to 30 | remote+adb | `WalkDials.kt` | a turn counts as passed only this far behind the first fix, meters |
+| `weakWifi` | unset | dBm below zero | adb-only | `LeavingWifi.kt` | stands in for the Wi-Fi signal: 80 is a Wi-Fi at -80 dBm (2, Leaving Wi-Fi) |
 | `webProxy` | 0 | switch | remote+adb | `WebProxy.kt` | 1 sends a hidden Google page's requests from the app (3.6) |
 | `webProxyBlockLogs` | -1 | below 0 follows Settings | remote+adb | `WebProxy.kt` | 1 blocks a page's telemetry, 0 lets it through; below 0 the Privacy setting decides |
 | `webProxyPosts` | 1 | switch | remote+adb | `WebProxy.kt` | the proxy also takes a page's POSTs |

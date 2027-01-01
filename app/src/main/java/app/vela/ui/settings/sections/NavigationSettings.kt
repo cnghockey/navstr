@@ -341,6 +341,12 @@ private fun RouteRows(vm: MapViewModel, onRechecks: (Boolean) -> Unit) {
             hint = stringResource(R.string.settings_faster_auto_min_hint),
         )
     }
+    ToggleRow(
+        label = stringResource(R.string.settings_leave_wifi),
+        checked = app.vela.net.LeavingWifi.on.value,
+        onCheckedChange = { app.vela.net.LeavingWifi.set(context, it) },
+        hint = stringResource(R.string.settings_leave_wifi_hint),
+    )
     // How far off the route a search along it may reach: the list hides what costs more.
     ChipChoices(
         title = stringResource(R.string.settings_max_detour),

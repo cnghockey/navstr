@@ -8182,7 +8182,8 @@ feeds. The rules above hold for each, with one store and one folder a feed (`fue
   days old. Quebec's file has every station every day, so both are 3 days there.
 - The text starts with the fuel of `MyVehicle` (5.10), so the price bubble is the driver's own. The names
   are those on the pumps: E10, SP98, Gazole and E85 in France, Regular, Premium and Diesel in Quebec
-  (Ordinaire and Super in French). The amount is written as the country's signs do: 1,739 € or 158.9¢.
+  (Ordinaire and Super in French). The amount is in euros or dollars with three decimals: 1,739 € or
+  $1.589. Quebec's signs say 158.9, but Google's prices beside it on the map are in dollars.
 
 ### 5.9 Places that take bitcoin (NavSTR)
 
@@ -8246,12 +8247,14 @@ before a release and read what it prints.
   - The first time a route enters a zone, the chooser asks "Which Crit'Air sticker do you have?"
     (`CritAirQuestionGate`). "Not now" asks again the next time the app opens.
   - A route card says "Paris: your vehicle is not allowed Mon to Fri, 8:00 to 20:00", in amber, on every
-    route, so the way around the city can be seen. It never says that a vehicle is allowed. With no
+    route, so the way around the city can be seen. A rule that never sleeps has no hours: "Lyon: your
+    vehicle is not allowed". It never says that a vehicle is allowed. With no
     answer yet, the picked route says who is turned away.
 - **Tolls with no barrier.** On the A13, A14, A69, A79 and one exit of the A4 a camera reads the plate, and
   the driver has 72 hours to pay. After that it costs more. The gantries are those of
   OpenStreetMap (`highway=toll_gantry`), each with the direction of its road, so a road that crosses
-  below does not count. The picked route says "A13: no barrier, pay within 72 hours".
+  below does not count. The picked route says "A13: no barrier, pay within 72 hours", and every route
+  through one "Has tolls" where Google knows only that it may have some.
   - `OpenTollWatch.onFix` gets every good position, from the phone's feed and the car's, with a route or
     without. A road driven through is kept in `vela_tolls_due`, which is not in the backup, with the time of
     the first passage: the 72 hours run from it.

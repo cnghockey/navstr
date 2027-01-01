@@ -62,6 +62,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.vela.R
 import app.vela.ui.VelaSwitch
@@ -190,11 +191,12 @@ internal fun <T> ChoiceRows(@StringRes title: Int, choices: List<Pair<T, Int>>, 
     choices.forEach { (value, label) -> SelectableRow(stringResource(label), picked == value, { onPick(value) }) }
 }
 
-/** A choice out of a few short ones: chips under [title], more than one line of them if need be. */
+/** A choice out of a few short ones: chips under [title], more than one line of them if need be.
+ *  [inset] is the space on either side, which a dialog has already. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun <T> ChipChoices(title: String?, choices: List<Pair<T, String>>, selected: (T) -> Boolean, hint: String? = null, onPick: (T) -> Unit) {
-    Column((if (title != null) Modifier.settingsAnchor(title) else Modifier).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+internal fun <T> ChipChoices(title: String?, choices: List<Pair<T, String>>, selected: (T) -> Boolean, hint: String? = null, inset: Dp = 16.dp, onPick: (T) -> Unit) {
+    Column((if (title != null) Modifier.settingsAnchor(title) else Modifier).fillMaxWidth().padding(horizontal = inset, vertical = 8.dp)) {
         if (title != null) Text(title, style = MaterialTheme.typography.bodyLarge)
         // D-pad: the page swallows bare LEFT/RIGHT, so the chips drive their own (dpadRowSibling).
         val focus = remember(choices.size) { List(choices.size) { FocusRequester() } }

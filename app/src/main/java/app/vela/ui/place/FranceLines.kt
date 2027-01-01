@@ -100,7 +100,7 @@ private fun NoteLine(icon: ImageVector, text: String, color: Color) {
 }
 
 /** "Paris: your vehicle is not allowed Mon to Fri, 8:00 to 20:00", or who is not for a driver who has
- *  not said which sticker they have. */
+ *  not said which sticker they have. A rule that never sleeps has no "when" ([zoneWhen]). */
 @Composable
 private fun zoneText(z: ZoneRule, sticker: CritAir?): String {
     val at = zoneWhen(z.rule)
@@ -108,7 +108,7 @@ private fun zoneText(z: ZoneRule, sticker: CritAir?): String {
         z.rule.from == CritAir.NONE || sticker == CritAir.NONE -> stringResource(R.string.zone_sticker_needed, z.city, at)
         sticker != null -> stringResource(R.string.zone_not_allowed, z.city, at)
         else -> stringResource(R.string.zone_who, z.city, stickersFrom(z.rule.from), at)
-    }
+    }.trimEnd(' ', ',')
 }
 
 /** "3, 4 or 5": the stickers turned away with [worst] and the ones after it. */
@@ -120,7 +120,7 @@ private fun stickersFrom(worst: CritAir): String {
 
 @Composable
 private fun zoneWhen(rule: LowEmissionZone.Rule): String {
-    if (rule.always) return stringResource(R.string.zone_always)
+    if (rule.always) return ""
     val hours = rule.minutes.map { stringResource(R.string.zone_hours, clock(it.first), clock(it.last)) }.joinToString(", ")
     if (rule.days == LowEmissionZone.EVERY_DAY) return stringResource(R.string.zone_every_day, hours)
     val days = DayOfWeek.entries.filter { rule.days and (1 shl (it.value - 1)) != 0 }

@@ -61,13 +61,16 @@ enum class FuelFeed(val id: String, private val country: String, val maxAgeS: Lo
             .joinToString(" · ") { "${money(it.second, fr)}/${it.third}" }.ifEmpty { null }
     }
 
-    /** [hundredths] of a penny or a cent, as the country's signs write it. */
+    /** [hundredths] of a penny or a cent. Quebec's signs say 156.9, but Google's prices around it on the
+     *  map are in dollars, and two units can't be compared at a glance. */
     private fun money(hundredths: Int, french: Boolean): String {
         val mark = if (french) Locale.FRANCE else Locale.US
         return when (this) {
             GB -> FuelGb.formatPence(hundredths) + "p"
-            FR -> String.format(mark, "%.3f", hundredths / 10_000.0).let { if (french) "$it\u00A0€" else "€$it" }
-            QC -> String.format(mark, "%.1f", hundredths / 100.0) + if (french) "\u00A0¢" else "¢"
+            FR, QC -> {
+                val sign = if (this == FR) "€" else "$"
+                String.format(mark, "%.3f", hundredths / 10_000.0).let { if (french) "$it\u00A0$sign" else "$sign$it" }
+            }
         }
     }
 

@@ -163,6 +163,7 @@ object OpenTollWatch {
         val text = until(words, dues, nowMs)
         val note = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_nav)
+            .setColor(app.vela.service.NavGlyphs.PURPLE)
             .setContentTitle(words.getString(R.string.open_toll_title, roads(dues)))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -181,12 +182,12 @@ object OpenTollWatch {
 
     fun roads(dues: List<TollDue>): String = dues.joinToString(", ") { it.road }
 
-    /** "Pay on sanef.com before Thursday 14:05.", or that the 72 hours are over. */
+    /** "Pay on sanef.com before Thursday 2:05 PM.", or that the 72 hours are over. */
     fun until(context: Context, dues: List<TollDue>, nowMs: Long = System.currentTimeMillis()): String {
         val first = dues.minBy { it.atMs }
         val site = Uri.parse(first.paySite).host.orEmpty().removePrefix("www.")
         if (first.lateAt(nowMs)) return context.getString(R.string.open_toll_late, site)
-        val end = DateTimeFormatter.ofPattern("EEEE HH:mm", AppLocale.effective()).format(Instant.ofEpochMilli(first.untilMs).atZone(ZoneId.systemDefault()))
+        val end = DateTimeFormatter.ofPattern("EEEE", AppLocale.effective()).format(Instant.ofEpochMilli(first.untilMs).atZone(ZoneId.systemDefault())) + " " + formatClock(first.untilMs)
         return context.getString(R.string.open_toll_until, site, end)
     }
 

@@ -113,13 +113,14 @@ internal fun AvoidOnRow(
 }
 
 /** What a route's line says about tolls: the price, that it may have some, or that it has none.
- *  With "Avoid tolls" on, a route that kept to it says "No tolls" too. Only a car pays them. */
+ *  With "Avoid tolls" on, a route that kept to it says "No tolls" too. Only a car pays them.
+ *  [openTolls]: it goes through a French toll with no barrier, so it does have some. */
 @Composable
-internal fun routeTollWords(r: Route, mode: TravelMode, avoidTolls: Boolean): String? {
+internal fun routeTollWords(r: Route, mode: TravelMode, avoidTolls: Boolean, openTolls: Boolean = false): String? {
     if (mode != TravelMode.DRIVE) return null
     val price = rememberTollPrice(r)
     return tollPriceText(price)?.let { carPrice(it) } ?: when (tollNote(r, price, avoidTolls)) {
-        TollNote.MAY_HAVE_TOLLS -> stringResource(R.string.route_may_have_tolls)
+        TollNote.MAY_HAVE_TOLLS -> stringResource(if (openTolls) R.string.route_has_tolls else R.string.route_may_have_tolls)
         TollNote.NO_TOLLS -> stringResource(R.string.route_no_tolls)
         null -> null
     }

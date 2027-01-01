@@ -486,13 +486,14 @@ private fun RouteCards(
         routes.forEachIndexed { i, r ->
             val mine = r === picked
             val card = @Composable {
+                val france = if (mode == TravelMode.DRIVE) rememberFranceNotes(r) else null
                 RouteCard(
                     r, mine, updating, avoidTolls,
                     why = routeWhy(i, routes, cameras, tolls),
                     longerMin = minutesLonger(fastest, r),
                     cameras = cameras.getOrElse(i) { 0 },
-                    tollWords = routeTollWords(r, mode, avoidTolls),
-                    france = if (mode == TravelMode.DRIVE) rememberFranceNotes(r) else null,
+                    tollWords = routeTollWords(r, mode, avoidTolls, openTolls = france?.tolls?.isNotEmpty() == true),
+                    france = france,
                     onClick = { onSelectRoute(i) },
                 )
             }

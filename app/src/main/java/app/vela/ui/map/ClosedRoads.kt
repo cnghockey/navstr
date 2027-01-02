@@ -13,7 +13,7 @@ import app.vela.core.data.ValhallaRouter
 import app.vela.core.model.LatLng
 import app.vela.core.model.Route
 import app.vela.core.nav.RouteProjection
-import app.vela.ui.RoadFeedKeys
+import app.vela.ui.MyAreas
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -47,7 +47,7 @@ internal class ClosedRoads(private val context: Context, private val http: okhtt
         val poly = route.polyline
         val quebec = if (poly.none { QuebecRoadEvents.inQuebec(it) }) null
             else async(Dispatchers.IO) { QuebecRoadEvents.load(http, radars = false, works = true) }
-        val sources = withContext(Dispatchers.IO) { RoadEventSources.forRoute(poly, names(route), listOfNotNull(RoadFeedKeys.kept(context))) }
+        val sources = withContext(Dispatchers.IO) { RoadEventSources.forRoute(poly, names(route), MyAreas.sources(context)) }
         RoadEventSources.load(http, sources).events + quebec?.await().orEmpty()
     }
 

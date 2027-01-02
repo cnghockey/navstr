@@ -53,7 +53,8 @@ enum class Schedule { ALWAYS, WEEKDAYS, WEEKEND }
  * [endsOnly]: [line] is the two ends of the stretch and not the road between them. [oneWay]: the
  * line runs the way its traffic does. [roads] are the names or numbers the data gives the road, to
  * tell it from one that crosses it or runs beside it. [area] is the outline of the closed part, for
- * a city that draws it: the road named in [roads] is closed inside it.
+ * a city that draws it: the road named in [roads] is closed inside it. [onlyWarns]: it is from a file
+ * that the driver added and nobody else has checked, so it is told and never changes a route.
  */
 data class RoadEvent(
     val kind: RoadEventKind,
@@ -68,6 +69,7 @@ data class RoadEvent(
     val oneWay: Boolean = false,
     val roads: List<String> = emptyList(),
     val area: List<LatLng> = emptyList(),
+    val onlyWarns: Boolean = false,
 )
 
 /**
@@ -343,9 +345,9 @@ object RoadEventAlerts {
         merge(find(route, events, nowMs, roadAt).sortedBy { it.atM })
 
     /** The closures of [onRoute], each one alone: two closed streets 200 m apart are two, with an
-     *  open road between them. */
+     *  open road between them. They are what a way around is offered for. */
     fun closures(route: List<LatLng>, events: List<RoadEvent>, nowMs: Long, roadAt: (Double) -> Pair<String?, String?>): List<OnRoute> =
-        find(route, events.filter { it.kind == RoadEventKind.CLOSURE }, nowMs, roadAt).sortedBy { it.atM }
+        find(route, events.filter { it.kind == RoadEventKind.CLOSURE && !it.onlyWarns }, nowMs, roadAt).sortedBy { it.atM }
 
     /** How many meters of [route] the agencies report as [kind]. Two reports on one stretch count once. */
     fun metersOf(kind: RoadEventKind, route: List<LatLng>, events: List<RoadEvent>, nowMs: Long, roadAt: (Double) -> Pair<String?, String?>): Double {

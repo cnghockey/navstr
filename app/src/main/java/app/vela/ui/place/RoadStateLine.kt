@@ -1,5 +1,7 @@
 package app.vela.ui.place
 
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -31,16 +33,18 @@ internal class RoadState(val slipperyM: Double, val poorVisibilityM: Double)
 internal fun rememberRoadState(r: Route, http: OkHttpClient?): RoadState? {
     val leaveMs = tollLeaveMs(r)
     val on = RoadEventAlert.works.value
+    val context = LocalContext.current
     val state by produceState<RoadState?>(null, System.identityHashCode(r.polyline), leaveMs, on, http) {
         value = null
-        if (http != null && on) value = roadState(http, r, leaveMs)
+        if (http != null && on) value = roadState(context, http, r, leaveMs)
     }
     return state
 }
 
-private suspend fun roadState(http: OkHttpClient, r: Route, leaveMs: Long?): RoadState? = withContext(Dispatchers.Default) {
+private suspend fun roadState(context: Context, http: OkHttpClient, r: Route, leaveMs: Long?): RoadState? = withContext(Dispatchers.Default) {
     val now = System.currentTimeMillis()
     if (app.vela.core.data.LowDataMode.enabled || leaveMs != null && leaveMs - now > SOON_MS) return@withContext null
+    app.vela.data.PlacesFile.ready(context)
     val sources = RoadEventSources.conditionsFor(r.polyline).ifEmpty { return@withContext null }
     val events = RoadEventSources.load(http, sources).events
     val roadAt = RoadNames.along(r, RouteProjection.cumulative(r.polyline).last())

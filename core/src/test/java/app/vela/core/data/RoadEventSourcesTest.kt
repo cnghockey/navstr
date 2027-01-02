@@ -16,8 +16,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
+import okio.buffer
 
 class RoadEventSourcesTest {
     private companion object {
@@ -28,6 +31,10 @@ class RoadEventSourcesTest {
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("")
                 .body(body.toResponseBody("text/plain".toMediaType())).build()
         }).build()
+    }
+
+    @Before fun `the list the app ships with`() {
+        RoadEventSources.places = RoadPlaces.parse(File("../app/src/main/assets/places.json").readText())!!.sources
     }
 
     private fun ids(vararg p: LatLng, roadAt: (Double) -> Pair<String?, String?> = { null to null }) =
@@ -168,6 +175,34 @@ class RoadEventSourcesTest {
         assertFalse("pass" in ny.urls.single())
         assertTrue("no other agency gets a login", RoadEventSources.ALL.all { it.login == null })
         assertTrue("no key in an address", RoadEventSources.ALL.none { s -> s.urls.any { "key=" in it } })
+    }
+
+    @Test fun `a place added on this phone is asked for until everyone has it, and only warns`() = runBlocking {
+        val reno = listOf(LatLng(39.53, -119.81), LatLng(39.60, -119.20))
+        val area = listOf(RoadEventSources.Area(35.0, -120.0, 42.0, -114.0))
+        fun mine(link: String) = RoadPlaces.source("mine-1", "Nevada", link, RoadPlaces.Format.WZDX, area, 30, onlyWarns = true)
+        fun asked(s: RoadEventSources.Source) = RoadEventSources.forRoute(reno, { null to null }, listOf(s)).map { it.id }
+        assertEquals(listOf("mine-1"), asked(mine("https://nevada.invalid/wzdx")))
+        assertTrue("everyone has Idaho's", asked(mine("https://511.idaho.gov/api/wzdx")).isEmpty())
+        answer = { 200 to """{"features":[{"properties":{"core_details":{"event_type":"work-zone","road_names":["US-50"]},"vehicle_impact":"all-lanes-closed"},"geometry":{"type":"LineString","coordinates":[[-119.81,39.53],[-119.20,39.60]]}}]}""" }
+        val e = RoadEventSources.load(http, listOf(mine("https://nevada.invalid/wzdx")), nowMs = 0).events.single()
+        assertEquals(RoadEventKind.CLOSURE to true, e.kind to e.onlyWarns)
+        val on50: (Double) -> Pair<String?, String?> = { null to "US 50" }
+        assertEquals("it warns", 1, RoadEventAlerts.onRoute(reno, listOf(e), 0, on50).size)
+        assertTrue("no way around is offered", RoadEventAlerts.closures(reno, listOf(e), 0, on50).isEmpty())
+        assertEquals("as it is for a place everyone has", 1, RoadEventAlerts.closures(reno, listOf(e.copy(onlyWarns = false)), 0, on50).size)
+    }
+
+    @Test fun `a file that is published compressed is opened`() {
+        val packed = okio.Buffer().also { b -> okio.GzipSink(b).buffer().use { it.writeUtf8("<a/>") } }
+        fun text(b: okio.Buffer) = RoadEventSources.text(
+            Response.Builder().request(okhttp3.Request.Builder().url("https://a.invalid/").build()).protocol(Protocol.HTTP_1_1).code(200).message("")
+                .body(b.readByteArray().toResponseBody(null)).build(),
+        )
+        assertEquals("<a/>", text(packed))
+        assertEquals("plain", text(okio.Buffer().writeUtf8("plain")))
+        assertEquals("", text(okio.Buffer()))
+        assertNull("over 12 MB", text(okio.Buffer().write(ByteArray(12 * 1024 * 1024 + 1))))
     }
 
     @Test fun `in British Columbia the state of the roads is asked for apart, and its error costs no closure`() = runBlocking {

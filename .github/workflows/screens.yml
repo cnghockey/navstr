@@ -61,7 +61,7 @@ jobs:
         run: |
           # version code, version, file, commit. The part "update" needs "520440 1.2 new.apk HEAD" too, one with "-old-" "520430 1.0.2 old.apk $OLD".
           git fetch -q --depth 1 origin $OLD
-          for v in "520500 1.0.8 navstr-x86_64.apk HEAD"; do
+          for v in "520530 1.0.11 navstr-x86_64.apk HEAD"; do
             set -- $v
             git ls-files -z app core | xargs -0 rm -f; git checkout -q $4 -- app core && bash scripts/screens/patch.sh
             ./gradlew :app:assembleDebug -PabiSplits -PappId=app.vela.dev -PappVersionCode=$1 -PappVersionName=$2 --no-daemon
@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [ca-alberta]
+        part: [area, area-fr, ties, us-arizona]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

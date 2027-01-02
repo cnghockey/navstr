@@ -197,7 +197,9 @@ The base app's full list is in [FEATURES.md](../FEATURES.md).
 | **Canada** | Quebec's autoroutes and numbered routes, Ontario's highways, British Columbia (with its icy and foggy roads), Alberta, New Brunswick, Nova Scotia, Montreal, Quebec City, Ottawa, Toronto |
 | **United States** | New York Thruway, Arizona, Delaware, Florida, Georgia, Hawaii, Idaho, Indiana, Iowa, Kansas, Kentucky, Maine, Maryland, Minnesota, Mississippi, Missouri, New Hampshire, North Dakota, South Dakota, Vermont, Washington, Wisconsin. The cities of Austin and Omaha. New York State's other roads, with a free login from the state |
 | **Europe** | German motorways, French national roads |
-| **Your region** | Not there? That's the next chapter. |
+| **Your region** | Not there? [Add it yourself](#help-us-we-can-only-drive-so-many-roads), in the app, in a minute. |
+
+Each place is [one small text file](https://github.com/cnghockey/road-data/tree/main/places), with its agency and its license.
 
 ## Help us: we can only drive so many roads
 
@@ -205,13 +207,14 @@ You know your roads better than we do. You don't need to write code.
 
 | You can | How |
 |---|---|
-| **Add your country, state or city** | Many road agencies publish their works and closures as open data. Find the link and [send it to us](https://github.com/cnghockey/navstr/issues/new?template=add_region.yml). A region that uses a common format (WZDx, Open511) is often one line of code. |
-| **Add a toll road** | Send the link to the official price list, and tell us how the road bills you. |
+| **Add your country, state or city** | In the app: Settings > Navigation > **Add my area**. Paste the link of your road agency. The phone tests it and uses it at once. Then tap "Suggest it to everyone". No code, no account. Or [do it on GitHub](https://github.com/cnghockey/road-data/issues/new?template=add_place.yml): a robot tests the link and answers you in a minute or two. After our yes, every NavSTR has your place within a day. [Where to find the link](https://github.com/cnghockey/road-data/blob/main/places/README.md). |
+| **Drive where no agency publishes anything** | Then you are the agency. Your reports show on the phones of the drivers near you, and need nobody's file. |
+| **Add a toll road** | [Send the link](https://github.com/cnghockey/navstr/issues/new?template=add_region.yml) to the official price list, and tell us how the road bills you. |
 | **Report what you see** | The first driver to report in a town is a pioneer. The second one is a community. |
 | **Test it where you live** | Wrong turn? Silly pronunciation? A route through a lake? [Open an issue](https://github.com/cnghockey/navstr/issues/new/choose). |
 | **Translate** | The newest screens speak only English and French. Your language is welcome. |
 | **Draw, film, write** | Icons, a short video, a better sentence on this page. |
-| **Write code** | [CONTRIBUTING.md](../CONTRIBUTING.md) has the ground rules. The road agencies are in [`RoadEventSources.kt`](../core/src/main/java/app/vela/core/data/RoadEventSources.kt). |
+| **Write code** | [CONTRIBUTING.md](../CONTRIBUTING.md) has the ground rules. A new file format for road works is a reader in [`RoadEventFeeds.kt`](../core/src/main/java/app/vela/core/data/RoadEventFeeds.kt). |
 
 ⚠ Before you send a screenshot or a log, check that it doesn't show where you live.
 

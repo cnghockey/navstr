@@ -24,6 +24,7 @@ internal enum class SettingsSection(@StringRes val title: Int, val parent: Setti
     APPEARANCE(R.string.settings_appearance),
     UPDATE(R.string.set_update),
     MORE(R.string.set_more),
+    ADD_AREA(R.string.settings_add_area, NAVIGATION),
     QUICK_CHIPS(R.string.settings_quick_chips, SEARCH),
     BACKUP(R.string.settings_backup_title, MORE),
     PERFORMANCE(R.string.settings_performance, MORE),

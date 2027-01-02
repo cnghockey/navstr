@@ -222,6 +222,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
         app.vela.ui.TollTransponder.init(this) // a toll shown on a route leaves out the no-transponder fee, off by default
         app.vela.ui.TollPass.init(this) // the E-ZPass that sets New York's toll prices, none by default
         app.vela.ui.MyVehicle.init(this) // what the driver drives: the low-emission zones and the fuel price shown first
+        app.vela.ui.MyAreas.init(this, http) // the places the user added (Add my area)
         app.vela.ui.WrongNotes.init(this, http) // "Something wrong?": the notes not sent yet
         app.vela.ui.OpenTollWatch.init(this) // French tolls with no barrier still to pay, and their reminder
         app.vela.ui.TollWarning.init(this) // Start asks before a drive with tolls (issue #909), off by default
@@ -250,11 +251,14 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
             // The catalog regions' real boundaries (issue #599): until this lands, region picks
             // fall back to their boxes, which is what they always were.
             app.vela.offline.RegionPolys.ensureLoaded(this@VelaApp)
+            app.vela.data.PlacesFile.ready(this@VelaApp)
             app.vela.data.FlockCameras.ensureLoaded(this@VelaApp)
             app.vela.data.FlockCameras.refresh(this@VelaApp, app.vela.core.config.VelaLinks.flockManifest())
             // Toll prices (SPEC 7): the bundled file, then a newer one from the tolls release.
             app.vela.data.TollFile.ensureLoaded(this@VelaApp)
             app.vela.data.TollFile.refresh(this@VelaApp, app.vela.core.config.VelaLinks.tollsManifest())
+            // The places whose road works everyone gets: a new one needs no new version.
+            app.vela.data.PlacesFile.refresh(this@VelaApp)
         }
         app.vela.ui.SimLocation.onChange = {
             locationProvider.pinned = it

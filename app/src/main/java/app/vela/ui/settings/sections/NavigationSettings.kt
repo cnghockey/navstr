@@ -50,9 +50,9 @@ import app.vela.ui.map.puckPreviewBitmap
 import app.vela.ui.settings.*
 import androidx.compose.foundation.shape.RoundedCornerShape as DpadShape
 
-/** Settings > Driving: eleven lines that open in place, by what the driver would look for. */
+/** Settings > Navigation: lines that open in place and the way to "Add my area", by what the driver would look for. */
 @Composable
-internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenReports: () -> Unit) {
+internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOpenReports: () -> Unit, onOpenArea: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("vela_settings", android.content.Context.MODE_PRIVATE) }
     var keepAwake by remember { mutableStateOf(prefs.getBoolean("keep_screen_on_nav", true)) }
@@ -65,6 +65,8 @@ internal fun NavigationSettingsScreen(vm: MapViewModel, onBack: () -> Unit, onOp
             FoldRow(SettingsFold.CAMERAS, SymOutlined.SpeedCamera, camerasLine()) { CameraRows() }
             GroupDivider()
             FoldRow(SettingsFold.AHEAD, SymOutlined.Warning, aheadLine()) { AheadRows(vm, onOpenReports) }
+            GroupDivider()
+            SettingRow(SymOutlined.AddLocationAlt, stringResource(R.string.settings_add_area), areaLine(), onClick = onOpenArea)
         }
         SettingsGroup {
             FoldRow(SettingsFold.VEHICLE, SymOutlined.DirectionsCar, vehicleLine()) { VehicleRows() }

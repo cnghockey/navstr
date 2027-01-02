@@ -284,9 +284,11 @@ if part.startswith(("bc-", "us-", "ca-")):
             if all(far(line[i], q) < 450 for i, q in zip(at, e["geometry"]["coordinates"])) and min(cum[i] for i in at) > 5000: works.append((min(cum[i] for i in at), max(cum[i] for i in at), text[:140]))
         works.sort(); print("  works on the way:", [(round(m / 1000), round(n / 1000), t) for m, n, t in works]); must(works, "no work zone on the way today: nothing to test")
         first = next((m for k, (m, n, _) in enumerate(works) if all(m - y > 4000 for _, y, _ in works[:k])), 0) if works else 0
-        at = line[max(i for i in range(len(line)) if cum[i] <= max(0, first - 2500))]
+        # Between two corners of the line: on a straight road they are kilometers apart.
+        goal = max(0, first - 2500); i = max(i for i in range(len(line) - 1) if cum[i] <= goal); t = (goal - cum[i]) / max(1, cum[i + 1] - cum[i])
+        at = [line[i][k] + t * (line[i + 1][k] - line[i][k]) for k in (0, 1)]
         trip(f"{at[1]:.5f},{at[0]:.5f}", f"{b[1]},{b[0]}"); print("  start:", dev("start"))
-        hit = await_log("VelaRoadEvents", "alert WORK"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, f"the drive to {name} never told of the works")
+        hit = await_log("VelaRoadEvents", "alert WORK", 240); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, f"the drive to {name} never told of the works")
     else:
         trip("49.8819,-119.4563", "49.8935,-119.3930", speed_cameras_on=True, speed_cam_warn=True); shot(f"{part}-route"); print("  start:", dev("start"))
         hit = await_log("VelaSpeedCam", "warning 1 of"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")

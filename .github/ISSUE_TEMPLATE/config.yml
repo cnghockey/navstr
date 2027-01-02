@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Add my country, state or city
+    url: https://github.com/cnghockey/road-data/issues/new?template=add_place.yml
+    about: Road works and closures where you drive. Paste the link of your road agency, and a robot tests it.

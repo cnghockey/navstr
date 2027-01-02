@@ -23,6 +23,7 @@ class SettingsSearchCoverageTest {
     /** Names of rows that are no setting. */
     private val noSetting = setOf(
         "set_zaps_open_reports", // there only while road reports are off, and leads to their page
+        "area_guide", // opens a web page; "Add my area" itself is found
     )
 
     /** Rows with no fixed name to look up: how many each file has. */

@@ -1444,6 +1444,61 @@
     <string name="nav_bridge_opening_ahead">Bridge ahead: opening planned at %1$s</string> <!-- format: %1$s is a clock time -->
     <string name="settings_road_works">Road works and closures</string>
     <string name="settings_road_works_hint">Says when a work zone, a closure, an incident or a lane restriction is ahead on your route, from the open data of the agencies that run the roads. Canada: Quebec\'s autoroutes and numbered routes, Ontario\'s highways, Montreal, Quebec City, Ottawa, Toronto, British Columbia, Alberta, New Brunswick and Nova Scotia. United States: the New York Thruway, Arizona, Delaware, Florida, Georgia, Hawaii, Idaho, Indiana, Iowa, Kansas, Kentucky, Maine, Maryland, Minnesota, Mississippi, Missouri, New Hampshire, North Dakota, South Dakota, Vermont, Washington, Wisconsin, and the cities of Austin and Omaha. Europe: the German motorways and the French state\'s national roads. In British Columbia you also hear when the road is slippery or the visibility is poor, and a route shows it before you leave. When you start, Vela downloads the files of every area your route crosses, and again while you drive. Each agency sees your IP address and no position; the German one also sees which motorways you asked about. The files of Ontario, Montreal, Georgia, Austin and Omaha come from copies on GitHub, which sees your IP address in their place. Used under CC BY 4.0 (Quebec, Montreal), the Open Government Licences of Ontario, Toronto, Ottawa and British Columbia, and the French Licence Ouverte.</string>
+    <!-- Settings > Navigation > Add my area -->
+    <string name="settings_add_area">Add my area</string>
+    <string name="settings_add_area_sub">Road works where you drive, from your road agency\'s link</string>
+    <plurals name="settings_add_area_mine">
+        <item quantity="one">%1$d place added on this phone</item>
+        <item quantity="other">%1$d places added on this phone</item>
+    </plurals>
+    <string name="area_intro">NavSTR warns you about road works and closures from the files that road agencies publish. Is the place where you drive missing? Paste the link. You need no code and no account.</string>
+    <string name="area_name">Which place?</string>
+    <string name="area_name_example">Nevada, United States</string>
+    <string name="area_link">Your road agency\'s link</string>
+    <string name="area_test">Test the link</string>
+    <string name="area_testing">Asking the agency…</string>
+    <string name="area_works">It works</string>
+    <plurals name="area_found"> <!-- a number -->
+        <item quantity="one">The file has %1$s record.</item>
+        <item quantity="other">The file has %1$s records.</item>
+    </plurals>
+    <plurals name="area_found_now"> <!-- a number, after area_found -->
+        <item quantity="one">%1$s of them changes the road for drivers now.</item>
+        <item quantity="other">%1$s of them change the road for drivers now.</item>
+    </plurals>
+    <string name="area_found_none">None of them changes the road for drivers now.</string>
+    <plurals name="area_found_later"> <!-- a number, after area_found_now -->
+        <item quantity="one">%1$s starts on a later day.</item>
+        <item quantity="other">%1$s start on a later day.</item>
+    </plurals>
+    <string name="area_found_quiet">That can be right on a quiet day.</string>
+    <string name="area_behind">It was behind that page, at %1$s</string> <!-- a short link -->
+    <string name="area_size">It is a big file, about %1$s. A drive there asks for it every 2 hours, on mobile data too.</string> <!-- a size -->
+    <string name="area_key">The link has a key in it, so it stays on this phone.</string>
+    <string name="area_only_warns">It warns you about what is ahead. It never changes your route, because nobody has checked it yet.</string>
+    <string name="area_use">Use it on this phone</string>
+    <string name="area_not_link">That is not a link. Copy it from the address bar of your browser.</string>
+    <string name="area_no_answer">Nobody answers at that address. Open it in your browser. If a page comes, try again in a minute.</string>
+    <string name="area_refused">The agency keeps apps out, or wants a key. Look on its page for “open data” or “developers”.</string>
+    <string name="area_too_big">The file is over 12 MB, too big for a phone. Suggest it on GitHub: we can make a small copy for everyone.</string>
+    <string name="area_page">That is a page for people, and NavSTR found no data file behind it. Look on it for “open data”, “API”, “WZDx” or “DATEX II”, and paste that link.</string>
+    <string name="area_other_format">NavSTR can\'t read that file yet. It reads WZDx, Open511 and DATEX II. Suggest it on GitHub: if the file is good, we write a reader for it.</string>
+    <string name="area_empty">It is the right kind of file, but it is empty today. Try again another day.</string>
+    <string name="area_form">Suggest it on GitHub</string>
+    <string name="area_mine">On this phone</string>
+    <string name="area_in_use">In use from your next drive there</string>
+    <string name="area_shared">Everyone has it now. You can remove yours.</string>
+    <string name="area_suggested">In use here, and suggested to everyone</string>
+    <string name="area_suggest">Suggest it to everyone</string>
+    <string name="area_suggest_body">A robot tests the link, then a person looks at it. With a yes, every phone with NavSTR gets this place. This becomes public on GitHub:</string>
+    <string name="area_suggest_nothing">Nothing else goes with it: no account, no name, and not where you are.</string>
+    <string name="area_sent">Sent. Thank you, from every driver there.</string>
+    <string name="area_where">Where is the link?</string>
+    <string name="area_where_hint">Start with the page your road agency has for drivers, such as a state\'s 511 page. NavSTR often finds the data file behind it. The guide says where to look in each part of the world.</string>
+    <string name="area_guide">Open the guide</string>
+    <string name="area_none">No official file?</string>
+    <string name="area_none_hint">Then the drivers are the data. What you report shows on the phones of the drivers near you, and needs no agency.</string>
+    <string name="area_everyone">Everyone has these</string>
     <string name="settings_road_keys_hint">The state gives its road works only to people who ask, for free. Your login stays on this phone, out of its backups, and goes only to that agency, which can then link your requests to you.</string>
     <string name="settings_road_key_new_york">New York State roads, such as I-87 north of Albany</string>
     <string name="settings_road_key_none">No login</string>

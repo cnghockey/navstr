@@ -65,6 +65,19 @@ class RoadEventFeedsTest {
         assertEquals(1, said("Right shoulder closed.", impact = "some-lanes-closed"))
     }
 
+    @Test fun `Alberta and the Maritimes tell their lanes in words`() {
+        fun said(impact: String, text: String, inWords: Boolean = true) =
+            RoadEventFeeds.parseWzdx(feed(v4(impact, road = "HWY-2").replace("\"direction\"", "\"description\":\"$text\",\"direction\"")), inWords).map { it.kind }
+        val work = listOf(RoadEventKind.WORK)
+        assertEquals(work, said("all-lanes-open", "Construction Work on Deerfoot Trl Both Directions. Speed Restriction: 80km/hr  Activities: Lane closure, Traffic congestion"))
+        assertEquals(work, said("all-lanes-open", "Under Construction on HWY-101 at Beaver Dam. Activities: Be prepared to stop, One lane traffic, Traffic lights present"))
+        assertEquals("nothing changes", emptyList<RoadEventKind>(), said("all-lanes-open", "Project in Winter Shutdown on HWY-2. Activities: Drive with caution"))
+        assertEquals("a ramp", emptyList<RoadEventKind>(), said("all-lanes-open", "Construction Work on ramp from Deerfoot Trl to Bow Bottom Trl SE. Activities: Lane closure"))
+        assertEquals("one lane with lights is no closure", work, said("all-lanes-closed", "Under Construction on HWY-10 at Salmon River. All lanes closed. Activities: Local detour, One lane traffic, Traffic lights present"))
+        assertEquals(listOf(RoadEventKind.CLOSURE), said("all-lanes-closed", "Bridge Repair on Jalbert Rd. All lanes closed. Activities: Impassable, Local detour."))
+        assertEquals("the other agencies fill their lanes in", emptyList<RoadEventKind>(), said("all-lanes-open", "Activities: Lane closure", inWords = false))
+    }
+
     @Test fun `Missouri's bare numbers do not name the highway for the street beside it`() {
         fun names(vararg n: String) = RoadEventFeeds.parseWzdx(feed(v4("all-lanes-closed").replace("[\"I-80\"]", n.joinToString(",", "[", "]") { "\"$it\"" }))).single().roads
         assertEquals(listOf("I-70 DR SE", "OR 70"), names("I-70 DR SE", "70", "OR 70"))

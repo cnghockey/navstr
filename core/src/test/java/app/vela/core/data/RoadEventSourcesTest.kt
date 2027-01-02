@@ -47,6 +47,16 @@ class RoadEventSourcesTest {
         assertEquals(setOf("omaha", "iowa"), ids(LatLng(41.26, -95.93), LatLng(41.26, -96.18)))
     }
 
+    @Test fun `each province is asked on its own side of the border`() {
+        assertEquals(setOf("alberta"), ids(LatLng(51.05, -114.07), LatLng(51.18, -115.57))) // Calgary to Banff
+        assertEquals(setOf("british-columbia", "british-columbia-conditions"), ids(LatLng(49.28, -123.12), LatLng(49.89, -119.49), LatLng(49.50, -115.77))) // Vancouver, Kelowna, Cranbrook
+        assertEquals(setOf("new-brunswick"), ids(LatLng(46.09, -64.78), LatLng(45.96, -66.64))) // Moncton to Fredericton
+        assertEquals(setOf("nova-scotia"), ids(LatLng(44.65, -63.60), LatLng(44.38, -64.52)))
+        assertEquals(setOf("nova-scotia"), ids(LatLng(45.58, -62.65), LatLng(46.14, -60.19))) // to Cape Breton
+        assertEquals("Bangor", setOf("vt-nh-me"), ids(LatLng(43.66, -70.26), LatLng(44.80, -68.77)))
+        assertEquals("Rimouski", emptySet<String>(), ids(LatLng(47.83, -69.54), LatLng(48.45, -68.52)))
+    }
+
     @Test fun `a place no source covers asks nobody`() {
         assertTrue(ids(LatLng(38.54, -121.74), LatLng(38.58, -121.49)).isEmpty())
     }
@@ -74,6 +84,8 @@ class RoadEventSourcesTest {
         assertEquals(true, RoadNames.same("ST-LAURENT, BOUL", "Boulevard Saint-Laurent", null))
         assertEquals(true, RoadNames.same("Longpré", "Rue Longpre", null))
         assertEquals(false, RoadNames.same("Bank", "Bronson Avenue", null))
+        assertEquals(true, RoadNames.same("Deerfoot Trl", "Deerfoot Trail SE", "2"))
+        assertEquals(false, RoadNames.same("Glenmore Trl", "Deerfoot Trail SE", "2"))
         assertEquals(true, RoadNames.same("HWY 417", "Trans-Canada Highway", "ON 417"))
         assertEquals(true, RoadNames.same("William R Allen Rd N", "Allen Road", null))
         assertEquals(false, RoadNames.same("BENTON BLVD", "George Brett Super Highway", "I 70; US 40"))

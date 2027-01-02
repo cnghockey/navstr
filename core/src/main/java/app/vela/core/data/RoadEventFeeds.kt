@@ -99,6 +99,20 @@ object RoadEventFeeds {
         return closed.isNotEmpty() && closed.all { SHOULDER_OR_RAMP.containsMatchIn(it) } && !ON_THE_LANES.containsMatchIn(about)
     }
 
+    private val ON_A_RAMP = Regex("\\bon ramp from\\b", RegexOption.IGNORE_CASE)
+    private val ONE_LANE = Regex("\\bone ?-? ?lane (alt|traffic|travel)", RegexOption.IGNORE_CASE)
+    private val SLOWS = Regex("lane closure|narrow lane|reduced speed|speed re(duction|striction)|prepared to stop|flag persons|traffic signals|traffic lights|(road|bridge) closed", RegexOption.IGNORE_CASE)
+
+    /** The lanes of a record from Alberta, New Brunswick or Nova Scotia. Their system says "all lanes
+     *  open" when nobody filled the lanes in: 19 of the 46 open ones in Alberta have
+     *  "Lane closure" in their text. It also says "all lanes closed" of a bridge with one lane and traffic lights. */
+    private fun lanesInWords(impact: String, about: String): String = when {
+        ON_A_RAMP.containsMatchIn(about) -> "all-lanes-open"
+        ONE_LANE.containsMatchIn(about) -> "alternating-one-way"
+        impact == "all-lanes-open" && SLOWS.containsMatchIn(about) -> "some-lanes-closed"
+        else -> impact
+    }
+
     // --- WZDx (United States, Quebec City) -------------------------------------------------------
 
     /**
@@ -108,9 +122,9 @@ object RoadEventFeeds {
      * is used for ramps, for bridges over the road and for the street beside it, so a closure needs
      * a road name, and one on an Interstate is told as road work: routes avoid one that is shut.
      * An agency that gives no impact may still say in words that only a shoulder or a ramp is closed
-     * ([onlyBesideTheLanes]).
+     * ([onlyBesideTheLanes]). With [inWords] the lanes are read from the text ([lanesInWords]).
      */
-    fun parseWzdx(body: String): List<RoadEvent> = root(body)?.list("features").orEmpty().mapNotNull { el ->
+    fun parseWzdx(body: String, inWords: Boolean = false): List<RoadEvent> = root(body)?.list("features").orEmpty().mapNotNull { el ->
         val f = el as? JsonObject ?: return@mapNotNull null
         val p = f.obj("properties") ?: return@mapNotNull null
         val core = p.obj("core_details") ?: p // version 3 has these fields on the record itself
@@ -123,8 +137,9 @@ object RoadEventFeeds {
         // Missouri adds the bare number to a highway's names and to those of the street beside it.
         val roads = names.filter { n -> n.any { it.isLetter() } }.ifEmpty { names }
         val about = core.str("description")
-        if (p.str("vehicle_impact").let { it.isEmpty() || it == "unknown" } && onlyBesideTheLanes(about)) return@mapNotNull null
-        val kind = when (p.str("vehicle_impact")) {
+        val impact = p.str("vehicle_impact").let { if (inWords) lanesInWords(it, about) else it }
+        if ((impact.isEmpty() || impact == "unknown") && onlyBesideTheLanes(about)) return@mapNotNull null
+        val kind = when (impact) {
             "all-lanes-open" -> return@mapNotNull null
             "all-lanes-closed" -> when {
                 roads.isEmpty() || RAMP.containsMatchIn(about) -> return@mapNotNull null

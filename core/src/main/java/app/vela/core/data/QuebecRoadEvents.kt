@@ -316,6 +316,9 @@ object RoadEventAlerts {
     const val LOOSE_END_M = 120.0
     const val LOOSE_MIN_M = 1_000.0
 
+    /** Alberta puts a single point in the middle of a wide road, between its two sides. */
+    const val LOOSE_POINT_M = 75.0
+
     /** How far outside a closed area's outline the route's line may run and still be on that road:
      *  the outlines are as narrow as the street, and two maps draw it some meters apart. */
     const val AREA_PAD_M = 12.0
@@ -446,9 +449,13 @@ object RoadEventAlerts {
         return at.min() to at.max()
     }
 
-    /** [bothEnds] for a long stretch with an end beside its road ([LOOSE_END_M]). */
-    private fun looseEnds(route: List<LatLng>, cum: DoubleArray, e: RoadEvent): Pair<Double, Double>? =
-        if (!e.endsOnly || e.roads.isEmpty()) null else bothEnds(route, cum, e.line, LOOSE_END_M)?.takeIf { (at, end) -> end - at >= LOOSE_MIN_M }
+    /** [bothEnds] for a long stretch with an end beside its road ([LOOSE_END_M]), and for a point
+     *  ([LOOSE_POINT_M]): not for a closure, which can be past the corner where the route turns off. */
+    private fun looseEnds(route: List<LatLng>, cum: DoubleArray, e: RoadEvent): Pair<Double, Double>? = when {
+        !e.endsOnly || e.roads.isEmpty() -> null
+        e.line.size == 1 -> if (e.kind == RoadEventKind.CLOSURE) null else bothEnds(route, cum, e.line, LOOSE_POINT_M)
+        else -> bothEnds(route, cum, e.line, LOOSE_END_M)?.takeIf { (at, end) -> end - at >= LOOSE_MIN_M }
+    }
 
     /** True when [line] runs against the way [route] goes: its first point comes later along it. */
     private fun lineRunsBack(route: List<LatLng>, cum: DoubleArray, line: List<LatLng>): Boolean {

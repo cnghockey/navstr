@@ -194,7 +194,7 @@ The base app's full list is in [FEATURES.md](../FEATURES.md).
 
 | Region | Covered |
 |---|---|
-| **Canada** | Quebec's autoroutes and numbered routes, Ontario's highways, British Columbia (with its icy and foggy roads), Montreal, Quebec City, Ottawa, Toronto |
+| **Canada** | Quebec's autoroutes and numbered routes, Ontario's highways, British Columbia (with its icy and foggy roads), Alberta, New Brunswick, Nova Scotia, Montreal, Quebec City, Ottawa, Toronto |
 | **United States** | New York Thruway, Arizona, Delaware, Florida, Georgia, Hawaii, Idaho, Indiana, Iowa, Kansas, Kentucky, Maine, Maryland, Minnesota, Mississippi, Missouri, New Hampshire, North Dakota, South Dakota, Vermont, Washington, Wisconsin. The cities of Austin and Omaha. New York State's other roads, with a free login from the state |
 | **Europe** | German motorways, French national roads |
 | **Your region** | Not there? That's the next chapter. |

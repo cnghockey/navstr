@@ -45,8 +45,8 @@ object RoadEventSources {
 
     private const val MIN = 60_000L
 
-    private fun wzdx(id: String, url: String, vararg areas: Area) =
-        Source(id, areas.toList(), 30 * MIN, listOf(url)) { RoadEventFeeds.parseWzdx(it[0]) }
+    private fun wzdx(id: String, url: String, vararg areas: Area, inWords: Boolean = false) =
+        Source(id, areas.toList(), 30 * MIN, listOf(url)) { RoadEventFeeds.parseWzdx(it[0], inWords) }
 
     /** The outlines behind the city's own map of closed streets. Only the shape and the permit's id are
      *  asked for: the whole record also names the people who handled the permit. */
@@ -61,7 +61,11 @@ object RoadEventSources {
      *  key in them, and Austin's file is 6 MB. */
     private const val COPY = "https://cnghockey.github.io/road-data/"
 
-    private val BRITISH_COLUMBIA = Area(48.2, -139.1, 60.01, -114.0)
+    /** Its border with Alberta follows the mountains, so both areas do, in steps. */
+    private val BRITISH_COLUMBIA = listOf(
+        Area(48.2, -139.1, 60.01, -120.0), Area(48.99, -120.0, 49.7, -114.05), Area(49.7, -120.0, 50.9, -114.6),
+        Area(50.9, -120.0, 52.25, -115.6), Area(52.25, -120.0, 53.9, -117.2),
+    )
     private const val DRIVEBC = "https://api.open511.gov.bc.ca/events?format=json&limit=500"
 
     val ALL: List<Source> = listOf(
@@ -90,14 +94,30 @@ object RoadEventSources {
             listOf("https://secure.toronto.ca/opendata/cart/road_restrictions/v3?format=json"),
         ) { RoadEventFeeds.parseToronto(it[0]) },
         Source(
-            "british-columbia", listOf(BRITISH_COLUMBIA), 15 * MIN,
+            "british-columbia", BRITISH_COLUMBIA, 15 * MIN,
             listOf("$DRIVEBC&event_type=CONSTRUCTION,INCIDENT,SPECIAL_EVENT,WEATHER_CONDITION"),
         ) { RoadEventFeeds.parseOpen511(it[0]) },
         // On its own: DriveBC gives 500 records at most, which a storm could fill, and it answers
         // with an error when there is none of a kind, as in summer. That must not cost the closures.
         Source(
-            "british-columbia-conditions", listOf(BRITISH_COLUMBIA), 30 * MIN, listOf("$DRIVEBC&event_type=ROAD_CONDITION"), conditions = true,
+            "british-columbia-conditions", BRITISH_COLUMBIA, 30 * MIN, listOf("$DRIVEBC&event_type=ROAD_CONDITION"), conditions = true,
         ) { RoadEventFeeds.parseOpen511(it[0]) },
+        wzdx(
+            "alberta", "https://511.alberta.ca/api/wzdx", inWords = true, areas = arrayOf(
+                Area(48.99, -114.75, 49.7, -109.99), Area(49.7, -115.65, 50.9, -109.99), Area(50.9, -117.35, 52.25, -109.99),
+                Area(52.25, -118.75, 53.0, -109.99), Area(53.0, -120.01, 60.01, -109.99),
+            ),
+        ),
+        wzdx(
+            "new-brunswick", "https://511.gnb.ca/api/wzdx", inWords = true, areas = arrayOf(
+                Area(44.55, -67.5, 45.1, -66.25), Area(45.1, -67.5, 45.6, -64.7), Area(45.6, -67.9, 47.1, -63.77), Area(47.0, -69.06, 48.08, -64.4),
+            ),
+        ),
+        wzdx(
+            "nova-scotia", "https://511.novascotia.ca/api/wzdx", inWords = true, areas = arrayOf(
+                Area(43.35, -66.45, 44.85, -62.0), Area(44.85, -65.3, 45.5, -61.0), Area(45.5, -64.6, 46.0, -61.0), Area(45.2, -61.6, 47.1, -59.6),
+            ),
+        ),
         // United States
         Source(
             "ny-thruway", listOf(Area(40.8, -79.1, 43.3, -73.3)), 10 * MIN,

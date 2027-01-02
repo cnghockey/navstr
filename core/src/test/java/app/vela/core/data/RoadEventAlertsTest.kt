@@ -169,6 +169,18 @@ class RoadEventAlertsTest {
     }
 
     @Test
+    fun aPointBesideAWideRoadCountsOnTheRoadItNames() {
+        // 61 m west of the route.
+        val e = RoadEvent(RoadEventKind.WORK, listOf(LatLng(38.05, -121.0007)), endsOnly = true, roads = listOf("HWY-2"))
+        fun on(e: RoadEvent, ref: String?) = RoadEventAlerts.onRoute(route, listOf(e), noon) { null to ref }.size
+        assertEquals(1, on(e, "2"))
+        assertEquals(0, on(e, "3"))
+        assertEquals(0, on(e, null))
+        assertEquals("routes avoid a closure", 0, on(e.copy(kind = RoadEventKind.CLOSURE), "2"))
+        assertEquals("too far", 0, on(e.copy(line = listOf(LatLng(38.05, -121.0010))), "2"))
+    }
+
+    @Test
     fun aOneWayLineCountsOnlyForItsOwnTraffic() {
         val north = RoadEvent(RoadEventKind.WORK, listOf(LatLng(38.05, -121.0001), LatLng(38.06, -121.0001)), oneWay = true)
         assertEquals(1, along(north).size)

@@ -10,8 +10,8 @@ object RoadNames {
     private val GENERIC = setOf(
         "rue", "avenue", "av", "ave", "boulevard", "boul", "blvd", "chemin", "ch", "route", "rte", "autoroute", "place", "cote", "montee",
         "rang", "pont", "street", "st", "road", "rd", "drive", "dr", "lane", "ln", "highway", "hwy", "parkway", "pkwy", "way", "crescent",
-        "cres", "court", "ct", "saint", "sainte", "ste", "de", "du", "des", "la", "le", "les", "l", "d", "the", "of",
-        "north", "south", "east", "west", "n", "s", "e", "w", "nb", "sb", "eb", "wb", "nord", "sud", "est", "ouest", "o",
+        "cres", "court", "ct", "trail", "trl", "saint", "sainte", "ste", "de", "du", "des", "la", "le", "les", "l", "d", "the", "of",
+        "north", "south", "east", "west", "n", "s", "e", "w", "nb", "sb", "eb", "wb", "ne", "nw", "se", "sw", "nord", "sud", "est", "ouest", "o",
     )
 
     /** "HWY 417" and "RTE-175" give a number and not whose road it is: they compare as words. */

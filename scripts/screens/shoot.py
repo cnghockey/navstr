@@ -254,17 +254,17 @@ if part.startswith("bc-"):
             on = [cum[i] for i, c in zip(near, e["geography"]["coordinates"][::max(1, len(e["geography"]["coordinates"]) // 12)]) if far(line[i], c) < 150]
             if len(on) > 0.8 * len(near) and max(on) - min(on) > 3000: icy.append((min(on), max(on), e["description"][:120]))
         icy.sort(); print("  icy on the way:", [(round(a / 1000), round(b / 1000), d) for a, b, d in icy]); must(icy, "no icy road on the way today: nothing to test")
-        trip("49.2827,-123.1207", KAMLOOPS); shot(f"{part}-route"); said = [m for n, _ in nodes() for m in re.findall(r'text="([^"]*)"', n) if re.search(esc(w["route_slippery"]).replace("%1$s", ".*").replace(r"%1\$s", ".*"), m)]
+        trip("49.2827,-123.1207", KAMLOOPS); shot(f"{part}-route"); said = [m for n, _ in nodes() for m in re.findall(r'text="([^"]*)"', n.replace("\u00a0", " ")) if re.search(esc(w["route_slippery"]).replace("%1$s", ".*").replace(r"%1\$s", ".*"), m)]
         print("  the card says:", said); must(said, "the route card says nothing about the ice")
         first = next((a for k, (a, b, _) in enumerate(icy) if all(a - y > 8000 for x, y, _ in icy[:k])), icy[0][0]) if icy else 0
         at = line[max(i for i in range(len(line)) if cum[i] <= first - 2500)] if icy else line[0]
         trip(f"{at[1]:.5f},{at[0]:.5f}", KAMLOOPS); print("  start:", dev("start"))
-        hit = await_log("VelaRoadEvents", "alert SLIPPERY"); shot(f"{part}-drive"); print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, "the drive never warned of the ice")
+        hit = await_log("VelaRoadEvents", "alert SLIPPERY"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, "the drive never warned of the ice")
         fog = await_log("VelaRoadEvents", "alert POOR_VISIBILITY", 25)
         if fog: shot(f"{part}-fog")
     else:
-        trip("49.8826,-119.4868", "49.8935,-119.3930", speed_cameras_on=True); shot(f"{part}-route"); print("  start:", dev("start"))
-        hit = await_log("VelaSpeedCam", "warning 1 of"); shot(f"{part}-drive"); print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")
+        trip("49.8826,-119.4868", "49.8935,-119.3930", speed_cameras_on=True, speed_cam_warn=True); shot(f"{part}-route"); print("  start:", dev("start"))
+        hit = await_log("VelaSpeedCam", "warning 1 of"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")
     dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 if part.startswith(("data", "leave")):

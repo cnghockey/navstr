@@ -222,10 +222,10 @@ if part == "works-tor":
     shot(f"{part}-drive"); print(f"  RESULT {part} after {time.time()-t0:.0f} s:", seen, flush=True)
     must(seen, "the drive never asked for road works"); must(not re.search("montreal", seen[0].split("missed:")[-1]) and not seen[0].startswith("VelaRoadEvents: 0 on route from 0"), "Montreal's file was missed"); stop()
 
-if part.startswith(("bc-", "us-")):
+if part.startswith(("bc-", "us-", "ca-")):
     # British Columbia with today's own reports. winter: the route card from Vancouver to Kamloops, then a drive that starts 2.5 km before
     # the first icy stretch on that road. cams: two speed cameras in Kelowna that OpenStreetMap does not have.
-    # us-georgia, us-arizona: a drive that starts 2.5 km before a work zone that the state lists today.
+    # us-georgia, us-arizona, ca-alberta, ca-nova-scotia-fr: a drive that starts 2.5 km before a work zone that the state or the province lists today.
     import json, math, urllib.request
     get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "NavSTR/1.0"}), timeout=60))
     loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); log = lambda tag: sh(f"logcat -d -s {tag}:I")
@@ -263,11 +263,14 @@ if part.startswith(("bc-", "us-")):
         hit = await_log("VelaRoadEvents", "alert SLIPPERY"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, "the drive never warned of the ice")
         fog = await_log("VelaRoadEvents", "alert POOR_VISIBILITY", 25)
         if fog: shot(f"{part}-fog")
-    elif part.startswith("us-"):
-        name, url, a, b, road = {
-            "us-georgia": ("Savannah", "https://cnghockey.github.io/road-data/georgia.json", (-84.3880, 33.7490), (-81.0998, 32.0809), "I-16"),
-            "us-arizona": ("Tucson", "https://wzdxapi.aztech.org/construction", (-112.0740, 33.4484), (-110.9747, 32.2226), "I-10"),
+    elif part.startswith(("us-", "ca-")):
+        name, url, a, b, road, way = {
+            "us-georgia": ("Savannah", "https://cnghockey.github.io/road-data/georgia.json", (-84.3880, 33.7490), (-81.0998, 32.0809), "I-16", "eastbound"),
+            "us-arizona": ("Tucson", "https://wzdxapi.aztech.org/construction", (-112.0740, 33.4484), (-110.9747, 32.2226), "I-10", "eastbound"),
+            "ca-alberta": ("Calgary", "https://511.alberta.ca/api/wzdx", (-113.4938, 53.5461), (-114.0719, 51.0447), "HWY-2", "southbound"),
+            "ca-nova-scotia-fr": ("Bridgewater", "https://511.novascotia.ca/api/wzdx", (-63.5752, 44.6488), (-64.5188, 44.3786), "HWY-103", "westbound"),
         }[part]
+        says = (lambda x, t: re.search("lane closure|one lane|reduced speed|speed re", t, re.I)) if part.startswith("ca-") else (lambda x, t: x["vehicle_impact"] != "all-lanes-open" and not re.search("closed|ramp", t, re.I))
         line = get(f"https://router.project-osrm.org/route/v1/driving/{a[0]},{a[1]};{b[0]},{b[1]}?overview=full&geometries=geojson")["routes"][0]["geometry"]["coordinates"]
         far = lambda p, q: math.hypot((p[1] - q[1]) * 111320, (p[0] - q[0]) * 111320 * math.cos(math.radians(p[1])))
         cum = [0]
@@ -275,10 +278,10 @@ if part.startswith(("bc-", "us-")):
         now = time.strftime("%Y-%m-%dT%H:%M", time.gmtime(time.time())); works = []
         for e in get(url)["features"]:
             c, x = e["properties"]["core_details"], e["properties"]; text = c.get("description") or ""
-            if road not in (c["road_names"] or []) or c["direction"] != "eastbound" or x["vehicle_impact"] == "all-lanes-open" or re.search(r"closed|ramp", text, re.I): continue
+            if road not in (c["road_names"] or []) or c["direction"] != way or not says(x, text): continue
             if not x["start_date"][:16] < now < x["end_date"][:16]: continue
             at = [min(range(len(line)), key=lambda i: far(line[i], q)) for q in e["geometry"]["coordinates"]]
-            if all(far(line[i], q) < 250 for i, q in zip(at, e["geometry"]["coordinates"])) and min(cum[i] for i in at) > 5000: works.append((min(cum[i] for i in at), max(cum[i] for i in at), text[:140]))
+            if all(far(line[i], q) < 450 for i, q in zip(at, e["geometry"]["coordinates"])) and min(cum[i] for i in at) > 5000: works.append((min(cum[i] for i in at), max(cum[i] for i in at), text[:140]))
         works.sort(); print("  works on the way:", [(round(m / 1000), round(n / 1000), t) for m, n, t in works]); must(works, "no work zone on the way today: nothing to test")
         first = next((m for k, (m, n, _) in enumerate(works) if all(m - y > 4000 for _, y, _ in works[:k])), 0) if works else 0
         at = line[max(i for i in range(len(line)) if cum[i] <= max(0, first - 2500))]

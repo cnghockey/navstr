@@ -39,6 +39,14 @@ class RoadEventSourcesTest {
         assertEquals(setOf("ontario", "ottawa", "ny-thruway"), out)
     }
 
+    @Test fun `the places added from the US list are asked for where they are`() {
+        assertEquals(setOf("arizona"), ids(LatLng(33.45, -112.07), LatLng(32.22, -110.97))) // Phoenix to Tucson
+        assertEquals(setOf("austin"), ids(LatLng(30.27, -97.74), LatLng(30.20, -97.67)))
+        assertEquals(setOf("georgia"), ids(LatLng(33.75, -84.39), LatLng(32.08, -81.10)))
+        assertEquals(setOf("hawaii"), ids(LatLng(21.31, -157.86), LatLng(21.40, -157.74)))
+        assertEquals(setOf("omaha", "iowa"), ids(LatLng(41.26, -95.93), LatLng(41.26, -96.18)))
+    }
+
     @Test fun `a place no source covers asks nobody`() {
         assertTrue(ids(LatLng(38.54, -121.74), LatLng(38.58, -121.49)).isEmpty())
     }

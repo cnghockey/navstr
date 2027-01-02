@@ -155,6 +155,20 @@ class RoadEventAlertsTest {
     }
 
     @Test
+    fun aLongStretchWithAnEndOnARampCountsOnTheRoadItNames() {
+        // The second end is 87 m west of the route, which runs north.
+        val e = RoadEvent(RoadEventKind.WORK, listOf(LatLng(38.045, -121.0001), LatLng(38.06, -121.001)), setOf(Compass.NORTH), endsOnly = true, roads = listOf("I-16"))
+        fun on(e: RoadEvent, ref: String?) = RoadEventAlerts.onRoute(route, listOf(e), noon) { null to ref }.size
+        assertEquals(1, on(e, "I 16"))
+        assertEquals("the road beside it", 0, on(e, "SR 17"))
+        assertEquals("a road with no name", 0, on(e, null))
+        assertEquals(0, on(e.copy(roads = emptyList()), "I 16"))
+        assertEquals("the other way", 0, on(e.copy(directions = setOf(Compass.SOUTH)), "I 16"))
+        assertEquals("a block the route turns off before", 0, on(e.copy(line = listOf(LatLng(38.06, -121.0001), LatLng(38.06, -121.001))), "I 16"))
+        assertEquals("too far", 0, on(e.copy(line = listOf(LatLng(38.045, -121.0001), LatLng(38.06, -121.003))), "I 16"))
+    }
+
+    @Test
     fun aOneWayLineCountsOnlyForItsOwnTraffic() {
         val north = RoadEvent(RoadEventKind.WORK, listOf(LatLng(38.05, -121.0001), LatLng(38.06, -121.0001)), oneWay = true)
         assertEquals(1, along(north).size)

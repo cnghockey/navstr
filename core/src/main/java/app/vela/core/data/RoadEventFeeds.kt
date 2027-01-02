@@ -88,6 +88,17 @@ object RoadEventFeeds {
     private val RAMP_LANES = setOf("entrance-ramp", "exit-ramp", "entrance-lane", "exit-lane")
     private val BESIDE_THE_ROAD = setOf("shoulder", "sidewalk", "median", "bike-lane", "parking")
 
+    private val CLOSED = Regex("([^.;]*?)\\bclosed\\b", RegexOption.IGNORE_CASE)
+    private val SHOULDER_OR_RAMP = Regex("shoulder|ramp", RegexOption.IGNORE_CASE)
+    private val ON_THE_LANES = Regex("\\blanes?\\b|speed|restrict|width|one.way|flag|detour|narrow|^rolling", RegexOption.IGNORE_CASE)
+
+    /** "Road construction on I-16 eastbound at SR 307. Right shoulder closed.": nothing changes for who
+     *  drives by. That is more than half of what Georgia lists. */
+    private fun onlyBesideTheLanes(about: String): Boolean {
+        val closed = CLOSED.findAll(about).map { it.groupValues[1] }.toList()
+        return closed.isNotEmpty() && closed.all { SHOULDER_OR_RAMP.containsMatchIn(it) } && !ON_THE_LANES.containsMatchIn(about)
+    }
+
     // --- WZDx (United States, Quebec City) -------------------------------------------------------
 
     /**
@@ -96,6 +107,8 @@ object RoadEventFeeds {
      * whose line is the way round and not the work, and what is only on a ramp. "Every lane closed"
      * is used for ramps, for bridges over the road and for the street beside it, so a closure needs
      * a road name, and one on an Interstate is told as road work: routes avoid one that is shut.
+     * An agency that gives no impact may still say in words that only a shoulder or a ramp is closed
+     * ([onlyBesideTheLanes]).
      */
     fun parseWzdx(body: String): List<RoadEvent> = root(body)?.list("features").orEmpty().mapNotNull { el ->
         val f = el as? JsonObject ?: return@mapNotNull null
@@ -110,6 +123,7 @@ object RoadEventFeeds {
         // Missouri adds the bare number to a highway's names and to those of the street beside it.
         val roads = names.filter { n -> n.any { it.isLetter() } }.ifEmpty { names }
         val about = core.str("description")
+        if (p.str("vehicle_impact").let { it.isEmpty() || it == "unknown" } && onlyBesideTheLanes(about)) return@mapNotNull null
         val kind = when (p.str("vehicle_impact")) {
             "all-lanes-open" -> return@mapNotNull null
             "all-lanes-closed" -> when {

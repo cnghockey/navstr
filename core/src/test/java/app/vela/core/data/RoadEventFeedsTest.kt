@@ -51,6 +51,20 @@ class RoadEventFeedsTest {
         assertEquals(1, said("some-lanes-closed", "Right lane closed past the ramp from US 75").size)
     }
 
+    @Test fun `works that close only a shoulder or a ramp, told in words, are left out`() {
+        fun said(text: String, impact: String = "unknown") = RoadEventFeeds.parseWzdx(feed(v4(impact).replace("\"direction\"", "\"description\":\"$text\",\"direction\""))).size
+        assertEquals(0, said("Road construction on I-16 eastbound at SR 307/Dean Forest Road. Right shoulder closed."))
+        assertEquals(0, said("Road maintenance on I-75 southbound exit to SR 166. Left shoulder closed; right exit ramp 1 of 2 closed."))
+        assertEquals(0, said("Exit Ramp Closed, Construction Work"))
+        assertEquals(1, said("Road maintenance on I-85 northbound. Left shoulder closed; HOV lanes closed."))
+        assertEquals(1, said("Right Shoulder Closed, Left Lane Closed"))
+        assertEquals(1, said("Shoulder Closed, Speed Restriction, Construction Work"))
+        assertEquals(1, said("Rolling closures on I-16 eastbound. Right shoulder closed."))
+        assertEquals(1, said("Road construction on I-16 eastbound past SR 119."))
+        // The agency's own word goes first.
+        assertEquals(1, said("Right shoulder closed.", impact = "some-lanes-closed"))
+    }
+
     @Test fun `Missouri's bare numbers do not name the highway for the street beside it`() {
         fun names(vararg n: String) = RoadEventFeeds.parseWzdx(feed(v4("all-lanes-closed").replace("[\"I-80\"]", n.joinToString(",", "[", "]") { "\"$it\"" }))).single().roads
         assertEquals(listOf("I-70 DR SE", "OR 70"), names("I-70 DR SE", "70", "OR 70"))

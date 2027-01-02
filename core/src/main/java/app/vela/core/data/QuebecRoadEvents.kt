@@ -311,6 +311,11 @@ object RoadEventAlerts {
      *  road that crosses there: under a right angle. */
     const val POINT_TOLERANCE_DEG = 75.0
 
+    /** An agency that gives the two ends of its works often puts one on a ramp or on the road that
+     *  crosses there. For a stretch of [LOOSE_MIN_M] or more, on the road it names, this is near enough. */
+    const val LOOSE_END_M = 120.0
+    const val LOOSE_MIN_M = 1_000.0
+
     /** How far outside a closed area's outline the route's line may run and still be on that road:
      *  the outlines are as narrow as the street, and two maps draw it some meters apart. */
     const val AREA_PAD_M = 12.0
@@ -363,7 +368,8 @@ object RoadEventAlerts {
             if (place.none { it.lat in minLat..maxLat && it.lng in minLng..maxLng } && !crossesBox(place, minLat, maxLat, minLng, maxLng)) continue
             val (part, cum) = stretch(route, routeCum, place) ?: continue
             if (e.area.isNotEmpty()) { found += inArea(part, cum, e, roadAt); continue }
-            val (at, end) = (if (e.endsOnly) bothEnds(part, cum, e.line) else RouteOverlap.runsAlong(part, cum, e.line)) ?: continue
+            val exact = if (e.endsOnly) bothEnds(part, cum, e.line, RouteOverlap.MAX_OFF_M) else RouteOverlap.runsAlong(part, cum, e.line)
+            val (at, end) = exact ?: looseEnds(part, cum, e) ?: continue
             if (e.kind.isCondition && e.line.size > 1 && end - at < CONDITION_MIN_M) continue
             val travel = RouteProjection.bearingAt(part, cum, at)
             val point = e.kind != RoadEventKind.PHOTO_RADAR && (e.endsOnly || e.line.size == 1)
@@ -375,7 +381,7 @@ object RoadEventAlerts {
                 val (name, ref) = roadAt((at + end) / 2)
                 // When the route's road has no name, a line or a direction is enough to go by, but
                 // not for a closure: a wrong one is worse than none.
-                val unknown = e.kind != RoadEventKind.CLOSURE && (e.directions.isNotEmpty() || e.line.size > 1)
+                val unknown = exact != null && e.kind != RoadEventKind.CLOSURE && (e.directions.isNotEmpty() || e.line.size > 1)
                 if (!(RoadNames.same(e.roads, name, ref) ?: unknown)) continue
             }
             found += OnRoute(e.kind, at, end - at, roadAt((at + end) / 2).let { (name, ref) -> name ?: ref }, e)
@@ -434,11 +440,15 @@ object RoadEventAlerts {
         return if (first < 0) null else route.subList(first, last + 2) to cum.copyOfRange(first, last + 2)
     }
 
-    /** The stretch between the ends in [line], when every one of them is on [route]. */
-    private fun bothEnds(route: List<LatLng>, cum: DoubleArray, line: List<LatLng>): Pair<Double, Double>? {
-        val at = line.map { RouteProjection.alongMeters(route, cum, it, RouteOverlap.MAX_OFF_M) ?: return null }
+    /** The stretch between the ends in [line], when every one of them is within [maxOffM] of [route]. */
+    private fun bothEnds(route: List<LatLng>, cum: DoubleArray, line: List<LatLng>, maxOffM: Double): Pair<Double, Double>? {
+        val at = line.map { RouteProjection.alongMeters(route, cum, it, maxOffM) ?: return null }
         return at.min() to at.max()
     }
+
+    /** [bothEnds] for a long stretch with an end beside its road ([LOOSE_END_M]). */
+    private fun looseEnds(route: List<LatLng>, cum: DoubleArray, e: RoadEvent): Pair<Double, Double>? =
+        if (!e.endsOnly || e.roads.isEmpty()) null else bothEnds(route, cum, e.line, LOOSE_END_M)?.takeIf { (at, end) -> end - at >= LOOSE_MIN_M }
 
     /** True when [line] runs against the way [route] goes: its first point comes later along it. */
     private fun lineRunsBack(route: List<LatLng>, cum: DoubleArray, line: List<LatLng>): Boolean {

@@ -309,8 +309,14 @@ if part in ("area", "area-fr"):
     def look(name): shot(name + t_); r = texts(); print("   ", r, flush=True); return " | ".join(r)
     def top(): [sh("input swipe 540 900 540 1900 200") for _ in range(6)]; time.sleep(1)
     def write(label, text):
-        if not tap(esc(w[label])): return
-        time.sleep(1); sh("input keyevent 123; " + "input keyevent" + " 67" * 90 + "; input text '" + text.replace(" ", "%s") + "'"); time.sleep(1); sh("input keyevent 4"); time.sleep(1)
+        # A slow emulator types on after the command has ended, and "Test the link" closes the field.
+        for k in range(3):
+            if not tap(esc(w[label])): return
+            time.sleep(1); sh("input keyevent 123; " + "input keyevent" + " 67" * 90 + "; input text '" + text.replace(" ", "%s") + "'"); t0 = time.time()
+            while time.time() - t0 < 25 and text not in texts(): time.sleep(1)
+            if text in texts(): break
+            print(f"  typed again, try {k}: {text}", flush=True)
+        sh("input keyevent 4"); time.sleep(1)
     def test(name, link, most=90):
         """Writes the two fields and waits for the answer: the time it took, or None."""
         top(); write("area_name", name); write("area_link", link); t0 = time.time(); tap(esc(w["area_test"]))

@@ -126,7 +126,7 @@ internal fun everyonesPlaces(names: List<String>, locale: Locale = Locale.ENGLIS
         .groupBy { countryName(it.substringAfterLast(", "), locale) }.toSortedMap(Collator.getInstance(locale))
         .map { (country, all) ->
             val parts = all.filter { ", " in it }.map { it.substringBeforeLast(", ").replace(CITY, " ($1)") }.sorted()
-            if (parts.isEmpty()) country else "$country: ${parts.joinToString()}"
+            if (parts.isEmpty()) country else country + (if (locale.language == "fr") "\u00a0: " else ": ") + parts.joinToString()
         }
 
 /** The state after a city's name, and not "Vermont, New Hampshire and Maine". */

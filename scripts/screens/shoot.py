@@ -302,7 +302,7 @@ if part.startswith(("bc-", "us-", "ca-")):
 if part in ("area", "area-fr", "area-list"):
     # area-list: only the drive in Spain, on a phone that has Spain from the list of the day and added nothing itself.
     # Settings > Navigation > Add my area, with the real links: Saskatchewan from its page for drivers, a page that says no, a page with no data, a file that cannot be
-    # read yet, and Spain, with a drive there that starts 2.5 km before works of the day on the A-3. The suggestion goes to the relay here.
+    # read yet, and Spain, with a drive there that starts 2.5 km before works of the hour. The suggestion goes to the relay here.
     import json, math, urllib.request
     fr = part == "area-fr"; loc = "fr-CA" if fr else "en-US"; w = words(loc); t_ = "-fr" if fr else ""; D = f"/data/data/{PKG}"
     get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "NavSTR/1.0"}), timeout=60))
@@ -352,13 +352,15 @@ if part in ("area", "area-fr", "area-list"):
     else:
         if part == "area": print("  Spain, s:", test("Spain", "https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml")); r = look("area-8-big"); must(w["area_works"] in r, "Spain's file was not read")
         if part == "area": seek(esc(w["area_use"])); tap(esc(w["area_use"])); time.sleep(2); top(); look("area-9-two"); stop()
-        line = get("https://router.project-osrm.org/route/v1/driving/-3.7038,40.4168;-0.3763,39.4699?overview=full&geometries=geojson")["routes"][0]["geometry"]["coordinates"]
-        far = lambda p, q: math.hypot((p[1] - q[1]) * 111320, (p[0] - q[0]) * 111320 * math.cos(math.radians(p[1])))
-        cum = [0]
-        for p, q in zip(line, line[1:]): cum.append(cum[-1] + far(p, q))
-        goal = cum[min(range(len(line)), key=lambda i: far(line[i], (-3.0950246, 40.07442)))] - 2500; at = line[max(i for i in range(len(line)) if cum[i] <= goal)]
+        # Spain takes works out of its file within the hour: they are picked from the file of this moment, with a reader that is not the app's.
+        import spain
+        raw = urllib.request.urlopen(urllib.request.Request("https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml", headers={"User-Agent": "NavSTR/1.0"}), timeout=60).read()
+        there = spain.spain(get, raw); must(there, "no works on these roads in Spain now: nothing to test"); to, line, cum, works = there
+        print("  the drive has to tell of:", works[0], flush=True)
+        goal = works[0][0] - 2500; i = max(i for i in range(len(line) - 1) if cum[i] <= goal); t = (goal - cum[i]) / max(1, cum[i + 1] - cum[i])
+        at = [line[i][k] + t * (line[i + 1][k] - line[i][k]) for k in (0, 1)]
         for k in (1, 2, 3):
-            start(15); sh("logcat -c"); dev("sim", f"{at[1]:.5f},{at[0]:.5f}"); time.sleep(6); dev("route", "39.4699,-0.3763"); time.sleep(30); clear(); shot(f"{part}-drive-route")
+            start(15); sh("logcat -c"); dev("sim", f"{at[1]:.5f},{at[0]:.5f}"); time.sleep(6); dev("route", f"{to[1]},{to[0]}"); time.sleep(30); clear(); shot(f"{part}-drive-route")
             if front(): break
             print(f"  THE APP WAS CLOSED, try {k}:", sh(f"logcat -d -b events -s am_kill | grep {PKG} | tail -1; true").strip()[:260], flush=True)
         print("  start:", dev("start")); t0, hit = time.time(), []

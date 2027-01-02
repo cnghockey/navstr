@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Where the road works and closures outside the Quebec ministry's network come from: agencies and
  * cities that publish them with no key, our copies of Ontario's, whose agency asks for one, and of
- * Montreal's, and New York State's for a driver who has a login ([newYork]). A route picks the sources whose area it enters,
+ * some others ([COPY]), and New York State's for a driver who has a login ([newYork]). A route picks the sources whose area it enters,
  * from its start to its end, so a drive to another country has that country's file before the
  * border. The files are whole, so the agency sees an address on the internet and no position;
  * Germany's come one motorway at a time, so its server also sees which motorways were asked for.
@@ -56,6 +56,10 @@ object RoadEventSources {
     /** Our copies of the city's two files, renewed every hour. The city's own address leads to Google's
      *  storage: with "hide my IP from Google" on that goes through Tor, and it turns many exits away. */
     private const val MONTREAL_COPY = "https://cnghockey.github.io/road-data/montreal-"
+
+    /** Our copies of files a phone should not ask for: Georgia's and Omaha's addresses have an access
+     *  key in them, and Austin's file is 6 MB. */
+    private const val COPY = "https://cnghockey.github.io/road-data/"
 
     private val BRITISH_COLUMBIA = Area(48.2, -139.1, 60.01, -114.0)
     private const val DRIVEBC = "https://api.open511.gov.bc.ca/events?format=json&limit=500"
@@ -103,8 +107,14 @@ object RoadEventSources {
             "vt-nh-me", "https://api.dx.ne-compass.com/wzdx-latest/",
             Area(42.72, -73.44, 45.02, -71.46), Area(42.69, -72.56, 45.02, -70.60), Area(45.0, -71.51, 45.31, -70.95), Area(42.97, -71.09, 47.46, -66.94),
         ),
+        // Maricopa County's file also has the works of the state's highways, all over Arizona.
+        wzdx("arizona", "https://wzdxapi.aztech.org/construction", Area(31.33, -114.82, 37.01, -109.04)),
+        wzdx("austin", "${COPY}austin.json", Area(30.09, -97.97, 30.53, -97.55)),
         wzdx("delaware", "https://wzdx.e-dot.com/del_dot_feed_wzdx_v4.1.geojson", Area(38.45, -75.79, 39.84, -75.04)),
         wzdx("florida", "https://api.depot.fdot.gov/wzdx-latest", Area(24.39, -87.64, 31.01, -79.97)),
+        wzdx("georgia", "${COPY}georgia.json", Area(30.35, -85.61, 35.01, -80.83)),
+        // Work zones seen by cameras in cars, a new list each week.
+        wzdx("hawaii", "https://ai.blyncsy.io/wzdx/hidot/feed", Area(18.90, -160.26, 22.24, -154.80)),
         wzdx("idaho", "https://511.idaho.gov/api/wzdx", Area(41.98, -117.25, 49.01, -111.04)),
         wzdx("indiana", "https://in.carsprogram.org/carsapi_v1/api/wzdx", Area(37.77, -88.10, 41.77, -84.78)),
         wzdx("iowa", "https://iowa-atms.cloud-q-free.com/api/rest/dataprism/wzdx/wzdxfeed", Area(40.37, -96.64, 43.51, -90.14)),
@@ -115,6 +125,7 @@ object RoadEventSources {
         wzdx("mississippi", "https://api.mdottraffic.com/prod/v3/data/wzdx", Area(30.17, -91.66, 35.01, -88.09)),
         wzdx("missouri", "https://traveler.modot.org/timconfig/feed/desktop/mo_wzdx.json", Area(35.99, -95.78, 40.62, -89.09)),
         wzdx("north-dakota", "https://travelfiles.dot.nd.gov/geojson_nc/wzdx_geojson.json", Area(45.93, -104.05, 49.01, -96.55)),
+        wzdx("omaha", "${COPY}omaha.json", Area(41.17, -96.30, 41.40, -95.86)),
         wzdx("south-dakota", "https://sd.cdn.iteris-atis.com/wzdx/sd_wzdx_v1.geojson", Area(42.47, -104.06, 45.95, -96.43)),
         wzdx("washington", "https://wzdx.wsdot.wa.gov/api/v4/WorkZoneFeed", Area(45.54, -124.85, 49.01, -116.91)),
         wzdx("wisconsin", "https://511wi.gov/api/wzdx", Area(42.49, -92.89, 47.09, -86.80)),

@@ -222,9 +222,10 @@ if part == "works-tor":
     shot(f"{part}-drive"); print(f"  RESULT {part} after {time.time()-t0:.0f} s:", seen, flush=True)
     must(seen, "the drive never asked for road works"); must(not re.search("montreal", seen[0].split("missed:")[-1]) and not seen[0].startswith("VelaRoadEvents: 0 on route from 0"), "Montreal's file was missed"); stop()
 
-if part.startswith("bc-"):
+if part.startswith(("bc-", "us-")):
     # British Columbia with today's own reports. winter: the route card from Vancouver to Kamloops, then a drive that starts 2.5 km before
     # the first icy stretch on that road. cams: two speed cameras in Kelowna that OpenStreetMap does not have.
+    # us-georgia, us-arizona: a drive that starts 2.5 km before a work zone that the state lists today.
     import json, math, urllib.request
     get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "NavSTR/1.0"}), timeout=60))
     loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); log = lambda tag: sh(f"logcat -d -s {tag}:I")
@@ -262,6 +263,27 @@ if part.startswith("bc-"):
         hit = await_log("VelaRoadEvents", "alert SLIPPERY"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, "the drive never warned of the ice")
         fog = await_log("VelaRoadEvents", "alert POOR_VISIBILITY", 25)
         if fog: shot(f"{part}-fog")
+    elif part.startswith("us-"):
+        name, url, a, b, road = {
+            "us-georgia": ("Savannah", "https://cnghockey.github.io/road-data/georgia.json", (-84.3880, 33.7490), (-81.0998, 32.0809), "I-16"),
+            "us-arizona": ("Tucson", "https://wzdxapi.aztech.org/construction", (-112.0740, 33.4484), (-110.9747, 32.2226), "I-10"),
+        }[part]
+        line = get(f"https://router.project-osrm.org/route/v1/driving/{a[0]},{a[1]};{b[0]},{b[1]}?overview=full&geometries=geojson")["routes"][0]["geometry"]["coordinates"]
+        far = lambda p, q: math.hypot((p[1] - q[1]) * 111320, (p[0] - q[0]) * 111320 * math.cos(math.radians(p[1])))
+        cum = [0]
+        for p, q in zip(line, line[1:]): cum.append(cum[-1] + far(p, q))
+        now = time.strftime("%Y-%m-%dT%H:%M", time.gmtime(time.time())); works = []
+        for e in get(url)["features"]:
+            c, x = e["properties"]["core_details"], e["properties"]; text = c.get("description") or ""
+            if road not in (c["road_names"] or []) or c["direction"] != "eastbound" or x["vehicle_impact"] == "all-lanes-open" or re.search(r"closed|ramp", text, re.I): continue
+            if not x["start_date"][:16] < now < x["end_date"][:16]: continue
+            at = [min(range(len(line)), key=lambda i: far(line[i], q)) for q in e["geometry"]["coordinates"]]
+            if all(far(line[i], q) < 250 for i, q in zip(at, e["geometry"]["coordinates"])) and min(cum[i] for i in at) > 5000: works.append((min(cum[i] for i in at), max(cum[i] for i in at), text[:140]))
+        works.sort(); print("  works on the way:", [(round(m / 1000), round(n / 1000), t) for m, n, t in works]); must(works, "no work zone on the way today: nothing to test")
+        first = next((m for k, (m, n, _) in enumerate(works) if all(m - y > 4000 for _, y, _ in works[:k])), 0) if works else 0
+        at = line[max(i for i in range(len(line)) if cum[i] <= max(0, first - 2500))]
+        trip(f"{at[1]:.5f},{at[0]:.5f}", f"{b[1]},{b[0]}"); print("  start:", dev("start"))
+        hit = await_log("VelaRoadEvents", "alert WORK"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in log("VelaRoadEvents").splitlines()]); must(hit, f"the drive to {name} never told of the works")
     else:
         trip("49.8819,-119.4563", "49.8935,-119.3930", speed_cameras_on=True, speed_cam_warn=True); shot(f"{part}-route"); print("  start:", dev("start"))
         hit = await_log("VelaSpeedCam", "warning 1 of"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")

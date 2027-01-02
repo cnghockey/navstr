@@ -13872,8 +13872,9 @@ Regressing one of these blocks a release.
 - No GMS: no FCM, Firebase, Play Integrity or fused location. Push, if ever, is UnifiedPush.
   The emoji start-up step of AndroidX (`EmojiCompatInitializer`) is taken out in the manifest: it
   borrows a font from Play services, and Android closes a borrower when Play services restart.
-  A hidden Google page's engine borrows Google Sans the same way, for about the first second after
-  the first page opens, and lets go: a restart of Play services in a drive leaves the app open.
+  Google's pages name Google Sans, and the web engine borrows that the same way, for about a second.
+  So a hidden page gets a style of ours before its own (`OwnFonts`), and draws in the phone's font.
+  The reviews panel keeps Google's.
 - No static Google API key in any build variant.
 - EU consent: `SOCS` and `CONSENT` are pre-seeded, and a `Set-Cookie` that would downgrade
   `CONSENT` to `PENDING` is dropped.

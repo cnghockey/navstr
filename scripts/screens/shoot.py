@@ -230,12 +230,17 @@ if part.startswith(("bc-", "us-", "ca-")):
     get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "NavSTR/1.0"}), timeout=60))
     loc = "fr-CA" if part.endswith("-fr") else "en-US"; w = words(loc); log = lambda tag: sh(f"logcat -d -s {tag}:I")
     def trip(a, b, **kv):
-        setup(**dict(SET, **kv)); prefs("vela_units", imperial=False); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); sh("logcat -c")
-        start(15); dev("sim", a); time.sleep(6); dev("route", b); time.sleep(15)
-        for _ in range(15):
-            if find(esc(w["place_start"])): break
-            time.sleep(4)
-        clear(); time.sleep(8)
+        # Google Play services restart once in the first minutes of a new test phone, and Android then closes the app with them
+        # ("depends on provider ... FontsProvider"). That is a fault of its own, not the one tested here: say it, and go again.
+        for k in (1, 2, 3):
+            setup(**dict(SET, **kv)); prefs("vela_units", imperial=False); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); sh("logcat -c")
+            start(15); dev("sim", a); time.sleep(6); dev("route", b); time.sleep(15)
+            for _ in range(15):
+                if find(esc(w["place_start"])) or not front(): break
+                time.sleep(4)
+            clear(); time.sleep(8)
+            if front(): return
+            print(f"  THE APP WAS CLOSED, try {k}:", sh(f"logcat -d -b events -s am_kill | grep {PKG} | tail -1; true").strip()[:260], flush=True)
     def await_log(tag, text, most=150):
         t0 = time.time()
         while time.time() - t0 < most:

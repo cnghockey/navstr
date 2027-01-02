@@ -47,7 +47,7 @@ Anyone can do that, [on GitHub](https://github.com/cnghockey/road-data/issues/ne
 
 1. Look at the issues with the label [`works`](https://github.com/cnghockey/road-data/issues?q=is%3Aopen+label%3Aworks). The robot's answer has the file it would add.
 2. Ask yourself: is this the road agency's own file, and do they let others use it?
-3. Yes: put the label **`yes`** on the issue. The robot tests the link again, adds the file and closes the issue. The phones have the place within a day, with no new version of NavSTR.
+3. Yes: put the label **`yes`** on the issue. The robot tests the link again, adds the file and closes the issue. The phones have the place within a day, with no new version of NavSTR. Does its license ask for credit, as Spain's does? Then name the agency in `settings_road_works_hint` too, for the next version.
 4. No: write why, and close the issue.
 
 The label `by hand` means that the agency turned the robot away, as some do with every computer in a data center. Test the link from a home connection: `python3 places.py look https://...` in road-data. If it works, write the file yourself.

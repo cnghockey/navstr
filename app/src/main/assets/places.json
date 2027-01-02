@@ -1,4 +1,4 @@
-{"version": 1798862191, "places": [
+{"version": 1798867284, "places": [
 {"id": "alberta", "name": "Alberta, Canada", "link": "https://511.alberta.ca/api/wzdx", "format": "wzdx-words", "areas": [[48.99, -114.75, 49.7, -109.99], [49.7, -115.65, 50.9, -109.99], [50.9, -117.35, 52.25, -109.99], [52.25, -118.75, 53.0, -109.99], [53.0, -120.01, 60.01, -109.99]], "every": 30},
 {"id": "arizona", "name": "Arizona, United States", "link": "https://wzdxapi.aztech.org/construction", "format": "wzdx", "areas": [[31.33, -114.82, 37.01, -109.04]], "every": 30},
 {"id": "austin", "name": "Austin, Texas, United States", "link": "https://cnghockey.github.io/road-data/austin.json", "format": "wzdx", "areas": [[30.09, -97.97, 30.53, -97.55]], "every": 30},
@@ -24,6 +24,7 @@
 {"id": "omaha", "name": "Omaha, Nebraska, United States", "link": "https://cnghockey.github.io/road-data/omaha.json", "format": "wzdx", "areas": [[41.17, -96.3, 41.4, -95.86]], "every": 30},
 {"id": "quebec-city", "name": "Quebec City, Canada", "link": "https://quebec.gewi.com/wzdx/pull", "format": "wzdx", "areas": [[46.73, -71.55, 46.98, -71.13]], "every": 30},
 {"id": "south-dakota", "name": "South Dakota, United States", "link": "https://sd.cdn.iteris-atis.com/wzdx/sd_wzdx_v1.geojson", "format": "wzdx", "areas": [[42.47, -104.06, 45.95, -96.43]], "every": 30},
+{"id": "spain", "name": "Spain", "link": "https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml", "format": "datex2", "areas": [[27.38, -18.44, 44.04, 4.64]], "every": 120},
 {"id": "vt-nh-me", "name": "Vermont, New Hampshire and Maine, United States", "link": "https://api.dx.ne-compass.com/wzdx-latest/", "format": "wzdx", "areas": [[42.72, -73.44, 45.02, -71.46], [42.69, -72.56, 45.02, -70.6], [45.0, -71.51, 45.31, -70.95], [42.97, -71.09, 47.46, -66.94]], "every": 30},
 {"id": "washington", "name": "Washington State, United States", "link": "https://wzdx.wsdot.wa.gov/api/v4/WorkZoneFeed", "format": "wzdx", "areas": [[45.54, -124.85, 49.01, -116.91]], "every": 30},
 {"id": "wisconsin", "name": "Wisconsin, United States", "link": "https://511wi.gov/api/wzdx", "format": "wzdx", "areas": [[42.49, -92.89, 47.09, -86.8]], "every": 30}

@@ -9,15 +9,16 @@ import kotlinx.coroutines.coroutineScope
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okio.buffer
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * Where the road works and closures outside the Quebec ministry's network come from: agencies and
- * cities that publish them with no key, our copies of Ontario's, whose agency asks for one, and of
- * some others ([COPY]), and New York State's for a driver who has a login ([newYork]). A route picks the sources whose area it enters,
- * from its start to its end, so a drive to another country has that country's file before the
- * border. The files are whole, so the agency sees an address on the internet and no position;
+ * Where the road works and closures outside the Quebec ministry's network come from: the places of a
+ * list that anyone can add to ([RoadPlaces]), the agencies whose files only they have ([BUILT_IN]),
+ * New York State's for a driver who has a login ([newYork]), and the ones the driver added on this
+ * phone. A route picks the sources whose area it enters, from its start to its end, so a drive to
+ * another country has that country's file before the border. The files are whole, so the agency sees an address on the internet and no position;
  * Germany's come one motorway at a time, so its server also sees which motorways were asked for.
  */
 object RoadEventSources {
@@ -30,10 +31,11 @@ object RoadEventSources {
     /** One agency's files: [urls] are fetched together, and [parse] reads them in that order.
      *  [login] is the Authorization header of an agency that asks for one. [extra] is a file that adds
      *  to the others and is not needed: it is read last, as "" when it does not come. [conditions]: the
-     *  file is about the state of the roads, which a driver wants to know before the start too. */
+     *  file is about the state of the roads, which a driver wants to know before the start too.
+     *  [onlyWarns]: see [RoadEvent.onlyWarns]. */
     class Source(
         val id: String, val areas: List<Area>, val ttlMs: Long, val urls: List<String>, val login: String? = null, val extra: String? = null,
-        val conditions: Boolean = false,
+        val conditions: Boolean = false, val name: String = id, val onlyWarns: Boolean = false,
         val parse: (List<String>) -> List<RoadEvent>,
     )
 
@@ -45,9 +47,6 @@ object RoadEventSources {
 
     private const val MIN = 60_000L
 
-    private fun wzdx(id: String, url: String, vararg areas: Area, inWords: Boolean = false) =
-        Source(id, areas.toList(), 30 * MIN, listOf(url)) { RoadEventFeeds.parseWzdx(it[0], inWords) }
-
     /** The outlines behind the city's own map of closed streets. Only the shape and the permit's id are
      *  asked for: the whole record also names the people who handled the permit. */
     private const val MONTREAL_ZONES = "https://api.montreal.ca/api/it-platforms/geomatic/wfs-maps/montreal/ows?service=WFS&version=2.0.0" +
@@ -57,18 +56,14 @@ object RoadEventSources {
      *  storage: with "hide my IP from Google" on that goes through Tor, and it turns many exits away. */
     private const val MONTREAL_COPY = "https://cnghockey.github.io/road-data/montreal-"
 
-    /** Our copies of files a phone should not ask for: Georgia's and Omaha's addresses have an access
-     *  key in them, and Austin's file is 6 MB. */
-    private const val COPY = "https://cnghockey.github.io/road-data/"
+    /** The places of the list ([RoadPlaces]): the app reads its own copy at its start, and a newer one
+     *  when there is one. */
+    @Volatile var places: List<Source> = emptyList()
 
-    /** Its border with Alberta follows the mountains, so both areas do, in steps. */
-    private val BRITISH_COLUMBIA = listOf(
-        Area(48.2, -139.1, 60.01, -120.0), Area(48.99, -120.0, 49.7, -114.05), Area(49.7, -120.0, 50.9, -114.6),
-        Area(50.9, -120.0, 52.25, -115.6), Area(52.25, -120.0, 53.9, -117.2),
-    )
-    private const val DRIVEBC = "https://api.open511.gov.bc.ca/events?format=json&limit=500"
+    /** Every source but the driver's own. */
+    val ALL: List<Source> get() = BUILT_IN + places
 
-    val ALL: List<Source> = listOf(
+    private val BUILT_IN: List<Source> = listOf(
         // Canada
         Source(
             "montreal", listOf(Area(45.40, -73.98, 45.71, -73.47)), 60 * MIN,
@@ -76,84 +71,27 @@ object RoadEventSources {
                 MONTREAL_COPY + "works.csv",
                 MONTREAL_COPY + "impacts.csv",
             ),
-            extra = MONTREAL_ZONES,
+            extra = MONTREAL_ZONES, name = "Montreal, Canada",
         ) { RoadEventFeeds.parseMontreal(it[0], it[1], it[2]) },
-        wzdx("quebec-city", "https://quebec.gewi.com/wzdx/pull", Area(46.73, -71.55, 46.98, -71.13)),
         // Ontario gives its file only with a developer key, and ten requests a minute for all who use
         // that key. So a job reads it with ours every 10 minutes and publishes this copy.
         Source(
             "ontario", listOf(Area(41.6, -95.2, 56.9, -74.3)), 10 * MIN,
-            listOf("https://cnghockey.github.io/road-data/ontario.json"),
+            listOf("https://cnghockey.github.io/road-data/ontario.json"), name = "Ontario, Canada",
         ) { RoadEventFeeds.parseOntario(it[0]) },
         Source(
             "ottawa", listOf(Area(44.96, -76.36, 45.54, -75.24)), 10 * MIN,
-            listOf("https://traffic.ottawa.ca/map/service/events?accept-language=en"),
+            listOf("https://traffic.ottawa.ca/map/service/events?accept-language=en"), name = "Ottawa, Canada",
         ) { RoadEventFeeds.parseOttawa(it[0]) },
         Source(
             "toronto", listOf(Area(43.58, -79.64, 43.86, -79.11)), 120 * MIN, // 2 MB, and the city does not compress it
-            listOf("https://secure.toronto.ca/opendata/cart/road_restrictions/v3?format=json"),
+            listOf("https://secure.toronto.ca/opendata/cart/road_restrictions/v3?format=json"), name = "Toronto, Canada",
         ) { RoadEventFeeds.parseToronto(it[0]) },
-        Source(
-            "british-columbia", BRITISH_COLUMBIA, 15 * MIN,
-            listOf("$DRIVEBC&event_type=CONSTRUCTION,INCIDENT,SPECIAL_EVENT,WEATHER_CONDITION"),
-        ) { RoadEventFeeds.parseOpen511(it[0]) },
-        // On its own: DriveBC gives 500 records at most, which a storm could fill, and it answers
-        // with an error when there is none of a kind, as in summer. That must not cost the closures.
-        Source(
-            "british-columbia-conditions", BRITISH_COLUMBIA, 30 * MIN, listOf("$DRIVEBC&event_type=ROAD_CONDITION"), conditions = true,
-        ) { RoadEventFeeds.parseOpen511(it[0]) },
-        wzdx(
-            "alberta", "https://511.alberta.ca/api/wzdx", inWords = true, areas = arrayOf(
-                Area(48.99, -114.75, 49.7, -109.99), Area(49.7, -115.65, 50.9, -109.99), Area(50.9, -117.35, 52.25, -109.99),
-                Area(52.25, -118.75, 53.0, -109.99), Area(53.0, -120.01, 60.01, -109.99),
-            ),
-        ),
-        wzdx(
-            "new-brunswick", "https://511.gnb.ca/api/wzdx", inWords = true, areas = arrayOf(
-                Area(44.55, -67.5, 45.1, -66.25), Area(45.1, -67.5, 45.6, -64.7), Area(45.6, -67.9, 47.1, -63.77), Area(47.0, -69.06, 48.08, -64.4),
-            ),
-        ),
-        wzdx(
-            "nova-scotia", "https://511.novascotia.ca/api/wzdx", inWords = true, areas = arrayOf(
-                Area(43.35, -66.45, 44.85, -62.0), Area(44.85, -65.3, 45.5, -61.0), Area(45.5, -64.6, 46.0, -61.0), Area(45.2, -61.6, 47.1, -59.6),
-            ),
-        ),
         // United States
         Source(
             "ny-thruway", listOf(Area(40.8, -79.1, 43.3, -73.3)), 10 * MIN,
-            listOf("https://www.thruway.ny.gov/xml/netdata/events.xml"),
+            listOf("https://www.thruway.ny.gov/xml/netdata/events.xml"), name = "New York Thruway, United States",
         ) { RoadEventFeeds.parseThruway(it[0]) },
-        wzdx(
-            "vt-nh-me", "https://api.dx.ne-compass.com/wzdx-latest/",
-            Area(42.72, -73.44, 45.02, -71.46), Area(42.69, -72.56, 45.02, -70.60), Area(45.0, -71.51, 45.31, -70.95), Area(42.97, -71.09, 47.46, -66.94),
-        ),
-        // Maricopa County's file also has the works of the state's highways, all over Arizona.
-        wzdx("arizona", "https://wzdxapi.aztech.org/construction", Area(31.33, -114.82, 37.01, -109.04)),
-        wzdx("austin", "${COPY}austin.json", Area(30.09, -97.97, 30.53, -97.55)),
-        wzdx("delaware", "https://wzdx.e-dot.com/del_dot_feed_wzdx_v4.1.geojson", Area(38.45, -75.79, 39.84, -75.04)),
-        wzdx("florida", "https://api.depot.fdot.gov/wzdx-latest", Area(24.39, -87.64, 31.01, -79.97)),
-        wzdx("georgia", "${COPY}georgia.json", Area(30.35, -85.61, 35.01, -80.83)),
-        // Work zones seen by cameras in cars, a new list each week.
-        wzdx("hawaii", "https://ai.blyncsy.io/wzdx/hidot/feed", Area(18.90, -160.26, 22.24, -154.80)),
-        wzdx("idaho", "https://511.idaho.gov/api/wzdx", Area(41.98, -117.25, 49.01, -111.04)),
-        wzdx("indiana", "https://in.carsprogram.org/carsapi_v1/api/wzdx", Area(37.77, -88.10, 41.77, -84.78)),
-        wzdx("iowa", "https://iowa-atms.cloud-q-free.com/api/rest/dataprism/wzdx/wzdxfeed", Area(40.37, -96.64, 43.51, -90.14)),
-        wzdx("kansas", "https://ks.carsprogram.org/carsapi_v1/api/wzdx", Area(36.99, -102.06, 40.01, -94.58)),
-        wzdx("kentucky", "https://storage.googleapis.com/kytc-its-2020-openrecords/public/feeds/WZDx/kytc_wzdx_v4.1.geojson", Area(36.49, -89.58, 39.15, -81.96)),
-        wzdx("maryland", "https://filter.ritis.org/wzdx_v4.1/mdot.geojson", Area(37.88, -79.49, 39.73, -75.04)),
-        wzdx("minnesota", "https://mn.carsprogram.org/carsapi_v1/api/wzdx", Area(43.49, -97.24, 49.39, -89.48)),
-        wzdx("mississippi", "https://api.mdottraffic.com/prod/v3/data/wzdx", Area(30.17, -91.66, 35.01, -88.09)),
-        wzdx("missouri", "https://traveler.modot.org/timconfig/feed/desktop/mo_wzdx.json", Area(35.99, -95.78, 40.62, -89.09)),
-        wzdx("north-dakota", "https://travelfiles.dot.nd.gov/geojson_nc/wzdx_geojson.json", Area(45.93, -104.05, 49.01, -96.55)),
-        wzdx("omaha", "${COPY}omaha.json", Area(41.17, -96.30, 41.40, -95.86)),
-        wzdx("south-dakota", "https://sd.cdn.iteris-atis.com/wzdx/sd_wzdx_v1.geojson", Area(42.47, -104.06, 45.95, -96.43)),
-        wzdx("washington", "https://wzdx.wsdot.wa.gov/api/v4/WorkZoneFeed", Area(45.54, -124.85, 49.01, -116.91)),
-        wzdx("wisconsin", "https://511wi.gov/api/wzdx", Area(42.49, -92.89, 47.09, -86.80)),
-        // Europe (Germany is [motorway])
-        Source(
-            "france", listOf(Area(42.3, -5.2, 51.1, 8.25)), 15 * MIN,
-            listOf("https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml"),
-        ) { RoadEventFeeds.parseDatexFrance(it[0]) },
     )
 
     val GERMANY = Area(47.27, 5.86, 55.06, 15.05)
@@ -170,9 +108,12 @@ object RoadEventSources {
         }
 
     /** The sources a drive along [route] needs. [roadAt] tells the road's name and number at a
-     *  distance along it, for the motorways to ask Germany about. [own] are the driver's own, by login. */
+     *  distance along it, for the motorways to ask Germany about. [own] are the driver's own, by login or added on
+     *  this phone; one that everyone has by now is asked once. */
     fun forRoute(route: List<LatLng>, roadAt: (Double) -> Pair<String?, String?>, own: List<Source> = emptyList()): List<Source> {
-        val out = (ALL + own).filter { s -> route.any { p -> s.areas.any { p in it } } }.toMutableList()
+        val all = ALL
+        val shared = all.flatMapTo(HashSet()) { it.urls }
+        val out = (all + own.filter { s -> s.login != null || s.urls.none { it in shared } }).filter { s -> route.any { p -> s.areas.any { p in it } } }.toMutableList()
         if (route.size < 2 || route.none { it in GERMANY }) return out
         val cum = RouteProjection.cumulative(route)
         val refs = LinkedHashSet<String>()
@@ -228,12 +169,32 @@ object RoadEventSources {
 
     private fun download(http: OkHttpClient, s: Source, url: String, maxS: Long = 45): String? = runCatching {
         client(http).newCall(request(s, url)).apply { timeout().timeout(maxS, TimeUnit.SECONDS) }.execute().use { resp ->
-            val src = resp.body.source()
-            if (!resp.isSuccessful || src.request(MAX_BYTES + 1)) return@use null
+            if (!resp.isSuccessful) return@use null
             // A web page in place of the file is an outage, not an empty list.
-            src.buffer.readUtf8().takeUnless { it.trimStart().take(14).lowercase().let { h -> h.startsWith("<!doctype html") || h.startsWith("<html") } }
+            text(resp)?.takeUnless(::isPage)
         }
     }.getOrNull()
+
+    /** The body of [resp], or null when it is over [MAX_BYTES]. Some agencies publish the file itself
+     *  compressed, as file.xml.gz. */
+    internal fun text(resp: okhttp3.Response): String? {
+        val src = resp.body.source()
+        val packed = src.request(2) && src.buffer[0] == 0x1f.toByte() && src.buffer[1] == 0x8b.toByte()
+        val out = if (packed) okio.GzipSource(src).buffer() else src
+        return if (out.request(MAX_BYTES + 1)) null else out.buffer.readUtf8()
+    }
+
+    internal fun isPage(body: String): Boolean = PAGE.containsMatchIn(body.take(2_000))
+    private val PAGE = Regex("^\\s*(<!--.*?-->\\s*)*<(!doctype html|html)", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+
+    /** Blocking: what is at [url] and the address it came from, for a link the driver pasted. */
+    internal fun ask(http: OkHttpClient, url: String): Answer = runCatching {
+        val r = Request.Builder().url(url).header("User-Agent", app.vela.core.VelaConfig.VELA_UA).build()
+        client(http).newCall(r).execute().use { resp -> Answer(resp.code, if (resp.isSuccessful) text(resp) else null, resp.request.url.toString()) }
+    }.getOrDefault(Answer(0, null, url))
+
+    /** [code] 0: nobody answered. A good [code] with no [body]: the file is too big. */
+    internal class Answer(val code: Int, val body: String?, val at: String)
 
     /** The events of [sources], fetched side by side, each file at most as often as its TTL. A
      *  source that does not answer keeps the file already held: an old closure list beats none. */
@@ -248,7 +209,8 @@ object RoadEventSources {
                 val files = needed + listOfNotNull(extra?.await())
                 // One file at a time: a state's is a few MB of text, and several times that when read.
                 val events = synchronized(reading) { runCatching { s.parse(files.filterNotNull()) }.getOrNull() } ?: return@async s.id
-                held[s.id] = Held(nowMs, events.filter { it.untilMs == null || it.untilMs >= nowMs })
+                val now = events.filter { it.untilMs == null || it.untilMs >= nowMs }
+                held[s.id] = Held(nowMs, if (s.onlyWarns) now.map { it.copy(onlyWarns = true) } else now)
                 null
             }
         }.awaitAll().filterNotNull()

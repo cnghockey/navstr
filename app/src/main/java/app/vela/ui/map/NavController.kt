@@ -412,10 +412,10 @@ internal class NavController(
                 }
         }
         // Same for the road events: either switch asks the agencies now, both off clear the list,
-        // and so does a login added or removed. The list's key carries them all.
+        // and so does a login or a place of the driver's added or removed. The list's key carries them all.
         scope.launch {
             androidx.compose.runtime.snapshotFlow {
-                listOf(app.vela.ui.RoadEventAlert.works.value, app.vela.ui.RoadEventAlert.radar.value, app.vela.ui.RoadFeedKeys.newYork.value)
+                listOf(app.vela.ui.RoadEventAlert.works.value, app.vela.ui.RoadEventAlert.radar.value, app.vela.ui.RoadFeedKeys.newYork.value, app.vela.ui.MyAreas.all.value)
             }
                 .collect {
                     val r = navSession.state.value.route ?: return@collect
@@ -1941,9 +1941,9 @@ internal class NavController(
         if (poly.size < 2) { clearRouteEvents(); return }
         val f = poly.first(); val l = poly.last()
         val key = String.format(
-            java.util.Locale.US, "%.4f,%.4f|%.4f,%.4f|%d|%b%b%b",
+            java.util.Locale.US, "%.4f,%.4f|%.4f,%.4f|%d|%b%b%b%s",
             f.lat, f.lng, l.lat, l.lng, (route.distanceMeters / 500).toInt(), works, radar,
-            app.vela.ui.RoadFeedKeys.newYork.value,
+            app.vela.ui.RoadFeedKeys.newYork.value, app.vela.ui.MyAreas.all.value.joinToString { it.link },
         )
         if (key == routeEventKey) return
         clearRouteEvents()
@@ -1954,7 +1954,7 @@ internal class NavController(
             }
             val inQuebec = poly.any { app.vela.core.data.QuebecRoadEvents.inQuebec(it) }
             val sources = if (!works) emptyList() else withContext(Dispatchers.IO) {
-                app.vela.core.data.RoadEventSources.forRoute(poly, roadAt, listOfNotNull(app.vela.ui.RoadFeedKeys.kept(appContext)))
+                app.vela.core.data.RoadEventSources.forRoute(poly, roadAt, app.vela.ui.MyAreas.sources(appContext))
             }
             if (!inQuebec && sources.isEmpty()) return@launch
             var retries = EVENTS_RETRIES

@@ -199,8 +199,8 @@ class RoadEventFeedsTest {
         """<d2:situation><ns2:situationRecord xsi:type="ns2:$type" id="1" version="4"><ns2:validity><ns2:validityStatus>$status</ns2:validityStatus><ns2:validityTimeSpecification><ns2:overallStartTime>2026-12-01T08:00:00.071+01:00</ns2:overallStartTime></ns2:validityTimeSpecification></ns2:validity><ns2:groupOfLocations xsi:type="ns2:Linear"><ns2:tpegLinearLocation><ns2:tpegDirection>eastBound</ns2:tpegDirection><ns2:to xsi:type="ns2:TpegNonJunctionPoint"><ns2:pointCoordinates><ns2:latitude>48.104973</ns2:latitude><ns2:longitude>-1.7477167</ns2:longitude></ns2:pointCoordinates></ns2:to><ns2:from xsi:type="ns2:TpegNonJunctionPoint"><ns2:pointCoordinates><ns2:latitude>48.102207</ns2:latitude><ns2:longitude>-1.7527946</ns2:longitude></ns2:pointCoordinates></ns2:from></ns2:tpegLinearLocation><ns2:linearElement><ns2:roadNumber>N0024</ns2:roadNumber></ns2:linearElement></ns2:groupOfLocations>$inner</ns2:situationRecord></d2:situation>"""
 
     @Test fun `a French record gives the two ends of the stretch and the road's number`() {
-        val e = RoadEventFeeds.parseDatexFrance(french("MaintenanceWorks", "") + french("Accident", "")).first()
-        assertEquals(2, RoadEventFeeds.parseDatexFrance(french("MaintenanceWorks", "") + french("Accident", "")).size)
+        val e = RoadEventFeeds.parseDatex(french("MaintenanceWorks", "") + french("Accident", "")).first()
+        assertEquals(2, RoadEventFeeds.parseDatex(french("MaintenanceWorks", "") + french("Accident", "")).size)
         assertEquals(RoadEventKind.WORK, e.kind)
         assertEquals(listOf(LatLng(48.102207, -1.7527946), LatLng(48.104973, -1.7477167)), e.line)
         assertTrue(e.endsOnly)
@@ -210,10 +210,56 @@ class RoadEventFeedsTest {
 
     @Test fun `French lane rules count when they change the road, not a weight limit`() {
         fun lanes(what: String) = french("RoadOrCarriagewayOrLaneManagement", "<ns2:roadOrCarriagewayOrLaneManagementType>$what</ns2:roadOrCarriagewayOrLaneManagementType>")
-        assertEquals(RoadEventKind.CLOSURE, RoadEventFeeds.parseDatexFrance(lanes("roadClosed")).single().kind)
-        assertEquals(RoadEventKind.WORK, RoadEventFeeds.parseDatexFrance(lanes("laneClosures")).single().kind)
-        assertTrue(RoadEventFeeds.parseDatexFrance(lanes("weightRestrictionInOperation")).isEmpty())
-        assertTrue(RoadEventFeeds.parseDatexFrance(french("MaintenanceWorks", "", status = "suspended")).isEmpty())
+        assertEquals(RoadEventKind.CLOSURE, RoadEventFeeds.parseDatex(lanes("roadClosed")).single().kind)
+        assertEquals(RoadEventKind.WORK, RoadEventFeeds.parseDatex(lanes("laneClosures")).single().kind)
+        assertTrue(RoadEventFeeds.parseDatex(lanes("weightRestrictionInOperation")).isEmpty())
+        assertTrue(RoadEventFeeds.parseDatex(french("MaintenanceWorks", "", status = "suspended")).isEmpty())
+    }
+
+    private fun european(type: String, inner: String) =
+        """<sit:situationRecord id="1" version="2" xsi:type="sit:$type"><sit:validity><com:validityStatus>active</com:validityStatus></sit:validity>$inner</sit:situationRecord>"""
+
+    private fun managed(what: String, more: String = "") = european(
+        "RoadOrCarriagewayOrLaneManagement",
+        "$more<loc:roadName>N-400</loc:roadName><loc:tpegDirection>northEastBound</loc:tpegDirection>" +
+            """<loc:to xsi:type="loc:TpegNonJunctionPoint"><loc:latitude>39.994</loc:latitude><loc:longitude>-3.605</loc:longitude></loc:to>""" +
+            """<loc:from xsi:type="loc:TpegNonJunctionPoint"><loc:latitude>39.993</loc:latitude><loc:longitude>-3.607</loc:longitude></loc:from>""" +
+            "<sit:roadOrCarriagewayOrLaneManagementType>$what</sit:roadOrCarriagewayOrLaneManagementType>",
+    )
+
+    @Test fun `a Spanish record names its road and one of eight directions`() {
+        val e = RoadEventFeeds.parseDatex(managed("laneClosures", "<sit:causeType>roadMaintenance</sit:causeType>")).single()
+        assertEquals(RoadEventKind.WORK, e.kind)
+        assertEquals(listOf("N-400"), e.roads)
+        assertEquals(setOf(Compass.NORTH, Compass.EAST), e.directions)
+        assertEquals(listOf(LatLng(39.993, -3.607), LatLng(39.994, -3.605)), e.line)
+        assertTrue(e.endsOnly)
+        assertFalse(e.oneWay)
+        assertEquals(RoadEventKind.INCIDENT, RoadEventFeeds.parseDatex(managed("laneClosures", "<sit:causeType>accident</sit:causeType>")).single().kind)
+    }
+
+    @Test fun `a rule for lorries only, and works beside the lanes, are left out`() {
+        fun vehicles(vararg v: String) = v.joinToString("", "<sit:forVehiclesWithCharacteristicsOf>", "</sit:forVehiclesWithCharacteristicsOf>") { "<com:vehicleType>\n <com:vehicleType>$it</com:vehicleType></com:vehicleType>" }
+        assertTrue(RoadEventFeeds.parseDatex(managed("roadClosed", vehicles("heavyVehicle", "bus"))).isEmpty())
+        assertEquals(RoadEventKind.CLOSURE, RoadEventFeeds.parseDatex(managed("roadClosed", vehicles("anyVehicle"))).single().kind)
+        fun lanes(vararg l: String) = l.joinToString("") { "<loc:lane><loc:laneUsage>$it</loc:laneUsage></loc:lane>" }
+        assertTrue(RoadEventFeeds.parseDatex(managed("laneClosures", lanes("hardShoulder"))).isEmpty())
+        assertEquals(1, RoadEventFeeds.parseDatex(managed("laneClosures", lanes("hardShoulder", "rightLane"))).size)
+        val lorry = french("VehicleObstruction", "<ns2:vehicleType>lorry</ns2:vehicleType><ns2:lane>hardShoulder</ns2:lane>")
+        assertEquals("a lorry that broke down", RoadEventKind.INCIDENT, RoadEventFeeds.parseDatex(lorry).single().kind)
+    }
+
+    @Test fun `a Dutch record draws its line the way the traffic goes, and a line in a national grid is no place`() {
+        fun drawn(srs: String, vararg parts: String) = european(
+            "MaintenanceWorks", parts.joinToString("") { """<loc:gmlLineString srsName="$srs"><loc:posList>$it</loc:posList></loc:gmlLineString>""" },
+        )
+        val e = RoadEventFeeds.parseDatex(drawn("WGS 84", "51.953 5.127 51.952 5.128 51.951 5.130", "51.950 5.131 51.949 5.133")).single()
+        assertEquals(5, e.line.size)
+        assertEquals(LatLng(51.953, 5.127), e.line.first())
+        assertTrue(e.oneWay)
+        assertFalse(e.endsOnly)
+        assertTrue(RoadEventFeeds.parseDatex(drawn("EPSG:31370", "68490.75 163944.58 68494.09 163946.77")).isEmpty())
+        assertEquals(1, RoadEventFeeds.datexRecords(drawn("EPSG:31370", "68490.75 163944.58"))!!.count)
     }
 
     @Test fun `a page in place of a file reads as nothing`() {
@@ -223,7 +269,7 @@ class RoadEventFeedsTest {
         assertTrue(RoadEventFeeds.parseThruway(page).isEmpty())
         assertTrue(RoadEventFeeds.parseMontreal(page, page).isEmpty())
         assertTrue(RoadEventFeeds.parseAutobahn("").isEmpty())
-        assertTrue(RoadEventFeeds.parseDatexFrance(page).isEmpty())
+        assertTrue(RoadEventFeeds.parseDatex(page).isEmpty())
     }
 
     // --- 511 Ontario, from the samples in its documentation -----------------------------------------

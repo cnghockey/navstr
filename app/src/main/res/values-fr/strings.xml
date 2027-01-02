@@ -1453,6 +1453,65 @@
     <string name="settings_toll_transponder_hint">Sans transpondeur, le péage affiché sur un trajet inclut les frais d\'un passage facturé à votre plaque.</string>
     <string name="settings_road_works">Travaux et fermetures</string>
     <string name="settings_road_works_hint">Signale un chantier, une fermeture, un incident ou une restriction de voie devant vous sur votre trajet, d\'après les données ouvertes des organismes qui gèrent les routes. Canada : autoroutes et routes numérotées du Québec, autoroutes de l\'Ontario, Montréal, ville de Québec, Ottawa, Toronto, Colombie-Britannique, Alberta, Nouveau-Brunswick et Nouvelle-Écosse. États-Unis : New York Thruway, Arizona, Dakota du Nord, Dakota du Sud, Delaware, Floride, Géorgie, Hawaï, Idaho, Indiana, Iowa, Kansas, Kentucky, Maine, Maryland, Minnesota, Mississippi, Missouri, New Hampshire, Vermont, Washington, Wisconsin, et les villes d\'Austin et d\'Omaha. Europe : autoroutes allemandes et routes nationales de l\'État français. En Colombie-Britannique, Vela dit aussi quand la route est glissante ou la visibilité mauvaise, et un trajet le montre avant le départ. Au départ, Vela télécharge les fichiers de chaque région que votre trajet traverse, puis de nouveau pendant la conduite. Chaque organisme voit votre adresse IP et aucune position ; celui d\'Allemagne voit aussi les autoroutes demandées. Les fichiers de l\'Ontario, de Montréal, de la Géorgie, d\'Austin et d\'Omaha viennent de copies sur GitHub, qui voit votre adresse IP à leur place. Utilisées sous CC BY 4.0 (Québec, Montréal), les licences du gouvernement ouvert de l\'Ontario, de Toronto, d\'Ottawa et de la Colombie-Britannique, et la Licence Ouverte française.</string>
+    <!-- Réglages > Navigation > Ajouter ma région -->
+    <string name="settings_add_area">Ajouter ma région</string>
+    <string name="settings_add_area_sub">Les travaux là où vous roulez, avec le lien de votre service des routes</string>
+    <plurals name="settings_add_area_mine">
+        <item quantity="one">%1$d région ajoutée sur ce téléphone</item>
+        <item quantity="many">%1$d régions ajoutées sur ce téléphone</item>
+        <item quantity="other">%1$d régions ajoutées sur ce téléphone</item>
+    </plurals>
+    <string name="area_intro">NavSTR vous avertit des travaux et des routes fermées grâce aux fichiers que publient les services des routes. Il manque l\'endroit où vous roulez ? Collez le lien. Pas besoin de code ni de compte.</string>
+    <string name="area_name">Quel endroit ?</string>
+    <string name="area_name_example">Nevada, États-Unis</string>
+    <string name="area_link">Le lien de votre service des routes</string>
+    <string name="area_test">Tester le lien</string>
+    <string name="area_testing">On demande au service…</string>
+    <string name="area_works">Ça marche</string>
+    <plurals name="area_found">
+        <item quantity="one">Le fichier a %1$s avis.</item>
+        <item quantity="many">Le fichier a %1$s avis.</item>
+        <item quantity="other">Le fichier a %1$s avis.</item>
+    </plurals>
+    <plurals name="area_found_now">
+        <item quantity="one">%1$s change la route pour les conducteurs en ce moment.</item>
+        <item quantity="many">%1$s changent la route pour les conducteurs en ce moment.</item>
+        <item quantity="other">%1$s changent la route pour les conducteurs en ce moment.</item>
+    </plurals>
+    <string name="area_found_none">Aucun ne change la route pour les conducteurs en ce moment.</string>
+    <plurals name="area_found_later">
+        <item quantity="one">%1$s commence un autre jour.</item>
+        <item quantity="many">%1$s commencent un autre jour.</item>
+        <item quantity="other">%1$s commencent un autre jour.</item>
+    </plurals>
+    <string name="area_found_quiet">Un jour calme, c\'est normal.</string>
+    <string name="area_behind">Il était derrière cette page, à l\'adresse %1$s</string>
+    <string name="area_size">C\'est un gros fichier, environ %1$s. Un trajet là-bas le demande toutes les 2 heures, aussi avec les données mobiles.</string>
+    <string name="area_key">Le lien contient une clé, alors il reste sur ce téléphone.</string>
+    <string name="area_only_warns">Il vous avertit de ce qui vous attend. Il ne change jamais votre itinéraire, car personne ne l\'a encore vérifié.</string>
+    <string name="area_use">L\'utiliser sur ce téléphone</string>
+    <string name="area_not_link">Ce n\'est pas un lien. Copiez-le depuis la barre d\'adresse de votre navigateur.</string>
+    <string name="area_no_answer">Personne ne répond à cette adresse. Ouvrez-la dans votre navigateur. Si une page s\'affiche, réessayez dans une minute.</string>
+    <string name="area_refused">Le service refuse les applications, ou demande une clé. Cherchez « données ouvertes » ou « développeurs » sur sa page.</string>
+    <string name="area_too_big">Le fichier fait plus de 12 Mo, trop pour un téléphone. Proposez-le sur GitHub : on peut en faire une petite copie pour tous.</string>
+    <string name="area_page">C\'est une page pour les gens, et NavSTR n\'a pas trouvé de fichier de données derrière. Cherchez-y « données ouvertes », « API », « WZDx » ou « DATEX II », et collez ce lien.</string>
+    <string name="area_other_format">NavSTR ne sait pas encore lire ce fichier. Il lit WZDx, Open511 et DATEX II. Proposez-le sur GitHub : si le fichier est bon, on écrit un lecteur pour lui.</string>
+    <string name="area_empty">C\'est le bon genre de fichier, mais il est vide aujourd\'hui. Réessayez un autre jour.</string>
+    <string name="area_form">Le proposer sur GitHub</string>
+    <string name="area_mine">Sur ce téléphone</string>
+    <string name="area_in_use">Utilisée dès votre prochain trajet là-bas</string>
+    <string name="area_shared">Tout le monde l\'a maintenant. Vous pouvez retirer la vôtre.</string>
+    <string name="area_suggested">Utilisée ici, et proposée à tous</string>
+    <string name="area_suggest">La proposer à tous</string>
+    <string name="area_suggest_body">Un robot teste le lien, puis une personne le regarde. Avec son accord, tous les téléphones qui ont NavSTR reçoivent cette région. Ceci devient public sur GitHub :</string>
+    <string name="area_suggest_nothing">Rien d\'autre ne part avec : ni compte, ni nom, ni l\'endroit où vous êtes.</string>
+    <string name="area_sent">Envoyé. Merci, de la part de tous les conducteurs de là-bas.</string>
+    <string name="area_where">Où est le lien ?</string>
+    <string name="area_where_hint">Commencez par la page de votre service des routes pour les conducteurs. NavSTR trouve souvent le fichier de données derrière. Le guide dit où chercher dans chaque partie du monde.</string>
+    <string name="area_guide">Ouvrir le guide</string>
+    <string name="area_none">Pas de fichier officiel ?</string>
+    <string name="area_none_hint">Alors ce sont les conducteurs qui font les données. Ce que vous signalez s\'affiche sur le téléphone des conducteurs près de vous, sans aucun service des routes.</string>
+    <string name="area_everyone">Tout le monde a déjà</string>
     <string name="settings_road_keys_hint">L\'État ne donne ses travaux routiers qu\'aux personnes qui en font la demande, gratuitement. Vos identifiants restent sur ce téléphone, hors de ses sauvegardes, et ne vont qu\'à cet organisme, qui peut alors relier vos demandes à vous.</string>
     <string name="settings_road_key_new_york">Routes de l\'État de New York, comme l\'I-87 au nord d\'Albany</string>
     <string name="settings_road_key_none">Aucun identifiant</string>

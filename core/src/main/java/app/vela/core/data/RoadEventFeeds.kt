@@ -72,6 +72,10 @@ object RoadEventFeeds {
         "southbound", "south", "s" -> setOf(Compass.SOUTH)
         "eastbound", "east", "e" -> setOf(Compass.EAST)
         "westbound", "west", "w" -> setOf(Compass.WEST)
+        "northeastbound" -> setOf(Compass.NORTH, Compass.EAST)
+        "southeastbound" -> setOf(Compass.SOUTH, Compass.EAST)
+        "southwestbound" -> setOf(Compass.SOUTH, Compass.WEST)
+        "northwestbound" -> setOf(Compass.NORTH, Compass.WEST)
         else -> emptySet()
     }
 
@@ -463,37 +467,105 @@ object RoadEventFeeds {
         }
     }
 
-    // --- France --------------------------------------------------------------------------------
+    // --- DATEX II (France, and much of Europe) ---------------------------------------------------
 
-    private val FR_RECORD = Regex("<(?:\\w+:)?situationRecord [^>]*xsi:type=\"(?:\\w+:)?(\\w+)\".*?</(?:\\w+:)?situationRecord>", RegexOption.DOT_MATCHES_ALL)
-    private val FR_LANES = setOf("laneClosures", "singleAlternateLineTraffic", "narrowLanes", "contraflow", "carriagewayClosures")
-    private val FR_INCIDENTS = setOf("Accident", "VehicleObstruction", "GeneralObstruction", "EnvironmentalObstruction", "InfrastructureDamageObstruction")
+    private val DX_RECORD = Regex("<(?:\\w+:)?situationRecord\\b([^>]*)>.*?</(?:\\w+:)?situationRecord>", RegexOption.DOT_MATCHES_ALL)
+    private val DX_TYPE = Regex("\\btype=\"(?:\\w+:)?(\\w+)\"")
+    private val DX_LINE = Regex("<(?:\\w+:)?gmlLineString\\b([^>]*)>\\s*<(?:\\w+:)?posList\\b([^>]*)>([^<]*)<")
+    private val DX_DEGREES = Regex("4326|4258|WGS|ETRS89", RegexOption.IGNORE_CASE)
+    private val DX_LANES = setOf(
+        "laneClosures", "singleAlternateLineTraffic", "narrowLanes", "contraflow", "carriagewayClosures",
+        "lanesDeviated", "newRoadworksLayout", "intermittentShortTermClosures",
+    )
+    private val DX_INCIDENTS = setOf("Accident", "VehicleObstruction", "GeneralObstruction", "EnvironmentalObstruction", "InfrastructureDamageObstruction")
+    private val DX_BY_ACCIDENT = setOf("accident", "obstruction", "vehicleObstruction", "environmentalObstruction", "infrastructureDamageObstruction")
+    private val DX_BESIDE = setOf("emergencyLane", "hardShoulder", "layBy", "verge", "centralReservation", "rightHardShoulder", "leftHardShoulder")
+    private val DX_FOR = Regex("<(?:\\w+:)?forVehiclesWithCharacteristicsOf\\b.*?</(?:\\w+:)?forVehiclesWithCharacteristicsOf>", RegexOption.DOT_MATCHES_ALL)
+    private val DX_CARS = setOf("anyVehicle", "car", "carOrLightVehicle", "carWithCaravan", "carWithTrailer")
 
-    /** The events the French state's road offices publish (DATEX II) for the national roads they
-     *  run. A record gives a point or the two ends of a stretch, and the road's number. */
-    fun parseDatexFrance(body: String): List<RoadEvent> = FR_RECORD.findAll(body).mapNotNull { m ->
+    /** The European format, versions 2 and 3. A record gives a point, the two ends of a stretch or its
+     *  line, which runs the way the traffic does. A rule for lorries or buses only is left out, and so
+     *  are works beside the lanes. A line in a country's own grid cannot be read. */
+    fun parseDatex(body: String): List<RoadEvent> = DX_RECORD.findAll(body).mapNotNull { m ->
         val x = m.value
-        fun tag(name: String, from: String = x): String? = Regex("<(?:\\w+:)?$name(?: [^>]*)?>([^<]*)<").find(from)?.groupValues?.get(1)?.trim()
+        fun tags(name: String, from: String = x): List<String> =
+            Regex("<(?:\\w+:)?(?:$name)(?: [^>]*)?>([^<]*)(?=<)").findAll(from).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
+        fun tag(name: String, from: String = x): String? = tags(name, from).firstOrNull()
         if (tag("validityStatus") == "suspended") return@mapNotNull null
-        val lanes = tag("roadOrCarriagewayOrLaneManagementType")
-        val kind = when (m.groupValues[1]) {
+        val kind = when (DX_TYPE.find(m.groupValues[1])?.groupValues?.get(1)) {
             "MaintenanceWorks", "ConstructionWorks" -> RoadEventKind.WORK
-            "RoadOrCarriagewayOrLaneManagement" -> when (lanes) {
+            "RoadOrCarriagewayOrLaneManagement" -> when (tag("roadOrCarriagewayOrLaneManagementType")) {
                 "roadClosed", "closedPermanentlyForTheWinter" -> RoadEventKind.CLOSURE
-                in FR_LANES -> RoadEventKind.WORK
+                in DX_LANES -> if (tag("causeType") in DX_BY_ACCIDENT) RoadEventKind.INCIDENT else RoadEventKind.WORK
                 else -> return@mapNotNull null
             }
-            in FR_INCIDENTS -> RoadEventKind.INCIDENT
+            in DX_INCIDENTS -> RoadEventKind.INCIDENT
             else -> return@mapNotNull null
         }
-        fun at(s: String?): LatLng? = s?.let { point(tag("latitude", it)?.toDoubleOrNull(), tag("longitude", it)?.toDoubleOrNull()) }
-        fun part(name: String): String? = Regex("<(?:\\w+:)?$name [^>]*xsi:type=\"(?:\\w+:)?Tpeg.*?</(?:\\w+:)?$name>", RegexOption.DOT_MATCHES_ALL).find(x)?.value
-        val line = listOfNotNull(at(part("from")), at(part("to"))).ifEmpty { listOfNotNull(at(x)) }
+        val lanes = tags("lane|laneUsage")
+        if (kind == RoadEventKind.WORK && lanes.isNotEmpty() && lanes.all { it in DX_BESIDE }) return@mapNotNull null
+        // Only what the rule is for: a lorry that broke down is named too, and is in everyone's way.
+        val vehicles = DX_FOR.findAll(x).flatMap { tags("vehicleType", it.value) }.toList()
+        if (vehicles.isNotEmpty() && vehicles.none { it in DX_CARS }) return@mapNotNull null
+        val ends = datexEnds(x)
+        val line = ends.ifEmpty { datexLine(x) }.ifEmpty { listOfNotNull(datexPoint(x)) }
         if (line.isEmpty()) return@mapNotNull null
+        val drawn = ends.isEmpty() && line.size > 1
         RoadEvent(
             kind, line, direction(tag("tpegDirection").orEmpty()),
             fromMs = iso(tag("overallStartTime").orEmpty()), untilMs = iso(tag("overallEndTime").orEmpty()),
-            endsOnly = line.size > 1, roads = listOfNotNull(tag("roadNumber")),
+            endsOnly = ends.size > 1 || line.size == 2, oneWay = drawn, roads = listOfNotNull(tag("roadNumber") ?: tag("roadName")),
         )
     }.toList()
+
+    private val DX_LAT = Regex("<(?:\\w+:)?latitude(?: [^>]*)?>([^<]*)<")
+    private val DX_LNG = Regex("<(?:\\w+:)?longitude(?: [^>]*)?>([^<]*)<")
+    private val DX_FROM = Regex("<(?:\\w+:)?from [^>]*type=\"(?:\\w+:)?Tpeg.*?</(?:\\w+:)?from>", RegexOption.DOT_MATCHES_ALL)
+    private val DX_TO = Regex("<(?:\\w+:)?to [^>]*type=\"(?:\\w+:)?Tpeg.*?</(?:\\w+:)?to>", RegexOption.DOT_MATCHES_ALL)
+
+    private fun datexPoint(x: String): LatLng? =
+        point(DX_LAT.find(x)?.groupValues?.get(1)?.trim()?.toDoubleOrNull(), DX_LNG.find(x)?.groupValues?.get(1)?.trim()?.toDoubleOrNull())
+
+    private fun datexEnds(x: String): List<LatLng> = listOfNotNull(DX_FROM.find(x)?.value?.let(::datexPoint), DX_TO.find(x)?.value?.let(::datexPoint))
+
+    private fun datexLine(x: String): List<LatLng> = DX_LINE.findAll(x).filter { DX_DEGREES.containsMatchIn(it.groupValues[1] + it.groupValues[2]) }.flatMap { m ->
+        m.groupValues[3].trim().split(Regex("\\s+")).chunked(2).mapNotNull { p -> if (p.size < 2) null else point(p[0].toDoubleOrNull(), p[1].toDoubleOrNull()) }
+    }.toList()
+
+    // --- any of these formats --------------------------------------------------------------------
+
+    /** How many records a file in one of the shared formats has, and a point of each that has one. */
+    class Records(val count: Int, val points: List<LatLng>)
+
+    /** The records of a WZDx file, or null when [body] is not one. */
+    fun wzdxRecords(body: String): Records? {
+        val r = root(body) ?: return null
+        val zones = r.list("features").mapNotNull { it as? JsonObject }
+            .filter { f -> f.obj("properties")?.let { it.obj("core_details") ?: it }?.str("event_type") in WZDX_TYPES }
+        if (zones.isEmpty() && "feed_info" !in r && "road_event_feed_info" !in r) return null
+        return Records(zones.size, zones.mapNotNull { geometry(it.obj("geometry")).first.firstOrNull() })
+    }
+
+    private val WZDX_TYPES = setOf("work-zone", "detour", "restriction", "incident")
+
+    /** Whether the agency of a WZDx file says "all lanes open" when nobody filled the lanes in
+     *  ([lanesInWords]): one in five of those records tells of a closed lane in its text. */
+    fun tellsInWords(body: String): Boolean {
+        val open = root(body)?.list("features").orEmpty().mapNotNull { (it as? JsonObject)?.obj("properties") }.filter { it.str("vehicle_impact") == "all-lanes-open" }
+        val told = open.count { SLOWS.containsMatchIn((it.obj("core_details") ?: it).str("description")) }
+        return told >= 3 && told * 5 >= open.size
+    }
+
+    /** The records of an Open511 file, or null when [body] is not one. */
+    fun open511Records(body: String): Records? {
+        val events = root(body)?.list("events").orEmpty().mapNotNull { it as? JsonObject }
+        if (events.firstOrNull()?.containsKey("geography") != true) return null
+        return Records(events.size, events.mapNotNull { geometry(it.obj("geography")).first.firstOrNull() })
+    }
+
+    /** The records of a DATEX II file, or null when [body] is not one. */
+    fun datexRecords(body: String): Records? {
+        val all = DX_RECORD.findAll(body).map { it.value }.toList().ifEmpty { return null }
+        return Records(all.size, all.mapNotNull { datexPoint(it) ?: datexLine(it).firstOrNull() })
+    }
 }

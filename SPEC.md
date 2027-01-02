@@ -2671,6 +2671,26 @@ through what the plan avoided. They apply to DRIVE.
   about. Android Auto says that the road is closed, and has no button for the way around.
   Montreal gives the outline of the closed part (`RoadEvent.area`): the route is on it where it runs
   for 25 m inside the outline, on a road with the same name.
+- Whose files are read (`RoadEventSources`, NavSTR). A place is a small text file in road-data's `places/`
+  (name, link, format, area, agency, license), not code. road-data's job makes one list of them,
+  `places.json`. The app has a copy in its assets and asks for a newer one about once a day
+  (`PlacesFile`), so a new place needs no new version. `RoadPlaces.parse` leaves out a place it cannot
+  use and keeps the others. Montreal, Ontario, Ottawa, Toronto, the New York Thruway and Germany need
+  steps of their own and stay in the code (`BUILT_IN`). The shared readers are WZDx, WZDx with the lanes
+  told only in words, Open511 and DATEX II 2 and 3 (`parseDatex`: one reader for France, Spain, the
+  Netherlands and Luxembourg; lines in a country's own grid are not read yet).
+- "Add my area" (Settings > Navigation, NavSTR, `MyAreas`, `FeedLook`). The driver writes the name of a
+  place and pastes a link. The phone asks that address, and when a web page comes back it also tries
+  `/api/wzdx` on that server and up to four links on the page that look like road data. The answer is
+  what it found, or why it can't be used (`FeedLook.Problem`). The area is a box around the records
+  with one degree to spare, without the outer 2%. "Use it on this phone" puts it in
+  `my_areas.json` in the no-backup folder, because a link can hold the driver's own key. Such a source
+  only warns (`RoadEvent.onlyWarns`): it never asks "Go around?", since nobody has checked it. It is
+  left out of a drive once everyone has the same link. "Suggest it to everyone" shows what goes out,
+  then publishes the name and the link as a Nostr note (kind 30078, `t` = `navstr-place`, expires after
+  14 days) signed with a key made for it. A link with a key in it has no such button. road-data's robot
+  (`suggest.py`) reads the notes every hour, tests each link, and opens an issue for one that works. The
+  label `yes`, which only the owner can give, adds the place.
 - The state of the road in British Columbia (NavSTR). Most of DriveBC's records are about it: 199 of
   310 on 2027-01-01, half of them less than 2 hours old. `RoadEventFeeds.parseOpen511` reads the words
   before "between" as `SLIPPERY` (slippery, slush, compact snow, ice, winter driving conditions, water
@@ -9175,6 +9195,7 @@ exists and shows one status line asking the user to download those regions again
 | Toll prices, New York (4.3) | by hand, `scripts/build-us-tolls.py`, source `tools/tolls/us-roads.json` | none | none | when an operator changes its rates | bundled asset only |
 | Toll prices (4.3) | road-data's `update.yml`, `scripts/build-tolls.py`, source `tools/tolls/roads.json` | GitHub Pages of road-data | `tolls-manifest.json` | checked daily, changed when a price changed | bundled asset, refreshed at launch |
 | France: radars, tolls with no barrier, low-emission zones (5.10) | road-data's `update.yml`, `france.py` | GitHub Pages of road-data | `france-1-manifest.json` | checked weekly, changed when a source changed | bundled asset, refreshed at most weekly when something in France needs it |
+| Places with road works (4.2) | road-data's `update.yml`, `places.py`, source `places/*.txt` there | GitHub Pages of road-data | none (`places.json` has its own version) | when a place is added or changed | bundled asset, asked for about once a day at launch |
 | UK fuel prices (5.8) | `fuel-gb.yml`, `tools/build-fuel-gb.py` | `fuel-gb` | `fuel-gb-manifest.json` | checked hourly, published when the source changed | `fuelgb/`, checked at most every 3 h when a UK gas station needs a price |
 | Glyphs | `scripts/build-map-fonts.sh` | `map-fonts`, asset `map-fonts.zip` | none | by hand | `glyphs/<stack>/<range>.pbf` |
 

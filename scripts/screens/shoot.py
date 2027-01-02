@@ -299,6 +299,56 @@ if part.startswith(("bc-", "us-", "ca-")):
         hit = await_log("VelaSpeedCam", "warning 1 of"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")
     dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
+if part in ("area", "area-fr"):
+    # Settings > Navigation > Add my area, with the real links: Nevada from its page for drivers, a page with no data, a file that cannot be
+    # read yet, and Spain, with a drive there that starts 2.5 km before works of the day on the A-3. The suggestion goes to the relay here.
+    import json, math, urllib.request
+    fr = part == "area-fr"; loc = "fr-CA" if fr else "en-US"; w = words(loc); t_ = "-fr" if fr else ""; D = f"/data/data/{PKG}"
+    get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "NavSTR/1.0"}), timeout=60))
+    texts = lambda: [m.replace("&#10;", " ").replace("\u00a0", " ").replace("&apos;", "'") for n, _ in nodes() for m in re.findall(r' (?:text|content-desc)="([^"]+)"', n)][:60]
+    def look(name): shot(name + t_); r = texts(); print("   ", r, flush=True); return " | ".join(r)
+    def top(): [sh("input swipe 540 900 540 1900 200") for _ in range(6)]; time.sleep(1)
+    def write(label, text):
+        if not tap(esc(w[label])): return
+        time.sleep(1); sh("input keyevent 123; " + "input keyevent 67; " * 3 + "input text '" + text.replace(" ", "%s") + "'"); time.sleep(1); sh("input keyevent 4"); time.sleep(1)
+    def test(name, link, most=90):
+        """Writes the two fields and waits for the answer: the time it took, or None."""
+        top(); write("area_name", name); write("area_link", link); t0 = time.time(); tap(esc(w["area_test"]))
+        done = "|".join(esc(w[k]) for k in ("area_works", "area_not_link", "area_no_answer", "area_refused", "area_too_big", "area_page", "area_other_format", "area_empty"))
+        while time.time() - t0 < most:
+            if find(done): return round(time.time() - t0)
+            time.sleep(1)
+    def page(): return settings_page(w, "settings_navigation", "settings_add_area")
+    setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(20); clear()
+    print("  page:", page()); time.sleep(3); r = look("area-1-page"); must(w["area_intro"][:40] in r, "the page did not open")
+    print("  the list of the day:", sh(f"ls -l {D}/files/road_places.json; head -c 200 {D}/files/road_places.json"))
+    print("  Nevada, s:", test("Nevada, USA" if fr else "Nevada, United States", "www.nvroads.com")); r = look("area-2-found"); must(w["area_works"] in r, "Nevada's page gave no file")
+    p = seek(esc(w["area_use"])); tap(esc(w["area_use"])); time.sleep(2); top(); r = look("area-3-mine"); kept = sh(f"cat {D}/no_backup/my_areas.json"); print("  kept:", kept); must("nvroads.com/api/wzdx" in kept, "Nevada was not kept")
+    seek(esc(w["area_suggest"])); tap(esc(w["area_suggest"])); time.sleep(2); look("area-4-ask"); tap(esc(w["wrong_send"])); time.sleep(1.5); shot("area-5-sent" + t_); time.sleep(5); r = look("area-5-after"); must(w["area_suggested"] in r, "the page does not say that it was suggested")
+    notes = [json.loads(l) for l in open("/tmp/trip.jsonl")] if os.path.exists("/tmp/trip.jsonl") else []
+    notes = [e for e in notes if ["t", "navstr-place"] in e["tags"]]; print("  the note:", notes[:1], len(notes)); must(notes and json.loads(notes[0]["content"])["link"] == "https://www.nvroads.com/api/wzdx", "no note reached the relay")
+    print("  a page, s:", test("Test", "example.com")); r = look("area-6-page"); must(w["area_page"][:30] in r, "a page with no data is not told as one")
+    print("  a grid, s:", test("Flanders, Belgium", "https://www.verkeerscentrum.be/uitwisseling/datex2v3")); r = look("area-6-grid"); must(w["area_form"] in r, "a file that cannot be read has no way to GitHub")
+    for i in (1, 2, 3): sh("input swipe 540 1900 540 700 400"); time.sleep(1.2); look(f"area-7-more{i}")
+    if fr: stop()
+    else:
+        print("  Spain, s:", test("Spain", "https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml")); r = look("area-8-big"); must(w["area_works"] in r, "Spain's file was not read")
+        seek(esc(w["area_use"])); tap(esc(w["area_use"])); time.sleep(2); top(); look("area-9-two"); stop()
+        line = get("https://router.project-osrm.org/route/v1/driving/-3.7038,40.4168;-0.3763,39.4699?overview=full&geometries=geojson")["routes"][0]["geometry"]["coordinates"]
+        far = lambda p, q: math.hypot((p[1] - q[1]) * 111320, (p[0] - q[0]) * 111320 * math.cos(math.radians(p[1])))
+        cum = [0]
+        for p, q in zip(line, line[1:]): cum.append(cum[-1] + far(p, q))
+        goal = cum[min(range(len(line)), key=lambda i: far(line[i], (-3.0950246, 40.07442)))] - 2500; at = line[max(i for i in range(len(line)) if cum[i] <= goal)]
+        for k in (1, 2, 3):
+            start(15); sh("logcat -c"); dev("sim", f"{at[1]:.5f},{at[0]:.5f}"); time.sleep(6); dev("route", "39.4699,-0.3763"); time.sleep(30); clear(); shot("area-drive-route")
+            if front(): break
+            print(f"  THE APP WAS CLOSED, try {k}:", sh(f"logcat -d -b events -s am_kill | grep {PKG} | tail -1; true").strip()[:260], flush=True)
+        print("  start:", dev("start")); t0, hit = time.time(), []
+        while time.time() - t0 < 200 and not hit: hit = [l for l in sh("logcat -d -s VelaRoadEvents:I").splitlines() if re.search("alert (WORK|CLOSURE|INCIDENT)", l)]; time.sleep(0.7)
+        for k in (1, 2, 3): shot(f"area-drive{k}"); time.sleep(1)
+        print("  RESULT area:", hit, "|", [l.split("VelaRoadEvents: ")[-1] for l in sh("logcat -d -s VelaRoadEvents:I").splitlines()]); must(hit, "the drive in Spain never told of the works"); dev("end"); stop()
+    sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+
 if part.startswith(("data", "leave")):
     # Leaves Wi-Fi in the middle of a download and counts what comes over mobile data after that. data-old-... is NavSTR 1.0.2, the
     # control: it has to show the hole. region: one region, left in its third file. all: every state, left in the first file. ask: the

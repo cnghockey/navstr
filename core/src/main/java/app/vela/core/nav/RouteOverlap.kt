@@ -11,8 +11,8 @@ import kotlin.math.cos
  *
  * A line held near a route (a tolled bridge, a work zone) can be the road the route drives, the road
  * beside it, or a road that crosses it. Only the first is on the route. [runsAlong] walks the line
- * in steps and asks two things: do enough of the steps sit on the route, and does the line run the
- * way the route does there. A road that crosses the route touches it at one or two steps and runs
+ * in steps and asks two things: do enough of the steps sit on the route, and do most of those run
+ * the way the route does there. A road that crosses the route touches it at one or two steps and runs
  * across it, so it fails both.
  */
 object RouteOverlap {
@@ -36,11 +36,14 @@ object RouteOverlap {
         val isLine = line.size > 1
         if (isLine && on.size < MIN_SAMPLES && on.size < samples.size) return null
         val at = on.minOf { it.second }
+        // Each step against the route at that step, and half of them are enough: a line can start on
+        // the road that crosses at an exit, or be drawn from its far end round a bend.
         if (isLine) {
-            val first = on.first().first
-            val a = samples[first]; val b = samples[if (first + 1 < samples.size) first + 1 else first - 1]
-            val roadDeg = (headingDeg(a, b) % 180.0).toInt()
-            if (!RouteProjection.alignedWithRoad(RouteProjection.bearingAt(route, cum, at), roadDeg)) return null
+            val along = on.count { (i, m) ->
+                val a = minOf(i, samples.size - 2)
+                RouteProjection.alignedWithRoad(RouteProjection.bearingAt(route, cum, m), (headingDeg(samples[a], samples[a + 1]) % 180.0).toInt())
+            }
+            if (along * 2 < on.size) return null
         }
         return at to on.maxOf { it.second }
     }

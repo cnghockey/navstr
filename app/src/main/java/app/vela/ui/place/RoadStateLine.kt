@@ -56,7 +56,8 @@ internal fun RoadStateLine(state: RoadState) {
     fun length(m: Double): String? = (m / unitM).roundToInt().takeIf { it > 0 }?.let { "$it\u00A0${if (Units.imperial.value) "mi" else "km"}" }
     val slippery = length(state.slipperyM)?.let { stringResource(R.string.route_slippery, it) }
     val visibility = length(state.poorVisibilityM)?.let { stringResource(R.string.route_poor_visibility, it) }
-    val text = listOfNotNull(slippery, visibility).joinToString(" \u00B7 ").ifEmpty { return }
+    // A narrow card breaks between the two facts, not inside one.
+    val text = listOfNotNull(slippery, visibility).joinToString(" \u00B7 ") { it.replace(' ', '\u00A0') }.ifEmpty { return }
     NoteLine(if (slippery != null) SymOutlined.AcUnit else SymOutlined.Foggy, text, SheetPalette.sayAmber(isAppInDarkTheme()))
 }
 

@@ -209,6 +209,19 @@ class RoadEventAlertsTest {
     }
 
     @Test
+    fun aStretchThatStartsOnTheRoadAcrossAnExitOrRunsTheOtherWayRoundABendIsOnTheRoute() {
+        // DriveBC draws the Coquihalla from exit to exit: the first 175 m here are on the road that crosses it.
+        val fromExit = RoadEvent(RoadEventKind.SLIPPERY, listOf(LatLng(38.05, -121.002), LatLng(38.05, -121.0001), LatLng(38.1, -121.0001)))
+        val out = along(fromExit).single()
+        assertEquals(5_565.0, out.atM, 60.0)
+        assertEquals(5_565.0, out.lengthM, 60.0)
+        // North, then east, and the work zone is drawn from its east end back.
+        val bend = listOf(LatLng(38.0, -121.0), LatLng(38.1, -121.0), LatLng(38.1, -120.9))
+        val zone = RoadEvent(RoadEventKind.WORK, listOf(LatLng(38.1, -120.99), LatLng(38.1, -121.0), LatLng(38.09, -121.0)))
+        assertEquals(1, RoadEventAlerts.onRoute(bend, listOf(zone), noon).size)
+    }
+
+    @Test
     fun theSlipperyMetersOfARouteCountAStretchOnceAndNotTheDryPartBetween() {
         fun meters(vararg e: RoadEvent) = RoadEventAlerts.metersOf(RoadEventKind.SLIPPERY, route, e.toList(), noon) { null to null }
         val a = line(RoadEventKind.SLIPPERY, 38.01, 38.05)

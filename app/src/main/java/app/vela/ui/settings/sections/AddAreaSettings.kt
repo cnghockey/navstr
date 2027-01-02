@@ -52,6 +52,7 @@ import app.vela.core.data.FeedLook
 import app.vela.core.data.MyArea
 import app.vela.core.data.RoadEventSources
 import app.vela.data.PlacesFile
+import app.vela.ui.AppLocale
 import app.vela.ui.MyAreas
 import app.vela.ui.VelaDialog
 import app.vela.ui.dpadFieldEscape
@@ -67,7 +68,9 @@ import app.vela.ui.settings.SettingsScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.Collator
 import java.text.NumberFormat
+import java.util.Locale
 
 private const val GUIDE = "https://github.com/cnghockey/road-data/blob/main/places/README.md"
 private const val FORM = "https://github.com/cnghockey/road-data/issues/new?template=add_place.yml"
@@ -88,7 +91,7 @@ internal fun AddAreaSettingsScreen(onBack: () -> Unit, onOpenReports: () -> Unit
     var known by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { PlacesFile.ready(context) }
-        known = everyonesPlaces(RoadEventSources.ALL.filter { !it.conditions }.map { it.name })
+        known = everyonesPlaces(RoadEventSources.ALL.filter { !it.conditions }.map { it.name }, AppLocale.effective())
     }
     fun browse(url: String) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     SettingsScaffold(stringResource(R.string.settings_add_area), onBack) { topRow ->
@@ -116,12 +119,22 @@ internal fun AddAreaSettingsScreen(onBack: () -> Unit, onOpenReports: () -> Unit
     }
 }
 
-/** "Nevada, United States" and "Ohio, United States" as "United States: Nevada, Ohio", with the two
- *  countries whose files are not in the list. */
-internal fun everyonesPlaces(names: List<String>): List<String> =
+/** "Ohio, United States" and "Omaha, Nebraska, United States" as "United States: Ohio, Omaha (Nebraska)",
+ *  with the two countries whose files are not in the list, and each country's name in [locale]. */
+internal fun everyonesPlaces(names: List<String>, locale: Locale = Locale.ENGLISH): List<String> =
     (names + listOf("Quebec, Canada", "Germany")).distinct()
-        .groupBy { it.substringAfterLast(", ") }.toSortedMap()
-        .map { (country, all) -> all.filter { it != country }.map { it.substringBeforeLast(", ") }.sorted().let { if (it.isEmpty()) country else "$country: ${it.joinToString()}" } }
+        .groupBy { countryName(it.substringAfterLast(", "), locale) }.toSortedMap(Collator.getInstance(locale))
+        .map { (country, all) ->
+            val parts = all.filter { ", " in it }.map { it.substringBeforeLast(", ").replace(CITY, " ($1)") }.sorted()
+            if (parts.isEmpty()) country else "$country: ${parts.joinToString()}"
+        }
+
+/** The state after a city's name, and not "Vermont, New Hampshire and Maine". */
+private val CITY = Regex(", ((?!.* and ).+)$")
+
+/** The list has the names in English. */
+private fun countryName(english: String, locale: Locale): String =
+    Locale.getISOCountries().map { Locale("", it) }.firstOrNull { it.getDisplayCountry(Locale.ENGLISH) == english }?.getDisplayCountry(locale) ?: english
 
 @Composable
 private fun TestALink(topRow: Modifier, onForm: () -> Unit) {

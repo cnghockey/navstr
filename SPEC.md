@@ -2681,15 +2681,18 @@ through what the plan avoided. They apply to DRIVE.
   Netherlands and Luxembourg; lines in a country's own grid are not read yet).
 - "Add my area" (Settings > Navigation, NavSTR, `MyAreas`, `FeedLook`). The driver writes the name of a
   place and pastes a link. The phone asks that address, and when a web page comes back it also tries
-  `/api/wzdx` on that server and up to four links on the page that look like road data. The answer is
+  `/api/wzdx` on that server and up to four links on the page that look like road data. When the page
+  turns the phone away, it still tries `/api/wzdx`. The answer is
   what it found, or why it can't be used (`FeedLook.Problem`). The area is a box around the records
-  with one degree to spare, without the outer 2%. "Use it on this phone" puts it in
+  without the outer 2%, with five degrees to spare, or one for a file over 1 MB: on a quiet day the few
+  records can all be in one corner of the province. "Use it on this phone" puts it in
   `my_areas.json` in the no-backup folder, because a link can hold the driver's own key. Such a source
   only warns (`RoadEvent.onlyWarns`): it never asks "Go around?", since nobody has checked it. It is
   left out of a drive once everyone has the same link. "Suggest it to everyone" shows what goes out,
   then publishes the name and the link as a Nostr note (kind 30078, `t` = `navstr-place`, expires after
   14 days) signed with a key made for it. A link with a key in it has no such button. road-data's robot
-  (`suggest.py`) reads the notes every hour, tests each link, and opens an issue for one that works. The
+  (`suggest.py`) reads the notes every hour, tests each link, and opens an issue for one that works. An
+  agency can turn away every computer in a data center: then the issue has the label `by hand`. The
   label `yes`, which only the owner can give, adds the place.
 - The state of the road in British Columbia (NavSTR). Most of DriveBC's records are about it: 199 of
   310 on 2027-01-01, half of them less than 2 hours old. `RoadEventFeeds.parseOpen511` reads the words
@@ -13893,9 +13896,9 @@ Regressing one of these blocks a release.
 - No GMS: no FCM, Firebase, Play Integrity or fused location. Push, if ever, is UnifiedPush.
   The emoji start-up step of AndroidX (`EmojiCompatInitializer`) is taken out in the manifest: it
   borrows a font from Play services, and Android closes a borrower when Play services restart.
-  Google's pages name Google Sans, and the web engine borrows that the same way, for about a second.
-  So a hidden page gets a style of ours before its own (`OwnFonts`), and draws in the phone's font.
-  The reviews panel keeps Google's.
+  A hidden Google page's engine borrows Google Sans the same way, for about the first second after
+  the first page opens, and lets go: a restart of Play services in a drive leaves the app open. A style
+  that keeps the page from using that font does not stop it (tried 2027-01-02): the engine asks by itself.
 - No static Google API key in any build variant.
 - EU consent: `SOCS` and `CONSENT` are pre-seeded, and a `Set-Cookie` that would downgrade
   `CONSENT` to `PENDING` is dropped.

@@ -64,7 +64,7 @@ class RoadPlacesTest {
         val f = FeedLook.read("x", wzdx(3)).found!!
         assertEquals(RoadPlaces.Format.WZDX, f.format)
         assertEquals(3 to 3, f.records to f.events.size)
-        assertEquals(RoadEventSources.Area(38.5, -120.8, 40.5, -118.8), f.area)
+        assertEquals(RoadEventSources.Area(34.5, -124.8, 44.5, -114.8), f.area)
         val words = FeedLook.read("x", wzdx(5, "all-lanes-open", "Lane closure, reduced speed")).found!!
         assertEquals(RoadPlaces.Format.WZDX_WORDS to 5, words.format to words.events.size)
         val quiet = FeedLook.read("x", wzdx(5, "all-lanes-open", "Mowing")).found!!
@@ -103,7 +103,7 @@ class RoadPlacesTest {
 
     @Test fun `one record in the wrong country does not stretch the area over the ocean`() {
         val points = List(99) { LatLng(39.0 + it / 99.0, -119.0) } + LatLng(0.5, 9.0)
-        val a = FeedLook.around(points)
+        val a = FeedLook.around(points, 1.0)
         assertTrue("$a", a.south > 37.5 && a.east < -117.0)
     }
 }

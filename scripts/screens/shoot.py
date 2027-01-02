@@ -300,7 +300,7 @@ if part.startswith(("bc-", "us-", "ca-")):
     dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
 if part in ("area", "area-fr"):
-    # Settings > Navigation > Add my area, with the real links: Nevada from its page for drivers, a page with no data, a file that cannot be
+    # Settings > Navigation > Add my area, with the real links: Saskatchewan from its page for drivers, a page that says no, a page with no data, a file that cannot be
     # read yet, and Spain, with a drive there that starts 2.5 km before works of the day on the A-3. The suggestion goes to the relay here.
     import json, math, urllib.request
     fr = part == "area-fr"; loc = "fr-CA" if fr else "en-US"; w = words(loc); t_ = "-fr" if fr else ""; D = f"/data/data/{PKG}"
@@ -310,7 +310,7 @@ if part in ("area", "area-fr"):
     def top(): [sh("input swipe 540 900 540 1900 200") for _ in range(6)]; time.sleep(1)
     def write(label, text):
         if not tap(esc(w[label])): return
-        time.sleep(1); sh("input keyevent 123; " + "input keyevent 67; " * 3 + "input text '" + text.replace(" ", "%s") + "'"); time.sleep(1); sh("input keyevent 4"); time.sleep(1)
+        time.sleep(1); sh("input keyevent 123; " + "input keyevent" + " 67" * 90 + "; input text '" + text.replace(" ", "%s") + "'"); time.sleep(1); sh("input keyevent 4"); time.sleep(1)
     def test(name, link, most=90):
         """Writes the two fields and waits for the answer: the time it took, or None."""
         top(); write("area_name", name); write("area_link", link); t0 = time.time(); tap(esc(w["area_test"]))
@@ -322,11 +322,13 @@ if part in ("area", "area-fr"):
     setup(**SET); sh(f"cmd locale set-app-locales {PKG} --locales {loc}"); start(20); clear()
     print("  page:", page()); time.sleep(3); r = look("area-1-page"); must(w["area_intro"][:40] in r, "the page did not open")
     print("  the list of the day:", sh(f"ls -l {D}/files/road_places.json; head -c 200 {D}/files/road_places.json"))
-    print("  Nevada, s:", test("Nevada, USA" if fr else "Nevada, United States", "www.nvroads.com")); r = look("area-2-found"); must(w["area_works"] in r, "Nevada's page gave no file")
-    p = seek(esc(w["area_use"])); tap(esc(w["area_use"])); time.sleep(2); top(); r = look("area-3-mine"); kept = sh(f"cat {D}/no_backup/my_areas.json"); print("  kept:", kept); must("nvroads.com/api/wzdx" in kept, "Nevada was not kept")
+    # Nevada's page turns away the computers of a data center, and this is one. Saskatchewan's does not.
+    print("  Nevada, s:", test("Nevada, USA", "www.nvroads.com")); r = look("area-6-refused"); must(w["area_refused"][:25] in r or w["area_works"] in r, "a page that says no is not told as one")
+    print("  Saskatchewan, s:", test("Saskatchewan, Canada", "hotline.gov.sk.ca")); r = look("area-2-found"); must(w["area_works"] in r, "Saskatchewan's page gave no file")
+    p = seek(esc(w["area_use"])); tap(esc(w["area_use"])); time.sleep(2); top(); r = look("area-3-mine"); kept = sh(f"cat {D}/no_backup/my_areas.json"); print("  kept:", kept); must("hotline.gov.sk.ca/api/wzdx" in kept, "Saskatchewan was not kept")
     seek(esc(w["area_suggest"])); tap(esc(w["area_suggest"])); time.sleep(2); look("area-4-ask"); tap(esc(w["wrong_send"])); time.sleep(1.5); shot("area-5-sent" + t_); time.sleep(5); r = look("area-5-after"); must(w["area_suggested"] in r, "the page does not say that it was suggested")
     notes = [json.loads(l) for l in open("/tmp/trip.jsonl")] if os.path.exists("/tmp/trip.jsonl") else []
-    notes = [e for e in notes if ["t", "navstr-place"] in e["tags"]]; print("  the note:", notes[:1], len(notes)); must(notes and json.loads(notes[0]["content"])["link"] == "https://www.nvroads.com/api/wzdx", "no note reached the relay")
+    notes = [e for e in notes if ["t", "navstr-place"] in e["tags"]]; print("  the note:", notes[:1], len(notes)); must(notes and json.loads(notes[0]["content"])["link"] == "https://hotline.gov.sk.ca/api/wzdx", "no note reached the relay")
     print("  a page, s:", test("Test", "example.com")); r = look("area-6-page"); must(w["area_page"][:30] in r, "a page with no data is not told as one")
     print("  a grid, s:", test("Flanders, Belgium", "https://www.verkeerscentrum.be/uitwisseling/datex2v3")); r = look("area-6-grid"); must(w["area_form"] in r, "a file that cannot be read has no way to GitHub")
     for i in (1, 2, 3): sh("input swipe 540 1900 540 700 400"); time.sleep(1.2); look(f"area-7-more{i}")

@@ -16,7 +16,7 @@ object FeedLook {
      *  on a later day. [area] is around the records, with room for works that are not there today. */
     class Found(val link: String, val format: RoadPlaces.Format, val records: Int, val events: List<RoadEvent>, val area: Area, val bytes: Int) {
         /** A big file is not asked for on every half hour of a drive. */
-        val everyMin: Long get() = if (bytes > 1_000_000) 120 else 30
+        val everyMin: Long get() = if (bytes > BIG) 120 else 30
 
         /** How many of [events] a driver meets at [nowMs], and how many start later. */
         fun now(nowMs: Long): Int = events.count { QuebecRoadEvents.inForce(it, nowMs) }
@@ -66,17 +66,19 @@ object FeedLook {
         if (r.count == 0) return Answer(null, Problem.EMPTY)
         // DATEX II with its lines in the country's own grid has records, and no place for them.
         if (r.points.isEmpty()) return Answer(null, Problem.OTHER_FORMAT)
-        return Answer(Found(link, format, r.count, format.read(body), around(r.points), body.length), null)
+        return Answer(Found(link, format, r.count, format.read(body), around(r.points, if (body.length > BIG) 1.0 else 5.0), body.length), null)
     }
 
-    private const val MARGIN = 1.0
+    private const val BIG = 1_000_000
 
-    /** A box around [points] with [MARGIN] degrees to spare, without the odd record whose place is wrong. */
-    internal fun around(points: List<LatLng>): Area {
+    /** A box around [points] with [margin] degrees to spare, without the odd record whose place is wrong. The
+     *  works of one quiet day can all be in a corner of the province, so a small file gets a wide margin:
+     *  the area only says which drives ask for it. */
+    internal fun around(points: List<LatLng>, margin: Double): Area {
         fun ends(v: List<Double>): Pair<Double, Double> = v.sorted().let { s -> s[s.size / 50] to s[s.size - 1 - s.size / 50] }
         val (s, n) = ends(points.map { it.lat })
         val (w, e) = ends(points.map { it.lng })
-        return Area((s - MARGIN).coerceAtLeast(-90.0), (w - MARGIN).coerceAtLeast(-180.0), (n + MARGIN).coerceAtMost(90.0), (e + MARGIN).coerceAtMost(180.0))
+        return Area((s - margin).coerceAtLeast(-90.0), (w - margin).coerceAtLeast(-180.0), (n + margin).coerceAtMost(90.0), (e + margin).coerceAtMost(180.0))
     }
 
     private val HREF = Regex("(?:href|src)=[\"']([^\"'#\\s]+)[\"']", RegexOption.IGNORE_CASE)
@@ -94,7 +96,7 @@ object FeedLook {
     /** Blocking: asks for [url] as a drive would, and when it is a page, for the files it can have. */
     fun look(http: OkHttpClient, url: HttpUrl): Answer {
         val first = RoadEventSources.ask(http, url.toString())
-        val body = first.body ?: return Answer(
+        val here = first.body?.let { read(url.toString(), it) } ?: Answer(
             null,
             when (first.code) {
                 401, 403, 407 -> Problem.REFUSED
@@ -102,9 +104,9 @@ object FeedLook {
                 else -> Problem.NO_ANSWER
             },
         )
-        val here = read(url.toString(), body)
-        if (here.problem != Problem.PAGE) return here
+        // A page that turns us away can have its data file open to all.
+        if (here.problem != Problem.PAGE && here.problem != Problem.REFUSED) return here
         val at = first.at.toHttpUrlOrNull() ?: url
-        return others(body, at).firstNotNullOfOrNull { o -> RoadEventSources.ask(http, o).body?.let { read(o, it) }?.takeIf { it.found != null } } ?: here
+        return others(first.body.orEmpty(), at).firstNotNullOfOrNull { o -> RoadEventSources.ask(http, o).body?.let { read(o, it) }?.takeIf { it.found != null } } ?: here
     }
 }

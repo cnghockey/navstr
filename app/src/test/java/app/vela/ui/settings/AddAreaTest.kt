@@ -11,8 +11,15 @@ import java.io.File
 class AddAreaTest {
     @Test fun `the places everyone has are told country by country`() {
         assertEquals(
-            listOf("Canada: Alberta, Quebec", "France", "Germany", "United States: Ohio, Omaha, Nebraska"),
+            listOf("Canada: Alberta, Quebec", "France", "Germany", "United States: Ohio, Omaha (Nebraska)"),
             everyonesPlaces(listOf("Omaha, Nebraska, United States", "Ohio, United States", "France", "Alberta, Canada", "Ohio, United States")),
+        )
+    }
+
+    @Test fun `a country has its name in the driver's language`() {
+        assertEquals(
+            listOf("Allemagne", "Canada: Quebec", "États-Unis: Vermont, New Hampshire and Maine", "Wakanda: North"),
+            everyonesPlaces(listOf("Vermont, New Hampshire and Maine, United States", "North, Wakanda"), java.util.Locale.FRENCH),
         )
     }
 

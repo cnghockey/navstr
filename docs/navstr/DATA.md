@@ -50,6 +50,8 @@ Anyone can do that, [on GitHub](https://github.com/cnghockey/road-data/issues/ne
 3. Yes: put the label **`yes`** on the issue. The robot tests the link again, adds the file and closes the issue. The phones have the place within a day, with no new version of NavSTR.
 4. No: write why, and close the issue.
 
+The label `by hand` means that the agency turned the robot away, as some do with every computer in a data center. Test the link from a home connection: `python3 places.py look https://...` in road-data. If it works, write the file yourself.
+
 The label `needs help` means that the robot could not read the link. Often the person only has to find the data file. Sometimes it is a format that needs a reader: that is code, in `RoadEventFeeds.kt`.
 
 **To take a place out**, delete its file in `places/`. The phones forget it within a day.

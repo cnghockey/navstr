@@ -263,7 +263,7 @@ if part.startswith("bc-"):
         fog = await_log("VelaRoadEvents", "alert POOR_VISIBILITY", 25)
         if fog: shot(f"{part}-fog")
     else:
-        trip("49.8826,-119.4868", "49.8935,-119.3930", speed_cameras_on=True, speed_cam_warn=True); shot(f"{part}-route"); print("  start:", dev("start"))
+        trip("49.8819,-119.4563", "49.8935,-119.3930", speed_cameras_on=True, speed_cam_warn=True); shot(f"{part}-route"); print("  start:", dev("start"))
         hit = await_log("VelaSpeedCam", "warning 1 of"); [(shot(f"{part}-drive{k}"), time.sleep(1)) for k in (1, 2, 3)]; print(f"  RESULT {part}:", hit, "|", [l.split("VelaSpeedCam: ")[-1] for l in log("VelaSpeedCam").splitlines()]); must(hit, "no camera warning in Kelowna")
     dev("end"); stop(); sh(f"cmd locale set-app-locales {PKG} --locales en-US")
 
